@@ -5,7 +5,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 ## Checklist
 
 - [x] Part 0: finish Phase 1 on `main` and push it
-- [ ] Part 1: privacy mask
+- [x] Part 1: privacy mask (`app/privacy.py`, 256 tests). Not connected to anything yet: no text leaves the server
 - [ ] Part 2: source gate
 - [ ] Part 3: incident record
 - [ ] Part 4: limits
