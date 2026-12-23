@@ -83,7 +83,7 @@ More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [pla
 
 ## Test results (24 December 2026)
 
-- Automated tests: **6011 passed, 0 failed**. They show that the code does what we expect. They do not show
+- Automated tests: **6051 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
 - The tests were tested too: 211 deliberate mistakes in the code were all noticed, after missing tests were added.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
