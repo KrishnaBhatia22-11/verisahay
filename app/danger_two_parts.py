@@ -284,7 +284,7 @@ TWO_PARTS = {
         r"worst headache|headache~3 worst (?:of|in)",
         r"suddenly~4 talking (?:nonsense|gibberish)|talking (?:nonsense|gibberish)~2 suddenly",
     ),
-    "break-in": words(
+    "break-in": words(r"(?:someone|somebody|they|he|man|men|thief|thieves|people|stranger)~1 (?:broke|broken|breaking) in(?= (?:im|i|and|he|they|we|now|please|help|my) | $)", 
         r"(?:darwa[zj]a|दरवाजा)~1 (?:khol\S*|tod\S*|खोल\S*|तोड़\S*) (?:ki|की) (?:koshish|कोशिश)",
         r"(?:chor|daku|चोर|डाकू)~2 (?:ghar|kamre|घर|कमरे) (?:mein|me|main|में)|(?:ghar|kamre|घर|कमरे) (?:mein|me|main|में)~2 (?:chor|daku|चोर|डाकू)",
         r"(?:someones?|somebody|he|hes|they|theyre|people)~2 breaking (?:down )?(?:the|my|our) (?:door|window|lock)|(?:darwa[zj]a|दरवाजा)~2 (?:tod|तोड़) <raha>",
@@ -355,7 +355,7 @@ TWO_PARTS = {
         _both(_RASH, _NO_AIR_OR_VOICE, 9),
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
     ),
-    "self-harm": words(
+    "self-harm": words(r"(?:marna|मरना) (?:hai|chahta|chahti|है|चाहता|चाहती)(?: hu| hoon| हूं)? (?:mujhe|main|मुझे|मैं)(?= $)", 
         r"(?:i|im)(?: am)?~1 (?:standing|sitting)~2 (?:edge|ledge|railing|parapet)|(?:standing|sitting)~1 (?:on|at)~1 (?:roof|terrace|building|bridge|balcony) (?:edge|ledge|railing)",
         r"(?:she|he|daughter|son|sister|brother|wife|husband|mother|father|friend|woman|girl|man|boy)~1 (?:has |have |just )?jumped~1 (?:into~1 well|(?:off|from)~1 (?:bridge|roof|building|balcony|terrace))",
         r"(?:dont|do not|cant|cannot) see (?:a|any|the) point(?: (?:any ?more|in living|of living|in life|in going on|now))?(?= $)",
@@ -386,7 +386,7 @@ TWO_PARTS = {
     "head injury": words(
         r"(?:fell|fallen|gir (?:<gone>|ga\S*)|गिर (?:<gone>|ग\S*))~8 (?:headache|head hurts|(?:sar|sir|सिर) (?:mein |me |में )?(?:dard|दर्द))~4 (?:vomit\S*|ulti\S*|उल्टी\S*|dizzy|confus\S*|chakkar|चक्कर)",
         rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
-    "violence now": words(
+    "violence now": words(r"(?:i|we|im)~2 kidnapped|(?<=^ )(?:help )?(?:kidnapped|kidnap)(?= $)", r"(?:mujhe|मुझे)~1 (?:maa?rne|मारने) (?:aa|आ) (?:<raha>|<gone>)", 
         r"(?:asking|asks|demand\S*|want\S*)~2 ransom|(?:firaut\S*|phiraut\S*|फिरौत\S*)~2 (?:maa?ng|माँग|मांग)\S*",
         r"(?:auto|taxi|cab|uber|ola|driver|ऑटो|टैक्सी|कैब|ड्राइवर)\S*~3 (?:galat|गलत) (?:raste|rasta|taraf|jagah|रास्ते|रास्ता|तरफ|जगह)",
         r"locked (?:the|my) (?:door|room|gate)~5 (?:(?:doesnt|does not|wont|not) let (?:me|us|her)|(?:cant|cannot) (?:leave|get out|go out))|(?:darwa[zj]a|दरवाजा) (?:band|lock|बंद|लॉक)~5 (?:jaa?ne|nikalne|जाने|निकलने) (?:nahi|<no>)",
