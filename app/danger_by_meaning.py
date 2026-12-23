@@ -27,7 +27,7 @@ _WATER_PLACE = (
     r"|टंकी|बाल्टी|टब|हौज|नाल[ाे]|गटर|बोरवेल|गड्ढ[ाे])"
 )
 _HEAVY_THING = (
-    r"(?:roof|ceiling|wall|building|tree|pole|beam|slab|chh?at|deewa+r|ped|malb[ae]|makaa?n"
+    r"(?:roof|ceiling|wall|building|[ie]ma?a?rat|tree|pole|beam|slab|chh?at|deewa+r|ped|malb[ae]|makaa?n"
     r"|छत|दीवार|पेड़|मलब[ाे]|मकान|खंभ[ाे]|इमारत)"
 )
 

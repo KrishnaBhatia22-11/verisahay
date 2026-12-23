@@ -197,3 +197,35 @@ Why the languages differ:
 - **False alarms that stay,** because no urgency is lowered: "kaat liya" can mean a cut (T31), "jal gaya" can mean a fire (T33),
   "maar diya" can mean killed (T41), and an unknown word next to a cut counts as serious (T32, T35).
 - "My battery is low" was read as a feeling in English only (T48). Fixed.
+
+## 60 danger messages in other spellings, first score (commit 41b7988)
+
+Every message is a danger, written in one usual and three unusual spellings (`tests/data/spelling.csv`, scored with
+`scripts.score_spelling`).
+
+<!-- set spelling: start -->
+| Spelling | Messages | Danger found | Missed |
+| --- | --- | --- | --- |
+| original | 60 | 57 | P38, P40, P42 |
+| one | 60 | 34 | P07, P17, P18, P20, P22, P28, P29, P31, P32, P33, P37, P38, P40, P41, P42, P43, P45, P47, P48, P50, P51, P52, P53, P57, P58, P59 |
+| two | 60 | 36 | P02, P04, P10, P12, P14, P15, P17, P18, P21, P29, P33, P38, P40, P42, P43, P44, P48, P50, P51, P53, P55, P56, P57, P58 |
+| three | 60 | 19 | P03, P04, P05, P06, P08, P10, P11, P12, P13, P14, P17, P20, P21, P22, P23, P24, P28, P29, P30, P31, P32, P33, P35, P36, P38, P39, P40, P41, P42, P44, P46, P47, P48, P49, P51, P52, P56, P57, P58, P59, P60 |
+<!-- set spelling: end -->
+
+After the fixes, on the same messages, so not a fair score:
+
+| Spelling | Messages | Danger found | Missed |
+| --- | --- | --- | --- |
+| original | 60 | 60 | none |
+| one | 60 | 54 | P38, P47, P48, P50, P53, P57 |
+| two | 60 | 52 | P02, P18, P21, P43, P48, P53, P56, P57 |
+| three | 60 | 42 | P05, P13, P17, P20, P23, P24, P28, P29, P33, P35, P39, P40, P44, P48, P49, P51, P56, P57 |
+
+What was changed, in general and not message by message (`app/spelling.py`):
+
+- Each word gets a key for its sound, so "zehar" and "zeher" are the same word.
+- Words written together are split ("behoshhogaya"), and a letter written twice counts once ("galaa").
+- Everyday words such as "need" and "again" are never changed. The layer can only add a danger.
+- Three missing rules were added: fuel poured on a person, a cut vein, and "imarat" for a building.
+
+About 3 in 10 messages with the strongest changes are still missed. "snap" for "saanp" stays, because it is an English word.

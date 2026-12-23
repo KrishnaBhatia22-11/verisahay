@@ -11,6 +11,7 @@ FOUND = {
     "seizure": ["his whole body is jerking", "badan akad gaya hai", "उसके हाथ पैर झटके खा रहे हैं"],
     "serious burn": ["उसके चेहरे पर गरम तेल गिर गया", "garam doodh chhati par gir gaya", "hot soup went into her eyes"],
     "childbirth": ["delivery pain has begun", "प्रसव का दर्द शुरू है", "bhabhi ko delivery ke dard ho rahe hain"],
+    "weapon": ["he poured kerosene on me", "usne mujh par petrol daal diya", "petrol mujh par daal diya", "उसने मुझ पर पेट्रोल डाल दिया"],
     "chest pain": [
         "feels like an elephant is sitting on my chest", "papa chhati pakad ke zameen pe baith gaye", "मां की छाती पर दबाव है और पसीने छूट रहे हैं",
     ],
@@ -28,6 +29,7 @@ FOUND = {
         "after the injection her eyes are swollen", "madhumakkhi ne kaata aur honth sooj rahe hain", "अंडा खाने के बाद चेहरा सूज गया", "there is a rash on him and he is wheezing",
     ],
     "self-harm": [
+        "main khud par petrol daal lungi", "petrol khud par daal liya", "मैं अपने ऊपर मिट्टी का तेल डाल लूंगी", "usne nas kaat li",
         "a boy on the bridge says he will jump", "woh balcony se koodne wali hai", "वह छत से कूदने की धमकी दे रहा है",
     ],
     "low blood sugar": ["dad is diabetic and is talking nonsense", "sugar ke mareez hain aur gir pade", "मां को डायबिटीज है और उल्टी सीधी बातें कर रही हैं"],

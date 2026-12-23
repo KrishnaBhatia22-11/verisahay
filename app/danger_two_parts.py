@@ -105,7 +105,13 @@ _HOT_LIQUID = (
 _FACE_OR_GROIN = r"(?:face|eyes?|private parts?|chest|chehr\S*|aa?nkh\S*|chh?aa?ti|चेहर\S*|आंख\S*|छाती)"
 _BIRTH = r"(?:delivery|labou?r(?! (?:court|camp|law|card) )|prasav|bachcha hone|डिलीवरी|प्रसव|लेबर)"
 
+_FUEL = r"(?:petrol|kerosene|diesel|mitti ka tel|पेट्रोल|केरोसिन|डीज़ल|मिट्टी का तेल)"
+_POURED = r"(?:pour\S*|threw|throw\S*|daa?l\S*|chhidk\S*|chhidak\S*|phenk\S*|डाल\S*|छिड़क\S*|फेंक\S*)"
+_ON_ME_OR_THEM = r"(?:on (?:me|us|him|her|them)|(?:mujh|hum|us|un) ?p(?:ar|e)|(?:मुझ|हम|उस|उन) ?पर)"
+_ON_MYSELF = r"(?:on (?:my|him|her)self|khud p(?:ar|e)|apne upar|खुद पर|ख़ुद पर|अपने ऊपर)"
+
 TWO_PARTS = {
+    "weapon": words(_both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
     "serious burn": words(_both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
     "childbirth": words(_both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3)),
     "seizure": words(_both(_BODY, _JERKS, 3)),
@@ -133,7 +139,12 @@ TWO_PARTS = {
         _both(_RASH, _NO_AIR_OR_VOICE, 9),
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
     ),
-    "self-harm": words(_both(_HIGH_PLACE, _WILL_JUMP, 9)),
+    "self-harm": words(
+        _both(_HIGH_PLACE, _WILL_JUMP, 9),
+        _both(_both(_FUEL, _POURED, 4), _ON_MYSELF, 5),
+        rf"{_FUEL}~2 {_ON_MYSELF}~2 {_POURED}",
+        r"(?:nas|naa?s|vein|नस) (?:kaa?t|काट) (?:l[iey]|diya|di|ली|लूं)\S*",
+    ),
     "low blood sugar": words(_both(DIABETES, _ODD, 9)),
     "head injury": words(rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
     "violence now": words(_both(_SHUT_IN, _HIT_ME, 5)),

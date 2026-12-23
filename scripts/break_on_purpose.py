@@ -94,6 +94,9 @@ CHANGES = [
     Change("guides: the patient reads about someone else", "app/core.py", "        by_language = FOR_THE_USER.get(result.reply_key, by_language)", "        pass", "test_guides"),
     Change("guides: a later message is read alone", "app/core.py", "    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text))", "    return signs", "test_conversations_60"),
     Change("guides: no sound means not a baby", "app/questions.py", 'if question == "under_one" and _NOT', 'if False and _NOT', "test_conversations_60"),
+    Change("text: unusual spellings are not read", "app/rules.py", "    if (spelled := respell(full)) != full:", "    if (spelled := full) != full:", "test_spelling"),
+    Change("text: joined words are not split", "app/spelling.py", "    if len(word) > 5 and word not in _LEAVE", "    if False and word not in _LEAVE", "test_spelling"),
+    Change("text: everyday words are respelled", "app/spelling.py", "    if word in _LEAVE or not", "    if not", "test_spelling"),
     # sources, store and limits
     Change("sources: an old source is fine", "app/sources.py", "<= MAX_AGE_DAYS[self.kind]", "<= 10_000", "test_sources"),
     Change("sources: a guide without a checker is fine", "app/sources.py", "bool(self.checked_by.strip() and self.links)", "bool(self.links)", "test_sources"),

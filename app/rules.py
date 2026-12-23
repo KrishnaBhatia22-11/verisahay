@@ -14,6 +14,7 @@ from app.danger_for_guides import FOR_GUIDES
 from app.danger_two_parts import OVERTURNED, TWO_PARTS, WRONG_TOUCH
 from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
+from app.spelling import respell
 from app.text import clean as _clean
 from app.text import expand
 from app.text import fold as _fold
@@ -292,6 +293,9 @@ def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
     if (full := expand(text)) != text:
         # Chat spelling, such as "mrna" for "marna". It can only add signs.
         found += [sign for sign in _signs_in(full, in_small_cut_session) if sign not in found]
+    if (spelled := respell(full)) != full:
+        # Another spelling, such as "zehar" for "zeher". Only the listed signs: a cut needs the exact words.
+        found += [sign for sign in _listed_signs(spelled) if sign not in found]
     return found
 
 
@@ -487,8 +491,10 @@ def incident_from_signs(signs: list[str]) -> IncidentType:
 
 def detect_incident(message: str) -> IncidentType:
     text = _clean(message)
-    found = _incident_in(text)
-    return found if found != "unknown" else _incident_in(expand(text))
+    for version in (text, expand(text), respell(expand(text))):
+        if (found := _incident_in(version)) != "unknown":
+            return found
+    return "unknown"
 
 
 def _incident_in(text: str) -> IncidentType:
