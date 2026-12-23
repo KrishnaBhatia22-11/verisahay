@@ -147,6 +147,9 @@ def test_the_new_rules_only_add_to_the_old_ones():
     "sign, message",
     [
         ("drowning", "ladka nadi mein dooba hai"),
+        ("poisoning", "he ate zahr"),
+        ("strangling or choking", "hands around her neck"),
+        ("poisoning", "keede ki dawa kha li"),
         ("drowning", "mera dost jheel mein doobne laga"),
         ("no heartbeat", "I couldn't hear any heartbeat"),
         ("unconscious", "he is not conscious"),

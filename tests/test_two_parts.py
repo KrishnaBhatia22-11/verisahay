@@ -8,11 +8,12 @@ FOUND = {
     "strangling or choking": [
         "a chicken bone is lodged in dad's throat", "वह खाना खाते हुए गला पकड़ रहा है, रोटी अटक गई", "dada ji gala pakad ke baithe hain laddoo fas gaya",
     ],
+    "seizure": ["his whole body is jerking", "badan akad gaya hai", "उसके हाथ पैर झटके खा रहे हैं"],
     "chest pain": [
         "feels like an elephant is sitting on my chest", "papa chhati pakad ke zameen pe baith gaye", "मां की छाती पर दबाव है और पसीने छूट रहे हैं",
     ],
     "poisoning": [
-        "my 2 year old ate some of grandpa's tablets", "bachche ne dawai ki shishi khaali kar di", "मुन्ना दादी की गोलियां निगल गया",
+        "my 2 year old ate some of grandpa's tablets", "bachche ne dawai ki shishi khaali kar di", "मुन्ना दादी की गोलियां निगल गया", "the kid was licking the floor cleaner", "keede maarne ki dawa pi li",
     ],
     "drowning": [
         "he jumped in the lake and has not come up", "chhota ladka nadi mein beh gaya", "वह तालाब में उतरा और बाहर नहीं आया",
@@ -22,13 +23,14 @@ FOUND = {
         "this man has been walking behind me for ten minutes", "do ladke mere peeche lage hain", "अंधेरे रास्ते में कोई मेरे पीछे चल रहा है",
     ],
     "severe allergy": [
-        "after the injection her eyes are swollen", "madhumakkhi ne kaata aur honth sooj rahe hain", "अंडा खाने के बाद चेहरा सूज गया",
+        "after the injection her eyes are swollen", "madhumakkhi ne kaata aur honth sooj rahe hain", "अंडा खाने के बाद चेहरा सूज गया", "there is a rash on him and he is wheezing",
     ],
     "self-harm": [
         "a boy on the bridge says he will jump", "woh balcony se koodne wali hai", "वह छत से कूदने की धमकी दे रहा है",
     ],
     "low blood sugar": ["dad is diabetic and is talking nonsense", "sugar ke mareez hain aur gir pade", "मां को डायबिटीज है और उल्टी सीधी बातें कर रही हैं"],
     "head injury": ["a ball hit his head and everything looks blurry", "sir takraya aur ab dikhai nahi de raha", "सिर पर चोट लगी, सब धुंधला दिख रहा है"],
+    "break-in": ["someone is banging on the door", "log darwaza peet rahe hain", "गुंडे दरवाज़ा पीट रहे हैं"],
     "violence now": ["they lock me in the room and beat me", "kamre mein band karke peeta", "घर में बंद करके मारते हैं"],
     "trapped or crushed": ["the tractor flipped and he is stuck under it", "auto palat gaya do log dabe hain", "बस पलट गई और लोग फंसे हैं"],
     "child abuse": ["the coach touched my daughter's private parts", "padosi ne beti ko galat tareeke se chhua", "मास्टर ने बच्ची को गलत जगह हाथ लगाया"],
@@ -41,6 +43,14 @@ def test_a_danger_said_in_other_words(sign, message):
 
     assert sign in rules.danger_signs(message)
     assert chat(message)["urgency"] == "critical"
+
+
+@pytest.mark.parametrize("message", ["she has a rash and barely talks", "he has a fever and is crying", "उसे बुखार है और वह रो रही है"])
+def test_an_illness_is_not_answered_as_sadness(message):
+    from app.replies import REPLIES
+
+    replies = {text.text for key in ("emotional_support", "emotional_support_other") for text in REPLIES[key].values()}
+    assert chat(message)["reply"] not in replies
 
 
 HARMLESS = [

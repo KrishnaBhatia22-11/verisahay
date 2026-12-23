@@ -32,6 +32,7 @@ def test_the_report_shows_no_message():
 
 
 UNSEEN_FIRST_SCORES = {
+    "C": "1c81dd879bbe5b08e6ac9402f1a421d0e2bcc41fa617ea25a41ad291d6c37dfb",
     "B": "e046aad619314dece873e9b5e2beb0266999d6b89f4f7120b18f8e15f206a679",
 }
 

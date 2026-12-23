@@ -1,7 +1,7 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **163 of 163 changes are caught now.** The whole run takes a few minutes.
+for every line below. **176 of 176 changes are caught now.** The whole run takes a few minutes.
 
 ## What the tests missed at first
 
@@ -79,6 +79,10 @@ These are changes that we chose. The tests can still miss others.
 | guides: a large burn is not serious | caught by test_guides |
 | guides: the 2027 rule is shown now | caught by test_guides |
 | guides: a step without a source is fine | caught by test_sources |
+| guides: an old injury with a guide is normal | caught by test_guides |
+| guides: the patient reads about someone else | caught by test_guides |
+| guides: a later message is read alone | caught by test_conversations_60 |
+| guides: no sound means not a baby | caught by test_conversations_60 |
 | sources: an old source is fine | caught by test_sources |
 | sources: a guide without a checker is fine | caught by test_sources |
 | sources: 112 can be switched off | caught by test_sources |
@@ -170,6 +174,7 @@ These are changes that we chose. The tests can still miss others.
 | sign: not breathing in danger_by_meaning | caught by test_by_meaning |
 | sign: weapon in danger_by_meaning | caught by another test |
 | sign: break-in in danger_by_meaning | caught by test_by_meaning |
+| sign: serious bite in danger_for_guides | caught by test_danger_for_guides |
 | sign: unconscious in danger_for_guides | caught by test_danger_for_guides |
 | sign: trapped or crushed in danger_for_guides | caught by test_danger_for_guides |
 | sign: serious injury in danger_for_guides | caught by test_danger_for_guides |
@@ -183,8 +188,16 @@ These are changes that we chose. The tests can still miss others.
 | sign: low blood sugar in danger_for_guides | caught by test_danger_for_guides |
 | sign: head injury in danger_for_guides | caught by test_danger_for_guides |
 | sign: self-harm in danger_for_guides | caught by test_danger_for_guides |
-| sign: serious bite in danger_for_guides | caught by test_danger_for_guides |
-| guides: an old injury with a guide is normal | caught by test_guides |
-| guides: the patient reads about someone else | caught by test_guides |
-| guides: a later message is read alone | caught by test_conversations_60 |
-| guides: no sound means not a baby | caught by test_conversations_60 |
+| sign: seizure in danger_two_parts | caught by test_two_parts |
+| sign: strangling or choking in danger_two_parts | caught by test_two_parts |
+| sign: chest pain in danger_two_parts | caught by test_two_parts |
+| sign: poisoning in danger_two_parts | caught by test_two_parts |
+| sign: drowning in danger_two_parts | caught by test_two_parts |
+| sign: gas leak in danger_two_parts | caught by test_two_parts |
+| sign: being followed in danger_two_parts | caught by test_two_parts |
+| sign: severe allergy in danger_two_parts | caught by test_two_parts |
+| sign: self-harm in danger_two_parts | caught by test_two_parts |
+| sign: low blood sugar in danger_two_parts | caught by test_two_parts |
+| sign: head injury in danger_two_parts | caught by test_two_parts |
+| sign: violence now in danger_two_parts | caught by test_two_parts |
+| sign: trapped or crushed in danger_two_parts | caught by test_two_parts |

@@ -93,7 +93,15 @@ _UNDER_IT = r"(?:pinned|trapped|under (?:it|the \S+)|stuck|crushed|dab\S*|dub\S*
 
 FOOD_IN_THROAT = rf"{_both(_FOOD, _STUCK, 4)}~9 {_THROAT}|{_THROAT}~9 {_both(_FOOD, _STUCK, 4)}"
 
+_RASH = r"(?:hives|rash(?:es)?|daa?ne|khujli|itch\S*|दाने|खुजली|चकत्ते)"
+_NO_AIR_OR_VOICE = (
+    r"(?:(?:barely|hardly|cant|cannot|not|unable to)~1 (?:talk\S*|speak\S*|breath\S*|swallow\S*)|wheez\S*|hoarse|(?:bol|saa?ns|निगल|बोल|सांस)~3 (?:<no>|dikkat|दिक्कत))"
+)
+_BODY = r"(?:shar[ie]+r|badan|body|haa?th pair|haa?th paa?nv|शरीर|बदन|हाथ पैर|हाथ पांव)"
+_JERKS = r"(?:jhatk[ae]\S*|jerk\S*|twitch\S*|convuls\S*|akad\S*|akda\S*|झटक\S*|अकड़\S*)"
+
 TWO_PARTS = {
+    "seizure": words(_both(_BODY, _JERKS, 3)),
     "strangling or choking": words(
         FOOD_IN_THROAT,
         rf"{_HOLDS}~2 {_THROAT}|{_THROAT}~1 {_HOLDS}",
@@ -115,6 +123,7 @@ TWO_PARTS = {
     ),
     "severe allergy": words(
         rf"{_AFTER_FOOD}~9 {_both(_FACE, _SWELLS, 3)}|{_both(_FACE, _SWELLS, 3)}~9 {_AFTER_FOOD}",
+        _both(_RASH, _NO_AIR_OR_VOICE, 9),
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
     ),
     "self-harm": words(_both(_HIGH_PLACE, _WILL_JUMP, 9)),

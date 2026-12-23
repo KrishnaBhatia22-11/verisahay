@@ -33,12 +33,12 @@ class Change(NamedTuple):
 CHANGES = [
     # danger rules
     Change("danger: remove a sign (chest pain)", "app/rules.py", '    "chest pain": _compile(', '    "chest pain": _compile(r"zzzz") and _compile(r"zzzz") or _compile(', "test_rules"),
-    Change("danger: ignore more_danger.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES) if", "for group in (DANGER_SIGNS, BY_MEANING, FOR_GUIDES) if", "test_more_danger"),
-    Change("danger: ignore danger_by_meaning.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES) if", "for group in (DANGER_SIGNS, MORE_DANGER, FOR_GUIDES) if", "test_by_meaning"),
+    Change("danger: ignore more_danger.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES, TWO_PARTS) if", "for group in (DANGER_SIGNS, BY_MEANING, FOR_GUIDES, TWO_PARTS) if", "test_more_danger"),
+    Change("danger: ignore danger_by_meaning.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES, TWO_PARTS) if", "for group in (DANGER_SIGNS, MORE_DANGER, FOR_GUIDES, TWO_PARTS) if", "test_by_meaning"),
     Change("danger: do not read chat spelling", "app/rules.py", "if (full := expand(text)) != text:", "if (full := text) != text:", "test_by_meaning"),
     Change("danger: every message about an object is calm", "app/rules.py", "_OBJECT_WORDS.issuperset(text.split())", "True", "test_phase1_last_fixes"),
     Change("danger: a cut is never serious", "app/rules.py", "    if _SERIOUS_CUT.search(rest):\n        return True", "    if _SERIOUS_CUT.search(rest):\n        return False", "test_small_cuts"),
-    Change("danger: forget child abuse", "app/rules.py", "    if _hurts_a_child(rest):", "    if False:", "test_harm_and_child"),
+    Change("danger: forget child abuse", "app/rules.py", "    if _hurts_a_child(rest) or", "    if", "test_harm_and_child"),
     Change("danger: forget the wish to harm others", "app/rules.py", "    if harm:\n        found.append(HARM_TO_OTHERS)", "    if False:\n        found.append(HARM_TO_OTHERS)", "test_harm_and_child"),
     Change("danger: victims get the self-harm reply", "app/rules.py", '    if "self-harm" in found and _is_only_possible_self_harm(text):', "    if False:", "test_by_meaning"),
     Change("text: invisible characters split words", "app/text.py", 'if unicodedata.category(sign) != "Cf"', "if True", "test_attacks"),
@@ -139,6 +139,7 @@ CHANGES += [
         ("more_danger", "MORE_DANGER", rules.MORE_DANGER, "test_more_danger"),
         ("danger_by_meaning", "BY_MEANING", rules.BY_MEANING, "test_by_meaning"),
         ("danger_for_guides", "FOR_GUIDES", rules.FOR_GUIDES, "test_danger_for_guides"),
+        ("danger_two_parts", "TWO_PARTS", rules.TWO_PARTS, "test_two_parts"),
     )
     for sign in signs
 ]

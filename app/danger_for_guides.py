@@ -21,7 +21,8 @@ _CLEANER = (
     r"(?:cleaner|thinner|turpentine|rat poison|mosquito \S+|all ?out|good ?night|naphthalene|nail polish remover|toilet \S+"
     r"|floor \S+|drain \S+|disinfectant|dettol|lizol|colin|surf|क्लीनर|डेटॉल|लाइजोल|थिनर|साबुन का पानी)"
 )
-_SWALLOWED = r"(?:drank|drunk|drinking|swallow\S*|ate|eaten|licked)"
+_PEST_POISON = r"(?:(?:chuh[aei]|keed[ae]|machh?ar|khatmal|चूह[ाे]|कीड़[ाे]|मच्छर|खटमल)(?: (?:maa?r\S*|मार\S*))?(?: (?:wal[aei]|ki|वाल[ाीे]|की))~1 (?:goli|dawaa?i?|powder|गोली|दवा\S*|पाउडर))"
+_SWALLOWED = r"(?:drank|drunk|drinking|swallow\S*|ate|eaten|lick(?:s|ed|ing)?)"
 _NIGLA = r"(?:pi|pee|kha|nigal|nigl[ai]|gatak|chaa?t|पी|खा|निगल|चाट)"
 _SHOUTING = r"(?:cheekh\S*|chee?kh|chilla\S*|scream\S*|shouting|चीख\S*|चिल्ला\S*)"
 _BEATING = r"(?:pee?t|maa?r|beat\S*|hitting|पीट|मार)"
@@ -102,6 +103,7 @@ FOR_GUIDES = {
         r"(?:muh|munh|chehra|मुंह|चेहरा)~3 (?:latak|तिरछ|लटक)\S*",
     ),
     "poisoning": words(
+        rf"{_PEST_POISON}~4 {_NIGLA} (?:li|le|liya|lia|<gone>|ली|लिया)",
         rf"{_SWALLOWED}~4 {_CLEANER}|{_CLEANER}~4 {_NIGLA} (?:li|le|liya|lia|<gone>|ली|लिया|<gone>)",
     ),
     "strangling or choking": words(

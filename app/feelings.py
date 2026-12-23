@@ -57,6 +57,9 @@ _FEELING = words(
 )
 # Something is happening that needs its own help. The feeling must not hide it.
 _CONCRETE = words(
+    # the body: "she has hives and can barely talk" is not sadness
+    r"hives|rash(?:es)?|allerg\S*|swell\S*|swollen|blood|bleed\S*|fever|injur\S*|wound\S*|khoon|khun|bukhaa?r|sooj\S*|khujli|zakhm\S*",
+    r"एलर्जी|सूज\S*|खून|बुखार|खुजली|जख्म\S*|दाने",
     r"missing|(?:cant|cannot) find|lost my~1 (?:son|daughter|child|kid|baby|phone|wallet|bag)|stole\S*|theft",
     r"robb\S+|stalk\S*|follow(?:s|ing|ed) (?:me|her|him|us)|blackmail\S*|harass\S*|molest\S*|rape\S*",
     r"touch(?:es|ed|ing) me|trapped|locked|baby|infant|newborn|toddler|viral|navjaat|darwa[zj]a tod\S*",

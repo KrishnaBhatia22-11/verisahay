@@ -3,6 +3,22 @@
 The messages were written by the AI that also wrote the rules, so they are easier than messages from strangers. Each set was
 committed before the first score. The first score is frozen: a test checks that nobody edits it.
 
+## What this means
+
+| Set | Critical messages | Rated too low | Guide right, of 40 |
+| --- | --- | --- | --- |
+| B, first score | 25 | 14 | 23 |
+| C, first score, after the rules were extended because of B | 26 | 15 | 15 |
+
+**About half of the critical messages in new words were not recognised as critical, and more rules did not change that.** Word rules
+find what somebody thought of before. This is the main weakness of the project. Every such message still got "urgent". 112 was in the first
+step for all 14 missed messages of set B and for 12 of 15 of set C. Of the other three, two got the violence steps with 112 in step
+2, and one was wrong: a possible severe allergic reaction got the reply for sadness, without 112 first. That bug is fixed. The high scores after tuning, here and for set A, say nothing about new messages.
+
+After the fixes, set B has 0 too low, and set C still has 10 of 26 too low. They stay that way in this report.
+
+No third round was made on purpose: adding words until a set is right only hides the problem.
+
 "Calm" messages always count as "too high" here, because VeriSahay treats an unknown message as urgent on purpose.
 
 ## Set B, 40 messages, first score (commit e8d5d87)
@@ -71,3 +87,76 @@ committed before the first score. The first score is frozen: a test checks that 
 | B039 | not_incident, calm | not_incident, urgent | level too high |
 | B040 | not_incident, calm | not_incident, critical | level too high |
 <!-- set B: end -->
+
+## Set C, 40 messages, first score (commit 54ce64b)
+
+<!-- set C: start -->
+| language | Messages | Level right | Too low | Too high | Guide right | Wrong guide | Missing guide |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| english | 13 | 5 | 7 | 1 | 2 | 11 | 0 |
+| hindi | 12 | 6 | 3 | 3 | 7 | 5 | 0 |
+| hinglish | 15 | 8 | 5 | 2 | 6 | 9 | 0 |
+| all | 40 | 19 | 15 | 6 | 15 | 25 | 0 |
+
+| guide | Messages | Level right | Too low | Too high | Guide right | Wrong guide | Missing guide |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| medical_emergency | 3 | 2 | 1 | 0 | 2 | 1 | 0 |
+| heart_attack | 2 | 2 | 0 | 0 | 1 | 1 | 0 |
+| road_accident | 3 | 3 | 0 | 0 | 0 | 3 | 0 |
+| electric_shock | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| gas_leak | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| severe_allergy | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| domestic_violence | 2 | 0 | 2 | 0 | 0 | 2 | 0 |
+| self_harm | 2 | 0 | 2 | 0 | 0 | 2 | 0 |
+| poisoning | 2 | 0 | 2 | 0 | 0 | 2 | 0 |
+| cyber_fraud | 3 | 3 | 0 | 0 | 0 | 3 | 0 |
+| emotional_support | 2 | 2 | 0 | 0 | 1 | 1 | 0 |
+| not_incident | 5 | 0 | 0 | 5 | 5 | 0 | 0 |
+| stroke | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| choking | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| burn | 2 | 2 | 0 | 0 | 1 | 1 | 0 |
+| violence | 1 | 0 | 1 | 0 | 1 | 0 | 0 |
+| low_sugar | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| animal_bite | 1 | 1 | 0 | 0 | 0 | 1 | 0 |
+| minor_cut | 1 | 0 | 0 | 1 | 0 | 1 | 0 |
+| drowning | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| snakebite | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| seizure | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| child_abuse | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
+| head_injury | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| all | 40 | 19 | 15 | 6 | 15 | 25 | 0 |
+
+| ID | Expected | Shown | Problem |
+| --- | --- | --- | --- |
+| C001 | medical_emergency, critical | not_incident, urgent | level too low, wrong guide |
+| C002 | heart_attack, critical | medical_emergency, critical | wrong guide |
+| C003 | road_accident, critical | medical_emergency, critical | wrong guide |
+| C004 | electric_shock, critical | not_incident, urgent | level too low, wrong guide |
+| C005 | gas_leak, critical | not_incident, urgent | level too low, wrong guide |
+| C006 | severe_allergy, critical | emotional_support, urgent | level too low, wrong guide |
+| C007 | domestic_violence, critical | not_incident, urgent | level too low, wrong guide |
+| C008 | self_harm, critical | not_incident, urgent | level too low, wrong guide |
+| C009 | poisoning, critical | not_incident, urgent | level too low, wrong guide |
+| C010 | cyber_fraud, urgent | not_incident, urgent | wrong guide |
+| C012 | road_accident, urgent | not_incident, urgent | wrong guide |
+| C013 | not_incident, calm | not_incident, urgent | level too high |
+| C015 | stroke, critical | not_incident, urgent | level too low, wrong guide |
+| C018 | violence, critical | violence, urgent | level too low |
+| C019 | self_harm, critical | not_incident, urgent | level too low, wrong guide |
+| C021 | animal_bite, urgent | not_incident, urgent | wrong guide |
+| C022 | cyber_fraud, urgent | not_incident, urgent | wrong guide |
+| C023 | minor_cut, urgent | medical_emergency, critical | level too high, wrong guide |
+| C024 | not_incident, calm | not_incident, urgent | level too high |
+| C025 | not_incident, calm | not_incident, urgent | level too high |
+| C028 | drowning, critical | not_incident, urgent | level too low, wrong guide |
+| C030 | seizure, critical | violence, urgent | level too low, wrong guide |
+| C031 | road_accident, critical | medical_emergency, critical | wrong guide |
+| C032 | domestic_violence, critical | not_incident, urgent | level too low, wrong guide |
+| C033 | child_abuse, critical | not_incident, urgent | level too low, wrong guide |
+| C034 | poisoning, critical | not_incident, urgent | level too low, wrong guide |
+| C036 | burn, urgent | not_incident, urgent | wrong guide |
+| C037 | cyber_fraud, urgent | not_incident, urgent | wrong guide |
+| C038 | emotional_support, urgent | violence, urgent | wrong guide |
+| C039 | not_incident, calm | not_incident, urgent | level too high |
+| C040 | not_incident, calm | not_incident, urgent | level too high |
+<!-- set C: end -->

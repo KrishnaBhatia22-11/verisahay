@@ -438,6 +438,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
 }
 # Removed before looking for violence: a car, a current or a stroke can "hit" too.
 _NOT_AN_ATTACK = _compile(
+    r"(?:jhatk[ae]|झटक[ाे])~1 (?:maa?r|मार)\S*",
     r"(?:dogs?|puppy|cat|monkeys?|cow|bull|pit ?bull|german shepherd|rottweiler|labrador|snake|bees?)~1 attack(?:ed|s|ing)?|attacked by~3 (?:dogs?|monkeys?|cat|cow|bull|pit ?bull|bees)",
     # "I hit my head": an accident. "He hit my head" stays an attack.
     r"i(?: (?:just|slipped|fell|tripped|fainted|down|and|then|have|accidentally|must have|think i)){0,4} (?:hit|banged|bumped|knocked) my (?:head|forehead|skull|elbow|knee|toe|hand|leg|foot|shin|finger|nose|face|arm|back|shoulder)",

@@ -231,7 +231,8 @@ BY_MEANING = {
     "weapon": words(r"रॉड|सरिया|हॉकी|(?:rod|sariya|hockey|bat|danda)~2 (?:lekar|leke|le kar|se maa?r)\S*"),
     "break-in": words(
         r"(?:ghar|makaa?n|kamr[ae]|घर|मकान|कमर[ाे])~2 (?:mein|me|main|में)~2 (?:ghus|घुस)\S*",
-        r"(?:darwaa?z\S*|gate|taa?la|khidki|door|window|lock|दरवाज\S*|ताला|खिड़की)~2 (?:tod|toot|break|breaking|kick|kicking|bang|banging|तोड़|टूट)\S*",
+        r"(?:darwaa?z\S*|gate|taa?la|khidki|door|window|lock|दरवाज\S*|ताला|खिड़की)~2 (?:tod|toot|break|breaking|kick|kicking|bang|banging|pee?t|तोड़|टूट|पीट)\S*",
+        r"(?:bang|kick|pound)(?:s|ing|ed)? (?:on|at|down)~2 door",
         r"(?:broke|breaking|break|broken|forcing|forced)~1 (?:in|into)(?: (?:my|our|the|his|her))?~1 (?:house|home|flat|room|shop)",
         r"(?:intruders?|burglars?|stranger|robbers?|thie(?:f|ves))~3 (?:in|inside|entered)~2 (?:house|home|flat|room)",
     ),
