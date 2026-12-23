@@ -217,6 +217,8 @@ TWO_PARTS = {
         r"|(?:mixer|grinder|machine|मिक्सर|मशीन) (?:mein|me|में)~2 (?:hand|haa?th|ungli\S*|हाथ|उंगली)",
     ),
     "overdose": words(
+        r"i (?:have |just )?(?:took|taken|swallowed) (?:the |some |all the |a lot of |lots of |many )?(?:pills|tablets)~3 (?:regret|scared|sorry|dizzy|sleepy|help|what do i)",
+        r"i (?:have |just )?(?:took|taken|swallowed) (?:a lot of|lots of|many|too many) (?:pills|tablets)",
         r"(?:friend|she|he|sister|brother|mother|father|mom|dad|son|daughter|wife|husband) (?:has |have |just )?(?:took|taken) (?:some |many |lots of |a lot of )?(?:pills|tablets)(?= (?:$|and |now |please |help |after |because ))",
         rf"{_TOOK}~2 (?:{_MANY}|{_WHOLE_PACK})~3 {_PILLS}|{_TOOK}~2 {_WHOLE_PACK}",
         rf"(?:{_MANY}~2 {_PILLS}|{_WHOLE_PACK}(?: \S+)?|{_PILLS}~2 {_WHOLE_PACK})~2 {_ATE_IT}|{_WHOLE_PACK} {_ATE_IT}",
@@ -269,6 +271,7 @@ TWO_PARTS = {
         rf"{_KITCHEN}~4 {_BAD_SMELL}~9 (?:gas|cylinder|गैस|सिलेंडर)|(?:gas|cylinder|गैस|सिलेंडर)~9 {_KITCHEN}~4 {_BAD_SMELL}",
     ),
     "being followed": words(
+        r"(?:someone|somebody|a man|man|he|stranger)~2 (?:watching|staring at|looking at) (?:me|us)~3 (?:window|outside|bushes|car)",
         r"(?:ex|ex ?husband|ex ?boyfriend|stalker|strange man|stranger)~2 (?:outside|near|at) my (?:house|home|door|office|school|building|room|window)",
         r"(?:aa?dmi|ladk[ae]|koi|आदमी|लड़क[ाे]|कोई)~5 (?:p(?:ee|i)c+hh?[ey]|पीछे) (?:aa|आ) <raha>",
         rf"{_BEHIND}~3 {_COMES}|{_SUNSAAN}~9 {_BEHIND}|{_BEHIND}~9 {_SUNSAAN}",
@@ -303,6 +306,8 @@ TWO_PARTS = {
     "head injury": words(rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
     "violence now": words(
         _both(_SHUT_IN, _HIT_ME, 5),
+        r"(?:i am|im|we are|i) (?:hiding|hid|hidden)~3 (?:from (?:him|her|them|my)|under|in the|behind)",
+        r"(?:hiding|hidden|chh?[iu]pi|chh?[iu]pa|छिपी|छिपा|छुपी|छुपा)~7 (?:looking for me|searching for me|dh(?:oo|u|o)n+d\S*|ढूंढ\S*)",
         r"against my will|locked in~4 (?:has|have|took) the key|(?:mujhe|मुझे) (?:jalane|jala|जलाने|जला) (?:ki|dene|की|देने)|burn (?:me|us) alive|(?:mujhe|मुझे) (?:zinda|जिंदा) (?:jala|जला)\S*",
         rf"{_SHUT_IN}~6 (?:bahar|baahar|बाहर)~2 (?:taa?la|lock|ताला|लॉक)",
         r"(?:he|she|they|boss|man|men|husband)~2 (?:wont|not|doesnt|dont|never) let(?:s|ting)? (?:me|us) (?:go home|leave|go out|out|go(?= $))",

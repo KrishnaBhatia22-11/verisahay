@@ -76,7 +76,7 @@ _SOMEONE = (
 _BURNT = r"(?:burn(?:t|ed|s|ing)?|scald\S*|jal (?:<gone>)|jala|jali|jhulas\S*|जल (?:<gone>)|जला|जली|झुलस\S*)"
 _BURN = words(
     r"(?<=^ )(?:burns?|burnt|burned)(?= $)|jal (?:gaya|gayi|gai) (?:haa?th|pair|ungli\S*)",
-    rf"(?:i|im|he|hes|she|shes|they|we|{_SOMEONE})(?: (?:am|is|are|was|were|got|been|has|have|badly))* (?:burnt|burned)(?! (?:out|the|down|calories|a) )",
+    rf"(?:i|im|he|hes|she|shes|they|we|{_SOMEONE})(?: (?:am|is|are|was|were|got|been|has|have|badly))* (?:burnt|burned)(?! (?:out|the|down|calories|a|my|his|her|our|their|some) )",
     rf"{_BODY_PART}~3 {_BURNT}|{_BURNT}~3 {_BODY_PART}",
     rf"{_HOT}~1 {_HOT_THING}~6 {_BODY_PART}|{_BODY_PART}~5 {_HOT}~1 {_HOT_THING}",
     rf"{_HOT}~1 {_HOT_THING}~4 (?:on|over)~1 (?:me|us|him|her|them|{_SOMEONE})(?! (?:phone|laptop|dress|shirt|table|bed|bag|book|car|clothes) )",
