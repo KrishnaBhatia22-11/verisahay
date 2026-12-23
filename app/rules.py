@@ -472,6 +472,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"pulled~2 (?:from|out of)~1 (?:water|river|pool|well|canal)|burn(?:t|ed|s)?~2 (?:throat|mouth)|bitten by",
         r"(?:stomach|tummy|belly|pet|पेट)~2 (?:hurts?|pain\S*|ache\S*|dard|दर्द)|periods?~5 (?:stop\S*|weeks|heavy|bleed\S*)|eyes?~2 yellow|yellow eyes",
         r"(?:kaan|naa?k|कान|नाक) (?:mein|me|main|में)~2 (?:keed\S*|moti|beej|pathar|कीड़\S*|मोती|बीज)|(?:bead|insect|seed|stone|button|bug)~2 in~1 (?:nose|ear)",
+        r"(?:heart\S*|pulse)~3 beat(?:ing|s)?~2 (?:strange\S*|fast|slow\S*|irregular\S*|weird\S*|hard|funny|quick\S*)|(?:heart\S*|pulse)~1 stopped",
         r"rusty~1 (?:nail|metal|knife|wire|blade)|(?:pricked|poked) by~2 (?:needle|syringe)|fish ?hook",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
@@ -505,6 +506,7 @@ _HE = r"(?:he|dad|daddy|papa|father|brother|son|husband|boyfriend|uncle|grandfat
 _FILLS = r"(?: (?:has|have|just|accidentally|also|must have|slipped|and)){0,3}"
 # Removed before looking for violence: a car, a current or a stroke can "hit" too.
 _NOT_AN_ATTACK = _compile(
+    r"(?:heart|hearts|pulse) (?:(?:is|was|has|not|stopped|keeps) )*beat(?:ing|s)?(?! (?:me|her|him|us|my|up) )",
     r"(?:jhatk[ae]|झटक[ाे])~1 (?:maa?r|मार)\S*",
     r"(?:dogs?|puppy|cat|monkeys?|cow|bull|pit ?bull|german shepherd|rottweiler|labrador|snake|bees?)~1 attack(?:ed|s|ing)?|attacked by~3 (?:dogs?|monkeys?|cat|cow|bull|pit ?bull|bees)",
     # "I hit my head": an accident. "He hit my head" stays an attack.
