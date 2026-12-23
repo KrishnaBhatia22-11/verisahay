@@ -433,6 +433,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:apaharan|agwa|अपहरण|अगवा)",
         r"(?:online|internet|stranger|unknown|insta\S*|game|gaming|chat)~4 (?:ask\S*|wants?|demand\S*)~3 (?:photos?|pictures?|pics|nudes|video\S*)|(?:nude|naked)~2 (?:photos?|pictures?|pics)",
         r"fake (?:profile|account|id)|(?:फेक|फर्जी) (?:प्रोफाइल|अकाउंट|आईडी)|farzi (?:profile|account|id)",
+        r"(?:is|are|keeps?|started) (?:hitting|punching|slapping|kicking) (?:me|us|him|her)",
         r"(?:fighting|fight) with~1 (?:sticks?|rods?|knives|bats?|stones?|swords?|bottles?)|(?:boys?|men|guys?|man|someone)~2 teas(?:ing|ed|es?) (?:me|her)",
         r"(?:meri|mere|मेरी|मेरे)~1 (?:photos?|video\S*|tasveer\S*|फोटो|वीडियो|तस्वीर\S*)~2 (?:online|internet|insta\S*|facebook|whatsapp|ऑनलाइन|इंटरनेट)~2 (?:daal|dal|bhej|post|share|डाल|भेज)\S*|(?:रेप|बलात्कार)~1 (?:हुआ|किया|हो)",
         r"(?:push|shov|drag|grabb?)(?:es|ed|ing|ged|ging) (?:me|her|him|us)(?! (?:to (?:study|work|try|do)) )",

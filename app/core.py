@@ -340,6 +340,12 @@ def _all_signs(
         signs["serious burn"] = None
     if before.incident_type in ("violence", "domestic_violence") and rules.says_i_am_a_child(message):
         signs[rules.CHILD_ABUSE] = None  # "my dad hits me", and the age only in a later message
+    after_a_shock = before.support or before.incident_type in ("cyber_fraud", "violence", "domestic_violence")
+    if after_a_shock and danger_for_guides.pills_after_a_shock(expand(text)):
+        signs["self-harm"] = None  # "I lost all my money", and later "I took pills"
+    hurt = before.small_cut or before.incident_type == "medical_emergency" or before.danger_signs
+    if hurt and danger_for_guides.I_DID_IT.search(expand(text)):
+        signs["self-harm"] = None  # "I cut my finger", and later "I did it on purpose"
     if before.support and danger_for_guides.MEANS_AFTER_SADNESS.search(expand(text)):
         signs["self-harm"] = None  # "I feel sad", and later "I bought pills"
     kind = "unknown" if before.damage or before.small_cut else before.incident_type  # nobody is badly hurt

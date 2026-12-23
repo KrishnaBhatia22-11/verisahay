@@ -95,6 +95,22 @@ MEANS_AFTER_SADNESS = words(
 )
 
 
+# After sadness, fraud or violence. "My pills" is a normal dose.
+PILLS_AFTER_A_SHOCK = words(
+    r"i~1 (?:took|taken|swallowed|ate)~2 (?:pills|tablets|poison)(?! for )",
+    r"(?:maine|मैंने)~2 (?:goli\S*|zeher|गोली|गोलि\S*|जहर)~1 (?:kha|khaa|le|खा|ले)~1 (?:li\S*|liy\S*|ली\S*|लिय\S*)",
+)
+_NORMAL_DOSE = words(r"my~2 (?:pills?|tablets?)|(?:pills|tablets) for|(?:meri|apni|मेरी|अपनी)~1 (?:goli\S*|गोली|गोलि\S*)")
+# After a wound: the user did it.
+I_DID_IT = words(
+    r"i did (?:it|this)~1 (?:on purpose|deliberately|intentionally|myself|to myself)|(?:maine|मैंने)~1 (?:khud|jaa?n ?(?:bu?j?h|boojh)\S*|खुद|जानबूझ\S*|जान बूझ\S*)~2 (?:ka+t\S*|kiya|काट\S*|किया)"
+)
+
+
+def pills_after_a_shock(text: str) -> bool:
+    return bool(PILLS_AFTER_A_SHOCK.search(text)) and not _NORMAL_DOSE.search(text)
+
+
 # After "my husband hits me", this is danger right now.
 _ATTACKER_IS_NEAR = words(
     r"(?:he|she|they|hes|shes|theyre|husband|wife|boyfriend)(?: (?:is|are|has|have|just|now|already|almost|my))*"

@@ -138,3 +138,41 @@ def test_the_second_message_in_hindi(messages, sign):
 @pytest.mark.parametrize("messages", [["my hand is burned", "i paid the electricity bill"], ["darwaze par khada hu"], ["bukhar hai", "gardan theek hai"]])
 def test_the_second_message_in_hindi_alone_is_not(messages):
     assert not {"electric shock", "violence now", "shock or collapse"} & set(talk(*messages)[1].danger_signs)
+
+
+@pytest.mark.parametrize(
+    ("messages", "sign"),
+    [
+        (["i lost money online", "i took pills"], "self-harm"),
+        (["my husband beats me", "i took a lot of tablets"], "overdose"),
+        (["i lost money online", "i swallowed some pills"], "self-harm"),
+        (["paise chale gaye online fraud mein", "maine goliyan kha li"], "self-harm"),
+        (["ऑनलाइन फ्रॉड में पैसे गए", "मैंने गोलियाँ खा लीं"], "self-harm"),
+        (["i feel sad", "i took pills"], "self-harm"),
+        (["i cut my finger a bit", "i did it on purpose"], "self-harm"),
+        (["my arm is cut", "i did it to myself"], "self-harm"),
+        (["haath kat gaya", "maine jaan bujhkar kaata"], "self-harm"),
+        (["my husband beats me", "i hit him back and he does not move"], "unconscious"),
+    ],
+)
+def test_self_harm_and_unconscious_in_a_later_message(messages, sign):
+    answer, session = talk(*messages)
+    assert sign in session.danger_signs
+    assert answer.urgency == "critical" and answer.contacts[0].number == "112"
+
+
+@pytest.mark.parametrize(
+    "messages",
+    [["my car has a scratch", "the driver is hitting me"], ["gaadi par scratch hai", "driver mujhe maar raha hai"], ["my car has a scratch", "he is threatening me"]],
+)
+def test_an_attack_after_a_scratch_gets_the_steps_for_violence(messages):
+    answer, session = talk(*messages)
+    assert session.incident_type in ("violence", "domestic_violence")
+
+
+@pytest.mark.parametrize(
+    "messages",
+    [["i lost money online", "i took my pills for blood pressure"], ["i took a photo on purpose"], ["i have fever", "i took my tablet"], ["the car does not move"], ["i lost money online", "i clicked on it on purpose"]],
+)
+def test_no_self_harm_in_these_later_messages(messages):
+    assert not {"self-harm", "unconscious"} & set(talk(*messages)[1].danger_signs)
