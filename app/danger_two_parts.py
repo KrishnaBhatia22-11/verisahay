@@ -234,7 +234,9 @@ TWO_PARTS = {
         rf"(?:drank|drunk|had)~2 (?:full|whole|entire)~2 {_STRONG_DRINK}",
         r"(?:gave|bought|offered) me~3 (?:drink|juice|tea|coffee|cold drink|sweet|food)~4 (?:dizzy|drowsy|sleepy|faint|blacked out|strange|weird)",
         rf"{_SMALL_CHILD}~9 {_both(_MEDICINE, _TOOK_IT, 4)}|{_both(_MEDICINE, _TOOK_IT, 4)}~5 {_SMALL_CHILD}"),
-    "drowning": words(_both(_WATER, _NOT_UP, 9)),
+    "drowning": words(
+        r"(?:nadi|naddi|naala|nala|nahar|talab|samundar|नदी|नाला|नाले|नहर|तालाब|समुद्र) (?:mein|me|main|में)~2 (?:be+h+|ba+h+|बह) <gone>",
+        _both(_WATER, _NOT_UP, 9)),
     "gas leak": words(
         _both(_BAD_SMELL, _GAS_THING, 8),
         rf"{_GAS_THING}~3 {_LEFT_OPEN}",
