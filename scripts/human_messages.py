@@ -56,11 +56,14 @@ def _messages_in(value: object) -> list[str]:
     return [text for item in value for text in _messages_in(item)] if isinstance(value, list) else []
 
 
-def _known_messages() -> set[str]:
-    """Messages of this project. The rules were written with them, so they would not be a fair test."""
+def _known_messages(own: Path) -> set[str]:
+    """Messages of this project. The rules were written with them, so they would not be a fair test. own: the file to check."""
     known: set[str] = set()
     for file in TESTS.rglob("*.json"):
         known.update(clean(text) for text in _messages_in(json.loads(file.read_text(encoding="utf-8"))))
+    for file in (TESTS / "data").glob("*.csv"):
+        if file.resolve() != own.resolve():
+            known.update(clean(cell) for row in _rows(file) for cell in row if " " in cell)
     return known
 
 
@@ -98,7 +101,7 @@ def check(path: Path) -> list[str]:
         return [f"The first line must have these columns, with commas between them: {','.join(COLUMNS)}"]
     if len(rows) == 1:
         return ["There are no messages in the file."]
-    problems, known = [], _known_messages()
+    problems, known = [], _known_messages(path)
     seen: dict[str, int] = {}
     for number, row in enumerate(rows[1:], start=2):
         if problem := _problem(row, seen, known):

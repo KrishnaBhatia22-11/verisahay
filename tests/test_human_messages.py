@@ -52,6 +52,7 @@ def test_good_rows(write):
         (["danger", "english", "", "a", "b"], "4 columns"),
         (["danger", "english", "other", "The  FAKE man is not breathing!"], "same as row 2"),
         (["danger", "english", "", "My toddler swallowed a button battery"], "already in this project"),
+        (["danger", "english", "", "a truck hit a man and he is bleeding a lot"], "already in this project"),  # from a CSV
     ],
 )
 def test_bad_rows_are_named_without_the_message(write, row, problem):
