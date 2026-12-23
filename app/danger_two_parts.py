@@ -177,7 +177,7 @@ TWO_PARTS = {
     "bleeding": words(r"black vomit|vomit\S*~2 black|(?:kaali|kali|काली) (?:ulti|उल्टी)", r"(?:garbh|गर्भ)~1 (?:gir|गिर) (?:<gone>|gay\S*|गय\S*)|(?:having|had) a miscarriage"),
     "death": words(r"(?:koi|कोई) (?:marr|mar|मर) <raha>"),
     "swallowed object": words(r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
-    "unconscious": words(
+    "unconscious": words(r"(?:budh\S*|buzurg|aa?dmi|aurat|बूढ़\S*|बुजुर्ग|आदमी|औरत)~2 (?:sadak|road|raste|zameen|सड़क|रोड|रास्ते|जमीन) (?:par|pe|पर|पे) (?:gir|pad|गिर|पड़)\S*", 
         r"(?:he|she|father|mother|son|daughter|friend|who)~1 (?:has not|hasnt|have not|didnt|did not|never) (?:woken|wake|waken)~1 up~4 (?:since|after|fall|fell|accident|yesterday|hours)",
         r"(?:girne|accident|chot|गिरने|चोट|एक्सीडेंट)~2 (?:ke baad|se|के बाद|से)~4 (?:uth\S*|jaag\S*|उठ\S*|जाग\S*)~1 <no>",
         r"(?:rider|cyclist|pedestrian|driver)~2 lying|(?:bike|cycle|scooty|gaa?di|बाइक|साइकिल|स्कूटी|गाड़ी) wa?a?l\S*~2 (?:sadak|road|zameen)~1 (?:par|pe) pad\S*|(?:बाइक|साइकिल|स्कूटी|गाड़ी) वाल\S*~2 (?:सड़क|रोड|जमीन)~1 (?:पर|पे) पड़\S*",
@@ -246,7 +246,7 @@ TWO_PARTS = {
         r"(?:lying|stuck|trapped) (?:under|on|near)~2 (?:wires?|cable|taar)",
         r"(?:bijli|electric\S*|current|power|बिजली)~2 (?:khamb[ae]|khambh[ae]|pole|खंभ[ाे]|खंब[ाे])~2 (?:gir|fell|fallen|down|toot|गिर|टूट)\S*"
     ),
-    "amputation or crush": words(
+    "amputation or crush": words(r"(?:haa?th|pair|ungli\S*|हाथ|पैर|उंगली\S*) (?:darwa[zj]\S*|gate|machine|दरवाज\S*|गेट|मशीन) (?:mein|me|में)~1 (?:dab|ph?an?s|दब|फंस|फस)\S*", 
         r"(?:bit|bitten|cut|torn|ripped|chopped) off~2 (?:finger|hand|toe|ear|thumb|nose|arm|leg)|(?:finger|hand|toe|ear|thumb|arm|leg)s? (?:is |was |got |has been )?(?:bitten |torn |ripped |chopped |cut )?off(?! (?:the|my|his) )",
         r"(?:ungli\S*|haa?th|kaan|angoo?tha|उंगली|हाथ|कान|अंगूठा)~4 (?:alag|अलग) (?:kar|ho|कर|हो)",
         r"(?:hand|fingers?|arm|haa?th|ungli\S*|हाथ|उंगली)~3 (?:in|into|inside|mein|me|में)~1 (?:mixer|grinder|machine|fan|blender|chaff cutter)"
@@ -268,7 +268,7 @@ TWO_PARTS = {
         r"(?:baby|newborn|infant)~3 (?:sleepy|drowsy|weak|floppy|limp)~6 (?:doesnt|does not|not|wont|isnt|refus\S*)~1 (?:drink\S*|feed\S*|eat\S*|suck\S*|milk)",
         r"baby~2 (?:stopped|not|isnt)~1 (?:kicking|moving)~4 (?:belly|womb|stomach|tummy)|baby~1 stopped kicking",
         _both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
-    "seizure": words(r"(?:he|she|son|daughter|baby|child|father|mother|friend) (?:is|was) foaming", r"(?<=^ )(?:fits?|fit aa gaya)(?= $)", _both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
+    "seizure": words(r"eyes~2 (?:rolled|rolling)~1 (?:back|up)|(?:aa?nkh\S*|आंख\S*) (?:upar|palat|ऊपर|पलट)~1 (?:cha(?:dh|d)\S*|ho|ga\S*|<gone>|चढ़\S*|हो|ग\S*)", r"(?:he|she|son|daughter|baby|child|father|mother|friend) (?:is|was) foaming", r"(?<=^ )(?:fits?|fit aa gaya)(?= $)", _both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
     "stroke": words(
         r"(?:one|half|left|right) (?:side |half )?(?:of )?(?:the |my |his |her )?(?:body|side)~3 (?:doesnt|does not|not|cant|cannot|stopped|wont)~1 (?:move|moving|work|working)",
         r"(?:sharir|shareer|badan|शरीर|बदन)~2 (?:ek|aadha|aadhe|एक|आधा|आधे)~1 (?:hissa|taraf|हिस्सा|हिस्से|तरफ)~4 (?:<no>|sunn?|सुन्न)|(?:aadha|आधा) (?:sharir|shareer|badan|शरीर|बदन)~3 (?:<no>|sunn?|सुन्न)",
@@ -308,6 +308,7 @@ TWO_PARTS = {
         rf"{_TOXIC} (?:gas|fumes|गैस)|carbon monoxide|(?:petrol|diesel|fuel)~2 leak\S*|leak\S*~2 (?:petrol|diesel|fuel)",
         r"short circuit~5 (?:sparks?\S*|chingaa?ri\S*|चिंगार\S*)|शॉर्ट सर्किट~5 चिंगार\S*"),
     "poisoning": words(
+        r"(?:mujhe|use|usko|मुझे|उसे|उसको) (?:nasha|nashe|नशा|नशे)\S*~2 (?:di\S*|de|दि\S*|दे)|(?:nasha|नशा) (?:diya|kiya|दिया)~5 (?:yaad|याद)~1 <no>",
         r"(?:mixed|put|added|slipped)~1 (?:something|drugs?|a pill|powder)~1 in~1 (?:my|her|his|our) (?:drink|juice|food|tea|water|milk)|(?:kisi ne|usne|unhone|किसी ने|उसने)~3 (?:drink|sharbat|juice|khaa?ne|chai|paa?ni|doodh|ड्रिंक|शरबत|जूस|खाने|चाय|पानी|दूध) (?:mein|me|में) (?:kuch|nasha|dawa|कुछ|नशा|दवा) (?:mila|daal|मिला|डाल)",
         r"(?:inhal\S*|breathed(?: in)?|smelled)~2 (?:bleach|ammonia|chlorine|chemical\S*|phenyl|harpic|toilet cleaner|pesticide)",
         r"(?:ate|eaten|swallowed)~3 (?:mushrooms?|berries|plant|seeds|leaves|flower)~2 (?:garden|forest|jungle|outside|park|field|wild)|(?:ate|eaten)~2 wild (?:mushrooms?|berries)",
@@ -318,6 +319,7 @@ TWO_PARTS = {
         r"(?:gave|bought|offered) me~3 (?:drink|juice|tea|coffee|cold drink|sweet|food)~4 (?:dizzy|drowsy|sleepy|faint|blacked out|strange|weird)",
         rf"{_SMALL_CHILD}~9 {_both(_MEDICINE, _TOOK_IT, 4)}|{_both(_MEDICINE, _TOOK_IT, 4)}~5 {_SMALL_CHILD}"),
     "drowning": words(
+        r"(?:boat|ferry|canoe|raft|ship)~2 (?:turned over|overturn\S*|capsiz\S*|sank|flipped)",
         r"(?:pulled|taken|dragged|rescued)~2 (?:from|out of)~1 (?:water|river|pool|well|canal|sea|lake|pond)",
         r"(?:car|bus|van|auto|boat|we|i|he|she)~3 sinking|(?:car|bus|van|auto|jeep) (?:is|fell|went) (?:in|into)~1 (?:water|river|canal|lake|pond)",
         r"(?:cannot|cant|can not|doesnt know how to|dont know how to) swim~6 (?:water|river|deep|rising|help)",
@@ -342,6 +344,7 @@ TWO_PARTS = {
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
     ),
     "self-harm": words(
+        r"(?:she|he|daughter|son|sister|brother|wife|husband|mother|father|friend|woman|girl|man|boy)~1 (?:has |have |just )?jumped~1 (?:into~1 well|(?:off|from)~1 (?:bridge|roof|building|balcony|terrace))",
         r"(?:dont|do not|cant|cannot) see (?:a|any|the) point(?: (?:any ?more|in living|of living|in life|in going on|now))?(?= $)",
         r"(?:jaan|जान) (?:de|दे) (?:deg\S*|dunga|dungi|doonga|doongi|denge|दे?ग\S*|दूंग\S*|देंगे)|(?:jaan|जान) (?:dene|देने)~2 (?:wal\S*|ja|soch|mann|वाल\S*|जा|सोच|मन)",
         r"(?:rassi|phanda|zeher|blade|रस्सी|फंदा|जहर|ब्लेड)~4 (?:taiyaa?r|tayar|ready|तैयार)",
@@ -371,6 +374,8 @@ TWO_PARTS = {
         r"(?:fell|fallen|gir (?:<gone>|ga\S*)|गिर (?:<gone>|ग\S*))~8 (?:headache|head hurts|(?:sar|sir|सिर) (?:mein |me |में )?(?:dard|दर्द))~4 (?:vomit\S*|ulti\S*|उल्टी\S*|dizzy|confus\S*|chakkar|चक्कर)",
         rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
     "violence now": words(
+        r"(?:auto|taxi|cab|uber|ola|driver|ऑटो|टैक्सी|कैब|ड्राइवर)\S*~3 (?:galat|गलत) (?:raste|rasta|taraf|jagah|रास्ते|रास्ता|तरफ|जगह)",
+        r"locked (?:the|my) (?:door|room|gate)~5 (?:(?:doesnt|does not|wont|not) let (?:me|us|her)|(?:cant|cannot) (?:leave|get out|go out))|(?:darwa[zj]a|दरवाजा) (?:band|lock|बंद|लॉक)~5 (?:jaa?ne|nikalne|जाने|निकलने) (?:nahi|<no>)",
         r"(?:was|been|got|is) (?:kidnapped|abducted)|(?:apaharan|agwa|kidnap|अपहरण|अगवा|किडनैप)~1 (?:ho|kar|हो|कर)\S*",
         r"(?:he|she|they|husband|in laws)~4 (?:will|going to|wants to|want to) (?:burn|poison|stab|shoot|strangle) (?:me|us)|(?:mujhe|मुझे)~1 (?:jala|जला) (?:deg\S*|denge|dunga|देग\S*|देंगे|दूंगा)",
         r"(?:im|i am|she is|shes) (?:being|getting) raped|raping (?:me|her|him)|(?:rape|रेप|बलात्कार)~1 ho <raha>|(?:रेप|बलात्कार)~1 हो <raha>",

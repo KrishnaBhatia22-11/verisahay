@@ -432,6 +432,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:boss|teacher|sir|driver|doctor|guard|uncle|aadmi|ladke|बॉस|टीचर|सर|ड्राइवर|डॉक्टर|अंकल|आदमी|लड़के) (?:ne|ने)~2 (?:mujhe|मुझे|usko|उसे)~1 (?:chh?u\S*|chh?oo\S*|छु\S*|छू\S*)",
         r"(?:apaharan|agwa|अपहरण|अगवा)",
         r"(?:online|internet|stranger|unknown|insta\S*|game|gaming|chat)~4 (?:ask\S*|wants?|demand\S*)~3 (?:photos?|pictures?|pics|nudes|video\S*)|(?:nude|naked)~2 (?:photos?|pictures?|pics)",
+        r"fake (?:profile|account|id)|(?:फेक|फर्जी) (?:प्रोफाइल|अकाउंट|आईडी)|farzi (?:profile|account|id)",
         r"(?:fighting|fight) with~1 (?:sticks?|rods?|knives|bats?|stones?|swords?|bottles?)|(?:boys?|men|guys?|man|someone)~2 teas(?:ing|ed|es?) (?:me|her)",
         r"(?:meri|mere|मेरी|मेरे)~1 (?:photos?|video\S*|tasveer\S*|फोटो|वीडियो|तस्वीर\S*)~2 (?:online|internet|insta\S*|facebook|whatsapp|ऑनलाइन|इंटरनेट)~2 (?:daal|dal|bhej|post|share|डाल|भेज)\S*|(?:रेप|बलात्कार)~1 (?:हुआ|किया|हो)",
         r"(?:push|shov|drag|grabb?)(?:es|ed|ing|ged|ging) (?:me|her|him|us)(?! (?:to (?:study|work|try|do)) )",
@@ -494,6 +495,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"cement~4 eyes?|(?:aa?nkh|आंख) (?:mein|में)~1 (?:cement|chun[ae]|सीमेंट|चून[ाे])|(?:wrong|galat|गलत) (?:medicine|tablet|dose|dawa\S*|goli|दवा\S*|गोली)|swallowed~1 (?:fish ?bone|bone)",
         r"(?:phisal|fisal|फिसल)~1 (?:<gone>|ga\S*|kar|ग\S*|कर)|(?:kulh\S*|kool?h\S*|kamar|कूल्ह\S*|कमर)~2 (?:dard|chot|दर्द|चोट)",
         r"(?:wild )?(?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)s?~1 attack(?:ed|s|ing)?|attacked by~3 (?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)",
+        r"(?:haa?th|pair|ungli|हाथ|पैर|उंगली)~3 (?:dab|kuchal|दब|कुचल)\S*|(?:swollen|sooj|suj|सूज)\S*~1 (?:hand|foot|leg|arm|ankle|knee)|(?:twisted|sprained)~1 (?:ankle|foot|knee|wrist|leg)|(?:pair|haa?th|takhna|पैर|हाथ|टखना) (?:mud|muchak|मुड़|मोच)\S*",
+        r"(?:cant|cannot|can not|unable to) (?:pass urine|urinate|pee)|(?:dizzy|dizziness|light ?headed)|has cancer|(?:high|low) (?:blood pressure|bp)|(?:bp|बीपी)~1 (?:हाई|लो)|(?:ant|cockroach|fly)~3 (?:my|his|her) ear|(?:kaan|कान) (?:mein|में)~1 (?:cheenti|cockroach|machhar|चींटी|मच्छर|कॉकरोच)",
         r"rusty~1 (?:nail|metal|knife|wire|blade)|(?:pricked|poked) by~2 (?:needle|syringe)|fish ?hook",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
@@ -539,6 +542,7 @@ _NOT_AN_ATTACK = _compile(
     rf"{_SHE}{_FILLS} (?:hit|banged|bumped|knocked) her {_BUMPED}(?! with )|{_HE}{_FILLS} (?:hit|banged|bumped|knocked) his {_BUMPED}(?! with )",
     rf"(?<=^ )(?:hit|banged|bumped|knocked) (?:his|her|their|the) {_BUMPED}",
     r"ball~1 hit",
+    r"(?:kutt\S*|billi|bandar\S*|saa?np|gaay|कुत्त\S*|बिल्ली|बंदर\S*|सांप|गाय) (?:ne|ने)~3 (?:hamla|attack|हमला)",
     r"(?:wild )?(?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)s?~1 attack(?:ed|s|ing)?|attacked by~3 (?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)",
     r"(?:train|ट्रेन) (?:ne|ने)~4 (?:ma+r|मार)\S*|train~1 hit",
     r"(?:bhediy\S*|haathi|hathi|cheeta\S*|tendu\S*|sher|bhalu|siyar|jangli (?:suar|soo?ar)|भेड़िय\S*|हाथी|तेंदु\S*|शेर|भालू|सियार|जंगली (?:सूअर|सुअर)) (?:ne|ने)~2 (?:hamla|attack|maa?r\S*|हमला|मार\S*)",
@@ -778,6 +782,8 @@ _CHILD_CERTAIN = _compile(
     r"child (?:abuse|abuser|molest\S*)|bad touch",
     rf"{_CHILD}~7 touch(?:es|ed|ing) (?:her|him)(?! (?:heart|deeply|soul|emotionally|hand) )",
     rf"{_CHILD}~5 (?:galat|गलत) (?:tarah|tareeke|jagah|तरह|तरीके|जगह)(?: (?:se|par|pe|से|पर))? (?:chh?u\S*|chh?oo\S*|छु\S*|छू\S*)",
+    # The teacher of a child.
+    rf"{_CHILD}~9 (?:teacher|sir|madam|warden|coach|टीचर|मास्टर|वार्डन) (?:beats?|hits?|slaps?|slapped|canes?|punishes|ma+r\S*|pee?t\S*|मार\S*|पीट\S*)",
     # A child that somebody took.
     r"(?:someone|somebody|stranger|a man|a woman|they|he) (?:has |have )?(?:took|taken|stole|snatched|grabbed) (?:my|our) (?:child|baby|son|daughter|kids?)(?! (?:to|for|out|on|home) )",
     rf"(?:koi|kisi ne|कोई|किसी ने)~2 {_CHILD}~1 (?:utha|le|chura|उठा|ले|चुरा)~1 (?:le )?(?:ga\S*|liya|li|bhaag\S*|<gone>|ग\S*|लिया|भाग\S*)",

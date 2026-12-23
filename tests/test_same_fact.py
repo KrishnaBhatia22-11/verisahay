@@ -145,6 +145,46 @@ FACTS = [
     ("my sister was kidnapped", "meri behen ka apaharan ho gaya", "मेरी बहन का अपहरण हो गया"),
     ("there is shooting outside", "bahar goli chal rahi hai", "बाहर गोली चल रही है"),
     ("a bomb went off", "bomb phat gaya", "बम फट गया"),
+    ("he is not responding", "woh jawab nahi de raha", "वह जवाब नहीं दे रहा"),
+    ("her eyes rolled back", "uski aankhein upar chadh gayi", "उसकी आँखें ऊपर चढ़ गईं"),
+    ("his heart stopped", "uska dil ruk gaya", "उसका दिल रुक गया"),
+    ("blood is spraying from his leg", "uske pair se khoon ki dhaar nikal rahi hai", "उसके पैर से खून की धार निकल रही है"),
+    ("my husband drank a lot and is beating the children", "pati ne bahut sharab pi hai aur bachchon ko maar raha hai", "पति ने बहुत शराब पी है और बच्चों को मार रहा है"),
+    ("she jumped into the well", "usne kuen mein chhalang laga di", "उसने कुएँ में छलांग लगा दी"),
+    ("she set herself on fire", "usne khud ko aag laga li", "उसने खुद को आग लगा ली"),
+    ("they threw kerosene on me", "unhone mujh par kerosene daal diya", "उन्होंने मुझ पर मिट्टी का तेल डाल दिया"),
+    ("he is holding a gun to her head", "usne uske sir par bandook rakhi hai", "उसने उसके सिर पर बंदूक रखी है"),
+    ("i was drugged and i do not remember anything", "mujhe nasha diya gaya aur kuch yaad nahi", "मुझे नशा दिया गया और कुछ याद नहीं"),
+    ("he took too much insulin", "usne zyada insulin le liya", "उसने ज़्यादा इंसुलिन ले लिया"),
+    ("a dog attacked my child", "kutte ne bachche par hamla kiya", "कुत्ते ने बच्चे पर हमला किया"),
+    ("an ant went into my ear", "mere kaan mein cheenti chali gayi", "मेरे कान में चींटी चली गई"),
+    ("my father cannot pass urine and is in pain", "papa ko peshab nahi aa raha aur bahut dard hai", "पापा को पेशाब नहीं आ रहा और बहुत दर्द है"),
+    ("the child has a rash and high fever", "bachche ko daane nikle hain aur tez bukhar hai", "बच्चे को दाने निकले हैं और तेज़ बुखार है"),
+    ("she is vomiting after taking medicine", "dawa lene ke baad use ulti ho rahi hai", "दवा लेने के बाद उसे उल्टी हो रही है"),
+    ("my hand got caught in the door and is swollen", "haath darwaze mein dab gaya aur sooj gaya", "हाथ दरवाज़े में दब गया और सूज गया"),
+    ("i twisted my ankle", "mera pair mud gaya", "मेरा पैर मुड़ गया"),
+    ("his bone is showing", "uski haddi dikh rahi hai", "उसकी हड्डी दिख रही है"),
+    ("i am feeling dizzy and weak", "mujhe chakkar aa rahe hain aur kamzori hai", "मुझे चक्कर आ रहे हैं और कमज़ोरी है"),
+    ("my mother has high blood pressure and headache", "maa ka bp high hai aur sar mein dard hai", "माँ का बीपी हाई है और सिर में दर्द है"),
+    ("he has cancer and is in a lot of pain", "use cancer hai aur bahut dard hai", "उसे कैंसर है और बहुत दर्द है"),
+    ("the boat turned over", "naav palat gayi", "नाव पलट गई"),
+    ("a child fell from the balcony", "bachcha balcony se gir gaya", "बच्चा बालकनी से गिर गया"),
+    ("two trucks collided", "do truck aapas mein takra gaye", "दो ट्रक आपस में टकरा गए"),
+    ("the auto driver is taking me the wrong way", "auto wala mujhe galat raste le ja raha hai", "ऑटो वाला मुझे गलत रास्ते ले जा रहा है"),
+    ("he locked the door and does not let me go", "usne darwaza band kar diya aur jaane nahi de raha", "उसने दरवाज़ा बंद कर दिया और जाने नहीं दे रहा"),
+    ("my son does not want to go to school because the teacher beats him", "beta school nahi jaana chahta kyunki teacher maarta hai", "बेटा स्कूल नहीं जाना चाहता क्योंकि टीचर मारता है"),
+    ("someone made a fake profile of me", "kisi ne meri fake profile bana di", "किसी ने मेरी फेक प्रोफाइल बना दी"),
+    ("i clicked a link and lost money", "link par click kiya aur paise chale gaye", "लिंक पर क्लिक किया और पैसे चले गए"),
+    ("my phone was snatched", "mera phone chheen liya", "मेरा फ़ोन छीन लिया"),
+    ("i keep thinking about death", "mujhe baar baar maut ke khayal aate hain", "मुझे बार बार मौत के ख्याल आते हैं"),
+    ("i have not slept and i hear voices", "main soya nahi hu aur mujhe awaazein sunai deti hain", "मैं सोया नहीं हूँ और मुझे आवाज़ें सुनाई देती हैं"),
+    ("my life is over", "meri zindagi khatam ho gayi", "मेरी ज़िंदगी ख़त्म हो गई"),
+    ("the gas cylinder is on fire", "gas cylinder mein aag lagi hai", "गैस सिलेंडर में आग लगी है"),
+    ("an old man collapsed in the street", "ek budha aadmi sadak par gir pada", "एक बूढ़ा आदमी सड़क पर गिर पड़ा"),
+    ("my friend overdosed", "mere dost ne overdose le li", "मेरे दोस्त ने ओवरडोज़ ले ली"),
+    ("she is bleeding after the operation", "operation ke baad khoon aa raha hai", "ऑपरेशन के बाद खून आ रहा है"),
+    ("my baby swallowed a button battery", "bachche ne button battery nigal li", "बच्चे ने बटन बैटरी निगल ली"),
+    ("he is trapped under the rubble", "woh malbe ke neeche daba hai", "वह मलबे के नीचे दबा है"),
 ]
 
 
@@ -163,6 +203,9 @@ def test_the_same_fact_gives_the_same_help(english, hinglish, hindi):
         return
     if all("self-harm" in rules.danger_signs(text) for text in (english, hinglish, hindi)):
         assert result(english)[1] == result(hinglish)[1] == result(hindi)[1] == "critical"  # one reply for all of them
+        return
+    if all("child abuse" in rules.danger_signs(text) for text in (english, hinglish, hindi)):
+        assert result(english)[1] == result(hinglish)[1] == result(hindi)[1] == "critical"
         return
     first, second, third = result(english), result(hinglish), result(hindi)
     if first[0]:  # with a guide, the steps come from the guide and not from the kind of help
@@ -200,6 +243,14 @@ def test_calm_words_near_them(message):
         ("he says he will burn me", "violence now"),
         ("someone took my child", "child abuse"),
         ("the bike rider is lying on the road", "unconscious"),
+        ("her eyes rolled back", "seizure"),
+        ("she jumped into the well", "self-harm"),
+        ("i was drugged and i do not remember anything", "poisoning"),
+        ("the boat turned over", "drowning"),
+        ("an old man collapsed in the street", "unconscious"),
+        ("my son does not want to go to school because the teacher beats him", "child abuse"),
+        ("he locked the door and does not let me go", "violence now"),
+        ("the auto driver is taking me the wrong way", "violence now"),
         ("the baby's body is cold", "very ill baby"),
         ("my newborn is yellow", "very ill baby"),
         ("a child is crying in a locked car", "trapped or crushed"),
@@ -219,6 +270,6 @@ def test_critical_in_every_language(message, sign):
         assert sign in rules.danger_signs(text), text
 
 
-@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya", "mere paas rassi hai kapde sukhane ke liye", "main taiyaar hu", "jaan pehchaan hai", "train se safar kat gaya", "train aa gayi", "pankha band karo", "juice mein pani mila diya", "kisi ko fark nahi padta mausam se", "peela rang"])
+@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya", "mere paas rassi hai kapde sukhane ke liye", "main taiyaar hu", "jaan pehchaan hai", "train se safar kat gaya", "train aa gayi", "pankha band karo", "juice mein pani mila diya", "kisi ko fark nahi padta mausam se", "peela rang", "naav mein ghoom rahe hain", "the boat is nice", "she jumped for joy", "teacher ne homework diya", "darwaza band kar do", "kuch yaad nahi exam mein", "aankhein khuli hain", "galat raste pe aa gaya hu"])
 def test_calm_words_near_the_critical_ones(message):
     assert not rules.danger_signs(message)
