@@ -6,7 +6,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 
 - [x] Part 0: finish Phase 1 on `main` and push it
 - [x] Part 1: privacy mask (`app/privacy.py`, 256 tests). Not connected to anything yet: no text leaves the server
-- [ ] Part 2: source gate
+- [x] Part 2: source gate (`app/sources.py`, `python -m scripts.check_sources`)
 - [ ] Part 3: incident record
 - [ ] Part 4: limits
 - [ ] Part 5: works when things break
@@ -19,6 +19,11 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - [ ] Finish: full tests, scan, push the branch
 
 ## Decisions made alone
+
+- Part 2: with `REQUIRE_REVIEW=1`, every incident reply becomes the existing 112 sentence and the 112 steps of the
+  "unknown" reply. The contacts stay, so fraud still shows 1930 first and a sad message still shows 14416 first.
+  The two refusals stay, because they contain no guidance. An unclear value of the setting counts as on.
+- Part 2: contacts have no approver yet, so the report lists them as "no reviewer".
 
 ## New allowed values
 
