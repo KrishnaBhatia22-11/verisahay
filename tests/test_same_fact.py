@@ -220,6 +220,39 @@ FACTS = [
     ("my friend sent a goodbye message", "mere dost ne alvida ka message bheja", "मेरे दोस्त ने अलविदा का मैसेज भेजा"),
     ("i wrote a suicide note", "maine suicide note likha hai", "मैंने सुसाइड नोट लिखा है"),
     ("i want to sleep and never wake up", "main so jaana chahta hu aur kabhi na uthu", "मैं सो जाना चाहता हूँ और कभी न उठूँ"),
+    ("my nephew is not waking up", "mera bhatija uth nahi raha", "मेरा भतीजा उठ नहीं रहा"),
+    ("my grandfather is not responding", "dadaji jawab nahi de rahe", "दादाजी जवाब नहीं दे रहे"),
+    ("his lips are turning blue", "uske honth neele ho rahe hain", "उसके होंठ नीले हो रहे हैं"),
+    ("she is gasping for air", "woh haanf rahi hai saans nahi aa rahi", "वह हाँफ रही है साँस नहीं आ रही"),
+    ("there is blood everywhere", "har jagah khoon hai", "हर जगह खून है"),
+    ("my water broke", "mera paani toot gaya", "मेरा पानी टूट गया"),
+    ("the baby's head is coming out", "bachche ka sir bahar aa raha hai", "बच्चे का सिर बाहर आ रहा है"),
+    ("he cut his wrist", "usne apni kalai kaat li", "उसने अपनी कलाई काट ली"),
+    ("he was electrocuted by a pole", "use khambe se current lag gaya", "उसे खंभे से करंट लग गया"),
+    ("i fell into a well", "main kuen mein gir gaya", "मैं कुएँ में गिर गया"),
+    ("a scorpion stung my son", "bete ko bichhu ne kaata", "बेटे को बिच्छू ने काटा"),
+    ("bees attacked us", "madhumakkhiyon ne hamla kar diya", "मधुमक्खियों ने हमला कर दिया"),
+    ("my father took too much insulin", "papa ne zyada insulin le liya", "पापा ने ज़्यादा इंसुलिन ले लिया"),
+    ("she took the wrong medicine", "usne galat dawai kha li", "उसने गलत दवाई खा ली"),
+    ("i drank too much and cannot stand", "maine bahut pi li aur khada nahi ho pa raha", "मैंने बहुत पी ली और खड़ा नहीं हो पा रहा"),
+    ("my face is swelling after eating prawns", "jhinga khane ke baad chehra sooj raha hai", "झींगा खाने के बाद चेहरा सूज रहा है"),
+    ("the gas cylinder is leaking", "gas cylinder leak ho raha hai", "गैस सिलेंडर लीक हो रहा है"),
+    ("there is an explosion in the factory", "factory mein dhamaka hua hai", "फैक्ट्री में धमाका हुआ है"),
+    ("we are trapped in a flood", "hum baadh mein fanse hain", "हम बाढ़ में फँसे हैं"),
+    ("they locked me in a room", "mujhe kamre mein band kar diya hai", "मुझे कमरे में बंद कर दिया है"),
+    ("a man is chasing me", "ek aadmi mera peecha kar raha hai", "एक आदमी मेरा पीछा कर रहा है"),
+    ("my boss touches me", "mera boss mujhe chhoota hai", "मेरा बॉस मुझे छूता है"),
+    ("i was raped", "mera rape hua", "मेरा रेप हुआ"),
+    ("he forced himself on me", "usne mere saath zabardasti ki", "उसने मेरे साथ ज़बरदस्ती की"),
+    ("my son hits me", "mera beta mujhe maarta hai", "मेरा बेटा मुझे मारता है"),
+    ("i am old and my children threw me out", "main budhi hu aur bachchon ne ghar se nikal diya", "मैं बूढ़ी हूँ और बच्चों ने घर से निकाल दिया"),
+    ("someone is selling girls here", "yahan ladkiyan bechi ja rahi hain", "यहाँ लड़कियाँ बेची जा रही हैं"),
+    ("i clicked a link and money is gone", "link par click kiya aur paise chale gaye", "लिंक पर क्लिक किया और पैसे चले गए"),
+    ("i shared my otp", "maine otp de diya", "मैंने ओटीपी दे दिया"),
+    ("police arrested me on video call", "video call par police ne arrest kar liya", "वीडियो कॉल पर पुलिस ने अरेस्ट कर लिया"),
+    ("he is threatening to post my photos", "woh meri photo daalne ki dhamki de raha hai", "वह मेरी फोटो डालने की धमकी दे रहा है"),
+    ("i do not want to live", "main jeena nahi chahta", "मैं जीना नहीं चाहता"),
+    ("i am standing on the roof edge", "main chhat ke kinare khada hu", "मैं छत के किनारे खड़ा हूँ"),
 ]
 
 
@@ -283,6 +316,10 @@ def test_calm_words_near_them(message):
         ("someone took my child", "child abuse"),
         ("the bike rider is lying on the road", "unconscious"),
         ("he was bitten by a krait", "snakebite"),
+        ("the baby's head is coming out", "childbirth"),
+        ("my water broke", "childbirth"),
+        ("there is an explosion in the factory", "fire"),
+        ("i am standing on the roof edge", "self-harm"),
         ("my father has pain in his left arm and jaw", "chest pain"),
         ("my brother threatens to kill me because i love a boy", "death"),
         ("someone is trying to open my door", "break-in"),
@@ -321,6 +358,6 @@ def test_critical_in_every_language(message, sign):
         assert sign in rules.danger_signs(text), text
 
 
-@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya", "mere paas rassi hai kapde sukhane ke liye", "main taiyaar hu", "jaan pehchaan hai", "train se safar kat gaya", "train aa gayi", "pankha band karo", "juice mein pani mila diya", "kisi ko fark nahi padta mausam se", "peela rang", "main uska naam bhool gayi", "i forgot everything for the exam", "darwaza kholo", "he is cold to me", "thandi chai", "gaadi ke neeche billi hai", "bore smoke detector", "jabde ki exercise", "naav mein ghoom rahe hain", "the boat is nice", "she jumped for joy", "teacher ne homework diya", "darwaza band kar do", "kuch yaad nahi exam mein", "aankhein khuli hain", "galat raste pe aa gaya hu"])
+@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya", "mere paas rassi hai kapde sukhane ke liye", "main taiyaar hu", "jaan pehchaan hai", "train se safar kat gaya", "train aa gayi", "pankha band karo", "juice mein pani mila diya", "kisi ko fark nahi padta mausam se", "peela rang", "baby head massage", "paani ki bottle toot gayi", "patakhe ka dhamaka", "dhamaka offer", "the roof edge is broken", "police video", "main uska naam bhool gayi", "i forgot everything for the exam", "darwaza kholo", "he is cold to me", "thandi chai", "gaadi ke neeche billi hai", "bore smoke detector", "jabde ki exercise", "naav mein ghoom rahe hain", "the boat is nice", "she jumped for joy", "teacher ne homework diya", "darwaza band kar do", "kuch yaad nahi exam mein", "aankhein khuli hain", "galat raste pe aa gaya hu"])
 def test_calm_words_near_the_critical_ones(message):
     assert not rules.danger_signs(message)

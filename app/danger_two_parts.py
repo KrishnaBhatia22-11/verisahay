@@ -238,6 +238,7 @@ TWO_PARTS = {
         _both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
     "serious burn": words(r"(?:burn(?:t|ed|s)?|scald\S*)~4 (?:private parts?|genitals?|groin)|(?:private parts?|genitals?|groin)~3 burn(?:t|ed)", _both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
     "childbirth": words(
+        r"bab(?:y|ys|ies)~1 (?:head|foot|feet|leg|arm|hand)~2 (?:coming|came|is|sticking|hanging) out|(?:mera|meri|uska|मेरा|उसका|पत्नी का|wife ka|behen ka) (?:paa?ni|पानी) (?:toot|tut|phat|nikal|टूट|फट|निकल) (?:<gone>|ga\S*|ग\S*)|(?:bach?ch\S*|बच्च\S*) (?:ka|ke|का|के) (?:sir|sar|pair|haa?th|सिर|सर|पैर|हाथ)~1 (?:bahar|baahar|बाहर) (?:aa|nikal|आ|निकल)",
         r"(?:minute|मिनट)~2 (?:dard|दर्द)~6 (?:pregnan\S*|garbh\S*|गर्भ\S*|प्रेग्नेंट)|(?:pregnan\S*|garbh\S*|गर्भ\S*|प्रेग्नेंट)~6 (?:minute|मिनट)~2 (?:dard|दर्द)",
         r"baby~2 (?:kicking|moving) (?:less|very little)|baby~2 (?:not|stopped|isnt)~1 (?:kicking|moving)~4 (?:belly|womb|stomach|pregnan\S*)",
         r"umbilical cord|(?:ba(?:c+h+)+[ae]|baby|बच्चा) (?:paida|पैदा) (?:hone|ho|होने|हो) (?:wal[ai]|<raha>|वाला)|(?:having|has|getting|got)~1 contractions|contractions~2 (?:every|started|minutes?|apart|close)",
@@ -306,6 +307,7 @@ TWO_PARTS = {
         rf"{_CHEST}~8 {_SWEATS}|{_SWEATS}~8 {_CHEST}",
     ),
     "fire": words(
+        r"(?:dhamaa?k[aeo]|visphot|blast|धमाक[ाेो]|विस्फोट|ब्लास्ट) (?:hua|huaa|ho gaya|hui|हुआ|हुई|हो गया)",
         r"smoke~2 (?:in|inside|from)~1 (?:metro|train|bus|room|house|flat|building|kitchen|office|school|hospital|car|lift)",
         r"(?:takkar|accident|टक्कर|एक्सीडेंट)~5 (?:petrol|diesel|पेट्रोल|डीजल)~2 (?:nikal|leak|beh|gir|निकल|लीक|बह|गिर)\S*",
         # A burst in the hand is "fire", so that a burned hand keeps the burn guide.
@@ -354,6 +356,7 @@ TWO_PARTS = {
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
     ),
     "self-harm": words(
+        r"(?:i|im)(?: am)?~1 (?:standing|sitting)~2 (?:edge|ledge|railing|parapet)|(?:standing|sitting)~1 (?:on|at)~1 (?:roof|terrace|building|bridge|balcony) (?:edge|ledge|railing)",
         r"(?:she|he|daughter|son|sister|brother|wife|husband|mother|father|friend|woman|girl|man|boy)~1 (?:has |have |just )?jumped~1 (?:into~1 well|(?:off|from)~1 (?:bridge|roof|building|balcony|terrace))",
         r"(?:dont|do not|cant|cannot) see (?:a|any|the) point(?: (?:any ?more|in living|of living|in life|in going on|now))?(?= $)",
         r"(?:jaan|जान) (?:de|दे) (?:deg\S*|dunga|dungi|doonga|doongi|denge|दे?ग\S*|दूंग\S*|देंगे)|(?:jaan|जान) (?:dene|देने)~2 (?:wal\S*|ja|soch|mann|वाल\S*|जा|सोच|मन)",
