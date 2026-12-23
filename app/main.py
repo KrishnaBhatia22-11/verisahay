@@ -3,6 +3,8 @@
 import asyncio
 import os
 import re
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
@@ -32,6 +34,7 @@ from app.schemas import (
 DEFAULT_ORIGINS = ["http://localhost:3000", "http://localhost:5173"]
 SLOW_SECONDS = 5
 RETRY_AFTER_SECONDS = 5
+PURGE_SECONDS = 60
 
 
 def allowed_origins(setting: str | None) -> list[str]:
@@ -59,8 +62,21 @@ def add_error_handlers(target: FastAPI) -> None:
     target.add_exception_handler(StarletteHTTPException, handle_http_error)
 
 
+async def _delete_expired_sessions() -> None:
+    while True:
+        await asyncio.sleep(PURGE_SECONDS)
+        await asyncio.to_thread(lambda: core.SESSIONS.purge())
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    task = asyncio.create_task(_delete_expired_sessions())
+    yield
+    task.cancel()
+
+
 configure_logging()
-app = FastAPI(title="VeriSahay Incident Agent", version=core.SCHEMA_VERSION)
+app = FastAPI(title="VeriSahay Incident Agent", version=core.SCHEMA_VERSION, lifespan=lifespan)
 add_error_handlers(app)
 # The last one added is the outermost: TraceAndLog > CORSMiddleware > CrashGuard > routes.
 app.add_middleware(CrashGuard)

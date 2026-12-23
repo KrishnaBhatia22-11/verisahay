@@ -1,11 +1,13 @@
-"""Session labels, kept in memory only. Never store message text here.
+"""Session labels, and the store that keeps them in memory. Never store message text here.
 
-Must not import FastAPI. Sessions are lost on restart and are not shared between processes.
+Must not import FastAPI. These sessions are lost on restart and are not shared between processes. app/store.py
+has the version with a database file.
 """
 
 import time
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from threading import RLock
 from typing import Literal
@@ -34,33 +36,56 @@ class Session:
 
 
 class SessionStore:
-    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
-        self.lock = RLock()  # hold it while reading, changing and saving a session
+    def __init__(
+        self, clock: Callable[[], float] = time.monotonic, max_sessions: int = MAX_SESSIONS
+    ) -> None:
+        self._lock = RLock()
         self._clock = clock
+        self._max_sessions = max_sessions
         self._items: OrderedDict[str, tuple[float, Session]] = OrderedDict()  # oldest first
 
     def __len__(self) -> int:
+        self.purge()
         return len(self._items)
 
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        """Hold this while reading, changing and saving a session."""
+        with self._lock:
+            yield
+
+    def purge(self) -> None:
+        """Delete expired sessions now."""
+        with self._lock:
+            self._drop_expired()
+
     def _drop_expired(self) -> None:
-        oldest_allowed = self._clock() - LIFETIME
+        now = self._clock()
+        if self._items and next(reversed(self._items.values()))[0] > now:
+            # The clock was set back. A session must still not live longer than its 60 minutes.
+            for session_id, (changed, session) in self._items.items():
+                self._items[session_id] = (min(changed, now), session)
+        oldest_allowed = now - LIFETIME
         while self._items and next(iter(self._items.values()))[0] <= oldest_allowed:
             self._items.popitem(last=False)
 
     def get(self, session_id: str | None) -> Session | None:
-        with self.lock:
+        item = self.get_with_time(session_id) if session_id else None
+        return item[1] if item else None
+
+    def get_with_time(self, session_id: str) -> tuple[float, Session] | None:
+        with self._lock:
             self._drop_expired()
-            item = self._items.get(session_id) if session_id else None
-            return item[1] if item else None
+            return self._items.get(session_id)
 
     def save(self, session_id: str, session: Session) -> None:
-        with self.lock:
+        with self._lock:
             self._drop_expired()
             self._items[session_id] = (self._clock(), session)
             self._items.move_to_end(session_id)
-            while len(self._items) > MAX_SESSIONS:
+            while len(self._items) > self._max_sessions:
                 self._items.popitem(last=False)
 
     def delete(self, session_id: str) -> None:
-        with self.lock:
+        with self._lock:
             self._items.pop(session_id, None)

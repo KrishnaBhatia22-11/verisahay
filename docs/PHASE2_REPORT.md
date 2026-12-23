@@ -7,7 +7,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - [x] Part 0: finish Phase 1 on `main` and push it
 - [x] Part 1: privacy mask (`app/privacy.py`, 256 tests). Not connected to anything yet: no text leaves the server
 - [x] Part 2: source gate (`app/sources.py`, `python -m scripts.check_sources`)
-- [ ] Part 3: incident record
+- [x] Part 3: incident record (`app/store.py`, setting `SESSION_DB`, default is memory)
 - [ ] Part 4: limits
 - [ ] Part 5: works when things break
 - [ ] Part 6: test the tests
@@ -24,6 +24,12 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
   "unknown" reply. The contacts stay, so fraud still shows 1930 first and a sad message still shows 14416 first.
   The two refusals stay, because they contain no guidance. An unclear value of the setting counts as on.
 - Part 2: contacts have no approver yet, so the report lists them as "no reviewer".
+
+- Part 3: while the database does not work, a copy in memory is used and the file is tried again after 30 seconds.
+  Changes made in between are then written, and danger signs of both sides are joined, so none is lost.
+- Part 3: a damaged database file is never deleted by the app. Only the log says `store=memory`. Someone must look.
+- Part 3: with several server processes and a locked file, one process may not know a danger that another one saw
+  in those 30 seconds. With one process this cannot happen.
 
 ## New allowed values
 

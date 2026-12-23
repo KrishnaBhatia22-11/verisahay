@@ -48,14 +48,15 @@ from app.schemas import (
     TriageResponse,
     Urgency,
 )
-from app.sessions import Session, SessionStore
+from app.sessions import Session
+from app.store import open_store
 from app.text import clean, expand
 
 MODE = "mock"
 SCHEMA_VERSION = "1.0"
 SUPPORTED_STATES = {"haryana": "Haryana"}
-SESSIONS = SessionStore()
 SETTINGS, WRONG_SETTINGS = settings.load(os.environ)
+SESSIONS = open_store(SETTINGS.session_db, SETTINGS.max_sessions)
 
 
 def _today() -> date:
@@ -448,7 +449,7 @@ def triage(request: ChatRequest) -> TriageResponse:
     The same message also goes to chat. If chat was faster, its next question is already open, and this
     message is no answer to that one. So answers can raise the urgency here, but are not saved.
     """
-    with SESSIONS.lock:
+    with SESSIONS.transaction():
         before = SESSIONS.get(request.session_id)
         result = _assess(request, before or Session())
         if before and request.session_id:
@@ -469,7 +470,7 @@ def triage(request: ChatRequest) -> TriageResponse:
 def chat(request: ChatRequest, fallback: bool = False) -> ChatResponse:
     """fallback marks the reply as the fixed steps used when the AI fails. In the mock they are
     always the same steps."""
-    with SESSIONS.lock:
+    with SESSIONS.transaction():
         before = SESSIONS.get(request.session_id)
         # An unknown or expired ID still gets help, under a new ID.
         session_id = request.session_id if before and request.session_id else uuid4().hex
