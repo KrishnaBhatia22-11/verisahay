@@ -22,8 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 NORMAL = "my father has chest pain and is sweating"
 LONG = ("I fell from my bike yesterday and my hand hurts a little, kal se dard hai. " * 40)[:2000]
-CLIENTS = 50
-MEMORY_STEPS = (5_000, 10_000, 15_000, 20_000)  # the session store is full after 10,000
+CLIENTS = (1, 10, 50)  # people who write at the same time
+MEMORY_STEPS = (6_000, 10_000, 14_000)  # the session store is full after 10,000
 
 
 class Caller:
@@ -89,18 +89,18 @@ def _wait_until_ready(port: int) -> None:
     raise RuntimeError("the server did not start")
 
 
-def _many(port: int, requests_each: int, message: str = NORMAL) -> list[float]:
+def _many(port: int, clients: int, requests_each: int) -> list[float]:
     def one_client(_: int) -> list[float]:
         caller = Caller(port)
         times, session = [], None
         for _ in range(requests_each):
-            taken, answer = caller.chat(message, session)
+            taken, answer = caller.chat(NORMAL, session)
             session = str(answer["session_id"])
             times.append(taken)
         return times
 
-    with ThreadPoolExecutor(CLIENTS) as pool:
-        return [taken for times in pool.map(one_client, range(CLIENTS)) for taken in times]
+    with ThreadPoolExecutor(clients) as pool:
+        return [taken for times in pool.map(one_client, range(clients)) for taken in times]
 
 
 def measure(port: int, pid: int) -> None:
@@ -110,14 +110,18 @@ def measure(port: int, pid: int) -> None:
     print("| What | Requests | Middle ms | 95% under ms | Slowest ms |\n| --- | --- | --- | --- | --- |")
     _show("normal message", [caller.chat(NORMAL)[0] for _ in range(500)])
     _show("2000 characters", [caller.chat(LONG)[0] for _ in range(60)])
-    start = time.perf_counter()
-    times = _many(port, 20)
-    _show(f"{CLIENTS} clients at once", times)
-    print(f"\n{CLIENTS} clients: {len(times) / (time.perf_counter() - start):.0f} requests per second")
+    speeds = []
+    for clients in CLIENTS:
+        start = time.perf_counter()
+        times = _many(port, clients, 1000 // clients)
+        speeds.append(f"{clients}: {len(times) / (time.perf_counter() - start):.0f}")
+        _show(f"{clients} at once", times)
+    print(f"\nRequests per second, by people at once: {', '.join(speeds)}")
     if sys.platform != "win32":
         print("Memory is only measured on Windows.")
         return
-    print(f"Memory before: {_memory_mb(pid):.1f} MB")
+    print(f"Memory after these requests: {_memory_mb(pid):.1f} MB")
+    caller = Caller(port)  # the server has closed the old connection, because it was not used for a while
     done = 0
     for step in MEMORY_STEPS:  # growth after the store is full would be a leak
         for _ in range(step - done):

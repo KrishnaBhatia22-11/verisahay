@@ -23,11 +23,13 @@ def fold(text: str) -> str:
 
 
 def clean(text: str) -> str:
-    # An emoji may be a sign of danger, so it stays as one unknown word at the end.
-    emoji = any(unicodedata.category(sign) == "So" and sign not in _CALM_EMOJI for sign in text)
-    text = fold(text).lower()
-    # Accents and invisible characters must not split a word: "brea\u00adthing" is "breathing".
-    text = "".join(sign for sign in text if unicodedata.category(sign) != "Cf")
+    emoji = False
+    if not text.isascii():  # plain English letters have no emoji and nothing to fold, and this step is slow
+        # An emoji may be a sign of danger, so it stays as one unknown word at the end.
+        emoji = any(unicodedata.category(sign) == "So" and sign not in _CALM_EMOJI for sign in text)
+        # Accents and invisible characters must not split a word: "brea\u00adthing" is "breathing".
+        text = "".join(sign for sign in fold(text) if unicodedata.category(sign) != "Cf")
+    text = text.lower()
     text = re.sub("['’‘`\u0300-\u036f]", "", text)
     text = re.sub(r"[^a-z0-9\u0900-\u0963\u0966-\u097f]+", " ", text)
     text = re.sub(r"([a-z])\1{2,}", r"\1\1", text)  # khoooon -> khoon

@@ -220,6 +220,9 @@ def patterns_for(sign: str) -> list[re.Pattern[str]]:
     return [group[sign] for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES, TWO_PARTS) if sign in group]
 
 
+_PATTERNS = {sign: patterns_for(sign) for sign in ALL_SIGNS}
+
+
 # A rule by meaning can also match a victim: "a dog jumped in front of my bike". The message stays
 # critical, but the reply for the attack or the accident is kept and Tele-MANAS is added.
 POSSIBLE_SELF_HARM = "possible self-harm"
@@ -275,7 +278,7 @@ def _listed_signs(text: str) -> list[str]:
             continue
         other = _NOT_THIS_SIGN.get(sign)
         rest = other.sub(" ", text) if other else text
-        if any(pattern.search(rest) for pattern in patterns_for(sign)):
+        if any(pattern.search(rest) for pattern in _PATTERNS[sign]):
             found.append(sign)
     return found
 
@@ -491,7 +494,8 @@ def incident_from_signs(signs: list[str]) -> IncidentType:
 
 def detect_incident(message: str) -> IncidentType:
     text = _clean(message)
-    for version in (text, expand(text), respell(expand(text))):
+    full = expand(text)
+    for version in dict.fromkeys((text, full, respell(full))):  # equal versions are read once
         if (found := _incident_in(version)) != "unknown":
             return found
     return "unknown"

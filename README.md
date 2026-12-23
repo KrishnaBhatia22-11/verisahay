@@ -70,7 +70,7 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |
 | `scripts.score_test_set` | Scores a test set, for example `tests/data/bob_test_set_A.csv` |
 | `scripts.score_public_crisis_data` | Scores self-harm detection on public data (CC BY-NC 4.0). Keeps no text |
-| `scripts.measure` | Response time and memory |
+| `scripts.measure` | Response time and memory with 1, 10 and 50 people at once |
 | `scripts.score_spelling` | Shows which dangers are missed when Hinglish is spelled in another way |
 | `scripts.score_languages` | Scores the same situations in three languages, and shows where the answers differ |
 | `scripts.compare_methods` | Compares ways of answering on the same messages. Only the rules are connected so far |
@@ -78,7 +78,7 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | `scripts.build_replies_review` | Writes [all fixed replies](docs/REPLIES_REVIEW.md) into one file for a reader |
 
 More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [plan for Phase 3](docs/PHASE3_PLAN.md),
-[sources and scores](docs/SOURCE_REPORT.md), [scores on unseen messages](docs/UNSEEN_SCORES.md),
+[sources and scores](docs/SOURCE_REPORT.md), [scores on unseen messages](docs/UNSEEN_SCORES.md), [speed](docs/SPEED.md),
 [Phase 2 report](docs/PHASE2_REPORT.md).
 
 ## Test results (24 December 2026)
