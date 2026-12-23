@@ -3,42 +3,17 @@
 STARTER LIST: a clinician must review the danger signs before any real use.
 The rules lean towards false alarms: a denied danger ("no blood") still counts as danger.
 
-How matching works: the message is cleaned to words with one space between them, and every
-pattern must start and end at a space. This gives whole-word matching in every script. Regex \\b
-is not used, because it breaks Hindi words at vowel signs.
-
-Pattern shorthand: ~3 means "up to 3 other words", and <no> means "not" in Hindi or Hinglish.
+Matching and the pattern shorthand are explained in app/text.py. app/more_danger.py adds more
+danger signs to the ones here.
 """
 
 import re
-import unicodedata
 
+from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
-
-_NO = r"(?:nah(?:i+|in|ee|een)|nhi|nhin|nai|नहीं|नही|नहि)"
-_RAHA = r"(?:rah[aei]|rh[aei]|रहा|रही|रहे)"
-_GONE = r"(?:gay[aei]|gy[aei]|gai|gye|गया|गयी|गई|गए|गये)"
-
-
-def _fold(text: str) -> str:
-    """Treat spelling twins as equal: ख़ून/खून, साँस/सांस, बन्दूक/बंदूक."""
-    text = unicodedata.normalize("NFKD", text).replace("\u093c", "")
-    return text.replace("\u0901", "\u0902").replace("न्द", "ंद")
-
-
-def _clean(text: str) -> str:
-    text = _fold(text.lower())
-    text = re.sub("['’‘`\u200b-\u200d]", "", text)
-    text = re.sub(r"[^a-z0-9\u0900-\u0963\u0966-\u097f]+", " ", text)
-    text = re.sub(r"([a-z])\1{2,}", r"\1\1", text)  # khoooon -> khoon
-    return f" {text.strip()} "
-
-
-def _compile(*patterns: str) -> re.Pattern[str]:
-    joined = "|".join(patterns)
-    joined = joined.replace("<no>", _NO).replace("<raha>", _RAHA).replace("<gone>", _GONE)
-    joined = re.sub(r"~(\d)", r"(?: \\S+){0,\1}", joined)
-    return re.compile(rf" (?:{_fold(joined)})(?= )")
+from app.text import clean as _clean
+from app.text import fold as _fold
+from app.text import words as _compile
 
 
 # --- danger signs
@@ -226,11 +201,19 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
 }
 
 
+ALL_SIGNS = list(dict.fromkeys([*DANGER_SIGNS, *MORE_DANGER]))
+
+
+def patterns_for(sign: str) -> list[re.Pattern[str]]:
+    return [group[sign] for group in (DANGER_SIGNS, MORE_DANGER) if sign in group]
+
+
 def _listed_signs(text: str) -> list[str]:
     found = []
-    for sign, pattern in DANGER_SIGNS.items():
+    for sign in ALL_SIGNS:
         other = _NOT_THIS_SIGN.get(sign)
-        if pattern.search(other.sub(" ", text) if other else text):
+        rest = other.sub(" ", text) if other else text
+        if any(pattern.search(rest) for pattern in patterns_for(sign)):
             found.append(sign)
     return found
 
@@ -346,6 +329,8 @@ MEDICAL_SIGNS = {
     "snakebite",
     "seizure",
     "no heartbeat",
+    "childbirth",
+    "severe allergy",
 }
 
 
@@ -698,6 +683,7 @@ _SERIOUS_CUT = _compile(
     # Someone else did it: an attack, not an accident.
     r"(?:he|she|they|someone|somebody|man|men|woman|boy|guy|husband|wife|father|mother|attacker)~1"
     r" (?:cut|scratched|slashed|sliced) (?:me|my)",
+    r"(?:i|we)~1 cut (?:his|her)|(?<=^ )cut (?:his|her)",
     r"(?:he|husband|father|man) cut her|(?:she|wife|mother|woman) cut his|ka+t (?:di|diya)|काट (?:दी|दिया)",
 )
 _NOT_SERIOUS = _compile(
@@ -733,6 +719,8 @@ _SMALL_CUT = _compile(_SMALL_PLACE, _SMALL_CAUSE)
 _HOUSEHOLD_BLADE = _compile(
     r"kitchen knife|(?:with|by|on|using|from)(?: (?:a|the|my|sharp|kitchen))* knife|knife slipped",
     r"cha+k+[uo]o? (?:se|lag\S*)|(?:चाकू|चाकु) (?:से|लग\S*)",
+    r"(?:with|by|on|using|from)(?: (?:a|the|my|sharp|shaving))* (?:razor )?blade|blade (?:se|lag\S*)",
+    r"ब्लेड (?:से|लग\S*)",
 )
 _BY_SOMEONE = _compile(
     r"(?:usne|unhone|kisi ne|pati ne|उसने|उन्होंने|किसी ने|पति ने)",
@@ -846,7 +834,17 @@ _ON_PURPOSE = _compile(
 )
 
 
+# With a feeling, a cut on the arm may be self-harm.
+_SAD = _compile(r"sad|depress\S*|dipress\S*|lonely|hopeless|worthless|empty|numb inside|uda+s|dukhi|उदास|दुखी")
+_ARM_CUT = _compile(
+    r"i~2 (?:cut|cutting|slit)(?: my)?~1 (?:arms?|wrists?|legs?|thighs?|skin|veins?)",
+    r"(?:ha+th|kala+[iy]+|na+s) ka+t (?:li|liya|leta|leti|diya|di)\S*|(?:हाथ|कलाई|नस) काट \S+",
+)
+
+
 def _cut_on_purpose(text: str) -> bool:
+    if _SAD.search(text) and _ARM_CUT.search(text):
+        return True
     if _ON_PURPOSE.search(text):
         return True
     return bool(_WRIST_CUT.search(text)) and not _BY_ACCIDENT.search(text)
