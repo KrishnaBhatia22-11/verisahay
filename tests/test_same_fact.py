@@ -2,7 +2,7 @@
 
 import pytest
 
-from app import core
+from app import core, rules
 from app.schemas import ChatRequest
 
 FACTS = [
@@ -106,6 +106,45 @@ FACTS = [
     ("he put a fork in the socket", "usne socket mein kaanta daal diya", "उसने सॉकेट में काँटा डाल दिया"),
     ("a cylinder exploded and people are hurt", "cylinder phat gaya aur log ghayal hain", "सिलेंडर फट गया और लोग घायल हैं"),
     ("the wound has worms", "ghaav mein keede pad gaye", "घाव में कीड़े पड़ गए"),
+    ("my grandmother slipped in the bathroom and her hip hurts", "dadi bathroom mein phisal gayi aur koolhe mein dard hai", "दादी बाथरूम में फिसल गई और कूल्हे में दर्द है"),
+    ("my newborn is yellow", "mera navjaat bachcha peela pad gaya hai", "मेरा नवजात बच्चा पीला पड़ गया है"),
+    ("the baby's body is cold", "bachche ka sharir thanda hai", "बच्चे का शरीर ठंडा है"),
+    ("my child put a bead in his nose", "bachche ne naak mein moti daal liya", "बच्चे ने नाक में मोती डाल लिया"),
+    ("a worker fell from the scaffolding", "majdoor macchan se gir gaya", "मज़दूर मचान से गिर गया"),
+    ("a worker fainted in the sewer", "safai karmchari gutter mein behosh ho gaya", "सफाई कर्मचारी गटर में बेहोश हो गया"),
+    ("his finger was cut off by the machine", "machine se uski ungli kat gayi", "मशीन से उसकी उंगली कट गई"),
+    ("cement went into my eye", "aankh mein cement chala gaya", "आँख में सीमेंट चला गया"),
+    ("i am having contractions every five minutes", "har paanch minute mein dard uth raha hai main pregnant hu", "हर पाँच मिनट में दर्द उठ रहा है मैं गर्भवती हूँ"),
+    ("i am 7 months pregnant and my face and hands are swollen", "main 7 mahine ki pregnant hu aur chehra aur haath sooj gaye hain", "मैं 7 महीने की गर्भवती हूँ और चेहरा और हाथ सूज गए हैं"),
+    ("heavy period bleeding and i feel faint", "period mein bahut khoon aa raha hai aur chakkar aa rahe hain", "पीरियड में बहुत खून आ रहा है और चक्कर आ रहे हैं"),
+    ("someone mixed something in my drink", "kisi ne meri drink mein kuch mila diya", "किसी ने मेरी ड्रिंक में कुछ मिला दिया"),
+    ("my in laws do not give me food", "sasural wale mujhe khana nahi dete", "ससुराल वाले मुझे खाना नहीं देते"),
+    ("my husband forces me to have sex", "pati mere saath zabardasti karta hai", "पति मेरे साथ ज़बरदस्ती करता है"),
+    ("my father wants to marry me off, i am 15", "papa meri shaadi karwana chahte hain main 15 saal ki hu", "पापा मेरी शादी करवाना चाहते हैं मैं 15 साल की हूँ"),
+    ("teacher touched me in school", "teacher ne school mein mujhe chhua", "टीचर ने स्कूल में मुझे छुआ"),
+    ("my neighbour beats his wife", "mera padosi apni biwi ko maarta hai", "मेरा पड़ोसी अपनी बीवी को मारता है"),
+    ("a child is crying in a locked car", "band gaadi mein bachcha ro raha hai", "बंद गाड़ी में बच्चा रो रहा है"),
+    ("my son is stuck in the lift", "mera beta lift mein phas gaya", "मेरा बेटा लिफ्ट में फँस गया"),
+    ("the ceiling fan fell on him", "us par pankha gir gaya", "उस पर पंखा गिर गया"),
+    ("he got a nail through his hand", "uske haath mein keel aar paar ho gayi", "उसके हाथ में कील आर पार हो गई"),
+    ("he took a wrong medicine", "usne galat dawa kha li", "उसने गलत दवा खा ली"),
+    ("my heart is beating very fast", "mera dil bahut tez dhadak raha hai", "मेरा दिल बहुत तेज़ धड़क रहा है"),
+    ("he has not urinated for two days", "usne do din se peshab nahi kiya", "उसने दो दिन से पेशाब नहीं किया"),
+    ("the stitches opened and it is bleeding", "taanke khul gaye aur khoon aa raha hai", "टांके खुल गए और खून आ रहा है"),
+    ("he is hot, confused and stopped sweating", "uska sharir garam hai aur woh behki baatein kar raha hai", "उसका शरीर गरम है और वह बहकी बातें कर रहा है"),
+    ("a wild boar attacked a farmer", "jangli suar ne kisan par hamla kiya", "जंगली सूअर ने किसान पर हमला किया"),
+    ("a rat bit my baby", "chuhe ne bachche ko kaat liya", "चूहे ने बच्चे को काट लिया"),
+    ("he drank pesticide", "usne keetnashak pi liya", "उसने कीटनाशक पी लिया"),
+    ("someone is threatening to leak my video", "koi mera video viral karne ki dhamki de raha hai", "कोई मेरा वीडियो वायरल करने की धमकी दे रहा है"),
+    ("i gave my card number to a caller", "maine phone par card number bata diya", "मैंने फ़ोन पर कार्ड नंबर बता दिया"),
+    ("my brother says he will end his life", "mera bhai kehta hai ki woh jaan de dega", "मेरा भाई कहता है कि वह जान दे देगा"),
+    ("i have a rope and i am ready", "mere paas rassi hai aur main taiyaar hu", "मेरे पास रस्सी है और मैं तैयार हूँ"),
+    ("nobody would care if i was gone", "main chala jau to kisi ko fark nahi padega", "मैं चला जाऊँ तो किसी को फ़र्क नहीं पड़ेगा"),
+    ("the driver is unconscious", "driver behosh hai", "ड्राइवर बेहोश है"),
+    ("a train hit a man", "train ne aadmi ko takkar maar di", "ट्रेन ने आदमी को टक्कर मार दी"),
+    ("my sister was kidnapped", "meri behen ka apaharan ho gaya", "मेरी बहन का अपहरण हो गया"),
+    ("there is shooting outside", "bahar goli chal rahi hai", "बाहर गोली चल रही है"),
+    ("a bomb went off", "bomb phat gaya", "बम फट गया"),
 ]
 
 
@@ -122,6 +161,9 @@ def test_the_same_fact_gives_the_same_help(english, hinglish, hindi):
     if english == "a dog bit my leg":  # "kaat liya" also means "was cut", so the other two are critical
         assert result(english)[0] == result(hinglish)[0] == result(hindi)[0] == "animal_bite"
         return
+    if all("self-harm" in rules.danger_signs(text) for text in (english, hinglish, hindi)):
+        assert result(english)[1] == result(hinglish)[1] == result(hindi)[1] == "critical"  # one reply for all of them
+        return
     first, second, third = result(english), result(hinglish), result(hindi)
     if first[0]:  # with a guide, the steps come from the guide and not from the kind of help
         assert first[:2] == second[:2] == third[:2]
@@ -136,8 +178,6 @@ def test_many_pills_in_english(message):
 
 @pytest.mark.parametrize("message", ["I took my tablet", "she takes many tablets for her blood pressure", "I bought many tablets", "use sugar pasand hai"])
 def test_a_normal_dose_is_no_overdose(message):
-    from app import rules
-
     assert not rules.danger_signs(message)
 
 
@@ -147,8 +187,6 @@ def test_a_little_son_who_swallowed_tablets_gets_the_poisoning_guide():
 
 @pytest.mark.parametrize("message", ["he is hanging out with friends", "the picture is hanging on the wall", "she is hanging the clothes", "I fell but I can get up", "the baby is sleepy"])
 def test_calm_words_near_them(message):
-    from app import rules
-
     assert not rules.danger_signs(message)
 
 
@@ -162,18 +200,25 @@ def test_calm_words_near_them(message):
         ("he says he will burn me", "violence now"),
         ("someone took my child", "child abuse"),
         ("the bike rider is lying on the road", "unconscious"),
+        ("the baby's body is cold", "very ill baby"),
+        ("my newborn is yellow", "very ill baby"),
+        ("a child is crying in a locked car", "trapped or crushed"),
+        ("someone mixed something in my drink", "poisoning"),
+        ("he has not urinated for two days", "shock or collapse"),
+        ("he is hot, confused and stopped sweating", "shock or collapse"),
+        ("a train hit a man", "serious injury"),
+        ("my sister was kidnapped", "violence now"),
+        ("my brother says he will end his life", "self-harm"),
+        ("i have a rope and i am ready", "self-harm"),
+        ("nobody would care if i was gone", "self-harm"),
     ],
 )
 def test_critical_in_every_language(message, sign):
-    from app import rules
-
     row = next(row for row in FACTS if row[0] == message)
     for text in row:
         assert sign in rules.danger_signs(text), text
 
 
-@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya"])
+@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya", "mere paas rassi hai kapde sukhane ke liye", "main taiyaar hu", "jaan pehchaan hai", "train se safar kat gaya", "train aa gayi", "pankha band karo", "juice mein pani mila diya", "kisi ko fark nahi padta mausam se", "peela rang"])
 def test_calm_words_near_the_critical_ones(message):
-    from app import rules
-
     assert not rules.danger_signs(message)
