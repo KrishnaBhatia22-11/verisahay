@@ -110,10 +110,29 @@ _POURED = r"(?:pour\S*|threw|throw\S*|daa?l\S*|chhidk\S*|chhidak\S*|phenk\S*|ड
 _ON_ME_OR_THEM = r"(?:on (?:me|us|him|her|them)|(?:mujh|hum|us|un) ?p(?:ar|e)|(?:मुझ|हम|उस|उन) ?पर)"
 _ON_MYSELF = r"(?:on (?:my|him|her)self|khud p(?:ar|e)|apne upar|खुद पर|ख़ुद पर|अपने ऊपर)"
 
+_PILLS = r"(?:pills?|tablets?|capsules?|medicines?|paracetamols?|crocin|dolo|calpol|goli|goliyaa?n?|dawaa?\S*|dawai\S*|गोली|गोलिय\S*|टैबलेट|दवा\S*)"
+# Five or more. One to four can be a normal dose.
+_MANY = (
+    r"(?:[5-9]|[1-9]\d+|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|paanch|chhe|saat|aath|nau|das|bees|tees|pachaas"
+    r"|पांच|छह|सात|आठ|नौ|दस|बीस|तीस|चालीस|पचास)"
+)
+_WHOLE_PACK = (
+    r"(?:(?:whole|full|entire|all the) (?:strip|bottle|pack(?:et)?|box)|handful|bunch of (?:pills|tablets)|(?:poor[aie]|pur[aie]) (?:strip|patt[aie]|bottle|shee?shi)"
+    r"|(?:पूर[ाीे]) (?:स्ट्रिप|पत्त[ाीे]|बोतल|शीशी))"
+)
+_TOOK = r"(?:took|taken|swallowed|ate|eaten|had)"
+_ATE_IT = r"(?:kha|le|nigal|खा|ले|निगल) (?:l[iey]\S*|liya|lia|<gone>|chuk\S*|ली\S*|लिया|<gone>|चुक\S*)"
+_WEAK = r"(?:sleepy|drowsy|limp|floppy|weak|sust|susta|सुस्त|कमजोर)"
+
 TWO_PARTS = {
     "weapon": words(_both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
     "serious burn": words(_both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
     "childbirth": words(_both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3)),
+    "overdose": words(
+        rf"{_TOOK}~2 (?:{_MANY}|{_WHOLE_PACK})~3 {_PILLS}|{_TOOK}~2 {_WHOLE_PACK}",
+        rf"(?:{_MANY}~2 {_PILLS}|{_WHOLE_PACK}(?: \S+)?|{_PILLS}~2 {_WHOLE_PACK})~2 {_ATE_IT}|{_WHOLE_PACK} {_ATE_IT}",
+    ),
+    "very ill baby": words(_both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
     "seizure": words(_both(_BODY, _JERKS, 3)),
     "strangling or choking": words(
         FOOD_IN_THROAT,

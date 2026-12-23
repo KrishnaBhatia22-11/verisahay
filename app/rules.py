@@ -347,6 +347,7 @@ _ABUSE = (
     r"|chokes|choked|abuses?|abusing|abused|abusive|tortures?|tortured|threatens?|threatened"
     r"|hurts?|attacked|attacks|violent|ma+rt[aei]|ma+ra|maar|maarne|pee?tt?[aei]|pee?t|torture"
     r"|to poison (?:me|us)|zeh[ae]?r den[ae] (?:chah|ki)\S*|जहर देन[ाे] (?:चाह|की)\S*"
+    r"|(?:shout|scream|yell|swear|curs)\S* at (?:me|us)|(?:mujh|hum|मुझ|हम) ?(?:par|pe|पर) (?:chilla|चिल्ला)\S*"
     r"|kill (?:me|us|my)|killing (?:me|us)|strangl\S*|chok(?:e|ing) me|ma+rna|(?:gala|gale) (?:dab|gh)\S*"
     r"|मारना|(?:गला|गले) (?:दब|घ)\S*"
     r"|dhamki|dhamka\S*|gaali|gali|zulm|pareshan|ha+th utha\S*|हाथ उठा\S*|मारता|मारती|मारते|मारा|मार|मारने|पीट\S*|धमकी"

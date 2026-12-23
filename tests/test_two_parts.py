@@ -10,6 +10,8 @@ FOUND = {
     ],
     "seizure": ["his whole body is jerking", "badan akad gaya hai", "उसके हाथ पैर झटके खा रहे हैं"],
     "serious burn": ["उसके चेहरे पर गरम तेल गिर गया", "garam doodh chhati par gir gaya", "hot soup went into her eyes"],
+    "overdose": ["maine 20 tablet kha liya", "she took the whole strip"],
+    "very ill baby": ["very sleepy and not feeding", "sust hai aur doodh nahi pi rahi"],
     "childbirth": ["delivery pain has begun", "प्रसव का दर्द शुरू है", "bhabhi ko delivery ke dard ho rahe hain"],
     "weapon": ["he poured kerosene on me", "usne mujh par petrol daal diya", "petrol mujh par daal diya", "उसने मुझ पर पेट्रोल डाल दिया"],
     "chest pain": [

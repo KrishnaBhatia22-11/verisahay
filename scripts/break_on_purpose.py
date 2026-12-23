@@ -92,7 +92,7 @@ CHANGES = [
     Change("guides: a step without a source is fine", "app/sources.py", "    known = all(step and set(step)", "    known = True or all(step and set(step)", "test_sources"),
     Change("guides: an old injury with a guide is normal", "app/core.py", '(hints - {"diabetes"} or rules.says_strange', "(rules.says_strange", "test_guides"),
     Change("guides: the patient reads about someone else", "app/core.py", "        by_language = FOR_THE_USER.get(result.reply_key, by_language)", "        pass", "test_guides"),
-    Change("guides: a later message is read alone", "app/core.py", "    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text))", "    return signs", "test_conversations_60"),
+    Change("guides: a later message is read alone", "app/core.py", "    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, before.incident_type == \"road_accident\"))", "    return signs", "test_conversations_60"),
     Change("guides: no sound means not a baby", "app/questions.py", 'if question == "under_one" and _NOT', 'if False and _NOT', "test_conversations_60"),
     Change("urgency: an old date makes a problem of today old", "app/rules.py", "    if _ONGOING.search(rest) or _PRESENT.search(rest):", "    if _ONGOING.search(rest):", "test_old_dates"),
     Change("store: a break gives a session more time", "app/store.py", "                self._memory.replace(key, session)", "                self._memory.save(key, session)", "test_store"),

@@ -8,7 +8,8 @@ from app.text import words
 
 DIABETES = (
     r"(?:diabet\S*|(?:sugar|शुगर) (?:ke|ka|ki|के|का|की) (?:ma?r(?:ee|i)z|patient|pesh[ae]nt|bima\S*|मरीज|पेशेंट|बीमार\S*)"
-    r"|(?:sugar|शुगर) (?:patient|पेशेंट)|insulin|इंसुलिन|मधुमेह|डायबिटीज|डायबिटिक|शुगर की बीमारी)"
+    r"|(?:sugar|शुगर) (?:patient|पेशेंट)|insulin|इंसुलिन|मधुमेह|डायबिटीज|डायबिटिक|शुगर की बीमारी"
+    r"|(?:ko|mujhe|unhe|unko|usko|को|मुझे|उन्हें) (?:bhi )?(?:sugar|शुगर) (?:hai|hain|h|reh\S*|है|हैं|रह\S*))"
 )
 _LOW_SUGAR_SIGN = (
     r"(?:confus\S*|shak(?:ing|y|es)|trembl\S*|sweat\S*|dizz\S*|faint\S*|drowsy|sleepy|not making sense|behk\S*|bahk\S*|kaa?np\S*"
@@ -50,13 +51,27 @@ _NOT_ON_FACE = words(rf"not (?:on|in|near)(?: (?:the|his|her|my))? {_FACE_OR_NEC
 _ON_FACE_OR_NECK = words(rf"{_NO_BEFORE}{_FACE_OR_NECK}(?! (?:par|pe|ko|mein|पर|को|में)? ?<no> )")
 
 
-def signs_after(hints: frozenset[str], text: str) -> list[str]:
+_RABIES = words(
+    r"(?:scared|afraid|fear|terrified|cant drink|cannot drink|cant swallow|unable to (?:drink|swallow))~3 (?:water|air|wind|fan)|(?:cant|cannot|unable to) (?:drink|swallow)",
+    r"(?:paa?ni|hawa|pankh\S*|पानी|हवा|पंख\S*)~2 (?:dar|darr|darta|darti|डर\S*)|(?:paa?ni|पानी)~2 (?:pee|pi|nigal|पी|निगल)~2 <no>",
+)
+_SUGAR_IS_LOW = words(rf"{_NO_BEFORE}{_LOW_SUGAR_SIGN}{_NO_AFTER}")
+_HEAD_HURTS = words(r"head\S*|sir|sar|सिर")
+
+
+def signs_after(hints: frozenset[str], text: str, after_accident: bool = False) -> list[str]:
     """Signs in a later message that only the first one explains: "he vomited" after a hit on the head."""
     signs = []
     if "head_injury" in hints and _AFTER_A_HEAD_INJURY.search(text):
         signs.append("head injury")
     if "animal_bite" in hints and _ON_FACE_OR_NECK.search(_NOT_ON_FACE.sub(" ", text)):
         signs.append("serious bite")
+    if "animal_bite" in hints and _RABIES.search(text):
+        signs.append("serious bite")  # S26: fear of water or moving air, after a bite
+    if "diabetes" in hints and _SUGAR_IS_LOW.search(text):
+        signs.append("low blood sugar")
+    if after_accident and _HEAD_HURTS.search(text) and _AFTER_A_HEAD_INJURY.search(text):
+        signs.append("head injury")
     return signs
 
 
