@@ -55,3 +55,44 @@ def test_poison_and_then_by_mistake_gets_the_poisoning_guide(messages):
 def test_no_poisoning_guide_otherwise(messages):
     answer, session = talk(*messages)
     assert answer.steps and core._reply_key("ok", session) != "poisoning"
+
+
+@pytest.mark.parametrize(
+    ("messages", "sign"),
+    [
+        (["my father fell from the bed", "he is sleepy and vomits"], "shock or collapse"),
+        (["accident", "he is sleepy now"], "shock or collapse"),
+        (["accident", "his stomach is swollen"], "shock or collapse"),
+        (["accident ho gaya", "woh behki baatein kar raha hai"], "shock or collapse"),
+        (["my baby has fever", "he is floppy"], "shock or collapse"),
+        (["my baby has fever", "he is not drinking"], "shock or collapse"),
+        (["my son has loose motions", "his eyes are sunken"], "shock or collapse"),
+        (["i am pregnant and unwell", "my head hurts and i see spots"], "shock or collapse"),
+        (["बच्चे को बुखार है", "वह दूध नहीं पी रहा"], "shock or collapse"),
+        (["snake in my house", "it bit me"], "snakebite"),
+        (["ghar mein saanp hai", "usne kaat liya"], "snakebite"),
+        (["घर में साँप है", "उसने काट लिया"], "snakebite"),
+        (["my uncle comes to my room at night", "i am 11"], "child abuse"),
+        (["online friend asked for my photos", "i am 13"], "child abuse"),
+        (["i lost my job", "i dont see a point anymore"], "self-harm"),
+    ],
+)
+def test_the_second_message_makes_it_critical(messages, sign):
+    answer, session = talk(*messages)
+    assert sign in session.danger_signs
+    assert answer.urgency == "critical" and answer.contacts[0].number == "112"
+
+
+@pytest.mark.parametrize(
+    "messages",
+    [
+        ["i lost my wallet", "he is sleepy"],
+        ["snake in my house", "it is gone"],
+        ["my phone is lost", "it bit me"],
+        ["i dont see a point in this movie"],
+        ["my uncle comes to my house for tea", "i am 11"],
+        ["my car has a scratch, nobody is hurt", "i am sleepy"],
+    ],
+)
+def test_the_second_message_alone_is_not(messages):
+    assert not talk(*messages)[1].danger_signs

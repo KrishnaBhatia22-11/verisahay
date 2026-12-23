@@ -342,6 +342,7 @@ TWO_PARTS = {
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
     ),
     "self-harm": words(
+        r"(?:dont|do not|cant|cannot) see (?:a|any|the) point(?: (?:any ?more|in living|of living|in life|in going on|now))?(?= $)",
         r"(?:jaan|जान) (?:de|दे) (?:deg\S*|dunga|dungi|doonga|doongi|denge|दे?ग\S*|दूंग\S*|देंगे)|(?:jaan|जान) (?:dene|देने)~2 (?:wal\S*|ja|soch|mann|वाल\S*|जा|सोच|मन)",
         r"(?:rassi|phanda|zeher|blade|रस्सी|फंदा|जहर|ब्लेड)~4 (?:taiyaa?r|tayar|ready|तैयार)",
         r"(?:main|mai|मैं)~1 (?:chala|chali|mar|na rah\S*|चला|चली|मर)~3 (?:to|toh|तो)~2 (?:kisi ko|kisi|किसी को|किसी)~2 (?:fark|farak|farq|फर्क)",

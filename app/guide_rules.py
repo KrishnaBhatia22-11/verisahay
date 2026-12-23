@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from typing import Literal, get_args
 
 from app import rules
-from app.danger_for_guides import DIABETES
+from app.danger_for_guides import DIABETES, SNAKE_NEAR
 from app.danger_two_parts import FOOD_IN_THROAT, HIGH_SUGAR
 from app.people import Who
 from app.replies import ReplyKey
@@ -18,7 +18,7 @@ from app.text import words
 # has diabetes.
 Hint = Literal[
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
-    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar", "bleeds_inside",
+    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar", "bleeds_inside", "snake_near",
 ]
 HINTS: tuple[Hint, ...] = get_args(Hint)
 
@@ -236,6 +236,8 @@ def hints(message: str) -> frozenset[Hint]:
             found.add("poisoning")
     if _BITE.search(text) or _BITE_IN_OTHER_WORDS.search(text):
         found.add("animal_bite")
+    if SNAKE_NEAR.search(text):
+        found.add("snake_near")  # so that "it bit me" is understood later
     if _DIABETES.search(text):
         found.add("diabetes")
     if _LIGHTNING.search(text) and not _LIVE_WIRE.search(text):
@@ -286,7 +288,7 @@ def with_age(before: frozenset[Hint], message: str, under_one: str | None) -> fr
 
 
 def choose(found: Iterable[Hint], signs: Iterable[str], who: Who) -> ReplyKey | None:
-    guides, signs = set(found) - {"bleeds_inside"}, set(signs) - {"bleeding"}
+    guides, signs = set(found) - {"bleeds_inside", "snake_near"}, set(signs) - {"bleeding"}
     if "choking_child" in guides:
         return None  # another guide would need the age
     if "low blood sugar" in signs and "diabetes" in guides:
