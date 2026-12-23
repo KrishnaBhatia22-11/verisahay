@@ -156,6 +156,7 @@ Reply: If they are fully awake, give sugar now.
 4. Stay with them.
 Question: Are they fully awake and able to swallow?
 Sources: S23, S1, S7
+Not shown when high sugar or missed insulin is mentioned: https://www.nhs.uk/conditions/high-blood-sugar-hyperglycaemia/
 
 ## 2b. The same guides when the user is the patient
 Only the pronouns change. A step that nobody can do alone asks for someone near. The sources are the same. Asking for someone
