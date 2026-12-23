@@ -210,4 +210,4 @@ What this means:
 ## New allowed values from the three rounds
 
 `danger_signs`: `swallowed object`, `trapped or crushed`, `head injury`, `serious burn`, `amputation or crush`,
-`shock or collapse`, `very ill baby`. They use existing replies. No new medical step was written.
+`shock or collapse`, `very ill baby`, `break-in`. They use existing replies. No new medical step was written.

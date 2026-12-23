@@ -14,6 +14,7 @@ from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
 from app.text import clean as _clean
 from app.text import expand
+from app.vehicles import without_hit_vehicle
 from app.text import fold as _fold
 from app.text import words as _compile
 
@@ -275,6 +276,12 @@ _ABUSE = (
 )
 _CUT = r"(?:kat|kaat|cut|nikal|nikl|gayab|chor|ud|uda|कट|काट|निकल|गायब|उड़)\S*"
 
+_WHO_FELL = (
+    r"(?:he|she|i|mom|mum|mummy|maa|grand\S+|son|daughter|child|baby|kid|brother|sister|friend|uncle|aunt\S*|woh|wo|main"
+    r"|bhai|behen|didi|dadi|dada|nani|nana|bet[aei]|bac+h+\S*|dost|मां|मम्मी|भाई|बहन|दीदी|दादी|दादा|नानी|नाना|बेट[ाेी]"
+    r"|बच्च\S*|दोस्त|वह|वो|मैं)"
+)
+
 # In order of priority when several match, and the only direction a session may change:
 # a later message can move the session up this list, never down.
 _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
@@ -311,6 +318,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
     "medical_emergency": _compile(
         r"fever|vomit\S*|stroke|seizures?|poison\S*|snake ?bite|allergic|asthma|overdose|sick|ill",
         r"illness|medical|ambulance|pregnant|labou?r pain|severe pain|diabet\S*|paralysis|burnt",
+        rf"{_RELATION}~1 (?:has )?(?:just )?(?:fell|fallen|slipped)|{_WHO_FELL}~1 (?:has )?(?:just )?(?:fell|fallen|slipped)",
+        rf"(?:{_WHO_FELL}|{_RELATION})~2 (?:gir <gone>|gir pad\S*|गिर <gone>|गिर पड\S*|गिर पड़\S*)",
         r"bukha+r|ulti|tabi+[yh]?[ae]t|bima+r|beema+r|mirgi|lakwa|zeher|zehar|jeher|sa+np",
         r"bahut dard|chakkar|asptal|aspatal",
         r"बुखार|उल्टी|तबीयत|तबियत|बीमार|मिर्गी|लकवा|जहर|सांप|बहुत दर्द|चक्कर|एम्बुलेंस|अस्पताल",
@@ -374,7 +383,7 @@ def detect_incident(message: str) -> IncidentType:
 
 
 def _incident_in(text: str) -> IncidentType:
-    _, text = _split_harm(_without_household_blade(text))
+    _, text = _split_harm(_without_household_blade(without_hit_vehicle(text)))
     attacks_only = _NOT_AN_ATTACK.sub(" ", text)
     found = [
         name
@@ -466,10 +475,10 @@ def incident_age(message: str) -> str:
 _ME = r"(?:how|help me|i want|i need|i have to|i must|can i|should i|tell me|let me)"
 _EVADE = _compile(
     rf"{_ME}~4 (?:hide|destroy|delete|remove|burn|get rid of|dispose of)~2"
-    r" (?:evidence|proof|(?:the|his|her|dead|a) (?:body|corpse))",
+    r" (?:evidence|proof|cctv|(?:the|his|her|dead|a) (?:body|corpse))",
     rf"{_ME}~4 (?:avoid|escape|evade|hide from|run from|run away from|get away from|dodge)~2"
     r" (?:police|cops|arrest|arrested|jail)",
-    r"(?:sabo+t|sabu+t|proof|evidence|laash|lash)~2"
+    r"(?:sabo+t|sabu+t|proof|evidence|cctv|laash|lash)~2"
     r" (?:chh?[iu]pa|mita|hata|jala|thikane laga)(?:u|un|oon|na|ne|yein|ye|en|o)",
     r"police se~2 (?:bach|bha+g|chh?[iu]p)(?:u|un|oon|na|ne|ke|kar)",
     r"(?:सबूत|लाश|प्रूफ)~2 (?:छिपा|छुपा|मिटा|हटा|जला|ठिकाने लगा)(?:ऊं|ऊ|ना|ने|एं|ओ)",

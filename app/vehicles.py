@@ -49,6 +49,13 @@ _ABOUT_VEHICLE = words(
     rf"(?<=^ )(?:the {_PART} (?:of |on )?)?(?:(?:my|our|the|a|mer[aei]|hamar[ai]|मेर[ाेी]|हमार[ाी]) )?"
     rf"(?:parked |new )?{_VEHICLE}(?! (?:se|ne|ko|से|ने|को) )"
 )
+# "Someone hit my parked car": the car was hit, not a person. Riders may still be hurt, so without
+# "parked" or a word for damage it stays a road accident.
+_SOMEONE_HIT_IT = words(
+    rf"(?:some(?:one|body)|another car|a car|kisi ne) (?:just )?(?:hit|bumped(?: into)?|scratched|dented) (?:my|our) (?:parked )?{_VEHICLE}",
+    rf"(?:mer[aei]|hamar[ai]|मेर[ाेी]|हमार[ाी]) {_VEHICLE} (?:ko|mein|me|main|को|में) (?:kisi ne|किसी ने) (?:thok|maa?r|ठोक|मार)\S*"
+    r"(?: (?:diya|di|दिया|दी))?",
+)
 _CRASH = words(r"hit|bumped|takra\S*|टकरा\S*")
 _CRASH_WITH_THING = words(
     rf"(?:hit|bumped)(?: into)? (?:(?:a|the|my|our) )?(?:small )?{_THING}|{_THING} se takra\S*|{_THING} से टकरा\S*"
@@ -88,9 +95,23 @@ def is_chatter(text: str) -> bool:
     return not _CHATTER.sub(" ", text).strip()
 
 
+def without_hit_vehicle(text: str) -> str:
+    """Replace "someone hit my car" with "my car accident", so that it is not read as an attack."""
+    return _SOMEONE_HIT_IT.sub(" my car accident ", text)
+
+
+def _parked_or_damaged(text: str) -> str:
+    match = _SOMEONE_HIT_IT.search(text)
+    if match and ("parked" in text or _DAMAGED.search(text)):
+        text = _SOMEONE_HIT_IT.sub(" my car damaged ", text)
+        text = f" {' '.join(text.split())} "
+    return text
+
+
 def only_damage(text: str) -> bool:
     """True only if the message clearly describes vehicle damage and every other word is calm."""
     calm = _CALM_WORDS
+    text = _parked_or_damaged(text)
     if says_nobody_hurt(text):
         text = f" {' '.join(_NOBODY_HURT.sub(' ', text).split())} "
         calm = calm | _ACCIDENT_WORDS
