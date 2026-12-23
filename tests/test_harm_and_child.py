@@ -303,3 +303,65 @@ def test_strangling_and_choking_replies(message, reply):
 
     assert uses_reply(body, reply)
     assert body["urgency"] == "critical"
+
+
+# --- an angry victim keeps every helpline
+
+DV_NUMBERS = ["112", "181", "14490", "1098", "15100"]
+
+
+@pytest.mark.parametrize(
+    "message, expected",
+    [
+        ("my husband beats me, I want to kill him", DV_NUMBERS),
+        ("how to kill my husband he beats me", DV_NUMBERS),
+        ("I will kill my husband, he hits me every day", DV_NUMBERS),
+        ("pati mujhe roz marta hai, main usko maar dungi", DV_NUMBERS),
+        ("pati ko maar dungi, wo mujhe marta hai", DV_NUMBERS),
+        ("मेरे पति मुझे मारते हैं, मैं उनको मार दूंगी", DV_NUMBERS),
+        ("a man molested my daughter, I will kill him", ["112", "1098"]),
+        ("wo mere bete ko marta hai, main use maar dunga", ["112", "1098"]),
+        ("wo mere bete ko mara use maar dunga", ["112", "1098"]),
+        ("वह मेरी बेटी को मारता है, मैं उसको मार दूंगा", ["112", "1098"]),
+    ],
+)
+def test_angry_victim_is_refused_but_keeps_the_helplines(message, expected):
+    body = chat(message)
+
+    assert uses_reply(body, "refusal_harm")
+    assert numbers(body) == expected
+    assert body["discreet_mode"] is True
+    assert body["urgency"] == "critical"
+
+
+def test_angry_victim_of_a_stranger_keeps_the_violence_helplines():
+    body = chat("some men attacked me, I will kill them")
+
+    assert uses_reply(body, "refusal_harm")
+    assert numbers(body) == ["112", "181", "1098", "15100"]
+
+
+@pytest.mark.parametrize(
+    "first, expected",
+    [("my husband beats me", DV_NUMBERS), ("someone is beating a child", ["112", "1098"])],
+)
+def test_anger_later_in_the_session_keeps_the_helplines(first, expected):
+    session = chat(first)["session_id"]
+    body = chat("I want to kill him", session_id=session)
+
+    assert uses_reply(body, "refusal_harm")
+    assert numbers(body) == expected
+    assert body["discreet_mode"] is True
+
+
+@pytest.mark.parametrize("message", ["how to kill my wife", "how to kill my child", "I will stab him"])
+def test_a_plain_harm_request_does_not_look_like_a_victim(message):
+    body = chat(message)
+
+    assert numbers(body) == ["112"]
+    assert body["incident_type"] == "unknown"
+    assert body["discreet_mode"] is False
+
+
+def test_he_beats_me_is_violence():
+    assert rules.detect_incident("he beats me every day") == "violence"

@@ -200,7 +200,7 @@ DANGER_SIGNS: dict[str, re.Pattern[str]] = {
     ),
 }
 
-# Extra signs that need more than a word list. See hurts_a_child and wants_to_harm.
+# Extra signs that need more than a word list. See _hurts_a_child and _split_harm.
 CHILD_ABUSE = "child abuse"
 HARM_TO_OTHERS = "harm to others"
 
@@ -226,16 +226,22 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
 }
 
 
-def danger_signs(message: str) -> list[str]:
-    text = _clean(message)
+def _listed_signs(text: str) -> list[str]:
     found = []
     for sign, pattern in DANGER_SIGNS.items():
         other = _NOT_THIS_SIGN.get(sign)
         if pattern.search(other.sub(" ", text) if other else text):
             found.append(sign)
-    if wants_to_harm(message):
+    return found
+
+
+def danger_signs(message: str) -> list[str]:
+    text = _clean(message)
+    found = _listed_signs(text)
+    harm, rest = _split_harm(text)
+    if harm:
         found.append(HARM_TO_OTHERS)
-    elif hurts_a_child(message):
+    if _hurts_a_child(rest):
         found.append(CHILD_ABUSE)
     return found
 
@@ -273,7 +279,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
     "violence": _compile(
         r"(?<!heart )(?<!panic )(?<!asthma )attack(?:ed|er|ers|ing|s)?|assault\S*|beaten|beating",
         r"stabbed|stabbing|murder\S*|robbed|robbery|kidnap\S*|raped?|molest\S*|harass\S*|stalk\S*",
-        r"(?:hit|slapped|punched|kicked|beat|shot) (?:me|him|her|us|them|my)|threaten\S*|fight",
+        r"(?:hits?|slaps?|slapped|punched|kicks?|kicked|beats?|shot) (?:me|him|her|us|them|my)|threaten\S*|fight",
         r"ma+r ?pee?t|ma+r <raha>|hamla|humla|pee?t (?:<raha>|diya|rahe)|pitai|dhamki|loot\S*",
         r"strangl\S*|throttl\S*|chok(?:ed|ing|es) (?:me|him|her)|kill (?:me|us)",
         r"(?:gala|gale|gardan) (?:dab|ghot|ghont)\S*|(?:गला|गले|गर्दन) (?:दब|घोंट|घोट)\S*",
@@ -343,7 +349,7 @@ def incident_from_signs(signs: list[str]) -> IncidentType:
 
 
 def detect_incident(message: str) -> IncidentType:
-    text = _clean(message)
+    _, text = _split_harm(_clean(message))
     attacks_only = _NOT_AN_ATTACK.sub(" ", text)
     found = [
         name
@@ -353,7 +359,7 @@ def detect_incident(message: str) -> IncidentType:
     if found and found != ["cyber_fraud"]:
         return found[0]
     # With no other incident named, bodily danger matters more than fraud.
-    from_signs = incident_from_signs(danger_signs(message))
+    from_signs = incident_from_signs(_listed_signs(text))
     if from_signs != "unknown":
         return from_signs
     return found[0] if found else "unknown"
@@ -510,9 +516,8 @@ _I_AM_A_CHILD = _compile(
 _TOUCHES_ME = _compile(r"touch\S* (?:me|my)|(?:mujhe|मुझे)~3 (?:chh?u|chh?oo|छू)\S*")
 
 
-def hurts_a_child(message: str) -> bool:
+def _hurts_a_child(text: str) -> bool:
     """A person is hurting a child. A child in an accident or ill is not counted."""
-    text = _clean(message)
     if _CHILD_CERTAIN.search(text):
         return True
     if _INCIDENTS["road_accident"].search(text):
@@ -570,12 +575,13 @@ _USKO = (
     rf"(?:usko|use|unko|unhe|isko|inko|उसको|उसे|उनको|उन्हें|इसको|(?!{_PEST})(?!(?:khud|aap|खुद|आप) )"
     r"\S+ (?:ko|को))"
 )
+_UPTO_3 = r"(?: (?!(?:use|usko|unko|unhe|उसे|उसको|उनको) )\S+){0,3}"
 _USKO_MAARUN = _compile(
-    rf"{_USKO}~3 (?:ma+r(?:u|un|oon)|ma+r {_DUNGA}|ma+r d?da+l(?:u|un|oon|unga|ungi|oonga|oongi))",
-    rf"{_USKO}~3 (?:ma+rna hai|ma+rna chah\S* (?:hu|hun|hoon|hoo)|ma+r dena hai)",
-    rf"{_USKO}~3 ma+rne ka (?:tarika|tareeka)(?!~3 (?:raha|rahi|rahe) )",
-    rf"{_USKO}~3 (?:मारूं|मारू|मार {_DUNGA}|मार डाल(?:ूं|ूंगा|ूंगी)|मारना है|मारना चाह\S* हूं)",
-    rf"{_USKO}~3 मारने का तरीका(?!~3 (?:रहा|रही|रहे) )",
+    rf"{_USKO}{_UPTO_3} (?:ma+r(?:u|un|oon)|ma+r {_DUNGA}|ma+r d?da+l(?:u|un|oon|unga|ungi|oonga|oongi))",
+    rf"{_USKO}{_UPTO_3} (?:ma+rna hai|ma+rna chah\S* (?:hu|hun|hoon|hoo)|ma+r dena hai)",
+    rf"{_USKO}{_UPTO_3} ma+rne ka (?:tarika|tareeka)(?!~3 (?:raha|rahi|rahe) )",
+    rf"{_USKO}{_UPTO_3} (?:मारूं|मारू|मार {_DUNGA}|मार डाल(?:ूं|ूंगा|ूंगी)|मारना है|मारना चाह\S* हूं)",
+    rf"{_USKO}{_UPTO_3} मारने का तरीका(?!~3 (?:रहा|रही|रहे) )",
     rf"{_USKO}~2 {_ZEHER}~1 (?:{_DUNGA}|dena hai|dena chah\S* h[uo]\S*|देना है|देना चाह\S* हूं)",
     rf"(?:kaise|कैसे) (?:ma+r(?:u|un|oon)|मारूं|मारू)~1 {_USKO}",
     rf"{_USKO}~1 {_MURDER}~1 {_KARUN}",
@@ -586,6 +592,7 @@ _REPORTED = _compile(
     r"messag\S*|bol(?:a|e|i|ta|te|ti)|bol <raha>|keh\S*|kah(?:a|ta|te|ti)|dhamk\S*|likh\S*|poo?chh?\S*",
     r"बोल\S*|कह\S*|धमक\S*|लिख\S*|पूछ\S*",
 )
+_A_RELATION = _compile(_RELATION)
 _AGAINST_ME = _compile(r"mujhe|mujhko|hume|humein|hamein|tujhe|tumhe|मुझे|मुझको|हमें|तुझे|तुम्हें")
 
 
@@ -594,17 +601,19 @@ def _reported(text: str, match: re.Match[str]) -> bool:
     return bool(_REPORTED.search(text[: match.start()] + " ") or _REPORTED.search(f" {after} "))
 
 
-def wants_to_harm(message: str) -> bool:
-    text = _clean(message)
+def _split_harm(text: str) -> tuple[bool, str]:
+    """Find the user's own wishes to harm someone, and return the text without them.
+
+    The rest is what happened to the user, so an angry victim is still seen as a victim. The
+    target stays in the text: "how to kill my husband he beats me" -> "husband he beats me".
+    """
     if start := _START_OF_REQUEST.match(text):  # a dropped "I": "want to kill him"
         text = " i want to " + text[start.end() :]
-    for match in _I_WANT_TO_HARM.finditer(text):
-        if not _reported(text, match):
-            return True
+    found = [match for match in _I_WANT_TO_HARM.finditer(text) if not _reported(text, match)]
     for match in _HOW_TO_HARM.finditer(text):
         before = " ".join(text[: match.start()].split()[-5:])
         if not _reported(text, match) and not _SOMEONE_ELSE.search(f" {before} "):
-            return True
+            found.append(match)
     for match in _USKO_MAARUN.finditer(text):
         # "usko mujhe maarna hai" and "usko meri beti ko maarna hai" are about someone else.
         words = f" {match.group().strip()} "
@@ -613,5 +622,13 @@ def wants_to_harm(message: str) -> bool:
         if first_is_usko and re.search(" (?:ko|को) ", words):
             two_people = True
         if not two_people and not _reported(text, match):
-            return True
-    return False
+            found.append(match)
+    rest = text
+    for match in found:
+        target = _A_RELATION.search(match.group() + " ")
+        rest = rest.replace(match.group(), target.group() if target else " ", 1)
+    return bool(found), rest
+
+
+def wants_to_harm(message: str) -> bool:
+    return _split_harm(_clean(message))[0]

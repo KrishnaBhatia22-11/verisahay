@@ -1,12 +1,25 @@
 """HTTP layer. Logic belongs in app/core.py."""
 
-from typing import Annotated
+import asyncio
+import os
+import re
+from typing import Annotated, Literal
 
-from fastapi import FastAPI, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import core
+from app.middleware import (
+    TRACE_HEADER,
+    CrashGuard,
+    TraceAndLog,
+    configure_logging,
+    error_reply,
+    trace_id_of,
+)
 from app.schemas import (
     ChatRequest,
     ChatResponse,
@@ -16,20 +29,68 @@ from app.schemas import (
     TriageResponse,
 )
 
+DEFAULT_ORIGINS = ["http://localhost:3000", "http://localhost:5173"]
+SLOW_SECONDS = 5
+RETRY_AFTER_SECONDS = 5
+
+
+def allowed_origins(setting: str | None) -> list[str]:
+    """Read ALLOWED_ORIGINS, such as "https://a.example,http://localhost:3000"."""
+    if not setting or not setting.strip():
+        return DEFAULT_ORIGINS
+    origins = [part.strip().removesuffix("/") for part in setting.split(",") if part.strip()]
+    if not all(re.fullmatch(r"https?://[A-Za-z0-9.-]+(:\d+)?", origin) for origin in origins):
+        raise ValueError("ALLOWED_ORIGINS must list full origins, such as https://a.example")
+    return origins
+
 
 async def handle_invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
     # FastAPI's default reply repeats the submitted values, so it is replaced here.
-    return JSONResponse(status_code=422, content=core.invalid_request(exc.errors()).model_dump())
+    error = core.invalid_request(exc.errors(), trace_id_of(request.scope))
+    return JSONResponse(status_code=422, content=error.model_dump())
+
+
+async def handle_http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    return error_reply(request.scope, exc.status_code, exc.headers)
 
 
 def add_error_handlers(target: FastAPI) -> None:
     target.add_exception_handler(RequestValidationError, handle_invalid_request)
+    target.add_exception_handler(StarletteHTTPException, handle_http_error)
 
 
+configure_logging()
 app = FastAPI(title="VeriSahay Incident Agent", version=core.SCHEMA_VERSION)
 add_error_handlers(app)
+# The last one added is the outermost: TraceAndLog > CORSMiddleware > CrashGuard > routes.
+app.add_middleware(CrashGuard)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins(os.environ.get("ALLOWED_ORIGINS")),
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Content-Type", TRACE_HEADER, "X-Mock-Scenario"],
+    expose_headers=[TRACE_HEADER, "Retry-After"],
+)
+app.add_middleware(TraceAndLog)
 
-INVALID = {422: {"model": ErrorResponse}}
+ERRORS = {422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}}
+
+
+async def mock_scenario(
+    x_mock_scenario: Annotated[
+        Literal["fallback", "slow", "rate_limited", "server_error"] | None,
+        Header(description="Test modes for the frontend. Ignored unless mode is mock."),
+    ] = None,
+) -> str | None:
+    if core.MODE != "mock":
+        return None
+    if x_mock_scenario == "slow":
+        await asyncio.sleep(SLOW_SECONDS)  # waits without holding a worker thread
+    if x_mock_scenario == "rate_limited":
+        raise HTTPException(429, headers={"Retry-After": str(RETRY_AFTER_SECONDS)})
+    if x_mock_scenario == "server_error":
+        raise RuntimeError("Requested by X-Mock-Scenario")
+    return x_mock_scenario
 
 
 @app.get("/v1/health")
@@ -37,23 +98,26 @@ def get_health() -> dict[str, str]:
     return core.health()
 
 
-@app.get("/v1/contacts", responses=INVALID)
+@app.get("/v1/contacts", responses=ERRORS)
 def get_contacts(
     state: str | None = None,
     incident_type: Annotated[IncidentType | None, Query(alias="type")] = None,
 ) -> ContactsResponse:
     return core.find_contacts(state, incident_type)
 
-@app.post("/v1/triage", responses=INVALID)
+
+@app.post("/v1/triage", responses=ERRORS)
 def post_triage(request: ChatRequest) -> TriageResponse:
     return core.triage(request)
 
 
-@app.post("/v1/chat", responses=INVALID)
-def post_chat(request: ChatRequest) -> ChatResponse:
-    return core.chat(request)
+@app.post("/v1/chat", responses={**ERRORS, 429: {"model": ErrorResponse}})
+def post_chat(
+    request: ChatRequest, scenario: Annotated[str | None, Depends(mock_scenario)]
+) -> ChatResponse:
+    return core.chat(request, fallback=scenario == "fallback")
 
 
-@app.delete("/v1/sessions/{session_id}", status_code=204, responses=INVALID)
+@app.delete("/v1/sessions/{session_id}", status_code=204, responses=ERRORS)
 def delete_session(session_id: str) -> None:
     core.delete_session(session_id)

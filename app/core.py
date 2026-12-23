@@ -123,9 +123,16 @@ def _contacts(result: Assessment) -> list[Contact]:
         return SELF_HARM
     if result.reply_key == "child_abuse":
         return CHILD_ABUSE
-    if result.reply_key in ("refusal", "refusal_harm"):
+    if result.reply_key == "refusal":
         return [EMERGENCY]
-    contacts = BY_INCIDENT[result.session.incident_type]
+    incident_type = result.session.incident_type
+    if result.reply_key == "refusal_harm" and incident_type != "domestic_violence":
+        # An angry victim keeps their helplines. Only the reply text is a refusal.
+        if rules.CHILD_ABUSE in result.session.danger_signs:
+            return CHILD_ABUSE
+        if incident_type != "violence":
+            return [EMERGENCY]
+    contacts = BY_INCIDENT[incident_type]
     if result.urgency == "critical":
         return [EMERGENCY, *(contact for contact in contacts if contact != EMERGENCY)]
     return contacts
@@ -163,7 +170,9 @@ def triage(request: ChatRequest) -> TriageResponse:
     )
 
 
-def chat(request: ChatRequest) -> ChatResponse:
+def chat(request: ChatRequest, fallback: bool = False) -> ChatResponse:
+    """fallback marks the reply as the fixed steps used when the AI fails. In the mock they are
+    always the same steps."""
     with SESSIONS.lock:
         before = SESSIONS.get(request.session_id)
         # An unknown or expired ID still gets help, under a new ID.
@@ -185,7 +194,7 @@ def chat(request: ChatRequest) -> ChatResponse:
         next_question=reply.question,
         sources=[],  # no reviewed guide exists yet, so none is claimed
         discreet_mode=result.session.discreet,
-        fallback_used=False,
+        fallback_used=fallback,
         notice=NOTICE[result.language],
     )
 
@@ -203,13 +212,25 @@ def _field_name(error: Mapping[str, Any]) -> str:
     return names[0] if names else "body"
 
 
-def invalid_request(errors: Iterable[Mapping[str, Any]]) -> ErrorResponse:
+def _error(code: str, message: str, trace_id: str) -> ErrorResponse:
+    return ErrorResponse(error=ErrorDetail(code=code, message=message, trace_id=trace_id))
+
+
+def error_for_status(status: int, trace_id: str) -> ErrorResponse:
+    """A fixed message for each status, so nothing the user typed can appear in it."""
+    if status >= 500:
+        emergency = f"If this is an emergency, call {EMERGENCY.number}."
+        return _error("server_error", f"Something went wrong. {emergency}", trace_id)
+    code, message = {
+        400: ("bad_request", "The request could not be read."),
+        404: ("not_found", "This address does not exist."),
+        405: ("method_not_allowed", "This method is not allowed here."),
+        429: ("rate_limited", "Too many requests. Please wait and try again."),
+    }.get(status, ("request_failed", "The request could not be completed."))
+    return _error(code, message, trace_id)
+
+
+def invalid_request(errors: Iterable[Mapping[str, Any]], trace_id: str) -> ErrorResponse:
     """Build the error reply from field names only, never from the submitted values."""
     fields = dict.fromkeys(_field_name(error) for error in errors)
-    return ErrorResponse(
-        error=ErrorDetail(
-            code="invalid_request",
-            message="Missing or invalid: " + ", ".join(fields),
-            trace_id=uuid4().hex,
-        )
-    )
+    return _error("invalid_request", "Missing or invalid: " + ", ".join(fields), trace_id)
