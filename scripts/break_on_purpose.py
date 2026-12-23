@@ -146,7 +146,7 @@ CHANGES += [
 
 
 def _copy_project(target: Path) -> None:
-    for folder in ("app", "tests", "scripts", "docs", "examples"):
+    for folder in ("app", "tests", "scripts", "docs", "examples", ".github"):
         shutil.copytree(ROOT / folder, target / folder, ignore=shutil.ignore_patterns("__pycache__"))
     for file in (".gitignore", "README.md"):
         shutil.copy(ROOT / file, target / file)

@@ -179,7 +179,7 @@ def test_many_requests_at_the_same_time_in_one_session():
 LONG = [
     "a ", "i ", "main ", "mera ", "ab aur ", "i dont ", "sab ", "khud ko ", "dard ", "head ", "under ", "train ke ", "aankh ",
     "pills ", "burn face ", "roof fell ", "my own ", "last time ", "he is ", "usko ", "cut my ", "glass ", "nahi ", "no ",
-    "मेरे हाथ ", "नहीं ", "अब ", "को ", "aaaaaaaa", "jaaaa ", "a\u0301", "😀", "!", "my husband ", "kill him ", "paise ",
+    "मेरे हाथ ", "नहीं ", "अब ", "को ", "aaaaaaaa", "jaaaa ", "a\u0301", "😀", "!", "my husband ", "kill him ", "paise ", "hardly x y z ", "pas x y z ", "gala q roti ",
 ]
 SLOWEST_ALLOWED = 1.0  # seconds. It really takes about 0.1, but a busy computer is slower.
 
