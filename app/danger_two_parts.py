@@ -198,7 +198,7 @@ TWO_PARTS = {
     "weapon": words(
         r"(?:someone|somebody|he|she|they|man|men|boys?|stranger) (?:has |have )?(?:threw|thrown|sprayed)~3 (?:in|into|on|at) (?:my|his|her) (?:eyes?|face)~4 (?:burn\S*|sting\S*)",
         _both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
-    "serious burn": words(_both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
+    "serious burn": words(r"(?:burn(?:t|ed|s)?|scald\S*)~4 (?:private parts?|genitals?|groin)|(?:private parts?|genitals?|groin)~3 burn(?:t|ed)", _both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
     "childbirth": words(
         r"umbilical cord|(?:ba(?:c+h+)+[ae]|baby|बच्चा) (?:paida|पैदा) (?:hone|ho|होने|हो) (?:wal[ai]|<raha>|वाला)|(?:having|has|getting|got)~1 contractions|contractions~2 (?:every|started|minutes?|apart|close)",
         _both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3),
@@ -248,6 +248,7 @@ TWO_PARTS = {
         rf"{_TOXIC} (?:gas|fumes|गैस)|carbon monoxide|(?:petrol|diesel|fuel)~2 leak\S*|leak\S*~2 (?:petrol|diesel|fuel)",
         r"short circuit~5 (?:sparks?\S*|chingaa?ri\S*|चिंगार\S*)|शॉर्ट सर्किट~5 चिंगार\S*"),
     "poisoning": words(
+        r"drink~2 spiked|spiked my drink|(?:drugged|spiked) me|i~3 (?:been|was) drugged",
         r"it (?:is|was)~1 (?:phenyl|harpic|bleach|kerosene|petrol|pesticide|rat poison|toilet cleaner|floor cleaner|acid)(?= $)",
         r"(?:chooh|chuh|chooh|चूह)\S* (?:maa?r\S*|मार\S*) (?:dawaa?i?|goli|दवा\S*|गोली) (?:kha|pi|खा|पी)",
         rf"(?:drank|drunk|had)~2 (?:full|whole|entire)~2 {_STRONG_DRINK}",
@@ -268,6 +269,7 @@ TWO_PARTS = {
         rf"{_BEHIND}~3 {_COMES}|{_SUNSAAN}~9 {_BEHIND}|{_BEHIND}~9 {_SUNSAAN}",
     ),
     "severe allergy": words(
+        r"(?:allerg\S*|rash|hives|daa?ne)~9 (?:throat|gala|गला)~2 (?:tight\S*|clos\S*|band|swell\S*|swollen|बंद)|(?:throat|gala)~2 (?:tight\S*|clos\S*|band)~9 (?:allerg\S*|rash|hives|daa?ne)",
         rf"{_AFTER_FOOD}~9 {_both(_FACE, _SWELLS, 3)}|{_both(_FACE, _SWELLS, 3)}~9 {_AFTER_FOOD}",
         _both(_RASH, _NO_AIR_OR_VOICE, 9),
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
@@ -275,6 +277,7 @@ TWO_PARTS = {
     "self-harm": words(
         _both(_HIGH_PLACE, _WILL_JUMP, 9),
         _JUMPS,
+        r"nothing matters~1 (?:any ?more|now|to me)|feel~2 nothing matters",
         r"(?:hanged|hung|hanging) (?:herself|himself|myself|themsel\S*)",
         r"(?:standing|lying|sitting|sleeping|walking) (?:on|in the middle of)~2 (?:rail\S*|train)~1 tracks?",
         r"(?:bardaa?sht|bardaasht|sah[ai]?|बर्दाश्त|सहा) <no>~4 (?:mar|मर) (?:jaa?\S*|जा\S*)",
@@ -302,6 +305,7 @@ TWO_PARTS = {
         rf"{_DRIVER}~3 (?:wrong|galat|doosr[ei]|dusr[ei]|गलत|दूसर[ेी])~3 (?:le ja|le jaa|ले जा)\S*",
     ),
     "trapped or crushed": words(
+        r"(?:lift|elevator)~2 stuck~5 (?:people|inside|no air|children|kids|us)|(?:people|children|kids|we are|i am|im) (?:stuck|trapped) (?:in|inside)~2 (?:lift|elevator)",
         _both(_DISASTER, _IT_HITS_US, 5),
         rf"(?<=^ ){_DISASTER}(?= $)",
         r"(?:trapped|pinned) (?:under|beneath)|(?:im|i|he|she|they|someone|people|child|baby|son|daughter|father|mother|man|woman|hand|leg|foot|arm)~2 stuck (?:under|beneath)",

@@ -136,6 +136,7 @@ _SPOILED_FOOD = words(r"food poison\S*|फूड पॉइज\S*")
 _DIABETES = words(DIABETES)
 _HIGH_SUGAR = words(HIGH_SUGAR)
 _HEAD_HIT = words(
+    r"(?:fell|fallen|landed|dropped)~2 on~1 (?:his |her |my |the )?head",
     r"(?:sir|sar|maa?th[ae]|सिर|माथ[ाे])~4 (?:takra|टकरा)\S*|(?:takra|टकरा)\S*~3 (?:sir|sar|सिर)",
     r"(?:hit|hits|banged|bumped|hurt|injur\S*|knocked|bang)~2 (?:my|his|her|their|the) (?:head|forehead|skull)|head injur\S*",
     r"(?:sir|sar|maa?the|सिर|माथे) (?:par|pe|mein|me|पर|पे|में)~3 (?:chot|lag|चोट|लग)\S*",

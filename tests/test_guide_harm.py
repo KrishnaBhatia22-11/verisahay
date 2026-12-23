@@ -105,3 +105,45 @@ def test_a_snake_alone_is_medical(message):
 @pytest.mark.parametrize("message", ["this shirt fits", "the river is nice", "the dress fits me", "burn calories"])
 def test_calm_short_words(message):
     assert not rules.danger_signs(message) and "burn" not in guide_rules.hints(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("allergy to penicillin and rash all over, throat tight", "severe allergy"),
+        ("dawai se daane ho gaye aur gala band ho raha hai", "severe allergy"),
+        ("burn on the private parts", "serious burn"),
+        ("lift stuck with people and no air", "trapped or crushed"),
+        ("my drink was spiked", "poisoning"),
+        ("i feel like nothing matters anymore", "self-harm"),
+        ("they want to marry me off, i am 16", "child abuse"),
+    ],
+)
+def test_more_facts_that_were_missed(message, sign):
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "incident"),
+    [
+        ("he was pulled out of the water and is breathing", "medical_emergency"),
+        ("burned throat after swallowing hot food", "medical_emergency"),
+        ("bitten by a man", "medical_emergency"),
+        ("they are forcing me to marry", "domestic_violence"),
+        ("ghar wale zabardasti shaadi kar rahe hain", "domestic_violence"),
+        ("घर वाले मेरी ज़बरदस्ती शादी कर रहे हैं", "domestic_violence"),
+        ("i paid for a flat on olx and he vanished", "cyber_fraud"),
+        ("i got a call saying my son is arrested send money", "cyber_fraud"),
+    ],
+)
+def test_more_kinds_of_help(message, incident):
+    assert rules.detect_incident(message) == incident
+
+
+def test_a_fall_on_the_head_gets_the_head_guide():
+    assert "head_injury" in guide_rules.hints("baby fell on head and is crying")
+
+
+@pytest.mark.parametrize("message", ["my collar is tight at the throat", "I want to marry her", "my shaadi is next week", "the lift is slow", "the color of the car does not matter", "he paid for lunch"])
+def test_calm_words_near_these(message):
+    assert not rules.danger_signs(message)
