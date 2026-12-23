@@ -44,3 +44,22 @@ def test_no_new_danger(then):
 )
 def test_without_violence_before_it_is_an_everyday_message(message):
     assert rules.danger_signs(message) == [] and rules.detect_incident(message) not in ("violence", "domestic_violence")
+
+
+@pytest.mark.parametrize(
+    ("message", "incident"),
+    [
+        ("he put a tracker on my phone", "domestic_violence"),
+        ("वह मुझे घर से निकलने नहीं देता", "domestic_violence"),
+        ("woh mujhe ghar se nikalne nahi deta", "domestic_violence"),
+        ("usne mere saath zabardasti ki", "violence"),
+        ("उसने मेरे साथ ज़बरदस्ती की", "violence"),
+    ],
+)
+def test_control_and_force_get_the_right_help(message, incident):
+    from app import core
+    from app.schemas import ChatRequest
+
+    answer = core.chat(ChatRequest(message=message))
+    assert answer.incident_type == incident
+    assert "181" in [contact.number for contact in answer.contacts]

@@ -393,6 +393,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         rf"(?:scared|afraid|terrified|frightened) of~1 {_RELATION}(?! (?:health|condition|surgery|death|illness|driving) )",
         rf"{_RELATION} (?:se|से)~2 (?:dar|darr|डर) (?:lag\S*|<raha>|gay[ai]|लग\S*)",
         rf"(?:he|she|{_RELATION})(?: (?:is|always|also|secretly|keeps?|even))* (?:watch\S*|read|reads|reading|check\S*|track\S*|spy\S*|spies)~1 my (?:phone|messages?|chats?|whatsapp|location|calls?|mobile)",
+        rf"(?:he|she|{_RELATION})~2 (?:put|installed|hid|placed)~3 (?:tracker|tracking app|spy app|spyware|gps|hidden camera)",
+        r"(?:mujhe|mujhko|मुझे|मुझको)~2 (?:ghar|kamr[ae]|घर|कमर[ाे]) (?:se|से)~1 (?:nika?l\S*|jaa?ne|निकल\S*|जाने)~1 <no>~1 (?:de\S*|दे\S*)",
         r"domestic (?:violence|abuse)|ghar\S* hinsa|dowry|dahej|घरेलू हिंसा|दहेज",
     ),
     "violence": _compile(
@@ -406,6 +408,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:he|she|uncle|boss|teacher|cousin|neighbou?r|stranger|(?:father|brother) in law|sasur|jeth|devar)~1 touch(?:es|ing|ed) (?:me|her)(?! (?:deeply|emotionally) )",
         r"(?:he|she|they)(?: (?:has|have|had))? (?:lock(?:s|ed) (?:me|her|us)|burn(?:s|t|ed) (?:me|her|us|(?:my|her) (?:hand|arm|face|leg|back|skin|body)))",
         r"(?:touching|touched|groped|groping) (?:me|her)(?! (?:deeply|emotionally) )|forced (?:me|her|himself)",
+        r"(?:mere|meri|mujhse|uske|मेरे|मुझसे|उसके) (?:(?:saath|sath|साथ) )?(?:zabardasti|jabardasti|jabrdasti|जबरदस्ती)",
         r"(?:gala|gale|gardan) (?:dab|ghot|ghont)\S*|(?:गला|गले|गर्दन) (?:दब|घोंट|घोट)\S*",
         r"snatch\S*|chh?ee?n (?:liya|li|kar|ke)|छीन\S*",
         r"(?:mujhe|mujhko|use|usko|hume|unhe|ko)~3 (?:ma+ra|maar|ma+rt[aei]|pee?ta)",
