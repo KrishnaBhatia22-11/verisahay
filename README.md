@@ -65,7 +65,7 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | Script | What it does |
 | --- | --- |
 | `scripts.check_sources` | Lists old or incomplete source checks, and steps without a source |
-| `scripts.break_on_purpose` | Breaks a copy of the code in 215 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
+| `scripts.break_on_purpose` | Breaks a copy of the code in 217 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
 | `scripts.random_conversations` | Plays 20,000 random conversations |
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |
 | `scripts.score_test_set` | Scores a test set, for example `tests/data/bob_test_set_A.csv` |
@@ -83,9 +83,9 @@ More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [pla
 
 ## Test results (24 December 2026)
 
-- Automated tests: **6300 passed, 0 failed**. They show that the code does what we expect. They do not show
+- Automated tests: **6321 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
-- The tests were tested too: 215 deliberate mistakes in the code were all noticed, after missing tests were added.
+- The tests were tested too: 217 deliberate mistakes in the code were all noticed, after missing tests were added.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
 
 | Set | Self-harm found with the right reply | Other dangers found | False alarms on harmless messages |
