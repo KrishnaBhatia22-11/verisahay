@@ -37,6 +37,8 @@ def says_press(answer):
         ["naak se khoon band nahi ho raha"],
         ["he is bleeding from the mouth", "yes a lot"],
         ["she is bleeding", "she is pregnant"],
+        ["she gave birth and is bleeding a lot"],
+        ["bachche ke janam ke baad bahut khoon beh raha hai"],
     ],
 )
 def test_no_pressing_where_nobody_can_press(messages):
@@ -58,3 +60,12 @@ def test_no_pressing_where_nobody_can_press(messages):
 )
 def test_a_wound_keeps_the_press_step(messages):
     assert says_press(talk(*messages))
+
+
+@pytest.mark.parametrize("messages", [["glass in my eye"], ["my eye is hurt", "a metal piece is stuck in my eye"], ["meri aankh mein kaanch chala gaya"]])
+def test_nobody_presses_on_an_eye(messages):
+    from app.replies import STUCK_STEP
+
+    answer = talk(*messages)
+    assert "112" in answer.steps[0].text
+    assert not any(step.text in {*STUCK_STEP.values(), *BLEEDING_STEP.values()} for step in answer.steps)

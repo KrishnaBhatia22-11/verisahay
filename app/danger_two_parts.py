@@ -175,9 +175,10 @@ _NO_SPEECH = r"(?:cant|cannot|can not|unable to|not able to)~1 (?:speak|talk)"
 
 TWO_PARTS = {
     "swallowed object": words(r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
-    "unconscious": words(r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
+    "unconscious": words(r"vomit\S*~2 (?:while|in (?:his|her)) (?:asleep|sleep|sleeping)|(?:asleep|sleeping)~2 vomit\S*", r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
     "not breathing": words(r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
     "electric shock": words(
+        r"(?:fingers?|hand|pin|spoon|nail|wire|fork)~2 (?:in|into|inside)~1 (?:electric )?(?:socket|plug ?point|switch ?board)|electric fence",
         r"electric(?:al)? burns?|(?:burn(?:t|ed|s)?|jal\S*)~5 (?:live wire|electric\S* wire|current)|(?:live|electric\S*) wire~5 burn(?:t|ed|s)?|burn(?:t|ed|s)?~5 from~1 wire",
         rf"{_TOUCHED}~2 (?:live|electric\S*) (?:wire|cable|pole)",
         rf"{_TOUCHED}~3 {_WIRE}~5 {_STUCK_TO_IT}|{_WIRE}~3 {_TOUCHED}~5 {_STUCK_TO_IT}",
@@ -185,6 +186,7 @@ TWO_PARTS = {
     ),
     "shock or collapse": words(
         HEAT_STROKE,
+        r"stiff neck~6 (?:confus\S*|drowsy|sleepy|rash|cant wake)|(?:confus\S*|drowsy|sleepy|rash)~6 stiff neck",
         r"skin~2 (?:grey|gray|pale|clammy)~2 cold|skin~2 cold~2 (?:grey|gray|pale|clammy)",
         _both(HIGH_SUGAR, _VERY_UNWELL, 9),
         # Not "electric shock": that guide is about a wire that is still live.
@@ -207,6 +209,8 @@ TWO_PARTS = {
         _both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3),
     ),
     "fallen electric wire": words(
+        r"(?:wires?|cable)~4 in the~1 water|water~4 (?:live|electric\S*) (?:wire|cable)",
+        r"(?:paa?ni|पानी) (?:mein|me|में)~3 (?:taar|तार)~2 (?:gir|hai|pad|गिर|है|पड़)\S*",
         r"(?:lying|stuck|trapped) (?:under|on|near)~2 (?:wires?|cable|taar)",
         r"(?:bijli|electric\S*|current|power|बिजली)~2 (?:khamb[ae]|khambh[ae]|pole|खंभ[ाे]|खंब[ाे])~2 (?:gir|fell|fallen|down|toot|गिर|टूट)\S*"
     ),
@@ -217,6 +221,7 @@ TWO_PARTS = {
         r"|(?:mixer|grinder|machine|मिक्सर|मशीन) (?:mein|me|में)~2 (?:hand|haa?th|ungli\S*|हाथ|उंगली)",
     ),
     "overdose": words(
+        rf"(?:{_STRONG_DRINK}|drunk)~5 (?:sleeping )(?:pills|tablets)|(?:sleeping )(?:pills|tablets)~5 {_STRONG_DRINK}",
         r"i (?:have |just )?(?:took|taken|swallowed) (?:the |some |all the |a lot of |lots of |many )?(?:pills|tablets)~3 (?:regret|scared|sorry|dizzy|sleepy|help|what do i)",
         r"i (?:have |just )?(?:took|taken|swallowed) (?:a lot of|lots of|many|too many) (?:pills|tablets)",
         r"(?:friend|she|he|sister|brother|mother|father|mom|dad|son|daughter|wife|husband) (?:has |have |just )?(?:took|taken) (?:some |many |lots of |a lot of )?(?:pills|tablets)(?= (?:$|and |now |please |help |after |because ))",
@@ -255,6 +260,8 @@ TWO_PARTS = {
         rf"{_TOXIC} (?:gas|fumes|गैस)|carbon monoxide|(?:petrol|diesel|fuel)~2 leak\S*|leak\S*~2 (?:petrol|diesel|fuel)",
         r"short circuit~5 (?:sparks?\S*|chingaa?ri\S*|चिंगार\S*)|शॉर्ट सर्किट~5 चिंगार\S*"),
     "poisoning": words(
+        r"(?:inhal\S*|breathed(?: in)?|smelled)~2 (?:bleach|ammonia|chlorine|chemical\S*|phenyl|harpic|toilet cleaner|pesticide)",
+        r"(?:ate|eaten|swallowed)~3 (?:mushrooms?|berries|plant|seeds|leaves|flower)~2 (?:garden|forest|jungle|outside|park|field|wild)|(?:ate|eaten)~2 wild (?:mushrooms?|berries)",
         r"drink~2 spiked|spiked my drink|(?:drugged|spiked) me|i~3 (?:been|was) drugged",
         r"it (?:is|was)~1 (?:phenyl|harpic|bleach|kerosene|petrol|pesticide|rat poison|toilet cleaner|floor cleaner|acid)(?= $)",
         r"(?:chooh|chuh|chooh|चूह)\S* (?:maa?r\S*|मार\S*) (?:dawaa?i?|goli|दवा\S*|गोली) (?:kha|pi|खा|पी)",
@@ -262,6 +269,8 @@ TWO_PARTS = {
         r"(?:gave|bought|offered) me~3 (?:drink|juice|tea|coffee|cold drink|sweet|food)~4 (?:dizzy|drowsy|sleepy|faint|blacked out|strange|weird)",
         rf"{_SMALL_CHILD}~9 {_both(_MEDICINE, _TOOK_IT, 4)}|{_both(_MEDICINE, _TOOK_IT, 4)}~5 {_SMALL_CHILD}"),
     "drowning": words(
+        r"(?:car|bus|van|auto|boat|we|i|he|she)~3 sinking|(?:car|bus|van|auto|jeep) (?:is|fell|went) (?:in|into)~1 (?:water|river|canal|lake|pond)",
+        r"(?:cannot|cant|can not|doesnt know how to|dont know how to) swim~6 (?:water|river|deep|rising|help)",
         r"(?:nadi|naddi|naala|nala|nahar|talab|samundar|नदी|नाला|नाले|नहर|तालाब|समुद्र) (?:mein|me|main|में)~2 (?:be+h+|ba+h+|बह) <gone>",
         r"(?:son|daughter|child|kid|baby|he|she|someone|boy|girl|friend|brother|sister) (?:is|are) in the (?:river|canal|well|lake|pond|sea|drain)(?! (?:boat|house|side) )",
         _both(_WATER, _NOT_UP, 9)),
@@ -315,6 +324,7 @@ TWO_PARTS = {
         rf"{_DRIVER}~3 (?:wrong|galat|doosr[ei]|dusr[ei]|गलत|दूसर[ेी])~3 (?:le ja|le jaa|ले जा)\S*",
     ),
     "trapped or crushed": words(
+        r"(?:stuck|trapped|fell|fallen|lying) on~2 (?:train|rail\S*)~1 tracks?",
         r"(?:lift|elevator)~2 stuck~5 (?:people|inside|no air|children|kids|us)|(?:people|children|kids|we are|i am|im) (?:stuck|trapped) (?:in|inside)~2 (?:lift|elevator)",
         _both(_DISASTER, _IT_HITS_US, 5),
         rf"(?<=^ ){_DISASTER}(?= $)",

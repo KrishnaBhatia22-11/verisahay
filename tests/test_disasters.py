@@ -78,3 +78,36 @@ def test_the_kind_of_help(message, incident):
 )
 def test_calm_words_near_them(message):
     assert not rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("there is a wire in the flood water", "fallen electric wire"),
+        ("paani mein bijli ka taar gira hai", "fallen electric wire"),
+        ("my car is in the water and i am inside", "drowning"),
+        ("car is sinking", "drowning"),
+        ("i cannot swim and water is rising", "drowning"),
+        ("he is stuck on the train track and a train is coming", "trapped or crushed"),
+        ("my child put his finger in the socket", "electric shock"),
+        ("electric fence shock", "electric shock"),
+        ("he drank alcohol and took sleeping pills", "overdose"),
+        ("he inhaled bleach and ammonia", "poisoning"),
+        ("my son ate a mushroom from the garden", "poisoning"),
+        ("my friend is drunk and vomiting while asleep", "unconscious"),
+        ("he has a headache and stiff neck and is confused", "shock or collapse"),
+    ],
+)
+def test_facts_from_the_seventh_round(message, sign):
+    assert sign in rules.danger_signs(message)
+    assert core.chat(ChatRequest(message=message)).urgency == "critical"
+
+
+@pytest.mark.parametrize("message", ["i stepped on a rusty nail", "i got pricked by a needle in hospital garbage", "a fishhook in his cheek"])
+def test_a_dirty_wound_is_medical(message):
+    assert rules.detect_incident(message) == "medical_emergency"
+
+
+@pytest.mark.parametrize("message", ["my car is near the water", "I ate mushroom soup", "the phone is in the socket", "the wire is in the box", "I drank water and took my pills", "the train is coming at five"])
+def test_calm_words_near_the_seventh_round(message):
+    assert not rules.danger_signs(message)

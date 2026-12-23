@@ -142,7 +142,11 @@ _BLEEDS_INSIDE = words(
     rf"{_BLOOD}~5 (?:from|out of|in|through)~2 {_OPENING}|{_OPENING}~3 {_BLOOD}",
     rf"(?:vomit\S*|cough\S*|spit\S*|throw\S* up|threw up|ulti|khaa?ns\S*|उल्टी|खांस\S*)~5 {_BLOOD}|{_BLOOD}~2 (?:vomit|ulti|उल्टी)",
     rf"{_BLOOD}~4 (?:stool|poop|potty|urine|pee|पेशाब|मल)|(?:stool|poop|potty|urine|pee|peshab|पेशाब)~3 {_BLOOD}",
-    r"pregnan\S*|garbh\S*|abortion|miscarr\S*|periods?|delivery|गर्भ\S*|डिलीवरी|माहवारी",
+    r"pregnan\S*|garbh\S*|abortion|miscarr\S*|periods?|delivery|(?:gave|given|giving|after) birth|childbirth|janam|जन्म|गर्भ\S*|डिलीवरी|माहवारी",
+)
+# An object in an eye: nobody may press there either.
+_IN_THE_EYE = words(
+    r"(?:in|inside|into)~1 (?:my |his |her |the |one |left |right )*eyes?|aa?nkh (?:mein|me|main)|आंख में"
 )
 _OUTER_WOUND = words(
     r"cuts?|wounds?|gash|(?:hand|arm|leg|foot|finger|knee|thigh|wrist|scalp|forehead|shoulder|back)s?|haa?th|pair|ungli\S*|ghaa?v|zakhm|chot"
@@ -221,7 +225,7 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("animal_bite")
     if _DIABETES.search(text):
         found.add("diabetes")
-    if _BLEEDS_INSIDE.search(text) and not _OUTER_WOUND.search(text):
+    if _IN_THE_EYE.search(text) or _BLEEDS_INSIDE.search(text) and not _OUTER_WOUND.search(text):
         found.add("bleeds_inside")
     if _HIGH_SUGAR.search(text):
         found.add("high_sugar")
