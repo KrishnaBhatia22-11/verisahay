@@ -17,7 +17,11 @@ step for all 14 missed messages of set B and for 12 of 15 of set C. Of the other
 
 After the fixes, set B has 0 too low, and set C still has 10 of 26 too low. They stay that way in this report.
 
-No third round was made on purpose: adding words until a set is right only hides the problem.
+No third scored set was made on purpose: adding words until a set is right only hides the problem.
+
+Later the same night, small groups of new messages were read without a score, to look for serious mistakes. They kept finding the
+same weakness: in one group 19 of 40 messages, and in a group of natural Hindi 9 of 25, had a danger or a kind of help that no rule
+knew. Rules were added for them, with tests. This helps with those wordings. It is no reason to expect fewer misses in the next group.
 
 "Calm" messages always count as "too high" here, because VeriSahay treats an unknown message as urgent on purpose.
 
