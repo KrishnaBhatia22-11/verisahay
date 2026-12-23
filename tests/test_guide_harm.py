@@ -147,3 +147,39 @@ def test_a_fall_on_the_head_gets_the_head_guide():
 @pytest.mark.parametrize("message", ["my collar is tight at the throat", "I want to marry her", "my shaadi is next week", "the lift is slow", "the color of the car does not matter", "he paid for lunch"])
 def test_calm_words_near_these(message):
     assert not rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("there is a thief in my kitchen", "break-in"),
+        ("i can hear footsteps in my house and i am alone", "break-in"),
+        ("he is foaming", "seizure"),
+        ("there was a fight and he is lying on the ground", "unconscious"),
+        ("my husband has locked the kids and wont open", "child abuse"),
+        ("my son swallowed a lizard", "swallowed object"),
+        ("usne mujhe seedhiyon se dhakka diya", "serious injury"),
+    ],
+)
+def test_facts_from_the_sixth_round(message, sign):
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "incident"),
+    [
+        ("auto wala mujhe touch kar raha hai", "violence"),
+        ("my stomach hurts so bad i cant stand", "medical_emergency"),
+        ("my period wont stop its been 2 weeks", "medical_emergency"),
+        ("bachche ke kaan mein keeda chala gaya", "medical_emergency"),
+        ("child has a bead in the nose", "medical_emergency"),
+        ("my eyes are yellow", "medical_emergency"),
+    ],
+)
+def test_kinds_of_help_from_the_sixth_round(message, incident):
+    assert rules.detect_incident(message) == incident
+
+
+@pytest.mark.parametrize("message", ["the dog is lying on the floor", "a book is lying on the ground", "I locked the door", "the coffee is foaming", "my son swallowed his food"])
+def test_calm_words_near_the_sixth_round(message):
+    assert not rules.danger_signs(message)

@@ -174,6 +174,8 @@ _NUMB_MOUTH = r"(?:mouth|face|lips?|tongue)~3 numb"
 _NO_SPEECH = r"(?:cant|cannot|can not|unable to|not able to)~1 (?:speak|talk)"
 
 TWO_PARTS = {
+    "swallowed object": words(r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
+    "unconscious": words(r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
     "not breathing": words(r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
     "electric shock": words(
         r"electric(?:al)? burns?|(?:burn(?:t|ed|s)?|jal\S*)~5 (?:live wire|electric\S* wire|current)|(?:live|electric\S*) wire~5 burn(?:t|ed|s)?|burn(?:t|ed|s)?~5 from~1 wire",
@@ -189,6 +191,7 @@ TWO_PARTS = {
         r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
     ),
     "serious injury": words(
+        r"(?:see+d?h?iyo\S*|seedhi\S*|chh?at|stairs|roof|balcony|सीढ़ि\S*|छत) (?:se|से)~2 (?:dhakk\S*|dhakel\S*|धक्क\S*|धकेल\S*)|(?:pushed|threw) (?:me|him|her)~2 (?:stairs|roof|balcony|window)",
         r"(?:train|ट्रेन|रेल) (?:se|ke neeche|से|के नीचे)~2 (?:koi|aa?dmi|aurat|ladk[aei]|bac+h+\S*|कोई|आदमी|औरत|लड़क[ाेी]|बच्च\S*)~1 (?:kat|कट) <gone>",
         r"(?:koi|aa?dmi|aurat|ladk[aei]|कोई|आदमी|औरत|लड़क[ाेी]) (?:train|ट्रेन|रेल) (?:se|ke neeche|से|के नीचे) (?:kat|कट) <gone>",
         rf"(?:nail|rod|stick|knife|glass|wire|spike|iron)~3 through~1 (?:my|his|her|their|the) {_BODY_PART}",
@@ -221,7 +224,7 @@ TWO_PARTS = {
     "very ill baby": words(
         r"baby~2 (?:stopped|not|isnt)~1 (?:kicking|moving)~4 (?:belly|womb|stomach|tummy)|baby~1 stopped kicking",
         _both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
-    "seizure": words(r"(?<=^ )(?:fits?|fit aa gaya)(?= $)", _both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
+    "seizure": words(r"(?:he|she|son|daughter|baby|child|father|mother|friend) (?:is|was) foaming", r"(?<=^ )(?:fits?|fit aa gaya)(?= $)", _both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
     "stroke": words(
         _both(_NUMB_MOUTH, _NO_SPEECH, 6),
         r"(?:suddenly|achaa?nak|अचानक)~3 (?:cant|cannot|can not|dikhna|dikhai|दिखना|दिखाई) (?:see|band|<no>|बंद)|(?:cant|cannot|can not) see~4 suddenly",
@@ -229,6 +232,8 @@ TWO_PARTS = {
         r"suddenly~4 talking (?:nonsense|gibberish)|talking (?:nonsense|gibberish)~2 suddenly",
     ),
     "break-in": words(
+        r"(?:thief|thieves|burglar|robber|intruder|chor|चोर)~3 (?:in|inside)~1 (?:my|our|the) (?:house|home|kitchen|room|flat|garden|building)",
+        r"(?:footsteps|someone walking|somebody walking)~2 (?:in|inside) (?:my|our|the) (?:house|home|flat|room)",
         r"(?:banging|bangs|pounding) on~2 (?:room|window|gate|house)",
         r"(?:someone|somebody|he|they|man|men|strangers?|guy)~3 trying to (?:open|unlock|enter|get into)~1 (?:my|our) (?:car|door|house|room|window|flat)",
         r"(?:someone|somebody|they|he|men|man|people|strangers?)~4 (?:break|breaking|kicking|smashing)~1 (?:the|my|our) (?:front |main )?door"

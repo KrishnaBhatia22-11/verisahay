@@ -142,6 +142,7 @@ CHANGES += [
     Change("danger: the attacker comes back and nothing happens", "app/danger_for_guides.py", 'if incident_type in ("violence", "domestic_violence") and', "if False and", "test_watched"),
     Change("guides: do not touch loses against another guide", "app/guide_rules.py", "if len(wins := guides & _WINS) == 1:", "if len(wins := guides & _WINS) == 9:", "test_guide_harm"),
     Change("danger: a knife named later is pressed on", "app/core.py", '"bleeding" in before.danger_signs),', "False),", "test_guide_harm"),
+    Change("guides: a cloth is pressed on a bleeding mouth", "app/core.py", ' and "bleeds_inside" not in result.session.hints', "", "test_bleeding_inside"),
     Change("guides: high sugar gets the guide that gives sugar", "app/guide_rules.py", 'if "high_sugar" in guides:', "if False:", "test_high_sugar"),
     Change("danger: poison after a fight counts as an attack", "app/rules.py", "if _HARMED_SELF.search(text):", "if False:", "test_high_sugar"),
     Change("danger: a child gives the age later and nothing happens", "app/core.py", 'if before.incident_type in ("violence", "domestic_violence") and rules', "if False and rules", "test_watched"),
