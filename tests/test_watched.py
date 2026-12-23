@@ -63,3 +63,40 @@ def test_control_and_force_get_the_right_help(message, incident):
     answer = core.chat(ChatRequest(message=message))
     assert answer.incident_type == incident
     assert "181" in [contact.number for contact in answer.contacts]
+
+
+@pytest.mark.parametrize(
+    ("first", "age"),
+    [
+        ("my dad hits me", "i am 14"),
+        ("my dad hits me", "I am only 13 please help"),
+        ("my uncle touches me", "i am 11 years old"),
+        ("my stepfather comes into my room at night", "i am 13"),
+        ("papa mujhe marte hain", "main 12 saal ki hu"),
+        ("पापा मुझे मारते हैं", "मैं 12 साल की हूं"),
+    ],
+)
+def test_a_child_who_gives_the_age_later(first, age):
+    from app import core
+    from app.schemas import ChatRequest
+
+    session = core.chat(ChatRequest(message=first)).session_id
+    answer = core.chat(ChatRequest(message=age, session_id=session))
+    assert answer.urgency == "critical"
+    assert [contact.number for contact in answer.contacts][:2] == ["112", "1098"]
+
+
+@pytest.mark.parametrize("later", ["i am 34", "i am 5 months pregnant", "i am 10 minutes away", "i am 2 streets away", "main 30 saal ki hu"])
+def test_other_numbers_are_not_the_age_of_a_child(later):
+    from app import core
+    from app.schemas import ChatRequest
+
+    session = core.chat(ChatRequest(message="my husband hits me")).session_id
+    answer = core.chat(ChatRequest(message=later, session_id=session))
+    assert "1098" not in [contact.number for contact in answer.contacts][:2]
+
+
+def test_an_age_alone_is_not_child_abuse():
+    from app import rules
+
+    assert not rules.danger_signs("i am 14")

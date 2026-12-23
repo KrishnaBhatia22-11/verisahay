@@ -725,7 +725,9 @@ _CHILD_HURT = _compile(
 )
 _I_AM_A_CHILD = _compile(
     rf"(?:i am|im) (?:a )?{_UNDER_18} (?:years?|yrs?|yo|and|my|girl|boy)",
-    rf"(?:i am|im) {_UNDER_18}(?= $)",
+    rf"(?:i am|im|my age is) (?:only |just )?{_UNDER_18}(?= (?:$|please |pls |plz |help |what |now ))",
+    rf"(?:i am|im) (?:only|just) {_UNDER_18} (?:years?|yrs?|yo)",
+    rf"(?:meri umar|meri age|मेरी उम्र) {_UNDER_18}(?= )",
     rf"(?:main|mai|mein|मैं) {_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के)"
     r" (?:hu|hun|hoon|hoo|ladk[aei]|हूं|लड़का|लड़की)",
 )
@@ -734,6 +736,10 @@ _TOUCHES_ME = _compile(
     r"(?:galat|gand[aei]|bura) (?:kaam|harkat\S*|cheez\S*|baat\S*)|(?:गलत|गंद[ाेी]|बुर[ाेी]) (?:काम|हरकत\S*|चीज\S*|बात\S*)",
     r"touch\S* (?:me|my)|(?:mujhe|मुझे)~3 (?:chh?u|chh?oo|छू)\S*",
 )
+
+
+def says_i_am_a_child(message: str) -> bool:
+    return bool(_I_AM_A_CHILD.search(_clean(message)))
 
 
 def _hurts_a_child(text: str) -> bool:
