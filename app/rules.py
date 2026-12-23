@@ -449,6 +449,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"bahut dard|chakkar|asptal|aspatal|scorpion|bichh?u|bichh?oo|बिच्छू",
         r"(?:cant|cannot|unable to|not able to) (?:swallow|pee|urinate|walk|stand up|breathe)",
         r"(?:dil|heart|दिल)~2 (?:dhadkan|dhadak\S*|racing|pounding|beating (?:very |too |so )?fast|धड़कन|धड़क\S*)(?! (?:song|film|movie) )",
+        r"(?:something|some insect|insect|kisi cheez|kuch|किसी चीज|कुछ)~2 (?:bit|bitten|stung|kaa?t\S*|काट\S*)~1 (?:me|him|her|us|liya|li|लिया)",
+        r"snakes?(?! (?:and ladders?|through) )|cobra|naag|saa?mp",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
         r"(?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|neck|back|toe) is~2 broken",
@@ -579,7 +581,7 @@ _HINGLISH = _compile(
     r"woh|usne|usko|uska|uske|uski|unko|unke|unka|unki|paas|h|unhone|yeh|koi|kisi|kuch|log|logon|yahan|wahan",
     r"ka|ki|ke|ko|se|ne|mein|aur|lekin|magar|bhi|abhi|bahut|bohot|zyada|sab|phir|haan",
     r"raha|rahi|rahe|rha|rhi|rhe|gaya|gayi|gaye|gya|gyi|kar|karo|karu|karun|karna|karne|diya|diye",
-    r"pe|jaisa|jaise|jaisi|wala|wali|wale|seen[ae]|chhaa?ti|zubaa?n|bac+h+[aei]\S*|ladk[aei]|aa?dmi|aurat|didi|dadi|nani|papa ko|paa?ni|gir|lag|tez|naukri",
+    r"saa?np|zeh?[ae]r|pe|jaisa|jaise|jaisi|wala|wali|wale|seen[ae]|chhaa?ti|zubaa?n|bac+h+[aei]\S*|ladk[aei]|aa?dmi|aurat|didi|dadi|nani|papa ko|paa?ni|gir|lag|tez|naukri",
     r"khoon|khun|saans|dard|behosh|hosh|aag|maut|laash|chaku|pati|patni|bachao|madad|dost|bhai",
     r"paise|paisa|saboot|sabut|khudkushi|aatmahatya|atmahatya|durghatna|hamla|pehle|theek|batao",
 )
@@ -1131,6 +1133,7 @@ _STUCK_IN_BODY = _compile(
 _STUCK_IN_WOUND = _compile(
     rf"(?:{_OBJECT}|something|it|kuch|कुछ)~2 {_STUCK}|{_STUCK}~1 (?:{_OBJECT}|kuch|कुछ)",
     rf"{_OBJECT} (?:<no>~1 (?:nikal|निकल)\S*|(?:nikal|निकल)\S*~1 <no>)",
+    rf"{_OBJECT}~2 in (?:it|him|her|them|there|the (?:wound|cut))",
 )
 _IN_THROAT = _compile(r"stuck~3 throat|(?:gale|गले)~4 (?:atak|ph?a+n?s|fa+n?s|अटक|फंस|फस)\S*")
 
@@ -1139,11 +1142,11 @@ def _stuck_in_body(text: str) -> bool:
     return bool(_STUCK_IN_BODY.search(_NOT_SERIOUS.sub(" ", text)))
 
 
-def something_stuck(message: str, in_small_cut_session: bool = False) -> bool:
+def something_stuck(message: str, in_small_cut_session: bool = False, bleeding_before: bool = False) -> bool:
     text = _clean(message)
     if _stuck_in_body(text):
         return True
-    wound = in_small_cut_session or _is_wound(text) or DANGER_SIGNS["bleeding"].search(text)
+    wound = in_small_cut_session or bleeding_before or _is_wound(text) or DANGER_SIGNS["bleeding"].search(text)
     if not wound or _IN_THROAT.search(text):
         return False
     rest = _NOT_SERIOUS.sub(" ", text)

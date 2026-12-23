@@ -1,0 +1,107 @@
+"""Could a guide do harm in the wrong case? The steps that keep the helper alive must win. All messages are made up."""
+
+import pytest
+
+from app import core, guide_rules, rules
+from app.schemas import ChatRequest
+
+
+def steps_after(*messages):
+    session = None
+    for message in messages:
+        answer = core.chat(ChatRequest(message=message, session_id=session))
+        session = answer.session_id
+    return answer, " ".join([answer.reply, *(step.text for step in answer.steps)]).lower()
+
+
+@pytest.mark.parametrize(
+    "messages",
+    [
+        ["he burned his hand on a live wire and is still holding it"],
+        ["electric burn on his hand from a wire"],
+        ["he fell in water and touched an electric wire"],
+        ["he got an electric shock and hit his head"],
+        ["he got an electric shock", "he had a seizure"],
+        ["his hand is burned", "it was an electric shock, he is still touching the wire"],
+    ],
+)
+def test_do_not_touch_wins_over_every_other_guide(messages):
+    answer, text = steps_after(*messages)
+    assert "do not touch the person" in text and "112" in answer.steps[0].text
+
+
+def test_no_switches_wins_over_a_burn():
+    assert guide_rules.choose({"gas_leak", "burn"}, ["gas leak"], "other") == "gas_leak"
+
+
+def test_two_other_guides_still_give_the_general_reply():
+    assert guide_rules.choose({"burn", "seizure"}, ["seizure"], "other") is None
+
+
+@pytest.mark.parametrize("message", ["dog bit off his finger", "the dog bit his finger off", "kutte ne ungli kaat ke alag kar di"])
+def test_a_finger_bitten_off_is_critical(message):
+    answer, _ = steps_after(message)
+    assert answer.urgency == "critical" and "112" in answer.steps[0].text
+
+
+def test_choking_on_smoke_gets_no_back_blows():
+    answer, text = steps_after("we are choking on smoke")
+    assert answer.urgency == "critical" and "between the shoulder" not in text and "back blows" not in text
+    assert "fire" in rules.danger_signs("we are choking on smoke")
+
+
+def test_an_unknown_bite_is_medical_without_a_wound_washing_guide():
+    answer, text = steps_after("something bit me in the grass and it is swelling")
+    assert answer.incident_type == "medical_emergency" and "wash" not in text
+
+
+@pytest.mark.parametrize(
+    "messages",
+    [
+        ["he is bleeding", "a knife is stuck in him"],
+        ["he is bleeding", "there is glass in it"],
+        ["she is bleeding a lot", "the rod is still inside"],
+        ["khoon beh raha hai", "kaanch andar hai"],
+        ["खून बह रहा है", "चाकू अंदर है"],
+    ],
+)
+def test_an_object_named_later_is_not_pressed_on(messages):
+    session = None
+    for message in messages:
+        answer = core.chat(ChatRequest(message=message, session_id=session))
+        session = answer.session_id
+    assert core.SESSIONS.get(session).stuck
+    text = " ".join(step.text for step in answer.steps)
+    assert "do not pull it out" in text or "bahar na" in text or "बाहर न" in text or "na nikaal" in text
+
+
+def test_a_bite_that_was_a_snake_gets_no_washing():
+    answer, text = steps_after("dog bite", "no it was a snake")
+    assert answer.urgency == "critical" and "wash" not in text
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("my son is in the river", "drowning"),
+        ("he is lying under a wire", "fallen electric wire"),
+        ("fits", "seizure"),
+    ],
+)
+def test_short_facts(message, sign):
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize("message", ["burn", "burned", "jal gaya haath"])
+def test_the_word_burn_alone_gets_its_guide(message):
+    assert "burn" in guide_rules.hints(message)
+
+
+@pytest.mark.parametrize("message", ["snake", "snake in the house", "saanp"])
+def test_a_snake_alone_is_medical(message):
+    assert rules.detect_incident(message) == "medical_emergency"
+
+
+@pytest.mark.parametrize("message", ["this shirt fits", "the river is nice", "the dress fits me", "burn calories"])
+def test_calm_short_words(message):
+    assert not rules.danger_signs(message) and "burn" not in guide_rules.hints(message)

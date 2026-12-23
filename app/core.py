@@ -362,7 +362,7 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
         small_cut=small_cut,
         stuck=before.stuck
         or answers.get("object_stuck") == "yes"
-        or rules.something_stuck(request.message, before.small_cut),
+        or rules.something_stuck(request.message, before.small_cut, "bleeding" in before.danger_signs),
         who=_who(request.message, new_signs, before),
         damage=damage,
         support=_support(request.message, before),

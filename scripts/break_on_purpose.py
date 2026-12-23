@@ -140,6 +140,8 @@ CHANGES += [
     Change("text: typos in English danger words are not read", "app/spelling.py", " or _TYPOS.get(word)", "", "test_spelling"),
     Change("text: a real word next to a danger word is changed", "app/spelling.py", "if typo not in _REAL_WORDS and typo not in _ENGLISH", "", "test_spelling"),
     Change("danger: the attacker comes back and nothing happens", "app/danger_for_guides.py", 'if incident_type in ("violence", "domestic_violence") and', "if False and", "test_watched"),
+    Change("guides: do not touch loses against another guide", "app/guide_rules.py", "if len(wins := guides & _WINS) == 1:", "if len(wins := guides & _WINS) == 9:", "test_guide_harm"),
+    Change("danger: a knife named later is pressed on", "app/core.py", '"bleeding" in before.danger_signs),', "False),", "test_guide_harm"),
     Change("guides: high sugar gets the guide that gives sugar", "app/guide_rules.py", 'if "high_sugar" in guides:', "if False:", "test_high_sugar"),
     Change("danger: poison after a fight counts as an attack", "app/rules.py", "if _HARMED_SELF.search(text):", "if False:", "test_high_sugar"),
     Change("danger: a child gives the age later and nothing happens", "app/core.py", 'if before.incident_type in ("violence", "domestic_violence") and rules', "if False and rules", "test_watched"),
