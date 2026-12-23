@@ -37,3 +37,4 @@ Each line: what we chose, what we did not choose, and why.
 | Wash an animal bite for at least 15 minutes | 10 minutes as in the ASHA manual | WHO says 15. Rabies is nearly always deadly |
 | Injector first, 112 in the same step | 112 first | The source says to use it at once. The step also names 112, so nobody waits with the call |
 | An old injury with a guide stays urgent | "Normal", as for other old incidents | A bite can cause rabies weeks later |
+| Correct typing mistakes only in a short list of English danger words | A spell checker for all words | It can only add a danger. Real words next to one, such as "heard" and "threat", are never changed |
