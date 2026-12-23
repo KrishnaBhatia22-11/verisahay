@@ -141,9 +141,12 @@ def test_a_lone_surrogate_never_crashes_or_leaks():
 
 
 def test_strange_session_ids():
-    for session_id in ("", " ", "../../etc/passwd", "x" * 100_000, SECRET, "\x00"):
+    for session_id in ("", " ", "../../etc/passwd", "x" * 30_000, SECRET, "\x00"):
         body = chat("hello", session_id=session_id)
         assert body["session_id"] != session_id
+    too_large = client.post("/v1/chat", json={"message": "hello", "session_id": "x" * 100_000})
+    error_of(too_large, 413)
+    assert "112" in too_large.json()["error"]["message"]
     assert client.delete("/v1/sessions/" + "x" * 5000).status_code == 204
 
 

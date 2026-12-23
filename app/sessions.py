@@ -15,8 +15,9 @@ from typing import Literal
 from app.people import Who
 from app.questions import Question
 from app.schemas import IncidentType
+from app.settings import Settings
 
-MAX_SESSIONS = 1000
+MAX_SESSIONS = Settings().max_sessions
 LIFETIME = 3600  # seconds after the last message
 
 

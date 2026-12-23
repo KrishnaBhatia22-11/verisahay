@@ -8,7 +8,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - [x] Part 1: privacy mask (`app/privacy.py`, 256 tests). Not connected to anything yet: no text leaves the server
 - [x] Part 2: source gate (`app/sources.py`, `python -m scripts.check_sources`)
 - [x] Part 3: incident record (`app/store.py`, setting `SESSION_DB`, default is memory)
-- [ ] Part 4: limits
+- [x] Part 4: limits (`app/limits.py`)
 - [ ] Part 5: works when things break
 - [ ] Part 6: test the tests
 - [ ] Part 7: random conversations
@@ -31,7 +31,16 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - Part 3: with several server processes and a locked file, one process may not know a danger that another one saw
   in those 30 seconds. With one process this cannot happen.
 
+- Part 4: `GET /v1/contacts` and `/v1/health` have no limit, so a limited user can always load the helplines. DELETE
+  has its own limit, so clearing a session works even when chat is limited.
+- Part 4: the limit uses the address of the connection and ignores `X-Forwarded-For`, because anyone can write that
+  header. Behind a proxy, all users would look like one client until the server is told to trust that proxy.
+- Part 4, old test changed: a session ID of 100,000 characters is now refused with 413 and the 112 sentence. Before,
+  it got a normal answer. An ID of 30,000 characters still does.
+
 ## New allowed values
+
+- Error status 413 with `code` `too_large`. The message for 429 now also says to call 112 in an emergency.
 
 ## Questions for Krishna
 

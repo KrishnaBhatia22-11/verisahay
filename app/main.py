@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import core
+from app.limits import Limits, RateLimiter
 from app.middleware import (
     TRACE_HEADER,
     CrashGuard,
@@ -28,6 +29,7 @@ from app.schemas import (
     ContactsResponse,
     ErrorResponse,
     IncidentType,
+    StateName,
     TriageResponse,
 )
 
@@ -35,6 +37,7 @@ DEFAULT_ORIGINS = ["http://localhost:3000", "http://localhost:5173"]
 SLOW_SECONDS = 5
 RETRY_AFTER_SECONDS = 5
 PURGE_SECONDS = 60
+LIMITER = RateLimiter()
 
 
 def allowed_origins(setting: str | None) -> list[str]:
@@ -78,7 +81,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 configure_logging()
 app = FastAPI(title="VeriSahay Incident Agent", version=core.SCHEMA_VERSION, lifespan=lifespan)
 add_error_handlers(app)
-# The last one added is the outermost: TraceAndLog > CORSMiddleware > CrashGuard > routes.
+# The last one added is the outermost: TraceAndLog > CORSMiddleware > CrashGuard > Limits > routes.
+app.add_middleware(Limits, limiter=LIMITER)
 app.add_middleware(CrashGuard)
 app.add_middleware(
     CORSMiddleware,
@@ -90,6 +94,7 @@ app.add_middleware(
 app.add_middleware(TraceAndLog)
 
 ERRORS = {422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}}
+LIMITED = {413: {"model": ErrorResponse}, 429: {"model": ErrorResponse}, **ERRORS}
 
 
 async def mock_scenario(
@@ -116,24 +121,24 @@ def get_health() -> dict[str, str]:
 
 @app.get("/v1/contacts", responses=ERRORS)
 def get_contacts(
-    state: str | None = None,
+    state: StateName | None = None,
     incident_type: Annotated[IncidentType | None, Query(alias="type")] = None,
 ) -> ContactsResponse:
     return core.find_contacts(state, incident_type)
 
 
-@app.post("/v1/triage", responses=ERRORS)
+@app.post("/v1/triage", responses=LIMITED)
 def post_triage(request: ChatRequest) -> TriageResponse:
     return core.triage(request)
 
 
-@app.post("/v1/chat", responses={**ERRORS, 429: {"model": ErrorResponse}})
+@app.post("/v1/chat", responses=LIMITED)
 def post_chat(
     request: ChatRequest, scenario: Annotated[str | None, Depends(mock_scenario)]
 ) -> ChatResponse:
     return core.chat(request, fallback=scenario == "fallback")
 
 
-@app.delete("/v1/sessions/{session_id}", status_code=204, responses=ERRORS)
+@app.delete("/v1/sessions/{session_id}", status_code=204, responses=LIMITED)
 def delete_session(session_id: str) -> None:
     core.delete_session(session_id)

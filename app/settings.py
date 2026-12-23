@@ -4,16 +4,19 @@ A wrong value never stops the app: the safe value is used and the name of the se
 itself is never reported, because it could be a key that was pasted in the wrong place.
 """
 
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from app.sessions import MAX_SESSIONS
 
 @dataclass(frozen=True)
 class Settings:
     require_review: bool = False  # show only guides that a named person has approved
     session_db: str = ""  # path of the SQLite file. Empty: sessions stay in memory
-    max_sessions: int = MAX_SESSIONS
+    max_sessions: int = 1000
+    max_body_bytes: int = 32_768  # 2000 emoji written as \\u codes need about 24,000
+    max_state_length: int = 100
+    requests_per_minute: int = 120  # for each client. One message is two requests: triage and chat
 
 
 def load(env: Mapping[str, str]) -> tuple[Settings, list[str]]:
@@ -25,6 +28,8 @@ def load(env: Mapping[str, str]) -> tuple[Settings, list[str]]:
         if value not in ("", "0", "1"):
             wrong.append(name)
         return value not in ("", "0")  # unclear means on, which is the strict choice
+
+    normal = Settings()
 
     def number(name: str, default: int, least: int, most: int) -> int:
         value = env.get(name, "").strip()
@@ -38,6 +43,12 @@ def load(env: Mapping[str, str]) -> tuple[Settings, list[str]]:
     found = Settings(
         require_review=switch("REQUIRE_REVIEW"),
         session_db=env.get("SESSION_DB", "").strip(),
-        max_sessions=number("MAX_SESSIONS", MAX_SESSIONS, 10, 1_000_000),
+        max_sessions=number("MAX_SESSIONS", normal.max_sessions, 10, 1_000_000),
+        max_body_bytes=number("MAX_BODY_BYTES", normal.max_body_bytes, 1_000, 10_000_000),
+        max_state_length=number("MAX_STATE_LENGTH", normal.max_state_length, 10, 1_000),
+        requests_per_minute=number("REQUESTS_PER_MINUTE", normal.requests_per_minute, 1, 100_000),
     )
     return found, wrong
+
+
+CURRENT, WRONG = load(os.environ)

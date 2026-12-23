@@ -1,6 +1,5 @@
 """Application logic. Must not import FastAPI: an MCP server will reuse this module."""
 
-import os
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import date
@@ -55,7 +54,7 @@ from app.text import clean, expand
 MODE = "mock"
 SCHEMA_VERSION = "1.0"
 SUPPORTED_STATES = {"haryana": "Haryana"}
-SETTINGS, WRONG_SETTINGS = settings.load(os.environ)
+SETTINGS = settings.CURRENT
 SESSIONS = open_store(SETTINGS.session_db, SETTINGS.max_sessions)
 
 
@@ -517,14 +516,15 @@ def _error(code: str, message: str, trace_id: str) -> ErrorResponse:
 
 def error_for_status(status: int, trace_id: str) -> ErrorResponse:
     """A fixed message for each status, so nothing the user typed can appear in it."""
+    emergency = f"If this is an emergency, call {EMERGENCY.number}."
     if status >= 500:
-        emergency = f"If this is an emergency, call {EMERGENCY.number}."
         return _error("server_error", f"Something went wrong. {emergency}", trace_id)
     code, message = {
         400: ("bad_request", "The request could not be read."),
         404: ("not_found", "This address does not exist."),
         405: ("method_not_allowed", "This method is not allowed here."),
-        429: ("rate_limited", "Too many requests. Please wait and try again."),
+        413: ("too_large", f"The request is too large. {emergency}"),
+        429: ("rate_limited", f"Too many requests. Please wait and try again. {emergency}"),
     }.get(status, ("request_failed", "The request could not be completed."))
     return _error(code, message, trace_id)
 
