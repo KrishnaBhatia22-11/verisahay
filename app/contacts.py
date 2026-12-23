@@ -14,6 +14,7 @@ NCW = "https://www.ncw.gov.in/other-useful-helplines/"
 PIB_HIGHWAY = "https://pib.gov.in/PressReleasePage.aspx?PRID=2310140"
 PIB_TELE_MANAS = "https://pib.gov.in/PressReleasePage.aspx?PRID=2022057"
 NALSA = "https://nalsa.gov.in/promoting-inclusive-legal-system/"
+PIB_LPG = "https://pib.gov.in/PressReleasePage.aspx?PRID=2197009"
 
 
 def _contact(number: str, name: str, use_for: str, source: str) -> Contact:
@@ -33,6 +34,7 @@ HIGHWAY = _contact(
 )
 MENTAL_HEALTH = _contact("14416", "Tele-MANAS", "Mental health", PIB_TELE_MANAS)
 LEGAL_AID = _contact("15100", "NALSA legal aid", "Free legal aid", NALSA)
+GAS_LEAK = _contact("1906", "LPG leak helpline", "LPG gas leaks", PIB_LPG)
 
 ALL_CONTACTS: list[Contact] = [
     EMERGENCY,
@@ -44,6 +46,7 @@ ALL_CONTACTS: list[Contact] = [
     HIGHWAY,
     MENTAL_HEALTH,
     LEGAL_AID,
+    GAS_LEAK,
 ]
 
 # The order is the order shown to the user. Critical cases always start with EMERGENCY.
@@ -60,3 +63,5 @@ CHILD_ABUSE: list[Contact] = [EMERGENCY, CHILD]
 # For the "unknown" reply when no danger was found.
 UNKNOWN: list[Contact] = [EMERGENCY, MENTAL_HEALTH]
 EMOTIONAL_SUPPORT: list[Contact] = [MENTAL_HEALTH, EMERGENCY]
+# Call from outside, see the "gas_leak" guide.
+GAS: list[Contact] = [EMERGENCY, GAS_LEAK]

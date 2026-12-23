@@ -4,12 +4,39 @@ from typing import get_args
 import pytest
 
 from app.contacts import ALL_CONTACTS
-from app.replies import CALL_NOW, LOW_MOOD_STEP, NOTICE, REPLIES, ROAD_SELF_STEP, STUCK_QUESTION, STUCK_STEP
+from app.replies import (
+    CALL_NOW,
+    LABEL,
+    LOW_MOOD_STEP,
+    NOTICE,
+    REPLIES,
+    RIGHTS,
+    RIGHTS_LABEL,
+    ROAD_SELF_STEP,
+    STUCK_QUESTION,
+    STUCK_STEP,
+    UNDER_ONE_QUESTION,
+)
 from app.schemas import IncidentType, Language
 from scripts.build_replies_review import OUTPUT, render
 
 LANGUAGES = set(get_args(Language))
 KNOWN_NUMBERS = {contact.number for contact in ALL_CONTACTS}
+GUIDES = {
+    "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
+    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar",
+}
+# Numbers that are no helpline, such as "5 blows". They are listed one by one, so a new number needs a decision.
+OTHER_NUMBERS = {
+    "choking": {"5"},
+    "choking_baby": {"5"},
+    "burn": {"20"},
+    "seizure": {"5"},
+    "severe_allergy": {"5"},
+    "low_sugar": {"3", "15"},
+    "rights: fraud_2027": {"1", "2027", "5"},
+    "under_one_question": {"1"},
+}
 
 
 def reply_parts(reply):
@@ -31,6 +58,10 @@ SENTENCES = [
         "stuck": STUCK_STEP,
         "road_self": ROAD_SELF_STEP,
         "stuck_question": STUCK_QUESTION,
+        "label": LABEL,
+        "rights_label": RIGHTS_LABEL,
+        "under_one_question": UNDER_ONE_QUESTION,
+        **{f"rights: {name}": texts for name, texts in RIGHTS.items()},
     }.items()
     for language, text in shared.items()
 ]
@@ -54,6 +85,7 @@ def test_every_incident_type_and_special_reply_exists():
         "emotional_support",
         "emotional_support_other",
         "sharing",
+        *GUIDES,
     }
 
 
@@ -69,8 +101,8 @@ def test_languages_match_step_by_step(key):
     for reply in REPLIES[key].values():
         assert len(reply.steps) == len(english.steps)
         assert (reply.question is None) == (english.question is None)
-        # The same helplines, in the same place, in every language.
-        assert [digits(p) for p in reply_parts(reply)] == [digits(p) for p in reply_parts(english)]
+        # The same numbers, in the same step, in every language. The order of words differs.
+        assert [sorted(digits(p)) for p in reply_parts(reply)] == [sorted(digits(p)) for p in reply_parts(english)]
 
 
 def test_only_refusals_and_emotional_support_have_no_question():
@@ -88,14 +120,14 @@ def test_script_matches_the_language(where, language, text):
     assert text.strip()
     if language == "hindi":
         assert re.search(r"[\u0900-\u097F]", text)
-        assert not re.search(r"[A-Za-z]", text)
+        assert not re.search(r"[A-Za-z]", text.replace("cybercrime.gov.in", ""))
     else:
         assert text.isascii()
 
 
 @pytest.mark.parametrize("where, language, text", SENTENCES)
 def test_every_number_exists_in_contacts(where, language, text):
-    assert set(digits(text)) <= KNOWN_NUMBERS
+    assert set(digits(text)) - OTHER_NUMBERS.get(where, set()) <= KNOWN_NUMBERS
 
 
 @pytest.mark.parametrize("language", sorted(LANGUAGES))
@@ -109,6 +141,17 @@ def test_shared_sentences_mention_the_right_numbers(language):
     assert digits(CALL_NOW["domestic_violence"][language]) == ["112"]
     assert digits(CALL_NOW["minor_cut"][language]) == ["112"]
     assert digits(NOTICE[language]) == []
+
+
+@pytest.mark.parametrize("name", RIGHTS)
+def test_rights_have_the_same_numbers_in_every_language(name):
+    assert len({tuple(sorted(digits(text))) for text in RIGHTS[name].values()}) == 1
+
+
+def test_no_text_claims_a_review():
+    for _, language, text in SENTENCES:
+        if language == "english":
+            assert not re.search(r"verified|expert[- ]review|medically review", text, re.I)
 
 
 def test_stuck_step_is_in_the_right_script():

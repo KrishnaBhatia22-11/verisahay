@@ -24,6 +24,7 @@ SOURCES = {
     "1033": "https://pib.gov.in/PressReleasePage.aspx?PRID=2310140",
     "14416": "https://pib.gov.in/PressReleasePage.aspx?PRID=2022057",
     "15100": "https://nalsa.gov.in/promoting-inclusive-legal-system/",
+    "1906": "https://pib.gov.in/PressReleasePage.aspx?PRID=2197009",
 }
 
 ORDER = {

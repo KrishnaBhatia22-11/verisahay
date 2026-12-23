@@ -132,7 +132,7 @@ def test_a_victim_with_a_plan_gets_the_self_harm_reply(message):
 
 def test_pills_by_mistake_are_an_overdose():
     body = chat("mummy ne galti se sari goliyan ek saath kha li")
-    assert has_text(body, "medical_emergency")
+    assert has_text(body, "poisoning")
     assert (body["urgency"], numbers(body)[0], numbers(body)[-1]) == ("critical", "112", "14416")
 
 

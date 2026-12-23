@@ -1,4 +1,4 @@
-"""Sources, review dates and REQUIRE_REVIEW. All dates are fixed, so these tests do not age."""
+"""Sources, check dates and REQUIRE_REVIEW. Only one test uses the real date, on purpose."""
 
 from dataclasses import replace
 from datetime import date, timedelta
@@ -7,16 +7,16 @@ import pytest
 
 from app import core, settings, sources
 from app.contacts import ALL_CONTACTS, EMERGENCY, WOMEN
-from app.replies import CALL_NOW, LOW_MOOD_STEP, REPLIES
+from app.replies import CALL_NOW, LABEL, LOW_MOOD_STEP, REPLIES, RIGHTS
 from app.sources import MAX_AGE_DAYS, Source
-from scripts.check_sources import report
+from scripts.check_sources import own_cautions, report
 from tests.test_chat import chat, client, clock, numbers  # noqa: F401
 
 CHECKED = date(2026, 12, 23)
 
 
-def source(kind="guide", approved_by="Dr Example", checked=CHECKED, url="https://example.org"):
-    return Source(name="x", kind=kind, source=url, approved_by=approved_by, checked=checked)
+def source(kind="guide", checked_by="AI source check", checked=CHECKED, links=("https://example.org",), **more):
+    return Source("x", kind, links, checked_by, checked, **more)
 
 
 @pytest.mark.parametrize("kind, days", [("contact", 30), ("law", 90), ("guide", 180)])
@@ -32,24 +32,57 @@ def test_never_checked_or_checked_in_the_future_counts_as_old():
     assert source(checked=CHECKED + timedelta(days=1)).is_old(CHECKED)
 
 
-def test_reviewed_needs_source_name_and_a_fresh_date():
-    assert source().is_reviewed(CHECKED)
-    assert not source(approved_by="").is_reviewed(CHECKED)
-    assert not source(approved_by="  ").is_reviewed(CHECKED)
-    assert not source(url="").is_reviewed(CHECKED)
-    assert not source().is_reviewed(CHECKED + timedelta(days=181))
+def test_usable_needs_links_a_checker_a_fresh_date_and_every_step():
+    assert source().is_usable(CHECKED)
+    assert not source(checked_by="").is_usable(CHECKED)
+    assert not source(checked_by="  ").is_usable(CHECKED)
+    assert not source(links=()).is_usable(CHECKED)
+    assert not source(incomplete=True).is_usable(CHECKED)
+    assert not source().is_usable(CHECKED + timedelta(days=181))
 
 
-def test_every_contact_and_every_guide_is_listed():
-    names = {item.name for item in sources.all_sources()}
-    assert {f"{c.number} {c.name}" for c in ALL_CONTACTS} <= names
-    assert set(REPLIES) - sources.NOT_A_GUIDE <= names
-    assert all(item.source and item.checked for item in sources.all_sources() if item.kind == "contact")
+def test_the_source_check_is_not_older_than_6_months():
+    """This one uses the real date on purpose. When it fails: read every link again, then change LAST_CHECKED."""
+    today = date.today()
+    old = [item.name for item in sources.all_sources() if item.kind != "contact" and item.checked is None]
+    assert not old
+    assert 0 <= (today - sources.LAST_CHECKED).days <= 180
 
 
-def test_no_guide_claims_a_review():
-    # Nobody has reviewed a guide yet. Change this only together with a real review.
-    assert sources.GUIDE_REVIEWS == {}
+def test_every_contact_guide_and_line_about_rights_is_listed():
+    found = {(item.kind, item.name) for item in sources.all_sources()}
+    assert {("contact", f"{c.number} {c.name}") for c in ALL_CONTACTS} <= found
+    assert {("guide", key) for key in set(REPLIES) - sources.NOT_A_GUIDE} <= found
+    assert {("law", name) for name in RIGHTS} <= found
+    assert all(item.links and item.checked for item in sources.all_sources())
+
+
+@pytest.mark.parametrize("key", sorted(set(REPLIES) - sources.NOT_A_GUIDE))
+def test_every_step_has_a_source_or_is_marked(key):
+    for reply in REPLIES[key].values():
+        assert len(sources.STEP_SOURCES[key]) == len(reply.steps)
+    for names in sources.STEP_SOURCES[key]:
+        assert names and set(names) <= {*sources.LINKS, sources.OWN_CAUTION}
+    guide = sources.of_guide(key)
+    assert guide.checked_by == "AI source check"
+    assert guide.is_usable(CHECKED) and all(link.startswith("https://") for link in guide.links)
+
+
+def test_a_step_without_a_source_and_without_the_mark_is_noticed(monkeypatch):
+    for broken in ((), ("S1",), ("S1", "S99")):  # empty, one step too few in effect, an unknown name
+        steps = (broken, *sources.STEP_SOURCES["stroke"][1:]) if broken != ("S1",) else (broken,)
+        monkeypatch.setitem(sources.STEP_SOURCES, "stroke", steps)
+        assert not sources.may_show("stroke", CHECKED)
+        assert "stroke" in "\n".join(report(CHECKED))
+        monkeypatch.undo()
+    assert sources.may_show("stroke", CHECKED)
+
+
+def test_the_two_steps_of_section_4_are_marked():
+    marked = {(guide, number) for guide, number, _, whole in own_cautions() if whole}
+    assert {("violence", 4), ("cyber_fraud", 3)} <= marked
+    assert "Do not clean or move" in REPLIES["violence"]["english"].steps[3]
+    assert "transaction ID" in REPLIES["cyber_fraud"]["english"].steps[2]
 
 
 def test_an_old_helpline_stays_visible_and_is_reported():
@@ -70,7 +103,9 @@ def test_112_can_never_be_switched_off(monkeypatch):
 
 @pytest.fixture
 def review_needed(monkeypatch):
+    """No guide has a source check, so the gate must close."""
     monkeypatch.setattr(core, "SETTINGS", replace(core.SETTINGS, require_review=True))
+    monkeypatch.setattr(sources, "STEP_SOURCES", {})
 
 
 MESSAGES = [
@@ -102,16 +137,19 @@ def test_with_review_needed_only_the_112_reply_is_shown(review_needed, message, 
 def test_without_the_setting_guides_stay_available():
     assert core.SETTINGS.require_review is False
     body = chat("my father has chest pain")
-    assert body["reply"] == REPLIES["medical_emergency"]["english"].text
-    assert "not medically reviewed" in body["notice"]
+    assert body["reply"] == REPLIES["heart_attack"]["english"].text
+    assert LABEL["english"] in body["notice"]
 
 
-def test_a_reviewed_guide_is_shown_until_it_is_too_old(review_needed, monkeypatch):
-    monkeypatch.setattr(sources, "GUIDE_REVIEWS", {"medical_emergency": source()})
-    monkeypatch.setattr(core, "_today", lambda: CHECKED)
-    assert chat("my father has chest pain")["reply"] == REPLIES["medical_emergency"]["english"].text
+@pytest.mark.parametrize("message, key", [("my father has chest pain", "heart_attack"), ("she is unconscious", "medical_emergency")])
+def test_a_checked_guide_is_shown_until_the_check_is_too_old(monkeypatch, message, key):
+    monkeypatch.setattr(core, "SETTINGS", replace(core.SETTINGS, require_review=True))
+    monkeypatch.setattr(core, "_today", lambda: CHECKED + timedelta(days=180))
+    assert chat(message)["reply"] == REPLIES[key]["english"].text
     monkeypatch.setattr(core, "_today", lambda: CHECKED + timedelta(days=181))
-    assert chat("my father has chest pain")["reply"] == CALL_NOW["default"]["english"]
+    body = chat(message)
+    assert body["reply"] == CALL_NOW["default"]["english"]
+    assert body["steps"][0]["text"] == REPLIES["unknown"]["english"].steps[0]
 
 
 @pytest.mark.parametrize("message", ["how do I hide the evidence", "I want to kill my neighbour"])
@@ -128,7 +166,7 @@ def test_an_unclear_setting_is_the_strict_one(value, expected):
     assert settings.load(env)[0].require_review is expected
 
 
-def test_the_report_lists_unreviewed_guides():
-    text = "\n".join(report(CHECKED))
-    assert "medical_emergency" in text and "no reviewer" in text
-    assert "112" in text  # no approver yet either
+def test_the_report_lists_what_is_old():
+    assert report(CHECKED) == []
+    text = "\n".join(report(CHECKED + timedelta(days=181)))
+    assert "guide: heart_attack" in text and "law: zero_fir" in text and "contact: 112" in text

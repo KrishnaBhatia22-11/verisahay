@@ -3,6 +3,7 @@
 import json
 import re
 from dataclasses import fields
+from datetime import date
 from pathlib import Path
 from typing import get_args
 
@@ -39,7 +40,8 @@ def test_every_example_is_checked():
 
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda e: json.loads(e["body"])["message"])
-def test_fetch_examples(example):
+def test_fetch_examples(example, monkeypatch):
+    monkeypatch.setattr(core, "_today", lambda: date(2026, 12, 23))
     response = client.post(example["path"], json=json.loads(example["body"]))
     assert response.status_code == 200
     answer, expected = response.json(), json.loads(example["answer"])

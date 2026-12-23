@@ -6,9 +6,18 @@ from typing import get_args
 import pytest
 from fastapi.testclient import TestClient
 
-from app import core
+from app import core, guide_rules, sources
 from app.main import app
-from app.replies import CALL_NOW, LOW_MOOD_STEP, NOTICE, ON_PHONE_QUESTION, REPLIES, STUCK_QUESTION
+from app.replies import (
+    CALL_NOW,
+    LOW_MOOD_STEP,
+    NOTICE,
+    ON_PHONE_QUESTION,
+    REPLIES,
+    RIGHTS,
+    RIGHTS_LABEL,
+    STUCK_QUESTION,
+)
 from app.schemas import ChatResponse, IncidentType, Language, TriageResponse
 from app.sessions import SessionStore
 
@@ -44,7 +53,9 @@ def chat(message, **extra):
     if body["urgency"] == "critical":
         assert body["contacts"][0]["number"] == "112"
         assert body["stage"] == "right_now"
-        first_steps = 2 if body["reply"] == REPLIES["violence"][body["language"]].text else 1
+        # Safety first: with violence the call is step 2, and with a gas leak it is step 4, from outside.
+        later = {REPLIES[key][body["language"]].text: number for key, number in (("violence", 2), ("gas_leak", 4))}
+        first_steps = later.get(body["reply"], 1)
         assert any("112" in step["text"] for step in body["steps"][:first_steps])
     return body
 
@@ -82,15 +93,55 @@ def questions_of(key, language):
     return {REPLIES[key][language].question} | later.get(key, set())
 
 
+# The lines about rights that may follow the steps. The exact rules are checked in test_guides.py.
+RIGHTS_AFTER = {
+    "road_accident": [["good_samaritan", "hospital_payment"], []],  # none if the user is hurt
+    "domestic_violence": [["dv_rights", "zero_fir"]],
+    "violence": [["zero_fir", "fir_refused"]],
+    "child_abuse": [["child_abuse"]],
+    "cyber_fraud": [["fraud_now"], ["fraud_now", "fraud_2027"]],  # the second one from 2027
+}
+
+
+def without_rights(body, key):
+    """The steps without the lines about rights. Those must be the expected ones, at the end."""
+    steps = [step["text"] for step in body["steps"]]
+    label = RIGHTS_LABEL[body["language"]]
+    lines = [step for step in steps if step.startswith(label)]
+    allowed = [[label + RIGHTS[name][body["language"]] for name in names] for names in RIGHTS_AFTER.get(key, [[]])]
+    assert lines in allowed, (key, lines)
+    assert steps[len(steps) - len(lines) :] == lines
+    return steps[: len(steps) - len(lines)]
+
+
+def uses_guide(body, key):
+    """All steps of a first aid guide, in order. Only two known steps may be added in front."""
+    language = body["language"]
+    guide = list(REPLIES[key][language].steps)
+    if key == "severe_allergy" and body["urgency"] == "critical":
+        guide[0], guide[1] = guide[1], guide[0]
+    steps = [step["text"] for step in body["steps"]]
+    added = [step for step in steps if step not in guide]
+    known = [REPLIES["medical_emergency"][language].steps[0], REPLIES["medical_self"][language].steps[1]]
+    return (
+        body["reply"] == REPLIES[key][language].text
+        and [step for step in steps if step in guide] == guide
+        and set(added) <= set(known)
+        and body["next_question"] in {REPLIES[key][language].question, REPLIES["medical_self"][language].question}
+    )
+
+
 def uses_reply(body, key):
+    if key in guide_rules.HINTS:
+        return uses_guide(body, key)
     key = shown_key(body, key)
     reply = REPLIES[key][body["language"]]
     # The unknown reply ends with 14416. With a danger it is different, see test_conversations.py.
     steps = [*reply.steps, *([LOW_MOOD_STEP[body["language"]]] if key == "unknown" else [])]
     return (
         body["reply"] == reply.text
-        and [step["text"] for step in body["steps"]] == steps
-        and [step["order"] for step in body["steps"]] == list(range(1, len(steps) + 1))
+        and without_rights(body, key) == steps
+        and [step["order"] for step in body["steps"]] == list(range(1, len(body["steps"]) + 1))
         and body["next_question"] in questions_of(key, body["language"])
     )
 
@@ -134,10 +185,10 @@ def test_five_incidents_in_three_languages(incident, language):
     body = chat(message)
     assert (body["incident_type"], body["language"]) == (incident, language)
     assert (body["urgency"], body["stage"]) == (urgency, "right_now")
-    assert uses_reply(body, incident)
+    assert uses_reply(body, "heart_attack" if "chest pain" in message else incident)
     assert body["discreet_mode"] is (incident == "domestic_violence")
     assert body["fallback_used"] is False
-    assert body["sources"] == []  # no reviewed guide exists yet, so none may be claimed
+    assert body["sources"] and set(body["sources"]) <= set(sources.LINKS.values())
 
     quick = triage(message)
     assert (quick["urgency"], quick["language"]) == (urgency, language)
@@ -154,25 +205,25 @@ def test_call_now_depends_on_the_incident(incident, language):
 
 
 @pytest.mark.parametrize(
-    "message",
+    "message, key",
     [
-        "he drank poison",
-        "he took an overdose",
-        "bachha paani mein doob gaya",
-        "gale mein khana atak gaya",
-        "bijli ka current lag gaya",
-        "papa ko lakwa maar gaya",
-        "साँप ने काट लिया",
-        "mirgi ka daura pada hai",
-        "uski dhadkan band hai",
+        ("he drank poison", "medical_emergency"),  # it may be on purpose
+        ("he took an overdose", "medical_emergency"),
+        ("bachha paani mein doob gaya", "drowning"),
+        ("gale mein khana atak gaya", "choking"),
+        ("bijli ka current lag gaya", "electric_shock"),
+        ("papa ko lakwa maar gaya", "stroke"),
+        ("साँप ने काट लिया", "snakebite"),
+        ("mirgi ka daura pada hai", "seizure"),
+        ("uski dhadkan band hai", "medical_emergency"),
     ],
 )
-def test_new_danger_signs_get_the_medical_reply(message):
+def test_new_danger_signs_get_a_medical_reply(message, key):
     body = chat(message)
 
     assert body["incident_type"] == "medical_emergency"
     assert body["urgency"] == "critical"
-    assert uses_reply(body, "medical_emergency")
+    assert uses_reply(body, key)
 
 
 def test_requested_language_and_incident_win():

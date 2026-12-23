@@ -1,0 +1,207 @@
+"""Choose a first aid guide. Must not import FastAPI.
+
+This never changes the urgency. If no guide fits, two guides fit or it is unclear, there is no guide and the general
+medical reply with the emergency number is shown.
+"""
+
+from collections.abc import Iterable
+from typing import Literal, get_args
+
+from app import rules
+from app.danger_for_guides import DIABETES
+from app.people import Who
+from app.replies import ReplyKey
+from app.text import words
+
+# What a message says about the guide. The last two are no guides: a child chokes and the age is unknown, and someone
+# has diabetes.
+Hint = Literal[
+    "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
+    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "choking_child", "diabetes",
+]
+HINTS: tuple[Hint, ...] = get_args(Hint)
+
+_BY_SIGN: dict[str, Hint] = {
+    "chest pain": "heart_attack",
+    "stroke": "stroke",
+    "seizure": "seizure",
+    "snakebite": "snakebite",
+    "electric shock": "electric_shock",
+    "fallen electric wire": "electric_shock",
+    "gas leak": "gas_leak",
+    "drowning": "drowning",
+    "severe allergy": "severe_allergy",
+    "head injury": "head_injury",
+    "serious burn": "burn",
+}
+_NOT_AWAKE = {"unconscious", "shock or collapse"}
+# Signs that may come together with a guide. Any other sign makes it unclear.
+_FITS_WITH: dict[str, set[str]] = {
+    "choking": {"strangling or choking", "not breathing", "swallowed object"},
+    "choking_baby": {"strangling or choking", "not breathing", "swallowed object", "very ill baby"},
+    "burn": {"serious burn", "fire"},
+    "seizure": {"seizure", *_NOT_AWAKE},
+    "poisoning": {"poisoning", "overdose", rules.POSSIBLE_SELF_HARM, *_NOT_AWAKE},
+    "snakebite": {"snakebite"},
+    "heart_attack": {"chest pain"},
+    "stroke": {"stroke", "shock or collapse"},
+    "severe_allergy": {"severe allergy", "not breathing", "strangling or choking"},
+    "head_injury": {"head injury", "shock or collapse"},
+    "low_sugar": {"low blood sugar"},
+}
+# The first steps keep the helper alive, so these stay whatever else happened.
+_ALWAYS: frozenset[Hint] = frozenset({"electric_shock", "gas_leak", "drowning"})
+# Only a helper can do these. The user themself gets the reply that speaks to them.
+_ONLY_FOR_HELPERS: frozenset[Hint] = frozenset({"choking", "choking_baby", "seizure", "drowning", "electric_shock"})
+
+_BODY_PART = (
+    r"(?:hands?|palms?|fingers?|thumb|arms?|legs?|foot|feet|face|skin|thigh|wrist|tongue|haa?th|ha+theli|ungli\S*|pair|baa?ju|chehra"
+    r"|jaa?ngh|jeebh|tvacha|हाथ|हथेली|उंगली\S*|पैर|बाजू|चेहरा|जांघ|त्वचा)"
+)
+_HOT = r"(?:hot|boiling|garam|ubal\S*|khaul\S*|गरम|गर्म|उबल\S*|खौल\S*)"
+_HOT_THING = (
+    r"(?:oil|water|milk|tea|coffee|soup|iron|pan|stove|tawa|press|cooker|kadhai|silencer|tel|paa?ni|doodh|chai|dal"
+    r"|तेल|पानी|दूध|चाय|दाल|तवा|तवे|प्रेस|कुकर|कढ़ाई|साइलेंसर)"
+)
+_BURNT = r"(?:burn(?:t|ed|s|ing)?|scald\S*|jal (?:<gone>)|jala|jali|jhulas\S*|जल (?:<gone>)|जला|जली|झुलस\S*)"
+_BURN = words(
+    rf"{_BODY_PART}~3 {_BURNT}|{_BURNT}~3 {_BODY_PART}",
+    rf"{_HOT}~1 {_HOT_THING}~6 {_BODY_PART}|{_BODY_PART}~5 {_HOT}~1 {_HOT_THING}",
+    rf"(?:touch\S*|spill\S*|splash\S*)~3 {_HOT}~1 {_HOT_THING}",
+    r"(?:acid|chemical|teza+b|तेजाब)~3 (?:burn\S*|jal\S*|जल\S*)|(?:chhaa?l[ae]|छाल[ाे]|blisters?)~4 (?:burn\S*|jal\S*|जल\S*)",
+)
+_STUCK = r"(?:stuck|lodged|atak\S*|atka|ph?an?s\S*|fa+n?s\S*|अटक\S*|फंस\S*|फस\S*)"
+_THROAT = r"(?:throat|windpipe|gal[ae]|गल[ाे])"
+_CHOKING = words(
+    r"chok(?:e|es|ed|ing)(?! (?:me|him|her|us) )",
+    rf"{_STUCK}~3 {_THROAT}|{_THROAT}~5 {_STUCK}",
+    r"(?:khaa?n[ae]|khaa?te|eating|ate|खाना|खाने|खाते)~8 (?:dam|दम)~1 (?:ghut|घुट)\S*",
+    r"(?:nig[ae]?l\S*|swallow\S*|निगल\S*)~6 (?:ro|bol|khaa?n?s|saa?ns|रो|बोल|खांस|सांस)~2 <no>",
+    r"(?:swallow\S*|eating|ate)~8 (?:cant|cannot|not|unable to)~1 (?:cry|crying|cough\S*|speak\S*|talk\S*|breath\S*)",
+)
+_CHILD = words(
+    r"baby|child|kid|toddler|son|daughter|infant|newborn|bac+h+\S*|bet[aei]|munn[ai]|shishu|बच्च\S*|बेट[ाेी]|मुन्न[ाी]|शिशु|नवजात"
+)
+_NUMBER_WORD = r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|ek|do|teen|char|chaa?r|paa?nch|chh?[ae]h?|saa?t|aa?th|nau|das|gyarah"
+_NUMBER_WORD += r"|एक|दो|तीन|चार|पांच|छह|सात|आठ|नौ|दस|ग्यारह)"
+_MONTHS = r"(?:months?|mahin\S*|maheen\S*|weeks?|hafte|महीन\S*|हफ्ते|माह)"
+_UNDER_ONE = words(
+    rf"(?:[1-9]|1[01]|{_NUMBER_WORD}) {_MONTHS} (?:old|k[aei]|का|की|के)",
+    r"infant|newborn|new born|navjaa?t|नवजात|(?:under|less than|not yet) (?:1|one)(?: year)?",
+)
+_OVER_ONE = words(
+    r"(?:[1-9]\d?|" + _NUMBER_WORD + r") (?:years?|yrs?|saal|sal|साल|वर्ष)|toddler|(?:1[2-9]|[2-9]\d) " + _MONTHS,
+)
+_BY_ACCIDENT = words(
+    r"galti se|by mistake|mistaken\S*|accident\S*|by accident|thinking it was|thought it was|samajh(?: ?kar| ke)|गलती से|समझ ?कर"
+)
+_SMALL_CHILD = words(
+    r"(?:my |our |the |a )?(?:baby|toddler|child|kid|bac+h+\S*|munn[ai]|बच्च\S*|मुन्न[ाी]|शिशु)|(?:chh?ot[aei]|छोट[ाेी]) (?:bhai|behen|bahan|भाई|बहन)"
+    r"|(?:[1-9]|one|two|three|four|five|ek|do|teen|char) (?:year|yr|saal|sal|साल)\S*(?: old| k[aei]| का| की| के)?"
+)
+_SPOILED_FOOD = words(r"food poison\S*|फूड पॉइज\S*")
+_DIABETES = words(DIABETES)
+_HEAD_HIT = words(
+    r"(?:hit|hits|banged|bumped|hurt|injur\S*|knocked|bang)~2 (?:my|his|her|their|the) (?:head|forehead|skull)|head injur\S*",
+    r"(?:sir|sar|maa?the|सिर|माथे) (?:par|pe|mein|me|पर|पे|में)~3 (?:chot|lag|चोट|लग)\S*",
+)
+# Said about something else. Removed before looking for a guide. The danger rules still read the whole message, so
+# the urgency stays.
+_LOOK_ALIKE = words(
+    # choking
+    r"chok(?:e|es|ed|ing) (?:up|back|on (?:my|his|her) (?:words|tears))|(?:drain|pipe|sink|road|traffic|nala|nali|नाली|पाइप)~3 chok\S*",
+    r"chok\S*~3 (?:drain|pipe|sink|carburettor|match|final|exam|interview)|(?:match|final|exam|interview)~4 chok\S*",
+    r"(?:words?|baat|shabd|बात|शब्द)~3 (?:throat|gal[ae]|गल[ाे])~3 (?:stuck|atak\S*|अटक\S*|ph?an?s\S*|फंस\S*)|(?:fish|dog|cat) (?:choked|choking)",
+    # burn
+    r"burn(?:s|t|ed|ing)? (?:calories|fat|out|bridges|cd|dvd|money|the (?:toast|food|rice|roti))|heart ?burn|sun ?burn\S*|burning (?:question|desire|smell)",
+    r"(?:dil|jee|seena|दिल)~1 jal\S*|(?:sabz[ie]|sabji|roti|khana|chawal|doodh|सब्जी|रोटी|खाना|चावल|दूध)~2 (?:jal|जल)\S*|(?:mirchi?|मिर्च\S*)~5 (?:jal|जल)\S*",
+    r"(?:paise|pocket|jeb|पैसे|जेब)~3 (?:jal|जल|burn)\S*",
+    # seizure and stroke
+    r"stroke of~1 \S+|किस्मत~3 स्ट्रोक|(?:golf|brush|swimming|tennis|back|breast|key|pen|final|master) ?strokes?|strokes?~2 (?:brush|paint\S*|swim\S*|engine)",
+    r"(?:police|bank|court|officers?|government|customs)~3 seiz\S*|seiz\S*~3 (?:assets|car|goods|property|account|vehicle|opportunity|the day|drugs)",
+    r"(?:minister|officer|inspector|neta|mantri|manager|मंत्री|अफसर|नेता)\S*~4 (?:daur[ae]|दौर[ाे])\S*(?:~2 (?:par|पर|pad|aa)\S*)?|(?:daur[ae]|दौर[ाे])~2 (?:minister|mantri|मंत्री)",
+    r"fits? (?:me|him|her|well|perfectly|the)|(?:laugh\S*|hans\S*)~2 fits?|fits? of (?:laughter|giggles)",
+    # poisoning
+    r"poison(?:ous)? (?:ivy|relationship|people|person|friend\S*|plant\S*|tree\S*|mushroom\S*)|(?:zeher|jeher|जहर) (?:lagta|lagti|jais[aei]|ugal\S*|लगता|जैस[ाेी])|(?:song|film|movie|book)~2 poison",
+    # snakebite
+    r"snakes? and ladders?|(?:saa?np|सांप)~2 (?:seedhi|सीढ़ी)|snake~2 (?:game|charmer|plant|movie|dream|tattoo)|(?:sapn[ae]|dream\S*|movie|film|serial|सपन[ाे]|फिल्म)~6 (?:snake|saa?np|naag|cobra|सांप|नाग)\S*(?:~4 (?:bit\S*|kaa?t\S*|काट\S*))?",
+    r"(?:snake|saa?np|सांप)~4 (?:zoo|video|photo|picture|movie|film|dream|फोटो|वीडियो)",
+    # electricity and gas
+    r"(?:bijli|electricity|light|बिजली)~2 (?:bill|बिल)~4 (?:shock\S*|jhatk\S*|झटक\S*|current)|(?:shock\S*|jhatk\S*|झटक\S*)~5 (?:bijli|electricity|light|बिजली)~2 (?:bill|बिल)|current (?:affairs|account|job|situation|location|address)",
+    r"(?:headphone|earphone|charger|phone|hdmi|usb|lan|internet|wifi)~1 (?:wire|cable|taar)\S*(?:~3 (?:fell|fallen|broke\S*|toot\S*|gir\S*))?|electri\S* (?:performance|atmosphere)",
+    r"(?:acidity|pet|stomach|tummy|digest\S*|baby|पेट|एसिडिटी)~4 (?:gas|गैस)(?:~3 (?:leak\S*|bu|smell\S*|badbu|बदबू|dard))?|(?:gas|गैस)~3 (?:acidity|pet|stomach|tummy|पेट|एसिडिटी)|(?:paper|exam|photo|data|news|secret)~2 (?:leak\S*|लीक\S*)",
+    r"(?:gas|गैस)~2 (?:book\S*|subsidy|price|connection|delivery|refill|सब्सिडी|बुक\S*)|(?:khatam|empty|खत्म)~2 cylinder|(?:gas|cylinder|गैस|सिलेंडर)~2 (?:khatam|empty|खत्म)",
+    # drowning
+    r"(?:drown\S*|doo?b\S*|dub\S*|डूब\S*)~3 (?:debt|loans?|work|emi|emis|homework|assignments|emails|karz\S*|kaam|yaad\S*|kitaab\S*|soch\S*|pyaa?r|love|sorrow|कर्ज\S*|काम|याद\S*|प्यार|सोच\S*)",
+    r"(?:debt|loans?|work|emi|homework|assignments|emails|karz\S*|kaam|yaad\S*|kitaab\S*|soch\S*|pyaa?r|love|कर्ज\S*|काम|याद\S*|प्यार|सोच\S*)~2 (?:mein|me|main|में)~2 (?:drown\S*|doo?b\S*|dub\S*|डूब\S*)",
+    r"(?:suraj|sun|sooraj|सूरज|paise|paisa|money|business|company|ship|phone|mobile|पैसे|पैसा|फोन|मोबाइल)~3 (?:doo?b|dub|sank|drown|fell|gir|डूब|गिर)\S*(?:~3 (?:water|paa?ni|pool|toilet|पानी))?",
+    # heart
+    r"heart ?(?:break|broken|breaking|warming)|(?:broke|breaks|broken|stole|melts?|won)~2 heart|heart~2 (?:broke|breaks|broken|melts?|emoji)|(?:nearly|almost|gave)~2 heart attack|heart attack~3 (?:movie|film|song|prank|joke|price|bill)",
+    r"(?:price|bill|prank|surprise|movie|film|exam|result|marks|bhaav|daam|बिल|दाम|रिजल्ट)~6 heart attack|(?:breakup|ex|pyaa?r|ishq|judai|ब्रेकअप|प्यार)~6 (?:dil|heart|दिल)~2 (?:dard|pain|hurts?|दर्द)|(?:dil|heart|दिल)~2 (?:dard|pain|दर्द)~4 (?:breakup|ex|pyaa?r|song|gaana|ब्रेकअप|प्यार|गाना)",
+    r"treasure chest|chest of drawers|chest (?:workout|exercise|day|press)|(?:gym|workout)~4 chest(?:~2 (?:pain|sore))?",
+    # allergy
+    r"allergic to (?:mondays?|work|studying|people|maths?|exams?|him|her|you|waking)|(?:padhai|kaam|subah|पढ़ाई|काम) se allergy",
+    r"(?:face|cheeks?|eyes?|lips?|aa?nkh\S*|chehra|chehre)~4 (?:swell\S*|swollen|sooj\S*|suj\S*|puffy|सूज\S*)~4 (?:crying|sleep\S*|ro|rone|neend|dentist|tooth\S*|रोने|नींद)|(?:crying|rone|ro ro|रोने|dentist|tooth\S*)~6 (?:swell\S*|swollen|sooj\S*|suj\S*|puffy|सूज\S*)",
+    r"gala~2 (?:kharab|baith|khush)\S*",
+    # head and sugar
+    r"head over heels|(?:over|above) (?:my|his|her) head|head (?:office|boy|girl|phones?|master)|hit the head(?:lines)?|(?:sir|sar|सिर)~2 (?:kha|khapa|dard|खा|दर्द)\S*|banging my head (?:against|on)~3 (?:wall|code|bug|homework)",
+    r"(?:sugar|cheeni|शुगर|चीनी)~3 (?:less|kam|low|कम)~3 (?:chai|tea|coffee|recipe|cake|diet|चाय|कॉफी)|(?:chai|tea|coffee|cake|चाय|कॉफी)~4 (?:sugar|cheeni|शुगर|चीनी)~2 (?:less|kam|low|कम)|low sugar (?:diet|biscuits?|recipe|food|snacks?|drinks?)|sugar (?:prices?|mill|cane|rush|crash)",
+)
+
+
+def hints(message: str) -> frozenset[Hint]:
+    """Everything this one message says about a guide."""
+    text = rules.cleaned(message)
+    text = f" {' '.join(_LOOK_ALIKE.sub(' ', text).split())} "
+    signs = rules.danger_signs(text)
+    found: set[Hint] = {_BY_SIGN[sign] for sign in signs if sign in _BY_SIGN}
+    if _CHOKING.search(text):
+        found.add(_choking(text))
+    if _BURN.search(text):
+        found.add("burn")
+    if _HEAD_HIT.search(text):
+        found.add("head_injury")
+    if {"poisoning", "overdose"} & set(signs) and not _SPOILED_FOOD.search(text):
+        # An adult may have done it on purpose. Then it is unclear, and there is no guide.
+        if _BY_ACCIDENT.search(text) or _SMALL_CHILD.search(text):
+            found.add("poisoning")
+    if _DIABETES.search(text):
+        found.add("diabetes")
+    return frozenset(found)
+
+
+def _choking(text: str) -> Hint:
+    if _UNDER_ONE.search(text):
+        return "choking_baby"
+    if _CHILD.search(text) and not _OVER_ONE.search(text):
+        return "choking_child"
+    return "choking"
+
+
+def with_age(before: frozenset[Hint], message: str, under_one: str | None) -> frozenset[Hint]:
+    """A choking child: the answer to "under 1 year old?", or an age in a later message."""
+    if "choking_child" not in before:
+        return before
+    text = rules.cleaned(message)
+    if under_one == "yes" or _UNDER_ONE.search(text):
+        return before - {"choking_child"} | {"choking_baby"}
+    if under_one == "no" or _OVER_ONE.search(text):
+        return before - {"choking_child"} | {"choking"}
+    return before
+
+
+def choose(found: Iterable[Hint], signs: Iterable[str], who: Who) -> ReplyKey | None:
+    guides, signs = set(found), set(signs) - {"bleeding"}
+    if "choking_child" in guides:
+        return None  # another guide would need the age
+    if "low blood sugar" in signs and "diabetes" in guides:
+        guides.add("low_sugar")
+    guides.discard("diabetes")
+    if len(guides) != 1:
+        return None
+    guide = guides.pop()
+    if guide not in _ALWAYS and not signs <= _FITS_WITH[guide]:
+        return None
+    if who == "self" and guide in _ONLY_FOR_HELPERS and "fallen electric wire" not in signs:
+        return None
+    return guide

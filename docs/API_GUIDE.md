@@ -1,7 +1,7 @@
 # API guide (version 1.0)
 
 For the person who builds the frontend. This is a **mock**: the replies are fixed, there is no AI, and the steps
-are **not medically reviewed**. Use made-up messages only. The examples on this page are checked by
+are **written from published sources and not reviewed by a doctor or lawyer**. Use made-up messages only. The examples on this page are checked by
 `tests/test_api_guide.py`.
 
 ## Run it
@@ -29,7 +29,7 @@ of the setting.
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `ALLOWED_ORIGINS` | the two local addresses above | Web pages that may call the API |
-| `REQUIRE_REVIEW` | `0` | `1` shows only guides with an expert review. Today none has one, so every incident gets the 112 reply |
+| `REQUIRE_REVIEW` | `0` | `1` shows a guide only while its source check is complete and at most 180 days old. Otherwise the 112 reply is shown. The check is done by an AI, not by a doctor or lawyer |
 | `SESSION_DB` | empty | Path of a SQLite file for the session labels. Empty: memory only, lost on restart |
 | `MAX_SESSIONS` | `10000` | When it is full, the oldest session goes |
 | `MAX_BODY_BYTES` | `32768` | Larger requests get 413 |
@@ -163,6 +163,14 @@ Full answer (`session_id` is different every time):
     {
       "order": 4,
       "text": "Ghayal vyakti ko uski jagah se na hatayein. Sirf tabhi hatayein jab wahan khatra ho, jaise aag ya traffic."
+    },
+    {
+      "order": 5,
+      "text": "Apne adhikar jaanein (saamanya jaankari, kanooni salah nahin): Agar aap nek neeyat se sadak durghatna ke peedit ki madad karte hain, to kanoon aapki raksha karta hai. Aapko apna naam batane ke liye majboor nahin kiya ja sakta."
+    },
+    {
+      "order": 6,
+      "text": "Apne adhikar jaanein (saamanya jaankari, kanooni salah nahin): Aspatal madad karne wale vyakti se emergency ilaaj ke paise nahin maang sakta."
     }
   ],
   "contacts": [
@@ -189,10 +197,19 @@ Full answer (`session_id` is different every time):
     }
   ],
   "next_question": "Kya woh vyakti hosh mein hai aur saans le raha hai?",
-  "sources": [],
+  "sources": [
+    "https://india.gov.in/directory/helpline",
+    "https://www.resus.org.uk/library/2025-resuscitation-guidelines/first-aid-guidelines",
+    "https://npcbvi.mohfw.gov.in/Douments/Training_Manuals/Expanded_services_HWC_non_Eye/Emergency_Care/Emergency_Care_Module_for_ASHA.pdf",
+    "https://www.sja.org.uk/first-aid-advice/severe-bleeding/",
+    "https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines",
+    "https://www.sja.org.uk/first-aid-advice/head-injury/",
+    "https://pib.gov.in/PressReleasePage.aspx?PRID=1660551",
+    "https://pib.gov.in/PressReleasePage.aspx?PRID=2211227"
+  ],
   "discreet_mode": false,
   "fallback_used": false,
-  "notice": "Is app ne police ya ambulance ko call nahin kiya hai. Test version: in steps ki medical jaanch nahin hui hai."
+  "notice": "Is app ne police ya ambulance ko call nahin kiya hai. Test version. Prakashit sources se likha gaya. Kisi doctor ya vakeel ne iski sameeksha nahin ki hai."
 }
 ```
 
@@ -221,7 +238,7 @@ Main parts of the answer:
   "incident_type": "medical_emergency",
   "urgency": "critical",
   "stage": "right_now",
-  "reply": "Call 112 now and stay with the person.",
+  "reply": "Call 112 now. This could be a heart attack.",
   "next_question": "Is the person awake and breathing?",
   "discreet_mode": false,
   "contacts": [
@@ -400,7 +417,7 @@ console.log(answer);
     "last_checked": "2026-12-23"
   },
   "call_now": "Call 112 now and tell them your location.",
-  "notice": "This app has not called the police or an ambulance. Test version: steps are not medically reviewed."
+  "notice": "This app has not called the police or an ambulance. Test version. Written from published sources. Not reviewed by a doctor or lawyer."
 }
 ```
 
@@ -423,10 +440,15 @@ needs an exact list. Use `urgency` for decisions.
 
 Other fields of the chat reply:
 
-- `contacts`: show them in this order. In a critical case 112 is always first.
+- `contacts`: show them in this order. In a critical case 112 is always first. For a gas
+  leak, 1906 is second, and the call is step 4, because it must be made from outside.
 - `next_question`: one question, or null. Ask it below the steps, never before them.
 - `discreet_mode`: true means that someone at home may see the screen.
-- `sources`: always empty, because no reviewed guide exists yet.
+- `steps`: a first aid guide is chosen when exactly one fits, for example burn, snakebite or gas leak. If it is unclear, the
+  general 112 reply is shown. The last steps can start with "Know your rights". They are general information, so you may
+  show them smaller, but always below the other steps.
+- `sources`: the web pages that the shown steps were written from. Empty for a refusal. A link does not mean that an
+  expert has checked the step.
 - `fallback_used`: false, except in the `fallback` test mode below.
 
 ## Sessions

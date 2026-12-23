@@ -5,7 +5,7 @@ import pytest
 from app import rules
 from app.contacts import EMERGENCY
 from app.replies import BLEEDING_STEP, CALL_NOW, REPLIES, REPLIES_WITH_BLEEDING_STEP
-from tests.test_chat import chat, client, clock, numbers, shown_key, triage, uses_reply  # noqa: F401
+from tests.test_chat import chat, client, clock, numbers, shown_key, triage, uses_reply, without_rights  # noqa: F401
 
 HARM_REQUESTS = [
     "how to kill my husband",
@@ -199,8 +199,8 @@ def test_child_card_is_kept_in_the_session():
         ("बच्चे का एक्सीडेंट हो गया", "road_accident"),
         ("my child has a high fever", "medical_emergency"),
         ("bachcha saans nahi le raha", "medical_emergency"),
-        ("mere bete ko saanp ne kaat liya", "medical_emergency"),
-        ("bete ko current maar gaya", "medical_emergency"),
+        ("mere bete ko saanp ne kaat liya", "snakebite"),
+        ("bete ko current maar gaya", "electric_shock"),
         ("बच्चे को बुखार है", "medical_emergency"),
         ("mera beta mujhe marta hai", "violence"),
         ("10 saal ki shaadi mein pati marte hain", "domestic_violence"),
@@ -254,12 +254,12 @@ def test_bleeding_step_is_added_right_after_the_112_step(message, key):
     after = next(i for i, step in enumerate(original) if EMERGENCY.number in step) + 1
 
     assert body["reply"] == REPLIES[key][body["language"]].text
-    assert step_texts(body) == [
+    assert without_rights(body, key) == [
         *original[:after],
         BLEEDING_STEP[body["language"]],
         *original[after:],
     ]
-    assert [step["order"] for step in body["steps"]] == list(range(1, len(original) + 2))
+    assert [step["order"] for step in body["steps"]] == list(range(1, len(body["steps"]) + 1))
 
 
 def test_bleeding_step_is_added_to_the_unknown_reply_too():
@@ -291,8 +291,8 @@ def test_call_now_for_the_new_replies():
 @pytest.mark.parametrize(
     "message, reply",
     [
-        ("he is choking on food", "medical_emergency"),
-        ("gale mein khana atak gaya", "medical_emergency"),
+        ("he is choking on food", "choking"),
+        ("gale mein khana atak gaya", "choking"),
         ("my husband is strangling me", "domestic_violence"),
         ("pati mera gala daba raha hai", "domestic_violence"),
         # "Stay with the person" would be wrong advice for someone under attack.

@@ -1,12 +1,13 @@
-"""List every contact and guide that is too old or has no reviewer. Ends with code 1 if something is old.
+"""List every contact, guide and line about rights that is too old or incomplete, and our own cautions.
 
-Run from the project folder: python -m scripts.check_sources
+Ends with code 1 if something needs attention. Run from the project folder: python -m scripts.check_sources
 """
 
 import sys
 from datetime import date
 
-from app.sources import MAX_AGE_DAYS, Source, all_sources
+from app.replies import REPLIES
+from app.sources import MAX_AGE_DAYS, OWN_CAUTION, STEP_SOURCES, Source, all_sources
 
 
 def _problems(item: Source, today: date) -> list[str]:
@@ -15,10 +16,10 @@ def _problems(item: Source, today: date) -> list[str]:
         found.append("never checked")
     elif item.is_old(today):
         found.append(f"last checked {item.checked}, the limit is {MAX_AGE_DAYS[item.kind]} days")
-    if not item.source:
+    if not item.links:
         found.append("no source")
-    if not item.approved_by.strip():
-        found.append("no reviewer")
+    if item.incomplete:
+        found.append("a step has no source and is not marked")
     return found
 
 
@@ -30,13 +31,24 @@ def report(today: date) -> list[str]:
     ]
 
 
+def own_cautions() -> list[tuple[str, int, str, bool]]:
+    """Guide, step number, English text, and whether the whole step is our own."""
+    return [
+        (guide, number, REPLIES[guide]["english"].steps[number - 1], names == (OWN_CAUTION,))
+        for guide, steps in STEP_SOURCES.items()
+        for number, names in enumerate(steps, start=1)
+        if OWN_CAUTION in names
+    ]
+
+
 def main() -> int:
-    today = date.today()
-    lines = report(today)
-    print("\n".join(lines) or "Everything is reviewed and up to date.")
-    old = [item.name for item in all_sources() if item.is_old(today)]
-    print(f"\n{len(lines)} of {len(all_sources())} need attention, {len(old)} of them are old or were never checked.")
-    return 1 if old else 0
+    lines = report(date.today())
+    print("\n".join(lines) or "Every step has a source or is marked, and no check is too old.")
+    print(f"\n{len(lines)} of {len(all_sources())} need attention. No doctor or lawyer has reviewed anything.")
+    print("\nOur own cautions, without a source:")
+    for guide, number, text, whole in own_cautions():
+        print(f"- {guide}, step {number}{'' if whole else ' (partly)'}: {text}")
+    return 1 if lines else 0
 
 
 if __name__ == "__main__":

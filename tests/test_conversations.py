@@ -15,7 +15,7 @@ from app.replies import (
     STUCK_QUESTION,
     STUCK_STEP,
 )
-from tests.test_chat import chat, clock, numbers, triage, uses_reply  # noqa: F401
+from tests.test_chat import chat, clock, numbers, triage, uses_reply, without_rights  # noqa: F401
 from tests.test_more_danger import FEELINGS
 
 
@@ -37,18 +37,18 @@ def follow_up(first, *later):
 # --- who needs help
 
 SELF = [
-    "I can't breathe", "my chest hurts a lot", "I am bleeding", "a snake bit me", "I took too many pills",
-    "I am in labour", "Mere ko saans nahi aa rahi", "mujhe seene mein dard hai", "mera khoon beh raha hai",
-    "mera dam ghut raha hai", "मुझे साँस नहीं आ रही", "मेरे सीने में दर्द है", "मेरी साँस फूल रही है", "I have a fever",
+    "I can't breathe", "I am bleeding", "I took too many pills",
+    "I am in labour", "Mere ko saans nahi aa rahi", "mera khoon beh raha hai",
+    "mera dam ghut raha hai", "मुझे साँस नहीं आ रही", "मेरी साँस फूल रही है", "I have a fever",
     "mujhe bukhar hai", "मुझे बुखार है",
 ]
 OTHER = [
     "He is not breathing", "my father can't breathe", "I found a man unconscious on the road",
-    "help me, my friend is choking", "I am with my mother and she has chest pain", "my wife is in labour",
+    "my wife is in labour",
     "mere papa ko saans nahi aa rahi", "meri saas ko saans nahi aa rahi", "main ghar par hoon, papa behosh hain",
     "मेरे पिता को साँस नहीं आ रही", "वह साँस नहीं ले रहा", "my mother has a fever",
 ]
-UNCLEAR = ["saans nahi aa rahi", "chest pain", "khoon beh raha hai", "सीने में दर्द", "my teacher is having chest pain"]
+UNCLEAR = ["saans nahi aa rahi", "khoon beh raha hai", "खून बह रहा है"]
 ABOUT_ANOTHER = re.compile(r"the person|the injured person|\bthey are\b|vyakti|व्यक्ति")
 
 
@@ -58,6 +58,31 @@ def test_the_reply_speaks_to_the_user(message):
     assert has_text(body, "medical_self")
     assert not ABOUT_ANOTHER.search(" ".join([body["reply"], *step_texts(body), body["next_question"] or ""]))
     assert body["user_role"] == "unknown"
+
+
+@pytest.mark.parametrize(
+    "message, key",
+    [("my chest hurts a lot", "heart_attack"), ("mujhe seene mein dard hai", "heart_attack"),
+     ("मेरे सीने में दर्द है", "heart_attack"), ("a snake bit me", "snakebite")],
+)
+def test_a_guide_for_the_user_also_says_to_get_someone(message, key):
+    # The source has these steps only in words about "them".
+    body = chat(message)
+    alone = REPLIES["medical_self"][body["language"]]
+    assert has_text(body, key) and body["urgency"] == "critical"
+    assert "112" in step_texts(body)[0] and step_texts(body)[1] == alone.steps[1]
+    assert body["next_question"] == alone.question
+
+
+@pytest.mark.parametrize(
+    "message, key",
+    [("help me, my friend is choking", "choking"), ("I am with my mother and she has chest pain", "heart_attack"),
+     ("chest pain", "heart_attack"), ("सीने में दर्द", "heart_attack"), ("my teacher is having chest pain", "heart_attack")],
+)
+def test_a_guide_for_someone_else(message, key):
+    body = chat(message)
+    assert uses_reply(body, key) and body["urgency"] == "critical"
+    assert REPLIES["medical_self"][body["language"]].steps[1] not in step_texts(body)
 
 
 @pytest.mark.parametrize("message", OTHER)
@@ -270,7 +295,7 @@ def test_no_pressing_on_a_stuck_object(message, key):
     language = body["language"]
     expected = list(REPLIES[key][language].steps)
     expected[2] = STUCK_STEP[language]
-    assert step_texts(body) == expected
+    assert without_rights(body, key) == expected
     assert body["reply"] == (CALL_NOW["default"][language] if key == "road_accident" else REPLIES[key][language].text)
 
 
@@ -378,7 +403,7 @@ def test_when_the_money_left_is_not_asked_again():
 
 
 @pytest.mark.parametrize(
-    "message", ["there is a gas leak", "bijli ka taar gir gaya hai", "रसोई में गैस लीक हो रही है", "my house is on fire"]
+    "message", ["there is smoke and fire here", "ghar mein aag lagi hai", "घर में आग लगी है", "my house is on fire"]
 )
 def test_danger_without_a_guide_says_call_112(message):
     body = chat(message)
@@ -432,12 +457,13 @@ def test_unknown_reply_ends_with_tele_manas(message, language):
 )
 def test_no_tele_manas_when_a_danger_was_found(message):
     body = chat(message)
-    assert numbers(body) == ["112"]
+    expected = {"there is a gas leak": ["112", "1906"], "bijli ka taar gir gaya hai": ["112"]}
+    assert numbers(body) == expected.get(message, ["112"])
     assert not any("14416" in text for text in step_texts(body))
 
 
 def test_no_tele_manas_after_a_danger_in_the_session():
-    assert numbers(follow_up("asdf qwer", "there is a gas leak", "asdf qwer")) == ["112"]
+    assert numbers(follow_up("asdf qwer", "there is a gas leak", "asdf qwer")) == ["112", "1906"]
 
 
 @pytest.mark.parametrize(

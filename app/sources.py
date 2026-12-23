@@ -1,40 +1,145 @@
-"""Where every contact and guide comes from, who approved it, and whether it is too old.
+"""Where every contact, guide and step comes from, and whether the check is too old.
 
-Must not import FastAPI. An old helpline stays visible, because hiding it is more dangerous than showing it.
-scripts/check_sources.py lists what is old or not reviewed.
+Must not import FastAPI. Krishna decided that no doctor or lawyer reviews the guides. A guide may be shown when every
+step has a source link or is marked as our own caution, and the check is not too old. This is weaker than a review by
+an expert, so every guide carries the label in app/replies.py.
+An old helpline stays visible, because hiding it is more dangerous than showing it.
+scripts/check_sources.py lists what is old or incomplete.
 """
 
 from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
-from app.contacts import ALL_CONTACTS, EMERGENCY
-from app.replies import REPLIES, ReplyKey
+from app.contacts import ALL_CONTACTS, CHILD, EMERGENCY, MENTAL_HEALTH, WOMEN
+from app.replies import REPLIES, RIGHTS, ReplyKey, RightsKey
 from app.schemas import Contact
 
 Kind = Literal["contact", "law", "guide"]
 MAX_AGE_DAYS: dict[Kind, int] = {"contact": 30, "law": 90, "guide": 180}
+CHECKED_BY = "AI source check"
+LAST_CHECKED = date(2026, 12, 23)
+OWN_CAUTION = "own caution"  # no source was found: a careful step of our own
+
+# From docs/GUIDE_SOURCES.md, section 9. A test compares them.
+LINKS: dict[str, str] = {
+    "S1": "https://www.resus.org.uk/library/2025-resuscitation-guidelines/first-aid-guidelines",
+    "S2": "https://www.sja.org.uk/first-aid-advice/choking/",
+    "S3": "https://www.sja.org.uk/first-aid-advice/baby-choking/",
+    "S4": "https://www.nhs.uk/conditions/burns-and-scalds/treatment/",
+    "S5": "https://npcbvi.mohfw.gov.in/Douments/Training_Manuals/Expanded_services_HWC_non_Eye/Emergency_Care/Emergency_Care_Module_for_ASHA.pdf",
+    "S6": "https://www.sja.org.uk/first-aid-advice/seizure/",
+    "S7": "https://cpr.heart.org/en/resuscitation-science/2024-first-aid-guidelines",
+    "S8": "https://www.sja.org.uk/first-aid-advice/poisoning/",
+    "S9": "https://www.who.int/teams/control-of-neglected-tropical-diseases/snakebite-envenoming/treatment",
+    "S10": "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/07/NATIONAL-ACTION-PLAN-FOR-PREVENTION-AND-CONTROL-OF-SNAKEBITE-ENVENOMING-NAPSE.pdf",
+    "S11": "https://www.sja.org.uk/first-aid-advice/electrocution/",
+    "S12": "https://electricalsafety.qld.gov.au/what-do-electrical-emergency",
+    "S13": "https://pmuy.gov.in/docs/Consumer_Guidance.pdf",
+    "S14": "https://pib.gov.in/PressReleasePage.aspx?PRID=2197009",
+    "S15": "https://emsd.gov.hk/en/gas_safety/gas_safety_tips_to_users/handling_of_gas_leakage/index.html",
+    "S16": "https://portal.ct.gov/PURA/Gas-Pipeline-Safety/What-To-Do-If--You-Smell-Propane-Gas",
+    "S17": "https://cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html",
+    "S18": "https://www.sja.org.uk/first-aid-advice/drowning/",
+    "S19": "https://www.sja.org.uk/first-aid-advice/heart-attack/",
+    "S20": "https://www.sja.org.uk/first-aid-advice/stroke/",
+    "S21": "https://www.sja.org.uk/first-aid-advice/anaphylaxis/",
+    "S22": "https://www.sja.org.uk/first-aid-advice/head-injury/",
+    "S23": "https://www.sja.org.uk/first-aid-advice/diabetes/",
+    "S24": "https://www.sja.org.uk/first-aid-advice/severe-bleeding/",
+    "S25": "https://www.nhs.uk/conditions/cuts-and-grazes/",
+    "L1": "https://pib.gov.in/PressReleasePage.aspx?PRID=1660551",
+    "L2": "https://pib.gov.in/PressReleasePage.aspx?PRID=2211227",
+    "L3": "https://cdn.ncw.gov.in/wp-content/uploads/2022/12/TheProtectionofWomenfromDomesticViolenceAct2005_0.pdf",
+    "L4": "https://cdnbbsr.s3waas.gov.in/s3ae1eaa32d10b6c886981755d579fb4d8/uploads/2024/06/202406211828954661.pdf",
+    "L5": "https://www.indiacode.nic.in/bitstream/123456789/15303/1/pocso_act%2c_2012.pdf",
+    "L6": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13543",
+    "L7": "https://pib.gov.in/PressReleasePage.aspx?PRID=2290377",
+    "L8": "https://www.womensaid.ie/get-help/your-rights-options/safety-planning/",
+    # The official page of a helpline, for steps that say to call it.
+    "emergency": EMERGENCY.source,
+    "tele_manas": MENTAL_HEALTH.source,
+    "women": WOMEN.source,
+    "child": CHILD.source,
+}
+
+_OWN = (OWN_CAUTION,)
+_CALL = ("emergency",)
+_PRESS = ("S1", "S5", "S24")
+_CPR = ("S1", "S18")
+_NOTHING_TO_EAT = ("S8", "S20", OWN_CAUTION)
+_LISTEN = ("S1",)
+
+
+def _all(count: int, *names: str) -> tuple[tuple[str, ...], ...]:
+    """docs/GUIDE_SOURCES.md names the sources of a whole guide, not of each step."""
+    return (names,) * count
+
+
+# For every step, in order: names from LINKS, or OWN_CAUTION. Both together: a part of the step is our own.
+STEP_SOURCES: dict[ReplyKey, tuple[tuple[str, ...], ...]] = {
+    # guides from docs/GUIDE_SOURCES.md, section 2
+    "choking": (("S1", "S2", OWN_CAUTION), *_all(4, "S1", "S2")),  # S2 calls later than we do
+    "choking_baby": _all(5, "S3"),
+    "burn": (*_all(3, "S4", "S5", "S17"), ("S4", "S5", "S17", OWN_CAUTION), ("S4", "S5", "S17")),  # "toothpaste"
+    "seizure": _all(5, "S6", "S7"),
+    "poisoning": _all(5, "S8", "S5"),
+    "snakebite": (("S9", "S10", "S1", OWN_CAUTION), *_all(4, "S9", "S10", "S1")),  # "Do not try to catch it"
+    "electric_shock": _all(4, "S11", "S12", "S17"),
+    "gas_leak": _all(5, "S13", "S14", "S15", "S16"),
+    "drowning": _all(5, "S1", "S18"),
+    "heart_attack": _all(5, "S1", "S19"),
+    "stroke": _all(3, "S1", "S20"),
+    "severe_allergy": _all(4, "S1", "S21"),
+    "head_injury": _all(4, "S22", "S5"),
+    "low_sugar": _all(4, "S23", "S1", "S7"),
+    # older guides, from section 4. A step that section 4 does not name is marked as our own caution.
+    "road_accident": (_CALL, _OWN, _PRESS, ("S7", "S22")),
+    "medical_emergency": (_CALL, _CPR, _CPR, _NOTHING_TO_EAT),
+    "medical_self": (_CALL, _OWN, _OWN, _NOTHING_TO_EAT),
+    "medical_unclear": (_CALL, _OWN, _CPR, _NOTHING_TO_EAT),
+    "violence": (_OWN, _CALL, _PRESS, _OWN),
+    "domestic_violence": (_CALL, ("L8",), ("women",), _OWN),
+    "cyber_fraud": (("L6", "L7"), ("L6", "L7"), _OWN, _OWN),
+    "unknown": (_CALL, _OWN),
+    "self_harm": (_CALL, ("tele_manas",), ("S1", OWN_CAUTION)),
+    "child_abuse": (_CALL, ("child",)),
+    "minor_cut": (("S24", "S25"), _PRESS, ("S25",), _OWN),
+    "road_damage": (_OWN, _OWN, _CALL),
+    "emotional_support": (("tele_manas",), _OWN, _OWN, _CALL),
+    "emotional_support_other": (_LISTEN, _LISTEN, ("tele_manas",), _OWN, _CALL),
+    "sharing": (("tele_manas",), _CALL),
+}
+RIGHTS_SOURCES: dict[RightsKey, tuple[str, ...]] = {
+    "good_samaritan": ("L1",),
+    "hospital_payment": ("L2",),
+    "dv_rights": ("L3",),
+    "zero_fir": ("L4",),
+    "fir_refused": ("L4",),
+    "child_abuse": ("L5",),
+    "fraud_now": ("L6", "L7"),
+    "fraud_2027": ("L6",),
+}
 
 
 @dataclass(frozen=True)
 class Source:
     name: str
     kind: Kind
-    source: str = ""
-    approved_by: str = ""  # empty: nobody has reviewed it
+    links: tuple[str, ...] = ()
+    checked_by: str = ""  # empty: nobody has checked it
     checked: date | None = None
+    incomplete: bool = False  # a step has neither a source nor the mark "own caution"
 
     def is_old(self, today: date) -> bool:
         """Never checked, or a date in the future, counts as old too."""
         return self.checked is None or not 0 <= (today - self.checked).days <= MAX_AGE_DAYS[self.kind]
 
-    def is_reviewed(self, today: date) -> bool:
-        return bool(self.approved_by.strip() and self.source) and not self.is_old(today)
+    def is_usable(self, today: date) -> bool:
+        return bool(self.checked_by.strip() and self.links) and not self.incomplete and not self.is_old(today)
 
 
-# Fill this in only after a real review, with the reviewer's name and the official source.
-GUIDE_REVIEWS: dict[ReplyKey, Source] = {}
-# These only say no. There is nothing in them that an expert could review.
+# These only say no, so there is no step to check.
 NOT_A_GUIDE: frozenset[ReplyKey] = frozenset({"refusal", "refusal_harm"})
 # Numbers of helplines that were closed. EMERGENCY stays, even if it is listed here.
 SWITCHED_OFF: frozenset[str] = frozenset()
@@ -44,14 +149,38 @@ def usable(contacts: list[Contact]) -> list[Contact]:
     return [contact for contact in contacts if contact == EMERGENCY or contact.number not in SWITCHED_OFF]
 
 
-def is_reviewed(guide: ReplyKey, today: date) -> bool:
-    return guide in NOT_A_GUIDE or (guide in GUIDE_REVIEWS and GUIDE_REVIEWS[guide].is_reviewed(today))
+def _links(names: tuple[tuple[str, ...], ...]) -> tuple[str, ...]:
+    return tuple(dict.fromkeys(LINKS[name] for step in names for name in step if name in LINKS))
+
+
+def _is_complete(guide: ReplyKey) -> bool:
+    steps = STEP_SOURCES.get(guide, ())
+    known = all(step and set(step) <= {*LINKS, OWN_CAUTION} for step in steps)
+    return known and all(len(steps) == len(reply.steps) for reply in REPLIES[guide].values())
+
+
+def of_guide(guide: ReplyKey) -> Source:
+    if guide not in STEP_SOURCES:
+        return Source(guide, "guide", incomplete=True)
+    links = _links(STEP_SOURCES[guide])
+    return Source(guide, "guide", links, CHECKED_BY, LAST_CHECKED, incomplete=not _is_complete(guide))
+
+
+def of_rights(line: RightsKey) -> Source:
+    return Source(line, "law", _links((RIGHTS_SOURCES[line],)), CHECKED_BY, LAST_CHECKED)
+
+
+def may_show(guide: ReplyKey, today: date) -> bool:
+    return guide in NOT_A_GUIDE or of_guide(guide).is_usable(today)
 
 
 def all_sources() -> list[Source]:
     contacts = [
-        Source(f"{contact.number} {contact.name}", "contact", contact.source, checked=contact.last_checked)
+        Source(f"{contact.number} {contact.name}", "contact", (contact.source,), CHECKED_BY, contact.last_checked)
         for contact in ALL_CONTACTS
     ]
-    guides = [GUIDE_REVIEWS.get(key, Source(key, "guide")) for key in REPLIES if key not in NOT_A_GUIDE]
-    return contacts + guides
+    return [
+        *contacts,
+        *(of_guide(key) for key in REPLIES if key not in NOT_A_GUIDE),
+        *(of_rights(line) for line in RIGHTS),
+    ]

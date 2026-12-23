@@ -2,8 +2,9 @@
 
 import pytest
 
+from app import sources
 from app.replies import BLEEDING_STEP, CALL_NOW, REPLIES, STUCK_STEP
-from tests.test_chat import chat, clock, numbers, shown_key, triage, uses_reply  # noqa: F401
+from tests.test_chat import chat, clock, numbers, shown_key, triage, uses_reply, without_rights  # noqa: F401
 
 SMALL = {
     "english": [
@@ -146,7 +147,7 @@ def test_small_cut(language, message):
     assert body["language"] == language
     assert (body["incident_type"], body["urgency"]) == ("medical_emergency", "urgent")
     assert numbers(body) == ["112", "102"]
-    assert body["sources"] == []
+    assert body["sources"] == list(sources.of_guide("minor_cut").links)
     quick = triage(message)
     assert (quick["urgency"], quick["danger_signs"]) == ("urgent", [])
 
@@ -201,7 +202,7 @@ def check_stuck(body, key):
     steps = REPLIES[key][language].steps
     assert body["urgency"] == "critical"
     assert body["reply"] == REPLIES[key][language].text
-    assert step_texts(body) == [steps[0], STUCK_STEP[language], *steps[1:]]
+    assert without_rights(body, key) == [steps[0], STUCK_STEP[language], *steps[1:]]
 
 
 @pytest.mark.parametrize(

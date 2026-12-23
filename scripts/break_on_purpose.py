@@ -33,8 +33,8 @@ class Change(NamedTuple):
 CHANGES = [
     # danger rules
     Change("danger: remove a sign (chest pain)", "app/rules.py", '    "chest pain": _compile(', '    "chest pain": _compile(r"zzzz") and _compile(r"zzzz") or _compile(', "test_rules"),
-    Change("danger: ignore more_danger.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING) if", "for group in (DANGER_SIGNS, BY_MEANING) if", "test_more_danger"),
-    Change("danger: ignore danger_by_meaning.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING) if", "for group in (DANGER_SIGNS, MORE_DANGER) if", "test_by_meaning"),
+    Change("danger: ignore more_danger.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES) if", "for group in (DANGER_SIGNS, BY_MEANING, FOR_GUIDES) if", "test_more_danger"),
+    Change("danger: ignore danger_by_meaning.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES) if", "for group in (DANGER_SIGNS, MORE_DANGER, FOR_GUIDES) if", "test_by_meaning"),
     Change("danger: do not read chat spelling", "app/rules.py", "if (full := expand(text)) != text:", "if (full := text) != text:", "test_by_meaning"),
     Change("danger: every message about an object is calm", "app/rules.py", "_OBJECT_WORDS.issuperset(text.split())", "True", "test_phase1_last_fixes"),
     Change("danger: a cut is never serious", "app/rules.py", "    if _SERIOUS_CUT.search(rest):\n        return True", "    if _SERIOUS_CUT.search(rest):\n        return False", "test_small_cuts"),
@@ -77,11 +77,24 @@ CHANGES = [
     Change("privacy: the mask forgets Aadhaar", "app/privacy.py", '(_AADHAAR, "AADHAAR"), ', "", "test_privacy"),
     Change("privacy: the mask hides helplines", "app/privacy.py", "if _digits(parts) in HELPLINES or all(", "if False and all(", "test_privacy"),
     Change("privacy: the mask reads only normal digits", "app/privacy.py", "        return str(unicodedata.digit(sign))", "        return sign", "test_privacy"),
+    # first aid guides
+    Change("guides: two guides are fine", "app/guide_rules.py", "    if len(guides) != 1:", "    if not guides:", "test_guides"),
+    Change("guides: other dangers do not matter", "app/guide_rules.py", "    if guide not in _ALWAYS and not signs", "    if False and not signs", "test_guides"),
+    Change("guides: the age of a choking child does not matter", "app/guide_rules.py", '        return "choking_child"', '        return "choking"', "test_guides"),
+    Change("guides: low sugar without diabetes", "app/guide_rules.py", 'if "low blood sugar" in signs and "diabetes" in guides:', 'if "low blood sugar" in signs:', "test_guides"),
+    Change("guides: poison is always an accident", "app/guide_rules.py", "        if _BY_ACCIDENT.search(text) or _SMALL_CHILD.search(text):", "        if True:", "test_guides"),
+    Change("guides: look-alikes count", "app/guide_rules.py", "_LOOK_ALIKE.sub(' ', text)", "text", "test_guides"),
+    Change("guides: the user hits their own back", "app/guide_rules.py", 'if who == "self" and guide in _ONLY_FOR_HELPERS', "if False and guide in _ONLY_FOR_HELPERS", "test_guides"),
+    Change("guides: 112 is not added", "app/core.py", "    elif EMERGENCY.number not in texts[0]:", "    elif False:", "test_guides"),
+    Change("guides: call from inside the gas", "app/core.py", 'if result.urgency != "critical" or key == "gas_leak":', 'if result.urgency != "critical":', "test_guides"),
+    Change("guides: a large burn is not serious", "app/core.py", '        signs["serious burn"] = None', "        pass", "test_guides"),
+    Change("guides: the 2027 rule is shown now", "app/core.py", ">= _NEW_FRAUD_RULE", ">= date(2020, 1, 1)", "test_guides"),
+    Change("guides: a step without a source is fine", "app/sources.py", "    known = all(step and set(step)", "    known = True or all(step and set(step)", "test_sources"),
     # sources, store and limits
     Change("sources: an old source is fine", "app/sources.py", "<= MAX_AGE_DAYS[self.kind]", "<= 10_000", "test_sources"),
-    Change("sources: a guide without a reviewer is fine", "app/sources.py", "bool(self.approved_by.strip() and self.source)", "bool(self.source)", "test_sources"),
+    Change("sources: a guide without a checker is fine", "app/sources.py", "bool(self.checked_by.strip() and self.links)", "bool(self.links)", "test_sources"),
     Change("sources: 112 can be switched off", "app/sources.py", "if contact == EMERGENCY or contact.number", "if contact.number", "test_sources"),
-    Change("sources: REQUIRE_REVIEW does nothing", "app/core.py", "        only_emergency_reply=SETTINGS.require_review\n        and", "        only_emergency_reply=False\n        and", "test_sources"),
+    Change("sources: REQUIRE_REVIEW does nothing", "app/core.py", "only_emergency_reply=SETTINGS.require_review and", "only_emergency_reply=False and", "test_sources"),
     Change("store: a session never expires", "app/store.py", "(now - LIFETIME,)", "(0,)", "test_store"),
     Change("store: a database error stops the help", "app/store.py", "        except FILE_ERRORS as error:", "        except ZeroDivisionError as error:", "test_store"),
     Change("store: DELETE does not delete the row", "app/store.py", 'self._open().execute("DELETE FROM sessions WHERE key = ?", (key,))', "pass", "test_store"),
@@ -121,6 +134,7 @@ CHANGES += [
         ("rules", "DANGER_SIGNS", rules.DANGER_SIGNS, "test_rules"),
         ("more_danger", "MORE_DANGER", rules.MORE_DANGER, "test_more_danger"),
         ("danger_by_meaning", "BY_MEANING", rules.BY_MEANING, "test_by_meaning"),
+        ("danger_for_guides", "FOR_GUIDES", rules.FOR_GUIDES, "test_danger_for_guides"),
     )
     for sign in signs
 ]

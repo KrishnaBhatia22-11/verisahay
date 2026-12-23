@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
-    require_review: bool = False  # show only guides that a named person has approved
+    require_review: bool = False  # show a guide only while its source check is complete and fresh
     session_db: str = ""  # path of the SQLite file. Empty: sessions stay in memory
     max_sessions: int = 10_000  # more than one client can create in the 60 minutes a session lives
     max_body_bytes: int = 32_768  # 2000 emoji written as \u codes need about 24,000

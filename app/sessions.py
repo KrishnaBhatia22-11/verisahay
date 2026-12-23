@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from threading import RLock
 from typing import Literal
 
+from app.guide_rules import Hint
 from app.people import Who
 from app.questions import Question
 from app.schemas import IncidentType
@@ -32,6 +33,7 @@ class Session:
     who: Who = "unclear"  # who needs help
     damage: bool = False  # only a vehicle is damaged, as far as we know
     support: Support = ""
+    hints: frozenset[Hint] = frozenset()  # which first aid guide may fit
     pending: Question | None = None  # the last question that still has no clear answer
     asked: frozenset[Question] = frozenset()
     answered: frozenset[Question] = frozenset()

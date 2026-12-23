@@ -19,6 +19,7 @@ from pathlib import Path
 from threading import RLock
 from typing import Any, get_args
 
+from app.guide_rules import HINTS
 from app.people import Who
 from app.questions import Question
 from app.schemas import IncidentType
@@ -65,6 +66,9 @@ def _from_text(text: str) -> Session | None:
             values[name] = frozenset(values[name])
             if not values[name] <= set(get_args(Question)):
                 return None
+        if not isinstance(values["hints"], list) or not set(values["hints"]) <= set(HINTS):
+            return None
+        values["hints"] = frozenset(values["hints"])
         return Session(**{**values, "danger_signs": tuple(signs)})
     except (ValueError, TypeError):
         return None
@@ -269,7 +273,10 @@ def _joined(stored: Session | None, newer: Session) -> Session:
     if stored is None:
         return newer
     signs = dict.fromkeys([*stored.danger_signs, *newer.danger_signs])
-    return replace(newer, danger_signs=tuple(signs), discreet=newer.discreet or stored.discreet)
+    hints = newer.hints | stored.hints
+    if {"choking", "choking_baby"} & newer.hints:
+        hints -= {"choking_child"}  # the age is known now
+    return replace(newer, danger_signs=tuple(signs), discreet=newer.discreet or stored.discreet, hints=hints)
 
 
 def open_store(path: str, max_sessions: int) -> SessionStore | SafeStore:

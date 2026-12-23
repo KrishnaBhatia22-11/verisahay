@@ -13,13 +13,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app import core, feelings, main, people, questions, rules, settings, sessions, sources, text, vehicles
+from app import core, feelings, guide_rules, main, people, questions, rules, settings, sessions, sources, text, vehicles
 from app.sessions import LIFETIME, SessionStore
 from tests.test_chat import chat, client, clock  # noqa: F401
 
 ROOT = Path(__file__).parent.parent
 SECRET = "zebraword"
-MODULES = [core, feelings, people, questions, rules, sources, text, vehicles]
+MODULES = [core, feelings, guide_rules, people, questions, rules, sources, text, vehicles]
 FUNCTIONS = [
     (module, name)
     for module in MODULES

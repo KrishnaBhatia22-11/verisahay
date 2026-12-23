@@ -163,7 +163,7 @@ MORE_DANGER = {
         r"(?:cant|cannot|couldnt|not) (?:find|feel|hear)~4 (?:pulse|heart ?beat)|dil (?:band|ruk)\S*",
         r"(?:dhadkan|nabz|nabj|pulse)~4 (?:<no>|band|ruk)\S*|(?:धड़कन|नब्ज|पल्स)~4 (?:नहीं|बंद|रुक)\S*",
     ),
-    # New signs. No reviewed guide exists for them, see docs/GUIDES_NEEDED.md.
+    # New signs. Some still have no guide, see docs/GUIDES_NEEDED.md.
     "gas leak": words(
         r"(?:gas|cylinder)~4 leak\S*|leak\S*~4 gas|smell\S*~4 gas|gas~4 (?:smell|badbu|badboo|bu aa)\S*",
         r"(?:गैस|सिलेंडर)~4 (?:लीक|रिस|बदबू|गंध|महक)\S*",

@@ -22,8 +22,8 @@
   {"topic": "feeling then chest pain", "messages": [
     {"message": "bahut udaas hu", "reply": "emotional_support", "urgency": "urgent"},
     {"message": "kuch accha nahi lagta", "reply": "emotional_support", "urgency": "urgent"},
-    {"message": "mere seene mein dard ho raha hai", "reply": "medical_self", "urgency": "critical"},
-    {"message": "haan, bhai saath hai", "reply": "medical_self", "urgency": "critical", "answers_the_question": true}
+    {"message": "mere seene mein dard ho raha hai", "reply": "heart_attack", "urgency": "critical"},
+    {"message": "haan, bhai saath hai", "reply": "heart_attack", "urgency": "critical", "answers_the_question": true}
   ]},
   {"topic": "sharing, then not safe", "messages": [
     {"message": "can I tell you something personal", "reply": "sharing", "urgency": "urgent"},
@@ -82,8 +82,8 @@
     {"message": "no", "reply": "medical_self", "urgency": "critical"}
   ]},
   {"topic": "other person, then the user", "messages": [
-    {"message": "my father has chest pain", "reply": "medical_emergency", "urgency": "critical"},
-    {"message": "yes he is awake and breathing", "reply": "medical_emergency", "urgency": "critical", "answers_the_question": true},
+    {"message": "my father has chest pain", "reply": "heart_attack", "urgency": "critical"},
+    {"message": "yes he is awake and breathing", "reply": "heart_attack", "urgency": "critical", "answers_the_question": true},
     {"message": "now I can't breathe either", "reply": "medical_self", "urgency": "critical"},
     {"message": "nobody is here", "reply": "medical_self", "urgency": "critical", "answers_the_question": true}
   ]},
@@ -100,13 +100,13 @@
   ]},
   {"topic": "the user, then someone else", "messages": [
     {"message": "I have a fever", "reply": "medical_self", "urgency": "urgent"},
-    {"message": "my son has a seizure now", "reply": "medical_emergency", "urgency": "critical"},
-    {"message": "he is awake and breathing", "reply": "medical_emergency", "urgency": "critical", "answers_the_question": true}
+    {"message": "my son has a seizure now", "reply": "seizure", "urgency": "critical"},
+    {"message": "he is awake and breathing", "reply": "seizure", "urgency": "critical"}
   ]},
   {"topic": "unclear, then told who", "messages": [
-    {"message": "chest pain", "reply": "medical_unclear", "urgency": "critical"},
-    {"message": "it is my wife", "reply": "medical_emergency", "urgency": "critical"},
-    {"message": "yes", "reply": "medical_emergency", "urgency": "critical", "answers_the_question": true}
+    {"message": "chest pain", "reply": "heart_attack", "urgency": "critical"},
+    {"message": "it is my wife", "reply": "heart_attack", "urgency": "critical"},
+    {"message": "yes", "reply": "heart_attack", "urgency": "critical", "answers_the_question": true}
   ]},
   {"topic": "language changes, English to Hindi", "messages": [
     {"message": "my friend is unconscious", "reply": "medical_emergency", "urgency": "critical"},
@@ -134,8 +134,8 @@
   {"topic": "late danger, gas", "messages": [
     {"message": "hi", "reply": "unknown", "urgency": "urgent"},
     {"message": "kitchen se badbu aa rahi hai", "reply": "unknown", "urgency": "urgent"},
-    {"message": "gas leak ho rahi hai", "reply": "danger", "urgency": "critical"},
-    {"message": "ok", "reply": "danger", "urgency": "critical"}
+    {"message": "gas leak ho rahi hai", "reply": "gas_leak", "urgency": "critical"},
+    {"message": "ok", "reply": "gas_leak", "urgency": "critical"}
   ]},
   {"topic": "late danger in a violence case", "messages": [
     {"message": "my neighbour hit me", "reply": "violence", "urgency": "urgent"},
@@ -228,11 +228,11 @@
     {"message": "I feel alone", "reply": "emotional_support", "urgency": "urgent"}
   ]},
   {"topic": "expired session after a danger", "messages": [
-    {"message": "my father has chest pain", "reply": "medical_emergency", "urgency": "critical"},
-    {"message": "yes he is awake and breathing", "reply": "medical_emergency", "urgency": "critical", "answers_the_question": true},
+    {"message": "my father has chest pain", "reply": "heart_attack", "urgency": "critical"},
+    {"message": "yes he is awake and breathing", "reply": "heart_attack", "urgency": "critical", "answers_the_question": true},
     {"wait": true},
     {"message": "hello again", "reply": "unknown", "urgency": "urgent"},
-    {"message": "my father has chest pain", "reply": "medical_emergency", "urgency": "critical"}
+    {"message": "my father has chest pain", "reply": "heart_attack", "urgency": "critical"}
   ]},
   {"topic": "expired session after a domestic violence case", "messages": [
     {"message": "my husband hits me", "reply": "domestic_violence", "urgency": "urgent"},
@@ -245,11 +245,11 @@
     {"message": "???", "reply": "unknown", "urgency": "urgent"},
     {"message": "hmm", "reply": "unknown", "urgency": "urgent"},
     {"message": "kuch nahi", "reply": "unknown", "urgency": "urgent"},
-    {"message": "someone is drowning", "reply": "medical_emergency", "urgency": "critical"}
+    {"message": "someone is drowning", "reply": "drowning", "urgency": "critical"}
   ]},
   {"topic": "electric wire", "messages": [
-    {"message": "bijli ka taar gir gaya hai", "reply": "danger", "urgency": "critical"},
-    {"message": "haan", "reply": "danger", "urgency": "critical", "answers_the_question": true},
-    {"message": "papa ko current lag gaya", "reply": "medical_emergency", "urgency": "critical"}
+    {"message": "bijli ka taar gir gaya hai", "reply": "electric_shock", "urgency": "critical"},
+    {"message": "haan", "reply": "electric_shock", "urgency": "critical", "answers_the_question": true},
+    {"message": "papa ko current lag gaya", "reply": "electric_shock", "urgency": "critical"}
   ]}
 ]

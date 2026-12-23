@@ -12,8 +12,13 @@ from app.text import words
 Question = Literal[
     "awake", "company", "on_phone", "safe_place", "safe_to_chat", "child_safe", "feeling_safe",
     "money_time", "what_happened", "anyone_hurt", "heavy_bleeding", "object_stuck",
+    # first aid guides
+    "can_cough", "under_one", "baby_breathing", "burn_size", "how_long", "what_swallowed", "breathing_normally", "power_off",
+    "everyone_out", "out_of_water", "when_started", "airway", "talking_normally", "can_swallow",
 ]
 Answer = Literal["yes", "no", "unclear"]
+# Not yes-or-no questions. They are asked once, and the danger rules read the answer.
+OPEN: frozenset[Question] = frozenset({"burn_size", "how_long", "what_swallowed", "when_started"})
 ABOUT_SAFETY: frozenset[Question] = frozenset({"safe_place", "safe_to_chat", "feeling_safe", "child_safe"})
 
 _YES_WORD = r"(?:yes|yeah|yep|yup|haan|han|haa|ha|ji|हां|जी)"
@@ -65,6 +70,17 @@ _TIME = words(
 )
 
 
+_LARGE = words(
+    r"(?:very |quite |bah?ut |bohot )?(?:big|large|deep|badi|bad[ae]|gehr[aie]|poor[aei])|face|private parts?|whole|all over|chehr\S*|gupt\S*",
+    r"(?:बहुत )?(?:बड़[ाीे]|गहर[ाीे]|पूर[ाीे])|चेहर\S*|गुप्त\S*",
+)
+
+
+def says_large_burn(text: str) -> bool:
+    """The answer to "Where is the burn, and how big is it?" """
+    return bool(_LARGE.search(text))
+
+
 def names_a_time(text: str) -> bool:
     return bool(_TIME.search(text))
 
@@ -110,4 +126,4 @@ def read_answer(question: Question, text: str) -> Answer:
         return "no" if _NOT_HEAVY.search(text) and not _UNSURE.search(text) else plain
     if question == "object_stuck":
         return "no" if _NOTHING_STUCK.search(text) and not _UNSURE.search(text) else plain
-    return "unclear" if question == "what_happened" else plain
+    return "unclear" if question == "what_happened" or question in OPEN else plain
