@@ -332,7 +332,7 @@ def _all_signs(
     text = clean(message)
     if before.pending == "burn_size" and questions.says_large_burn(text):
         signs["serious burn"] = None
-    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, before.incident_type == "road_accident"))
+    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, before.incident_type))
 
 
 def _assess(request: ChatRequest, before: Session) -> Assessment:

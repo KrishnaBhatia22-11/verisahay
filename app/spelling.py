@@ -1,4 +1,5 @@
 """Hinglish has no fixed spelling: khoon, khun, khoonn. This writes unusual spellings the way the danger rules know them.
+People in a panic also mistype English: "cant breth".
 
 Must not import FastAPI. Every word gets a key that sounds the same in all common spellings. A word with the key of a
 known danger word is replaced by it, and words written together are split: "behoshhogaya". The rules read this text in
@@ -50,6 +51,22 @@ _WHOLE_WORDS = {
     "silendar": "cylinder", "silinder": "cylinder", "slinder": "cylinder", "batri": "battery", "baitery": "battery",
     "masin": "machine", "mashin": "machine", "kirosin": "kerosene", "kerosin": "kerosene", "leek": "leak", "lik": "leak",
 }
+# English danger words. One wrong, missing, extra or swapped letter is corrected, but never the first letter.
+_ENGLISH = """
+breath breathe breathing bleeding blood unconscious heart attack seizure choking suicide poison waking collapsed fainted drowning
+burning stabbed stuck throat chest swallowed stroke electric strangling overdose responding knife
+""".split()
+# Real words that are one letter away from these. Found by comparing the list with an English dictionary.
+_REAL_WORDS = frozenset(
+    """
+    breach breaching breadth breaths breathed breather breathes breathy bleeping blending breeding blond bloods bloody bloom bloop brood
+    hart hear heard hears hearth hearts hearty heat attach attacks seizures coking cooking suicides poisons prison poisson
+    wading waging waling walking waning waring waving waxing collapse collapses downing droning drowsing feinted fainter flinted
+    burping burying burling bunting stabled stubbed swabbed slabbed stabber shuck stack stick stock struck stunk suck threat throats throaty
+    cheat chests chert chet chets crest shallowed sallowed swallower stoke strike strobe strode stroked stroker strokes strove electrics
+    chess chesty scabbed wating straggling overdoes overdone overdosed overdoses knifed knifes
+    """.split()
+)
 _SOUNDS = (
     ("chh", "ch"), ("ph", "f"), ("bh", "b"), ("dh", "d"), ("gh", "g"), ("kh", "k"), ("th", "t"), ("jh", "j"), ("sh", "s"), ("ck", "k"), ("q", "k"), ("w", "v"), ("z", "j"),
     ("ee", "i"), ("oo", "u"), ("ou", "u"), ("ey", "e"), ("ay", "e"), ("ai", "e"), ("ae", "e"), ("ao", "o"), ("au", "o"), ("y", "i"),
@@ -72,6 +89,19 @@ for _word in _KNOWN:
 _BY_LETTERS: dict[str, str] = {}
 for _word in _KNOWN:
     _BY_LETTERS.setdefault(re.sub(r"(.)\1+", r"\1", _word), _word)
+
+
+def _one_mistake(word: str) -> set[str]:
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    cuts = [(word[:i], word[i:]) for i in range(1, len(word) + 1)]
+    added = {start + letter + end for start, end in cuts for letter in letters}
+    changed = {start + letter + end[1:] for start, end in cuts if end for letter in letters}
+    missing = {start + end[1:] for start, end in cuts if end}
+    swapped = {start + end[1] + end[0] + end[2:] for start, end in cuts if len(end) > 1}
+    return (added | changed | missing | swapped) - {word}
+
+
+_TYPOS = {typo: word for word in _ENGLISH for typo in _one_mistake(word) if typo not in _REAL_WORDS and typo not in _ENGLISH}
 _SHORTEST = 3  # a key of one or two letters fits too many words
 _IS_KNOWN = frozenset(_KNOWN)
 
@@ -81,7 +111,7 @@ def _known(word: str) -> str | None:
         return word
     if word in _LEAVE or not word.isascii() or not word.isalpha():
         return None
-    if found := _WHOLE_WORDS.get(word) or _BY_LETTERS.get(re.sub(r"(.)\1+", r"\1", word)):
+    if found := _WHOLE_WORDS.get(word) or _TYPOS.get(word) or _BY_LETTERS.get(re.sub(r"(.)\1+", r"\1", word)):
         return found  # "gass" and "galaa": only a letter written twice
     sound = sound_of(word)
     return _BY_SOUND.get(sound) if len(sound) >= _SHORTEST else None

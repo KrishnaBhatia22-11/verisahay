@@ -59,6 +59,13 @@ def test_an_illness_is_not_answered_as_sadness(message):
     assert chat(message)["reply"] not in replies
 
 
+def test_a_fall_from_a_height_is_a_serious_injury():
+    from app import rules
+
+    assert rules.danger_signs("a worker fell from the scaffolding") == ["serious injury"]
+    assert rules.danger_signs("building se gir gaya ek mazdoor") == ["serious injury"]
+
+
 HARMLESS = [
     "I need a tight hug", "the kitchen smells of fresh bread", "रसोई से अच्छी महक आ रही है", "meri file atak gayi hai office mein",
     "the bus is right behind the tree", "my friend sits behind me in class", "class mein mere peeche Rohan baithta hai",

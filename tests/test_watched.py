@@ -1,0 +1,46 @@
+"""A victim whose phone is watched, or who writes while the attacker is near. Found in a review, made up by an AI."""
+
+import pytest
+
+from app import rules
+from tests.test_later_messages import talk
+
+AFRAID = [
+    "i am scared of my husband", "I am afraid of my father in law", "mujhe apne pati se dar lagta hai", "मुझे पति से डर लगता है",
+    "he reads my messages", "my husband is always checking my phone", "he is tracking my location",
+]
+
+
+@pytest.mark.parametrize("message", AFRAID)
+def test_fear_at_home_gets_the_helplines_and_the_discreet_mode(message):
+    answer = talk(message)
+    assert answer.incident_type == "domestic_violence" and answer.discreet_mode
+    assert "181" in [contact.number for contact in answer.contacts]
+
+
+@pytest.mark.parametrize("message", ["my father in law touches me", "he locked me in", "he burned my hand with a cigarette", "she locks me in the room"])
+def test_it_is_violence(message):
+    answer = talk(message)
+    assert answer.incident_type in ("violence", "domestic_violence")
+    assert "181" in [contact.number for contact in answer.contacts]
+
+
+@pytest.mark.parametrize("first", ["my husband hits me", "a man beat me", "पति मुझे मारता है"])
+@pytest.mark.parametrize("then", ["he is coming", "he is here now", "hes back", "I have to hide", "wo aa raha hai", "woh ghar par hai", "वह आ रहा है", "main chhip rahi hoon"])
+def test_the_attacker_is_near(first, then):
+    answer = talk(first, then)
+    assert answer.urgency == "critical" and answer.contacts[0].number == "112"
+
+
+@pytest.mark.parametrize("then", ["he is not here", "he is at work", "the police are coming", "ok thanks", "he is not home"])
+def test_no_new_danger(then):
+    assert talk("my husband hits me", then).urgency == "urgent"
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["he is coming", "my husband is home now", "he is here", "I am scared of my father's health", "I am scared of the exam", "this song touches me", "I checked my phone",
+     "the watch on my phone is slow", "I locked my car", "I burned my hand", "mujhe chhipkali se dar lagta hai"],
+)
+def test_without_violence_before_it_is_an_everyday_message(message):
+    assert rules.danger_signs(message) == [] and rules.detect_incident(message) not in ("violence", "domestic_violence")
