@@ -174,6 +174,7 @@ _NUMB_MOUTH = r"(?:mouth|face|lips?|tongue)~3 numb"
 _NO_SPEECH = r"(?:cant|cannot|can not|unable to|not able to)~1 (?:speak|talk)"
 
 TWO_PARTS = {
+    "bleeding": words(r"(?:garbh|गर्भ)~1 (?:gir|गिर) (?:<gone>|gay\S*|गय\S*)|(?:having|had) a miscarriage"),
     "death": words(r"(?:koi|कोई) (?:marr|mar|मर) <raha>"),
     "swallowed object": words(r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
     "unconscious": words(r"vomit\S*~2 (?:while|in (?:his|her)) (?:asleep|sleep|sleeping)|(?:asleep|sleeping)~2 vomit\S*", r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
@@ -190,6 +191,7 @@ TWO_PARTS = {
     ),
     "shock or collapse": words(
         HEAT_STROKE,
+        r"(?:bp|blood pressure|बीपी)~2 (?:gir|low|drop\S*|fell|गिर)~8 (?:andhera|chakkar|behosh|faint\S*|dizzy|अंधेरा|चक्कर)",
         # In India "attack aaya" is said for a heart attack or a fit. An attacker comes with "hamla" or "attack kiya".
         r"(?:ko|mujhe|को|मुझे) (?:(?!heart|dil|asthma|panic|हार्ट|दिल)\S+ )?(?:attack|अटैक) (?:aa?ya|aa? <gone>|aa? <raha>|aayi|आया|आ <gone>|आ <raha>)",
         r"(?:missed|skipped|no|without)~2 dialysis|dialysis~3 (?:missed|skipped|miss)",
@@ -348,6 +350,8 @@ TWO_PARTS = {
         rf"{_DRIVER}~3 (?:wrong|galat|doosr[ei]|dusr[ei]|गलत|दूसर[ेी])~3 (?:le ja|le jaa|ले जा)\S*",
     ),
     "trapped or crushed": words(
+        r"(?:pedh?|ped|deewa+r|khamb\S*|chh?at|पेड़|दीवार|खंभ\S*|छत)~2 (?:gir|गिर)\S*~1 (?:<gone> )?(?:aadmi|admi|bachch\S*|log\S*|us|un|mujh|bhai|papa|आदमी|बच्च\S*|लोग\S*|उस|मुझ) (?:pe|par|पर|पे)",
+        r"(?:lift|लिफ्ट) (?:band|ruk|बंद|रुक)~3 (?:andar|अंदर)",
         r"(?:accident|crash\S*|car|bus|truck)~5 (?:trapped|stuck) (?:inside|in it)|(?:gaa?di|car|bus|truck) (?:mein|me)~1 (?:ph?an?s|fa+n?s)\S*",
         r"(?:building|imarat|makaa?n|chh?at|deewa+r|pul|बिल्डिंग|इमारत|मकान|छत|दीवार|पुल) (?:gir|dhah|गिर|ढह) (?:gay\S*|ga[iy]\S*|padi|pada|गई|गयी|गया|पड़\S*)",
         r"(?:lift|लिफ्ट) (?:mein|me|main|में)~2 (?:ph?an?s|fa+n?s|फंस|फस)\S*",

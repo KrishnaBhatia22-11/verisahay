@@ -68,3 +68,43 @@ def test_the_new_rules_take_no_guide_away(message, guide):
     from app import guide_rules
 
     assert guide_rules.choose(guide_rules.hints(message), rules.danger_signs(message), "other") == guide
+
+
+@pytest.mark.parametrize("message", ["bijli gir gayi uspe", "उस पर बिजली गिर गई", "bhai par aasmani bijli giri hai", "he was hit by lightning"])
+def test_lightning_is_no_live_wire(message):
+    """The electricity guide says "do not touch the person". That could stop somebody from helping after lightning."""
+    from app import guide_rules
+
+    answer = core.chat(ChatRequest(message=message))
+    assert answer.urgency == "critical" and "112" in answer.steps[0].text
+    assert "electric_shock" not in guide_rules.hints(message)
+
+
+@pytest.mark.parametrize("message", ["bijli ka taar gir gaya uspe", "बिजली का खंभा गिर गया", "bijli ka jhatka laga", "bijli girne se taar mein current aa raha hai"])
+def test_a_live_wire_keeps_its_guide(message):
+    from app import guide_rules
+
+    assert "electric_shock" in guide_rules.hints(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("blood pressure gir gaya aur aankhon ke saamne andhera", "shock or collapse"),
+        ("garbh gir gaya", "bleeding"),
+        ("pedh gir gaya aadmi pe", "trapped or crushed"),
+        ("lift band ho gayi andar hu", "trapped or crushed"),
+    ],
+)
+def test_more_hindi_words_with_two_meanings(message, sign):
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize("message", ["naak phat gayi", "kaan ka parda phat gaya", "daant toot gaya", "kanch toot kar pair mein ghus gaya", "blood pressure gir gaya", "bhediye ne kaata", "haathi ne hamla kiya"])
+def test_hindi_words_that_are_medical(message):
+    assert rules.detect_incident(message) == "medical_emergency"
+
+
+@pytest.mark.parametrize("message", ["dil toot gaya", "pedh se aam gir gaya", "fone gir gaya", "market gir gaya", "lift band hai, seedhi se jao"])
+def test_hindi_words_without_danger(message):
+    assert not rules.danger_signs(message)
