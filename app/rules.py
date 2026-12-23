@@ -416,6 +416,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:mujhe|mujhko|use|usko|hume|unhe|ko)~3 (?:ma+ra|maar|ma+rt[aei]|pee?ta)",
         r"jhagda|ladai|gund[aeo]\S*|goond\S*|hatya|qatl|katl|balatkar|chh?edkhani",
         r"(?:man|men|guy|someone|he|she|they)~1 (?:hit|struck) (?:my|his|her) \S+ with~2 (?:rod|bat|stick|stone|brick|bottle|hammer|belt|pipe|chair)",
+        r"(?:mujhe|मुझे)~1 (?:gala?t|गलत) (?:tar?ee?ke|tarah|jagah|तरीके|तरह|जगह)~2 (?:chh?u\S*|छु\S*|छू\S*|touch\S*)",
         r"dhamka\S*|thapp?ad|dhakk[aei]|धमका\S*|थप्पड़|धक्क[ाे]",
         r"हमल\S*|मारपीट|मार पीट|मार <raha>|पिटाई|पीट\S*|झगड़ा|लड़ाई|गुंड\S*|हत्या|कत्ल|मर्डर|लूट\S*",
         r"अपहरण|बलात्कार|छेड़खानी|धमकी|(?:मुझे|उसे|उसको|को)~3 (?:मारा|मारते|मारता|पीटा)",
@@ -446,6 +447,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
         r"(?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|neck|back|toe) is~2 broken",
         # Burning liquid in an eye. No first aid step for this has a source yet, so the reply is the general one.
+        r"(?:aa?nkh\S*|आंख\S*) (?:mein|me|main|में)~2 (?:chuna|choona|mirch\S*|petrol|acid|teza+b|bleach|phenyl|चूना|मिर्च\S*|पेट्रोल|तेजाब|फिनाइल)",
         r"(?:cleaner|bleach|harpic|phenyl|acid|lime|chuna|petrol|chemical\S*|chilli|mirch\S*|liquid)~4 (?:in|into)~1 (?:eyes?)",
         r"eyes?~2 (?:splashed|burning|burns?)~3 (?:cleaner|bleach|harpic|phenyl|lime|petrol|chemical\S*|liquid)",
         r"बुखार|उल्टी|तबीयत|तबियत|बीमार|मिर्गी|लकवा|जहर|सांप|बहुत दर्द|चक्कर|एम्बुलेंस|अस्पताल",
@@ -457,6 +459,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"lost(?: my)? money|(?:bank|my|mere|mera) account|(?:credit|debit) card|my card~3 (?:used|charged|swiped)|atm|thagi|dhokha\S*|farzi|farji",
         r"ओटीपी|यूपीआई|केवाईसी|फ्रॉड|स्कैम|साइबर|ठगी|ठग|धोखाधड़ी|धोखा|हैक|लॉटरी",
         rf"(?:hazaa?r|lakh|हजार|लाख|\d+k)~2 {_CUT}|(?:hazaa?r|lakh|हजार|लाख|rs|rupees)~2 (?:gone|stolen|deducted)",
+        r"(?:nakli|naqli|farzi|farji|fake|नकली|फर्जी) (?:police|cbi|officer|पुलिस|सीबीआई|अफसर)",
         r"anydesk|any desk|teamviewer|quick ?support|digital arrest|(?:account|खाता) (?:khaa?li|empty|खाली)|(?:link|लिंक) (?:pe|par|ko|पर)~1 (?:click|क्लिक)|click\S*~3 link",
         rf"(?:cbi|customs?|narcotics|police|officer|parcel|courier|fedex|trai)~9 {_PAYING}|{_PAYING}~8 (?:clear my name|avoid arrest)",
         rf"{_ONLINE}~5 {_PAYING}|{_PAYING}~5 {_ONLINE}",
@@ -727,6 +730,9 @@ _I_AM_A_CHILD = _compile(
     rf"(?:i am|im) (?:a )?{_UNDER_18} (?:years?|yrs?|yo|and|my|girl|boy)",
     rf"(?:i am|im|my age is) (?:only |just )?{_UNDER_18}(?= (?:$|please |pls |plz |help |what |now ))",
     rf"(?:i am|im) (?:only|just) {_UNDER_18} (?:years?|yrs?|yo)",
+    # A school class is a child too.
+    r"(?:i am|im|i study) in (?:class|grade|standard) (?:1[0-2]|[1-9])|(?:i am|im) in (?:the )?(?:1[0-2]|[1-9])(?:th|st|nd|rd)",
+    r"(?:main|mai|mein|मैं)~1 (?:(?:1[0-2]|[1-9])(?:th|vi|vin|वीं)?~1 (?:class|kaksha|क्लास|कक्षा)|(?:पहली|दूसरी|तीसरी|चौथी|पांचवीं|छठी|सातवीं|आठवीं|नौवीं|दसवीं|ग्यारहवीं|बारहवीं))~1 (?:mein|me|main|में)",
     rf"(?:meri umar|meri age|मेरी उम्र) {_UNDER_18}(?= )",
     rf"(?:main|mai|mein|मैं) {_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के)"
     r" (?:hu|hun|hoon|hoo|ladk[aei]|हूं|लड़का|लड़की)",
@@ -734,7 +740,7 @@ _I_AM_A_CHILD = _compile(
 _TOUCHES_ME = _compile(
     r"(?:bad|dirty|wrong|weird) (?:things?|stuff) (?:to|with) (?:me|my)",
     r"(?:galat|gand[aei]|bura) (?:kaam|harkat\S*|cheez\S*|baat\S*)|(?:गलत|गंद[ाेी]|बुर[ाेी]) (?:काम|हरकत\S*|चीज\S*|बात\S*)",
-    r"touch\S* (?:me|my)|(?:mujhe|मुझे)~3 (?:chh?u|chh?oo|छू)\S*",
+    r"touch\S* (?:me|my)|(?:mujhe|मुझे)~3 (?:chh?u|chh?oo|छू|छु)\S*",
 )
 
 
