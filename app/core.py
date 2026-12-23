@@ -332,6 +332,8 @@ def _all_signs(
     text = clean(message)
     if before.pending == "burn_size" and questions.says_large_burn(text):
         signs["serious burn"] = None
+    if before.incident_type in ("violence", "domestic_violence") and rules.says_i_am_a_child(message):
+        signs[rules.CHILD_ABUSE] = None  # "my dad hits me", and the age only in a later message
     return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, before.incident_type))
 
 

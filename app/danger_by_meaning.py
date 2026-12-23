@@ -215,7 +215,7 @@ BY_MEANING = {
     ),
     "chest pain": words(
         r"(?:left|baa?ye?n?|baa?ya|बाएं|बायां)~1 (?:arm|shoulder|haa?th|kandh\S*|हाथ|कंध\S*)~3 (?:pain\S*|hurt\S*|ach\S*|dard|heavy|दर्द)",
-        r"sweat\S*~6 (?:pain\S*|hurt\S*|jaw|chest)|(?:pain\S*|hurt\S*|jaw|chest)~6 sweat\S*|(?:pasee?na|पसीना)~6 (?:dard|दर्द)|(?:dard|दर्द)~6 (?:pasee?na|पसीना)",
+        r"sweat\S*~6 (?:pain\S*|hurt\S*|jaw|chest)|(?:pain\S*|hurt\S*|jaw|chest)~6 sweat\S*|(?:pas(?:i|ee?)na|पसीना)~6 (?:dard|दर्द)|(?:dard|दर्द)~6 (?:pas(?:i|ee?)na|पसीना)",
     ),
     "head injury": words(
         rf"(?:hit|banged|bumped|hurt|injur\S*|knocked)~3 head~8 {_BRAIN_SIGN}|head~2 (?:injur\S*|hit|hurt)~8 {_BRAIN_SIGN}",

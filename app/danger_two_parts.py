@@ -23,7 +23,7 @@ _CHEST = r"(?:chest|see?n[ae]|chh?aa?ti|सीन[ाे]|छाती)"
 _CHEST_FEELS = (
     r"(?:squeez\S*|crush\S*|tight\S*|pressure|heav\S*|burn\S*|elephant|bhaa?ri|dabaa?v|dabaa?w|jakad\S*|jal\S*|भारी|दबाव|जकड़\S*|जलन)"
 )
-_SWEATS = r"(?:sweat\S*|pas+ee?n\S*|पसीन\S*)"
+_SWEATS = r"(?:sweat\S*|pas+(?:i|ee?)n\S*|पसीन\S*)"
 _SMALL_CHILD = (
     r"(?:toddler|baby|child|kid|son|daughter|infant|(?:[1-6]|one|two|three|four|five|six) year old|bac+h+\S*|bet[aei]|munn[ai]|बच्च\S*|बेट[ाेी]|मुन्न[ाी])"
 )
@@ -183,6 +183,7 @@ TWO_PARTS = {
         r"|(?:mixer|grinder|machine|मिक्सर|मशीन) (?:mein|me|में)~2 (?:hand|haa?th|ungli\S*|हाथ|उंगली)",
     ),
     "overdose": words(
+        r"(?:friend|she|he|sister|brother|mother|father|mom|dad|son|daughter|wife|husband) (?:has |have |just )?(?:took|taken) (?:some |many |lots of |a lot of )?(?:pills|tablets)(?= (?:$|and |now |please |help ))",
         rf"{_TOOK}~2 (?:{_MANY}|{_WHOLE_PACK})~3 {_PILLS}|{_TOOK}~2 {_WHOLE_PACK}",
         rf"(?:{_MANY}~2 {_PILLS}|{_WHOLE_PACK}(?: \S+)?|{_PILLS}~2 {_WHOLE_PACK})~2 {_ATE_IT}|{_WHOLE_PACK} {_ATE_IT}",
     ),
@@ -209,6 +210,7 @@ TWO_PARTS = {
     ),
     "fire": words(r"short circuit~5 (?:sparks?\S*|chingaa?ri\S*|चिंगार\S*)|शॉर्ट सर्किट~5 चिंगार\S*"),
     "poisoning": words(
+        r"it (?:is|was)~1 (?:phenyl|harpic|bleach|kerosene|petrol|pesticide|rat poison|toilet cleaner|floor cleaner|acid)(?= $)",
         r"(?:chooh|chuh|chooh|चूह)\S* (?:maa?r\S*|मार\S*) (?:dawaa?i?|goli|दवा\S*|गोली) (?:kha|pi|खा|पी)",
         rf"(?:drank|drunk|had)~2 (?:full|whole|entire)~2 {_STRONG_DRINK}",
         r"(?:gave|bought|offered) me~3 (?:drink|juice|tea|coffee|cold drink|sweet|food)~4 (?:dizzy|drowsy|sleepy|faint|blacked out|strange|weird)",
