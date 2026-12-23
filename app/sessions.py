@@ -90,6 +90,12 @@ class SessionStore:
             while len(self._items) > self._max_sessions:
                 self._items.popitem(last=False)
 
+    def replace(self, session_id: str, session: Session) -> None:
+        """Change the labels without giving the session more time."""
+        with self._lock:
+            if session_id in self._items:
+                self._items[session_id] = (self._items[session_id][0], session)
+
     def delete(self, session_id: str) -> None:
         with self._lock:
             self._items.pop(session_id, None)

@@ -255,6 +255,31 @@ def test_a_danger_is_kept_when_the_database_breaks_later_and_comes_back(make, pa
     assert make().get("b") == CRITICAL  # it is in the file again
 
 
+def test_a_break_of_the_database_gives_a_session_no_extra_time(make, path, time):
+    store = make()
+    other = broken(path, "locked")
+    store.save("a", CRITICAL)
+    other.close()
+    time.now += 1800
+    store.purge()  # the file works again, and the session is written to it
+    other = broken(path, "locked")
+    time.now += 1700
+    assert store.get("a") == CRITICAL
+    time.now += 200  # 61 minutes after the last message
+    assert store.get("a") is None
+    other.close()
+
+
+def test_a_session_deleted_by_another_process_does_not_come_back(make, path):
+    store = make()
+    store.save("a", CRITICAL)
+    make().delete("a")
+    assert store.get("a") is None
+    other = broken(path, "locked")
+    assert store.get("a") is None
+    other.close()
+
+
 def test_delete_while_the_database_is_locked_happens_later(make, path, time):
     store = make()
     store.save("a", CRITICAL)

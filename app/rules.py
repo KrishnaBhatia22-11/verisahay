@@ -571,13 +571,20 @@ _LAST = {
 _ONGOING = _compile(
     r"now|just|still|again|today|every ?day|ab|abhi|aaj|phir se|fir se|firse|roz|अब|अभी|आज|फिर से|रोज"
 )
+# "He has fever, he had surgery 2 months ago": the date belongs to something else, so the problem is new.
+_PRESENT = _compile(
+    r"is|are|am|im|has|have|hes|shes|theyre|ive|isnt|arent|cant|cannot|wont|doesnt|dont|keeps?|hurts?|pains?|aches?|feels?|threatens?|beats|hits",
+    r"(?!(?:morning|evening|during|nothing|something|anything|everything|thing|king|ring|string|spring|shopping|parking|building) )\S+ing",
+    r"hai|hain|h|hoon|hun|hu|<raha>|है|हैं|हूं|[a-z]+(?:ta|ti|te) (?:hai|hain|h)",
+)
 _ASKING_NOW = _compile(r"what~4 now|(?:ab|abhi|अब|अभी) (?:kya|kaise|क्या|कैसे)")
 
 
 def incident_age(message: str) -> str:
     """now, day, days or weeks (two weeks or more). If unsure: now."""
     text = _clean(message)
-    if _ONGOING.search(_ASKING_NOW.sub(" ", text)):
+    rest = _ASKING_NOW.sub(" ", text)
+    if _ONGOING.search(rest) or _PRESENT.search(rest):
         return "now"
     ages = [days for days, pattern in _LAST.items() if pattern.search(text)]
     for unit, pattern in _AGO.items():

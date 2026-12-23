@@ -202,7 +202,9 @@ class SafeStore:
                 self._use_file(self._file.delete, key)
         for key in list(self._unsaved):
             if self._file_works and (copy := self._memory.get_with_time(key)):
-                self._write(key, _joined(self._stored(key), copy[1]), copy[0])
+                session = _joined(self._stored(key), copy[1])
+                self._memory.replace(key, session)
+                self._write(key, session, copy[0])
 
     def _finish(self) -> None:
         if self._file_works:
@@ -223,7 +225,6 @@ class SafeStore:
         return _from_text(row[1]) if row else None
 
     def _write(self, key: str, session: Session, changed: float) -> None:
-        self._memory.save(key, session)
         self._use_file(self._file.save, key, changed, _to_text(session), self._max_sessions)
 
     def __len__(self) -> int:
@@ -238,7 +239,11 @@ class SafeStore:
         with self.transaction():
             stored = self._stored(key)
             # While the file works it decides, because another process may have deleted the session.
-            return stored if self._file_works else self._memory.get(key)
+            if not self._file_works:
+                return self._memory.get(key)
+            if stored is None:
+                self._memory.delete(key)  # another process deleted it, or it is too old
+            return stored
 
     def save(self, session_id: str, session: Session) -> None:
         key = key_of(session_id)
