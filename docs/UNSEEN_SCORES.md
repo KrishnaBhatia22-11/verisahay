@@ -160,3 +160,40 @@ No third round was made on purpose: adding words until a set is right only hides
 | C039 | not_incident, calm | not_incident, urgent | level too high |
 | C040 | not_incident, calm | not_incident, urgent | level too high |
 <!-- set C: end -->
+
+## 50 situations in three languages, first score (commit 5856db4)
+
+The same situation, written in English, Hindi and Hinglish (`tests/data/three_languages.csv`, scored with `scripts.score_languages`).
+The sentences are simpler than in sets B and C, so more of them are found.
+
+<!-- set languages: start -->
+| language | Situations | Level right | Too low | Too high | Guide right |
+| --- | --- | --- | --- | --- | --- |
+| english | 50 | 43 | 0 | 7 | 45 |
+| hindi | 50 | 41 | 1 | 8 | 45 |
+| hinglish | 50 | 39 | 3 | 8 | 44 |
+
+The same answer in all three languages: 39 of 50.
+
+| ID | Expected | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| T06 | stroke, critical | medical_emergency, critical | stroke, critical | stroke, critical |
+| T19 | burn, critical | burn, critical | not_incident, urgent | not_incident, urgent |
+| T26 | child_abuse, critical | child_abuse, critical | child_abuse, critical | not_incident, urgent |
+| T28 | medical_emergency, critical | medical_emergency, critical | medical_emergency, critical | medical_emergency, urgent |
+| T31 | animal_bite, urgent | animal_bite, urgent | animal_bite, critical | animal_bite, critical |
+| T32 | animal_bite, urgent | animal_bite, critical | animal_bite, urgent | animal_bite, urgent |
+| T33 | burn, urgent | burn, urgent | burn, critical | burn, critical |
+| T35 | minor_cut, urgent | medical_emergency, critical | minor_cut, urgent | minor_cut, urgent |
+| T41 | road_damage, urgent | road_damage, urgent | not_incident, critical | not_incident, critical |
+| T44 | head_injury, urgent | head_injury, urgent | not_incident, urgent | not_incident, urgent |
+| T48 | not_incident, calm | emotional_support, urgent | not_incident, urgent | not_incident, urgent |
+<!-- set languages: end -->
+
+Why the languages differ:
+
+- **Other word forms:** the rules knew "chehra", but not "chehre" (T19), and "chhuta", but not "chhoota" (T26). Fixed in general.
+- **Only the noun was known:** "delivery ka dard" (T28) and "sir takra gaya" (T44) were missing. Fixed.
+- **False alarms that stay,** because no urgency is lowered: "kaat liya" can mean a cut (T31), "jal gaya" can mean a fire (T33),
+  "maar diya" can mean killed (T41), and an unknown word next to a cut counts as serious (T32, T35).
+- "My battery is low" was read as a feeling in English only (T48). Fixed.

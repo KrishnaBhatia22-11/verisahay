@@ -72,7 +72,7 @@ _CHILD_WORD = (
     r"|भांजी|भांजा|भतीज[ाेी]|बेट[ाेी]|बहन|बच्च\S*|लड़की|पोती)"
 )
 _WRONG_TOUCH = (
-    r"(?:gala?t (?:jagah|jagha|tar?ee?ke|tarah)~3 (?:haa?th|chh?u\S*|touch\S*)|private parts?~3 (?:touch\S*|haa?th|chh?u\S*)|touch\S*~4 (?:private|inappropriate\S*|wrong(?:ly)?|under (?:her|his) \S+)"
+    r"(?:gala?t (?:jagah|jagha|tar?ee?ke|tarah)~3 (?:haa?th|chh?u\S*|chh?oo?t[aei]|touch\S*)|private parts?~3 (?:touch\S*|haa?th|chh?u\S*|chh?oo?t[aei])|touch\S*~4 (?:private|inappropriate\S*|wrong(?:ly)?|under (?:her|his) \S+)"
     r"|inappropriate\S* touch\S*|गलत (?:जगह|तरीके|तरह)~3 (?:हाथ|छू\S*|टच\S*)|प्राइवेट पार्ट\S*~3 (?:हाथ|छू\S*|टच\S*))"
 )
 _ODD = (
@@ -99,7 +99,15 @@ _NO_AIR_OR_VOICE = (
 _BODY = r"(?:shar[ie]+r|badan|body|haa?th pair|haa?th paa?nv|शरीर|बदन|हाथ पैर|हाथ पांव)"
 _JERKS = r"(?:jhatk[ae]\S*|jerk\S*|twitch\S*|convuls\S*|akad\S*|akda\S*|झटक\S*|अकड़\S*)"
 
+_HOT_LIQUID = (
+    r"(?:(?:hot|boiling|garam|khaul\S*|ubal\S*|गरम|गर्म|खौल\S*|उबल\S*)~1 (?:oil|water|milk|tea|coffee|soup|tel|paa?ni|doodh|chai|dal|तेल|पानी|दूध|चाय|दाल))"
+)
+_FACE_OR_GROIN = r"(?:face|eyes?|private parts?|chest|chehr\S*|aa?nkh\S*|chh?aa?ti|चेहर\S*|आंख\S*|छाती)"
+_BIRTH = r"(?:delivery|labou?r(?! (?:court|camp|law|card) )|prasav|bachcha hone|डिलीवरी|प्रसव|लेबर)"
+
 TWO_PARTS = {
+    "serious burn": words(_both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
+    "childbirth": words(_both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3)),
     "seizure": words(_both(_BODY, _JERKS, 3)),
     "strangling or choking": words(
         FOOD_IN_THROAT,

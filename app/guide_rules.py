@@ -58,8 +58,8 @@ _ALWAYS: frozenset[Hint] = frozenset({"electric_shock", "gas_leak", "drowning"})
 _ONLY_FOR_HELPERS: frozenset[Hint] = frozenset({"choking", "choking_baby", "seizure", "drowning", "electric_shock"})
 
 _BODY_PART = (
-    r"(?:hands?|palms?|fingers?|thumb|arms?|legs?|foot|feet|face|skin|thigh|wrist|tongue|haa?th|ha+theli|ungli\S*|pair|baa?ju|chehra"
-    r"|jaa?ngh|jeebh|tvacha|हाथ|हथेली|उंगली\S*|पैर|बाजू|चेहरा|जांघ|त्वचा)"
+    r"(?:hands?|palms?|fingers?|thumb|arms?|legs?|foot|feet|face|skin|thigh|wrist|tongue|haa?th|ha+theli|ungli\S*|pair|baa?ju|chehr\S*"
+    r"|jaa?ngh|jeebh|tvacha|हाथ|हथेली|उंगली\S*|पैर|बाजू|चेहर\S*|जांघ|त्वचा)"
 )
 _HOT = r"(?:hot|boiling|garam|ubal\S*|khaul\S*|गरम|गर्म|उबल\S*|खौल\S*)"
 _HOT_THING = (
@@ -130,6 +130,7 @@ _BITE_IN_OTHER_WORDS = words(
 _SPOILED_FOOD = words(r"food poison\S*|फूड पॉइज\S*")
 _DIABETES = words(DIABETES)
 _HEAD_HIT = words(
+    r"(?:sir|sar|maa?th[ae]|सिर|माथ[ाे])~4 (?:takra|टकरा)\S*|(?:takra|टकरा)\S*~3 (?:sir|sar|सिर)",
     r"(?:hit|hits|banged|bumped|hurt|injur\S*|knocked|bang)~2 (?:my|his|her|their|the) (?:head|forehead|skull)|head injur\S*",
     r"(?:sir|sar|maa?the|सिर|माथे) (?:par|pe|mein|me|पर|पे|में)~3 (?:chot|lag|चोट|लग)\S*",
 )

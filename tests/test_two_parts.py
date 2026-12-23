@@ -9,6 +9,8 @@ FOUND = {
         "a chicken bone is lodged in dad's throat", "वह खाना खाते हुए गला पकड़ रहा है, रोटी अटक गई", "dada ji gala pakad ke baithe hain laddoo fas gaya",
     ],
     "seizure": ["his whole body is jerking", "badan akad gaya hai", "उसके हाथ पैर झटके खा रहे हैं"],
+    "serious burn": ["उसके चेहरे पर गरम तेल गिर गया", "garam doodh chhati par gir gaya", "hot soup went into her eyes"],
+    "childbirth": ["delivery pain has begun", "प्रसव का दर्द शुरू है", "bhabhi ko delivery ke dard ho rahe hain"],
     "chest pain": [
         "feels like an elephant is sitting on my chest", "papa chhati pakad ke zameen pe baith gaye", "मां की छाती पर दबाव है और पसीने छूट रहे हैं",
     ],

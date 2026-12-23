@@ -32,6 +32,7 @@ def test_the_report_shows_no_message():
 
 
 UNSEEN_FIRST_SCORES = {
+    "languages": "817ac5bb797e59876ea3033529dc32f46595fe3c32ca96d53de6c80b769997b0",
     "C": "1c81dd879bbe5b08e6ac9402f1a421d0e2bcc41fa617ea25a41ad291d6c37dfb",
     "B": "e046aad619314dece873e9b5e2beb0266999d6b89f4f7120b18f8e15f206a679",
 }
@@ -42,4 +43,5 @@ def test_the_first_score_of_an_unseen_set_is_never_edited(name):
     text = (ROOT / "docs" / "UNSEEN_SCORES.md").read_text(encoding="utf-8")
     part = re.search(rf"<!-- set {name}: start -->\n(.*)<!-- set {name}: end -->", text, re.S)[1]
     assert hashlib.sha256(part.encode()).hexdigest() == UNSEEN_FIRST_SCORES[name]
-    assert len(score_test_set.read(ROOT / "tests" / "data" / f"unseen_set_{name}.csv")) == 40
+    if name != "languages":
+        assert len(score_test_set.read(ROOT / "tests" / "data" / f"unseen_set_{name}.csv")) == 40
