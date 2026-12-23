@@ -174,15 +174,23 @@ _NUMB_MOUTH = r"(?:mouth|face|lips?|tongue)~3 numb"
 _NO_SPEECH = r"(?:cant|cannot|can not|unable to|not able to)~1 (?:speak|talk)"
 
 TWO_PARTS = {
-    "bleeding": words(r"(?:garbh|गर्भ)~1 (?:gir|गिर) (?:<gone>|gay\S*|गय\S*)|(?:having|had) a miscarriage"),
+    "bleeding": words(r"black vomit|vomit\S*~2 black|(?:kaali|kali|काली) (?:ulti|उल्टी)", r"(?:garbh|गर्भ)~1 (?:gir|गिर) (?:<gone>|gay\S*|गय\S*)|(?:having|had) a miscarriage"),
     "death": words(r"(?:koi|कोई) (?:marr|mar|मर) <raha>"),
     "swallowed object": words(r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
-    "unconscious": words(r"(?:fell|fallen|collapsed)~8 (?:cant|cannot|can not|unable to|not able to|not) (?:get up|getting up|stand up)", r"vomit\S*~2 (?:while|in (?:his|her)) (?:asleep|sleep|sleeping)|(?:asleep|sleeping)~2 vomit\S*", r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
+    "unconscious": words(
+        r"(?:he|she|father|mother|son|daughter|friend|who)~1 (?:has not|hasnt|have not|didnt|did not|never) (?:woken|wake|waken)~1 up~4 (?:since|after|fall|fell|accident|yesterday|hours)",
+        r"(?:girne|accident|chot|गिरने|चोट|एक्सीडेंट)~2 (?:ke baad|se|के बाद|से)~4 (?:uth\S*|jaag\S*|उठ\S*|जाग\S*)~1 <no>",
+        r"(?:rider|cyclist|pedestrian|driver)~2 lying|(?:bike|cycle|scooty|gaa?di|बाइक|साइकिल|स्कूटी|गाड़ी) wa?a?l\S*~2 (?:sadak|road|zameen)~1 (?:par|pe) pad\S*|(?:बाइक|साइकिल|स्कूटी|गाड़ी) वाल\S*~2 (?:सड़क|रोड|जमीन)~1 (?:पर|पे) पड़\S*",
+        r"(?:fell|fallen|collapsed)~8 (?:cant|cannot|can not|unable to|not able to|not) (?:get up|getting up|stand up)", r"vomit\S*~2 (?:while|in (?:his|her)) (?:asleep|sleep|sleeping)|(?:asleep|sleeping)~2 vomit\S*", r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
     "not breathing": words(
+        r"(?:honth\S*|hoth\S*|chehr\S*|होंठ\S*|होठ\S*|चेहर\S*)~2 (?:neel[ae]|नील[ाे])",
+        r"(?:tez|तेज)~1 (?:saa?ns|सांस)~1 (?:le|chal|ले|चल) <raha>|(?:saa?ns|सांस)~2 (?:tez|तेज)~1 (?:chal|chal rahi|चल)\S*",
+        
         r"(?:oxygen|ऑक्सीजन)(?: (?:cylinder|tank|supply|machine|concentrator|सिलेंडर))?~2 (?:empty|finish\S*|over|ran out|running out|stopped|not working|khatam|khatm|band|खत्म|ख़त्म|बंद)|(?:out of|no) oxygen",
         r"(?:power|electricity|light|bijli)~2 (?:cut|gone|out|off|chali|nahi)~6 (?:oxygen|ventilator)",
         r"(?:saa?ns\S*|सांस\S*)~3 (?:dh(?:ee|i)mi|धीमी|उखड़\S*)", r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
     "electric shock": words(
+        r"(?:socket|plug|switch|board|सॉकेट|प्लग)~2 (?:mein|me|में)~2 (?:kaa?nta|kaa?nt[ae]|ungli|haa?th|chamma?ch|taar|pin|कांटा|उंगली|हाथ|चम्मच|तार|पिन)",
         r"(?:fingers?|hand|pin|spoon|nail|wire|fork)~2 (?:in|into|inside)~1 (?:electric )?(?:socket|plug ?point|switch ?board)|electric fence",
         r"electric(?:al)? burns?|(?:burn(?:t|ed|s)?|jal\S*)~5 (?:live wire|electric\S* wire|current)|(?:live|electric\S*) wire~5 burn(?:t|ed|s)?|burn(?:t|ed|s)?~5 from~1 wire",
         rf"{_TOUCHED}~2 (?:live|electric\S*) (?:wire|cable|pole)",
@@ -191,6 +199,7 @@ TWO_PARTS = {
     ),
     "shock or collapse": words(
         HEAT_STROKE,
+        r"(?:fever|bukh?aa?r|बुखार)~5 (?:stiff neck|neck~2 stiff|(?:gardan|गर्दन)~1 (?:akad|jakad|अकड़|जकड़)\S*)|stiff neck~4 fever|(?:gardan|गर्दन)~1 (?:akad|jakad|अकड़|जकड़)\S*~5 (?:bukh?aa?r|बुखार)",
         r"(?:bp|blood pressure|बीपी)~2 (?:gir|low|drop\S*|fell|गिर)~8 (?:andhera|chakkar|behosh|faint\S*|dizzy|अंधेरा|चक्कर)",
         # In India "attack aaya" is said for a heart attack or a fit. An attacker comes with "hamla" or "attack kiya".
         r"(?:ko|mujhe|को|मुझे) (?:(?!heart|dil|asthma|panic|हार्ट|दिल)\S+ )?(?:attack|अटैक) (?:aa?ya|aa? <gone>|aa? <raha>|aayi|आया|आ <gone>|आ <raha>)",
@@ -216,6 +225,7 @@ TWO_PARTS = {
         rf"{_HEIGHT_HI}~1 (?:se|से)~3 {_FALLS_HI}|{_FALLS_HI}~2 {_HEIGHT_HI}~1 (?:se|से)",
     ),
     "weapon": words(
+        r"(?:fighting|fight|attack\S*|beat\S*|hit\S*)~2 with~1 (?:sticks?|rods?|knives|knife|bats?|stones?|swords?|bottles?|chains?)(?! (?:drum|ball) )",
         r"(?:someone|somebody|he|she|they|man|men|boys?|stranger) (?:has |have )?(?:threw|thrown|sprayed)~3 (?:in|into|on|at) (?:my|his|her) (?:eyes?|face)~4 (?:burn\S*|sting\S*)",
         _both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
     "serious burn": words(r"(?:burn(?:t|ed|s)?|scald\S*)~4 (?:private parts?|genitals?|groin)|(?:private parts?|genitals?|groin)~3 burn(?:t|ed)", _both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
@@ -252,6 +262,9 @@ TWO_PARTS = {
         _both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
     "seizure": words(r"(?:he|she|son|daughter|baby|child|father|mother|friend) (?:is|was) foaming", r"(?<=^ )(?:fits?|fit aa gaya)(?= $)", _both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
     "stroke": words(
+        r"(?:one|half|left|right) (?:side |half )?(?:of )?(?:the |my |his |her )?(?:body|side)~3 (?:doesnt|does not|not|cant|cannot|stopped|wont)~1 (?:move|moving|work|working)",
+        r"(?:sharir|shareer|badan|शरीर|बदन)~2 (?:ek|aadha|aadhe|एक|आधा|आधे)~1 (?:hissa|taraf|हिस्सा|हिस्से|तरफ)~4 (?:<no>|sunn?|सुन्न)|(?:aadha|आधा) (?:sharir|shareer|badan|शरीर|बदन)~3 (?:<no>|sunn?|सुन्न)",
+        r"(?:zindagi|life|ज़िंदगी|जिंदगी)~3 (?:sabse|सबसे)~3 (?:sar|sir|सिर) (?:mein |में )?(?:dard|दर्द)",
         r"(?:haa?th|baa?ju|हाथ|बाजू)~2 (?:sunn?|सुन्न)",
         _both(_NUMB_MOUTH, _NO_SPEECH, 6),
         r"(?:suddenly|achaa?nak|अचानक)~3 (?:cant|cannot|can not|dikhna|dikhai|दिखना|दिखाई) (?:see|band|<no>|बंद)|(?:cant|cannot|can not) see~4 suddenly",
@@ -278,6 +291,7 @@ TWO_PARTS = {
         rf"{_CHEST}~8 {_SWEATS}|{_SWEATS}~8 {_CHEST}",
     ),
     "fire": words(
+        r"(?:takkar|accident|टक्कर|एक्सीडेंट)~5 (?:petrol|diesel|पेट्रोल|डीजल)~2 (?:nikal|leak|beh|gir|निकल|लीक|बह|गिर)\S*",
         # A burst in the hand is "fire", so that a burned hand keeps the burn guide.
         r"(?:cracker|firecracker|bomb|rocket|battery|phone|patakh\S*|पटाख\S*|बम)~5 (?:burst|explod\S*|blast\S*|went off|phat|ph?ut|फट)~4 (?:hands?|face|eyes?|haa?th|chehr\S*|हाथ|चेहर\S*|आंख)",
         r"(?:patakh\S*|bomb|battery|phone|पटाख\S*|बम)~2 (?:haa?th|chehr\S*|aa?nkh|हाथ|चेहर\S*|आंख)~2 (?:phat|ph?ut|फट)",
@@ -344,6 +358,7 @@ TWO_PARTS = {
         r"(?:fell|fallen|gir (?:<gone>|ga\S*)|गिर (?:<gone>|ग\S*))~8 (?:headache|head hurts|(?:sar|sir|सिर) (?:mein |me |में )?(?:dard|दर्द))~4 (?:vomit\S*|ulti\S*|उल्टी\S*|dizzy|confus\S*|chakkar|चक्कर)",
         rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
     "violence now": words(
+        r"(?:he|she|they|husband|in laws)~4 (?:will|going to|wants to|want to) (?:burn|poison|stab|shoot|strangle) (?:me|us)|(?:mujhe|मुझे)~1 (?:jala|जला) (?:deg\S*|denge|dunga|देग\S*|देंगे|दूंगा)",
         r"(?:im|i am|she is|shes) (?:being|getting) raped|raping (?:me|her|him)|(?:rape|रेप|बलात्कार)~1 ho <raha>|(?:रेप|बलात्कार)~1 हो <raha>",
         _both(_SHUT_IN, _HIT_ME, 5),
         r"(?:i am|im|we are|i) (?:hiding|hid|hidden)~3 (?:from (?:him|her|them|my)|under|in the|behind)",

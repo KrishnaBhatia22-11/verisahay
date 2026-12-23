@@ -386,6 +386,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:uska|uske|उसका|उसके) (?:aa?dmi|mard|gharwala|आदमी|मर्द|घरवाला)~3 (?:maa?r|pee?t|मार|पीट)\S*",
         r"(?:sharaa?b|daaru|शराब|दारू)~3 (?:mujhe|मुझे)~1 (?:maa?r|pee?t|मार|पीट)\S*",
         rf"{_DOER}~2 (?:burn(?:t|ed|s)|hit|cut|broke) my|{_DOER} (?:ne|ने)~9 (?:aur|और)~1 (?:maa?ra|pee?ta|मारा|पीटा)",
+        r"(?:husband|father|in laws)~1 (?:has )?locked me|(?:pati|sasur|saas|papa|bhai|पति|ससुर|सास|पापा|भाई) (?:ne|ने)~1 (?:mujhe|मुझे)~2 (?:band|बंद) (?:kar|कर)",
         # Somebody controls the phone, listens, or does not let the user go.
         r"(?:woh|wo|voh|vo|pati|sasur|saas|devar|jeth|bhai|papa|वह|वो|पति|सास|ससुर|भाई|पापा)~2 (?:phone|mobile|chat|फोन|मोबाइल|चैट)~2 (?:check|dekh\S*|padh\S*|chh?ee?n\S*|le|चेक|देख\S*|पढ़\S*|छीन\S*|ले) (?:kar\S*|<raha>|hai|hain|leta|lete|liya|lete|कर\S*|<raha>|है|हैं|लेता|लेते|लिया)",
         r"(?:he|husband|boyfriend)~1 (?:has|knows|changed|took) my~1 (?:phone |mobile |whatsapp )?(?:password|pin|passcode)|(?:he|husband|boyfriend)~1 (?:put|installed|added)~3 (?:on|in) my (?:phone|mobile)",
@@ -426,6 +427,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:mujhe|hame|hum(?:ein|hein)|मुझे|हमें)~2 (?:kamre|ghar|bathroom|room|कमरे|घर|बाथरूम|रूम) (?:mein|me|main|में)~2 (?:band|lock|बंद|लॉक) (?:kar|kiya|कर|किया)",
         r"(?:someone|somebody|they|man|men|boss|people) (?:has |have )?locked (?:me|us|her)|(?:sending|sent|sends|gives|giving) (?:me|us)~2 threats?",
         r"(?:boss|teacher|sir|driver|doctor|guard|uncle|aadmi|ladke|बॉस|टीचर|सर|ड्राइवर|डॉक्टर|अंकल|आदमी|लड़के) (?:ne|ने)~2 (?:mujhe|मुझे|usko|उसे)~1 (?:chh?u\S*|chh?oo\S*|छु\S*|छू\S*)",
+        r"(?:fighting|fight) with~1 (?:sticks?|rods?|knives|bats?|stones?|swords?|bottles?)|(?:boys?|men|guys?|man|someone)~2 teas(?:ing|ed|es?) (?:me|her)",
+        r"(?:meri|mere|मेरी|मेरे)~1 (?:photos?|video\S*|tasveer\S*|फोटो|वीडियो|तस्वीर\S*)~2 (?:online|internet|insta\S*|facebook|whatsapp|ऑनलाइन|इंटरनेट)~2 (?:daal|dal|bhej|post|share|डाल|भेज)\S*|(?:रेप|बलात्कार)~1 (?:हुआ|किया|हो)",
         r"(?:push|shov|drag|grabb?)(?:es|ed|ing|ged|ging) (?:me|her|him|us)(?! (?:to (?:study|work|try|do)) )",
         r"(?:he|she|uncle|boss|teacher|cousin|neighbou?r|stranger|(?:father|brother) in law|sasur|jeth|devar)~1 touch(?:es|ing|ed) (?:me|her)(?! (?:deeply|emotionally) )",
         r"(?:he|she|they)(?: (?:has|have|had))? (?:lock(?:s|ed) (?:me|her|us)|burn(?:s|t|ed) (?:me|her|us|(?:my|her) (?:hand|arm|face|leg|back|skin|body)))",
@@ -481,6 +484,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:bhediy\S*|haathi|hathi|cheeta\S*|tendu\S*|sher|bhalu|siyar|भेड़िय\S*|हाथी|तेंदु\S*|शेर|भालू|सियार) (?:ne|ने)~2 (?:kaa?t\S*|hamla|attack|maa?r\S*|काट\S*|हमला|मार\S*)",
         r"(?:haa?th|pair|taa?ng|kalai|kandha|ghutn[ae]|हाथ|पैर|टांग|कलाई|कंधा|घुटन\S*) (?:toot|tut|टूट)\S*",
         r"(?:aa?nkh|आंख)\S*~2 (?:chemical|kemikal|केमिकल|mirch\S*|मिर्च\S*)",
+        r"(?:confus\S*)~2 (?:talks?|talking|speaks?) (?:nonsense|rubbish|strange\S*)|talk(?:s|ing) nonsense(?! about)|(?:wound|sore|ulcer|cut)~3 (?:worms?|maggots?)|(?:ghaa?v|zakhm|घाव|जख्म)~2 (?:keed\S*|कीड़\S*)|(?:loose motions?|diarrh\S*|dast|दस्त)~8 (?:weak|days|din|kamzor\S*|दिन|कमजोर\S*)|(?:din|days|दिन)~2 (?:dast|loose motions?|दस्त)",
         r"rusty~1 (?:nail|metal|knife|wire|blade)|(?:pricked|poked) by~2 (?:needle|syringe)|fish ?hook",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
@@ -762,6 +766,9 @@ _CHILD_CERTAIN = _compile(
     r"child (?:abuse|abuser|molest\S*)|bad touch",
     rf"{_CHILD}~7 touch(?:es|ed|ing) (?:her|him)(?! (?:heart|deeply|soul|emotionally|hand) )",
     rf"{_CHILD}~5 (?:galat|गलत) (?:tarah|tareeke|jagah|तरह|तरीके|जगह)(?: (?:se|par|pe|से|पर))? (?:chh?u\S*|chh?oo\S*|छु\S*|छू\S*)",
+    # A child that somebody took.
+    r"(?:someone|somebody|stranger|a man|a woman|they|he) (?:has |have )?(?:took|taken|stole|snatched|grabbed) (?:my|our) (?:child|baby|son|daughter|kids?)(?! (?:to|for|out|on|home) )",
+    rf"(?:koi|kisi ne|कोई|किसी ने)~2 {_CHILD}~1 (?:utha|le|chura|उठा|ले|चुरा)~1 (?:le )?(?:ga\S*|liya|li|bhaag\S*|<gone>|ग\S*|लिया|भाग\S*)",
     # A child that somebody threw away.
     rf"{_CHILD}~1 (?:found|thrown|dumped|left|abandoned)~2 (?:garbage|dustbin|trash|dump|bin)",
     rf"(?:kachr\S*|kood\S*|dustbin|कचर\S*|कूड़\S*) (?:mein|me|में)~2 {_CHILD}~2 (?:mil\S*|pad\S*|मिल\S*|पड़\S*)",
