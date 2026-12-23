@@ -183,3 +183,39 @@ def test_kinds_of_help_from_the_sixth_round(message, incident):
 @pytest.mark.parametrize("message", ["the dog is lying on the floor", "a book is lying on the ground", "I locked the door", "the coffee is foaming", "my son swallowed his food"])
 def test_calm_words_near_the_sixth_round(message):
     assert not rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "i am 7 months pregnant and my face and hands are swollen",
+        "main 7 mahine ki pregnant hu aur chehra aur haath sooj gaye hain",
+        "मैं 7 महीने की गर्भवती हूँ और चेहरा और हाथ सूज गए हैं",
+    ],
+)
+def test_swelling_in_pregnancy_gets_no_allergy_guide(message):
+    assert "severe_allergy" not in guide_rules.hints(message)
+    answer = core.chat(ChatRequest(message=message))
+    assert answer.urgency == "critical" and "112" in answer.steps[0].text
+
+
+@pytest.mark.parametrize("message", ["i am pregnant and ate prawns and my throat is swelling", "a bee stung me, i am pregnant and my face is swollen", "she is pregnant and allergic to nuts, her lips are swollen"])
+def test_an_allergy_in_pregnancy_keeps_its_guide(message):
+    assert "severe_allergy" in guide_rules.hints(message)
+
+
+@pytest.mark.parametrize("message", ["black vomit", "kaali ulti ho rahi hai", "काली उल्टी हो रही है"])
+def test_black_vomit_is_not_pressed_on(message):
+    answer = core.chat(ChatRequest(message=message))
+    assert answer.urgency == "critical"
+    assert not any("ress firmly" in step.text or "daba" in step.text or "दबा" in step.text for step in answer.steps)
+
+
+@pytest.mark.parametrize("message", ["a wild boar attacked a farmer", "jangli suar ne kisan par hamla kiya", "a leopard attacked my father", "जंगली सूअर ने किसान पर हमला किया"])
+def test_a_wild_animal_is_no_attacker(message):
+    assert rules.detect_incident(message) == "medical_emergency"
+
+
+@pytest.mark.parametrize("message", ["us suar ne mujhe maara", "उस सूअर ने मुझे मारा", "that animal of a husband beats me"])
+def test_an_insult_stays_an_attacker(message):
+    assert rules.detect_incident(message) in ("violence", "domestic_violence")
