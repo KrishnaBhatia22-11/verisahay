@@ -130,6 +130,7 @@ _BITE = words(
 _FOOD_IN_THROAT = words(FOOD_IN_THROAT)
 _BITE_IN_OTHER_WORDS = words(
     rf"(?:{_ANIMAL_EN}|{_ANIMAL_HI}|{_BREED})~5 (?:nipp?(?:ed|s)?|snapped at|attacked|sank its|(?:daa?nt|दांत)~1 (?:gad|gaad|laga|maa?r|गड़|गाड़|लगा|मार)\S*|kaa?t (?:li|kha)\S*)",
+    r"(?:kutt\S*|bill?i|bandar\S*|कुत्त\S*|बिल्ली|बंदर\S*) (?:ne|ने)~3 (?:hamla|attack|हमला)",
     rf"(?:nipped|attacked|bitten|bit)~1 by~4 (?:{_ANIMAL_EN}|{_BREED})",
 )
 _SPOILED_FOOD = words(r"food poison\S*|फूड पॉइज\S*")
