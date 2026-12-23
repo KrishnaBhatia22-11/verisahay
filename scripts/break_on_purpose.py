@@ -145,6 +145,8 @@ CHANGES += [
     Change("guides: a cloth is pressed on a bleeding mouth", "app/core.py", ' and "bleeds_inside" not in result.session.hints', "", "test_bleeding_inside"),
     Change("guides: fear of water days after a bite gets 'wash it'", "app/danger_for_guides.py", 'and _ILL_AFTER_A_BITE.search(text)', "and False", "test_late_signs"),
     Change("guides: lightning in Hindi gets 'do not touch'", "app/guide_rules.py", "if _LIGHTNING.search(text) and", "if False and", "test_two_meanings"),
+    Change("danger: 'I took pills' after a fraud is ignored", "app/core.py", "if after_a_shock and", "if False and", "test_first_and_later"),
+    Change("danger: 'I did it on purpose' is ignored", "app/core.py", "if hurt and danger", "if False and danger", "test_first_and_later"),
     Change("danger: pills after sadness are ignored", "app/core.py", "if before.support and danger_for_guides", "if False and danger_for_guides", "test_first_and_later"),
     Change("guides: poison 'by mistake' in a later message", "app/core.py", "if guide_rules.poison_by_accident(before.danger_signs, message):", "if False:", "test_first_and_later"),
     Change("danger: 'it bit me' after a snake is ignored", "app/danger_for_guides.py", 'if "snake_near" in hints and', "if False and", "test_first_and_later"),
