@@ -398,6 +398,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         rf"(?:{_RELATION}|step ?(?:father|dad|brother|mother))~2 (?:comes?|came|coming|enters?|entered) (?:to|into|in) my (?:room|bed)~1 (?:at night|every night|when)",
         rf"(?:{_RELATION}|my (?:brother|sister|son|daughter|uncle))~4 (?:violent|abusive)(?! (?:movie|game|film|video)\S* )",
         r"(?:sasur|jeth|devar|jija|saut\S* baap|ससुर|जेठ|देवर|जीजा|सौतेला बाप)~3 (?:gala?t|gand[aei]|buri|गलत|गंदी|बुरी) (?:nazar|najar|नजर|नज़र)",
+        r"forc(?:ed|ing) (?:me|her) (?:to marry|into marriage)|forced marriage|marry (?:me|her) off|(?:zabardasti|jabardasti|जबरदस्ती)~2 (?:shaa?di|vivah|शादी|विवाह)",
         r"(?:beats|hits|beating|hitting|slaps|abuses) (?:his|her) (?:wife|husband|mother|children|kids|parents)",
         r"domestic (?:violence|abuse)|ghar\S* hinsa|dowry|dahej|घरेलू हिंसा|दहेज",
     ),
@@ -451,6 +452,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:dil|heart|दिल)~2 (?:dhadkan|dhadak\S*|racing|pounding|beating (?:very |too |so )?fast|धड़कन|धड़क\S*)(?! (?:song|film|movie) )",
         r"(?:something|some insect|insect|kisi cheez|kuch|किसी चीज|कुछ)~2 (?:bit|bitten|stung|kaa?t\S*|काट\S*)~1 (?:me|him|her|us|liya|li|लिया)",
         r"snakes?(?! (?:and ladders?|through) )|cobra|naag|saa?mp",
+        r"pulled~2 (?:from|out of)~1 (?:water|river|pool|well|canal)|burn(?:t|ed|s)?~2 (?:throat|mouth)|bitten by",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
         r"(?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|neck|back|toe) is~2 broken",
@@ -469,6 +471,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         rf"(?:hazaa?r|lakh|हजार|लाख|\d+k)~2 {_CUT}|(?:hazaa?r|lakh|हजार|लाख|rs|rupees)~2 (?:gone|stolen|deducted)",
         r"(?:nakli|naqli|farzi|farji|fake|नकली|फर्जी) (?:police|cbi|officer|पुलिस|सीबीआई|अफसर)",
         r"(?:whats ?app|insta\S*|facebook|email|gmail|phone|account|अकाउंट|व्हाट्सएप)~2 (?:hack|हैक)|(?:job|naukri|loan|नौकरी|लोन) (?:ke naam|के नाम)~1 (?:pe|par|पर)~3 (?:paise|paisa|rupaye|पैसे|रुपये)",
+        r"(?:olx|quikr|facebook marketplace|website|online)~9 (?:vanished|disappeared|blocked me|not replying|no reply)",
+        r"(?:call|message|video)~6 (?:arrested|accident|kidnapped)~4 send (?:money|cash)|pay (?:money )?to (?:release|free)",
         r"anydesk|any desk|teamviewer|quick ?support|digital arrest|(?:account|खाता) (?:khaa?li|empty|खाली)|(?:link|लिंक) (?:pe|par|ko|पर)~1 (?:click|क्लिक)|click\S*~3 link",
         rf"(?:cbi|customs?|narcotics|police|officer|parcel|courier|fedex|trai)~9 {_PAYING}|{_PAYING}~8 (?:clear my name|avoid arrest)",
         rf"{_ONLINE}~5 {_PAYING}|{_PAYING}~5 {_ONLINE}",
@@ -767,6 +771,9 @@ _TOUCHES_ME = _compile(
 )
 
 
+_MARRIED_OFF = _compile(r"marry me|marriage|married|shaa?di|शादी")
+
+
 def says_i_am_a_child(message: str) -> bool:
     return bool(_I_AM_A_CHILD.search(_clean(message)))
 
@@ -781,7 +788,7 @@ def _hurts_a_child(text: str) -> bool:
     if _CHILD_HURT.search(text):
         return True
     attacked = any(_INCIDENTS[name].search(text) for name in ("domestic_violence", "violence"))
-    attacked = attacked or bool(_TOUCHES_ME.search(text))
+    attacked = attacked or bool(_TOUCHES_ME.search(text)) or bool(_MARRIED_OFF.search(text))
     return attacked and bool(_I_AM_A_CHILD.search(text))
 
 
