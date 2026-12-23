@@ -226,6 +226,7 @@ BY_MEANING = {
         rf"(?:burn(?:t|ed|s)?|scald\S*|jal (?:<gone>)|jhulas\S*|जल (?:<gone>)|झुलस\S*)~4 {_LARGE_BURN}|{_LARGE_BURN}~3 (?:burn(?:t|ed|s)?|scald\S*|jal (?:<gone>)|jhulas\S*|जल (?:<gone>)|झुलस\S*)",
     ),
     "not breathing": words(
+        rf"(?:he|she|hes|shes|{_BABY})(?: (?:is|has|was|all|completely|now|gone))* blue",
         r"(?:turn\S*|going|gone|went|lips?|face|skin|looks?)~2 blue|(?:neela|neele|neeli|nila|नीला|नीले|नीली) (?:pad|ho|पड़|हो)\S*",
     ),
     "weapon": words(r"रॉड|सरिया|हॉकी|(?:rod|sariya|hockey|bat|danda)~2 (?:lekar|leke|le kar|se maa?r)\S*"),
@@ -234,6 +235,9 @@ BY_MEANING = {
         r"(?:darwaa?z\S*|gate|taa?la|khidki|door|window|lock|दरवाज\S*|ताला|खिड़की)~2 (?:tod|toot|break|breaking|kick|kicking|bang|banging|pee?t|तोड़|टूट|पीट)\S*",
         r"(?:bang|kick|pound)(?:s|ing|ed)? (?:on|at|down)~2 door",
         r"(?:broke|breaking|break|broken|forcing|forced)~1 (?:in|into)(?: (?:my|our|the|his|her))?~1 (?:house|home|flat|room|shop)",
+        r"(?:some(?:one|body)|strange man|unknown man)(?: (?:is|has come|came|got))? (?:in|inside|into) (?:my|our|the) (?:house|home|flat|room|apartment)"
+        r"(?! (?:is|was|has|had|needs?|fell|got|keeps?|who|with|feels?|died|to|for) )",
+        r"(?:ghar|kamr[ae]|घर|कमर[ाे]) (?:mein|me|में) (?:koi|कोई) (?:aa <gone>|aa <raha>|ajnabi|anjaan\S*|chh?[iu]p\S*|आ <gone>|अजनबी|अनजान|छिप\S*|छुप\S*)",
         r"(?:intruders?|burglars?|stranger|robbers?|thie(?:f|ves))~3 (?:in|inside|entered)~2 (?:house|home|flat|room)",
     ),
 }

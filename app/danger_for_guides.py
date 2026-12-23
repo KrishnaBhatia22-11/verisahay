@@ -59,7 +59,16 @@ _SUGAR_IS_LOW = words(rf"{_NO_BEFORE}{_LOW_SUGAR_SIGN}{_NO_AFTER}")
 _HEAD_HURTS = words(r"head\S*|sir|sar|सिर")
 
 
-def signs_after(hints: frozenset[str], text: str, after_accident: bool = False) -> list[str]:
+# After "my husband hits me", this is danger right now.
+_ATTACKER_IS_NEAR = words(
+    r"(?:he|she|they|hes|shes|theyre|husband|wife|boyfriend)(?: (?:is|are|has|have|just|now|already|almost|my))*"
+    r" (?:coming|here|back|home|outside|inside|downstairs|upstairs|knocking|at~1 door|(?:come|came|coming) (?:back|home|in))",
+    r"(?:woh|wo|voh|vo|pati|biwi|sasur|saas|वह|वो|पति|सास|ससुर)~2 (?:(?:aa|आ) (?:<raha>|<gone>)|(?:ghar|yahin|yahan|bahar|andar|घर|यहीं|यहां|बाहर|अंदर)~1 (?:hai|hain|khad[aei]|है|हैं|खड़[ाेी]))",
+    r"(?:i|im)(?: (?:am|have to|need to|must|had to))? (?:hide|hiding|hid)|(?:main|mai|मैं)~3 (?:chh?[iu]p\S*|छिप\S*|छुप\S*)",
+)
+
+
+def signs_after(hints: frozenset[str], text: str, incident_type: str = "unknown") -> list[str]:
     """Signs in a later message that only the first one explains: "he vomited" after a hit on the head."""
     signs = []
     if "head_injury" in hints and _AFTER_A_HEAD_INJURY.search(text):
@@ -70,7 +79,9 @@ def signs_after(hints: frozenset[str], text: str, after_accident: bool = False) 
         signs.append("serious bite")  # S26: fear of water or moving air, after a bite
     if "diabetes" in hints and _SUGAR_IS_LOW.search(text):
         signs.append("low blood sugar")
-    if after_accident and _HEAD_HURTS.search(text) and _AFTER_A_HEAD_INJURY.search(text):
+    if incident_type in ("violence", "domestic_violence") and _ATTACKER_IS_NEAR.search(text):
+        signs.append("violence now")
+    if incident_type == "road_accident" and _HEAD_HURTS.search(text) and _AFTER_A_HEAD_INJURY.search(text):
         signs.append("head injury")
     return signs
 

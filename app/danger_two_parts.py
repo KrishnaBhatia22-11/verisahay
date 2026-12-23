@@ -124,7 +124,20 @@ _TOOK = r"(?:took|taken|swallowed|ate|eaten|had)"
 _ATE_IT = r"(?:kha|le|nigal|खा|ले|निगल) (?:l[iey]\S*|liya|lia|<gone>|chuk\S*|ली\S*|लिया|<gone>|चुक\S*)"
 _WEAK = r"(?:sleepy|drowsy|limp|floppy|weak|sust|susta|सुस्त|कमजोर)"
 
+# A fall from a height. A thing that falls is taken out in app/rules.py, see THING_FELL.
+_HEIGHT = r"(?:roof|rooftop|terrace|balcony|building|floor|ladder|tree|cliff|scaffolding|window)"
+_HEIGHT_HI = r"(?:chh?at|chh?ajj[ae]|balcony|terrace|building|imaa?rat|manzil|floor|ped|khidki|छत|छज्ज[ाे]|बालकनी|इमारत|बिल्डिंग|मंजिल|पेड़|खिड़की)"
+_FALLS_HI = r"(?:gir|गिर) (?:<gone>|pad\S*|पड़\S*|chuk\S*|चुक\S*)"
+THING_FELL = (
+    r"(?:phone|mobile|gaml\S*|pots?|bricks?|kapd\S*|clothes|ball|gend|bag|leaf|leaves|patt[aei]|aam|fruits?|kite|patang|tiles?|bottle|toy|khilon\S*"
+    r"|फोन|मोबाइल|गमल\S*|कपड़\S*|गेंद|पत्त\S*|आम|पतंग|बैग)~5 (?:fell|fallen|gir|गिर)"
+)
+
 TWO_PARTS = {
+    "serious injury": words(
+        rf"(?:fell|fallen|falls|slipped)~1 (?:from|off)~3 {_HEIGHT}",
+        rf"{_HEIGHT_HI}~1 (?:se|से)~3 {_FALLS_HI}|{_FALLS_HI}~2 {_HEIGHT_HI}~1 (?:se|से)",
+    ),
     "weapon": words(_both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
     "serious burn": words(_both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
     "childbirth": words(_both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3)),

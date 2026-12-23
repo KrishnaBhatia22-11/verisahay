@@ -92,7 +92,7 @@ CHANGES = [
     Change("guides: a step without a source is fine", "app/sources.py", "    known = all(step and set(step)", "    known = True or all(step and set(step)", "test_sources"),
     Change("guides: an old injury with a guide is normal", "app/core.py", '(hints - {"diabetes"} or rules.says_strange', "(rules.says_strange", "test_guides"),
     Change("guides: the patient reads about someone else", "app/core.py", "        by_language = FOR_THE_USER.get(result.reply_key, by_language)", "        pass", "test_guides"),
-    Change("guides: a later message is read alone", "app/core.py", "    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, before.incident_type == \"road_accident\"))", "    return signs", "test_conversations_60"),
+    Change("guides: a later message is read alone", "app/core.py", "    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, before.incident_type))", "    return signs", "test_later_messages"),
     Change("guides: no sound means not a baby", "app/questions.py", 'if question == "under_one" and _NOT', 'if False and _NOT', "test_conversations_60"),
     Change("urgency: an old date makes a problem of today old", "app/rules.py", "    if _ONGOING.search(rest) or _PRESENT.search(rest):", "    if _ONGOING.search(rest):", "test_old_dates"),
     Change("store: a break gives a session more time", "app/store.py", "                self._memory.replace(key, session)", "                self._memory.save(key, session)", "test_store"),
@@ -134,6 +134,13 @@ CHANGES = [
     Change("review: abuse at home gets the normal call sentence", "app/core.py", 'return "domestic_violence" if result.session.incident_type == "domestic_violence" else otherwise', "return otherwise", "test_chat"),
     Change("errors: 500 without 112", "app/core.py", 'f"Something went wrong. {_IN_EMERGENCY}"', '"Something went wrong."', "test_failures"),
     Change("errors: 429 without 112", "app/core.py", 'f"Too many requests. Please wait and try again. {_IN_EMERGENCY}"', '"Too many requests. Please wait and try again."', "test_limits"),
+]
+
+CHANGES += [
+    Change("text: typos in English danger words are not read", "app/spelling.py", " or _TYPOS.get(word)", "", "test_spelling"),
+    Change("text: a real word next to a danger word is changed", "app/spelling.py", "if typo not in _REAL_WORDS and typo not in _ENGLISH", "", "test_spelling"),
+    Change("danger: the attacker comes back and nothing happens", "app/danger_for_guides.py", 'if incident_type in ("violence", "domestic_violence") and', "if False and", "test_watched"),
+    Change("danger: a phone that falls counts as a person", "app/rules.py", '"serious injury": _compile(THING_FELL),', "", "test_panic"),
 ]
 
 # Also remove every danger sign once, from each file that has rules for it. Nothing is replaced (old is
@@ -206,6 +213,11 @@ def main(word: str) -> int:
             _copy_project(Path(temporary) / str(number))
             folders.put(Path(temporary) / str(number))
         with ThreadPoolExecutor(COPIES) as pool:
+            # First without a mistake. If these tests fail in the copy, "caught" would mean nothing.
+            files = sorted({change.first for change in changes})
+            if any(pool.map(lambda file: _tests_fail(Path(temporary) / "0", f"tests/{file}.py") is not False, files)):
+                print("The tests already fail in a copy without a mistake.")
+                return 1
             results = list(pool.map(lambda change: _try(change, folders), changes))
     print("| Change | Result |\n| --- | --- |")
     for change, result in results:

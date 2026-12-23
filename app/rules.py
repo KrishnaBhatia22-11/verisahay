@@ -11,7 +11,7 @@ import re
 
 from app.danger_by_meaning import BODY_PAIN, BY_MEANING, UNBEARABLE
 from app.danger_for_guides import FOR_GUIDES
-from app.danger_two_parts import OVERTURNED, TWO_PARTS, WRONG_TOUCH
+from app.danger_two_parts import OVERTURNED, THING_FELL, TWO_PARTS, WRONG_TOUCH
 from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
 from app.spelling import respell
@@ -193,6 +193,7 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
         r" (?:not|isnt|arent|no|doesnt|wont)~1 (?:responding|respond|response|moving)"
     ),
     "fire": _compile(r"free fire"),
+    "serious injury": _compile(THING_FELL),
     # Drinking acid is poisoning, not an attack. The poisoning rules read it.
     "weapon": _compile(r"(?:teza+b|acid|तेजाब|एसिड)~1 (?:pi|pee|पी) \S+|(?:drank|drunk|swallowed)~2 acid"),
     "drowning": _compile(  # money that sank
@@ -387,6 +388,10 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"he (?:checks|controls|took|takes|tracks) my (?:phone|money|salary|location)|he (?:hit|beat|slapped|hurt) me again",
         rf"(?:beaten|hit|slapped|abused|attacked|punched|kicked|threatened)~1 by~2 {_RELATION}",
         rf"(?:ma+rt[aei]|मारता|मारती|मारते)~2 {_DOER}",
+        # Afraid at home, and watched.
+        rf"(?:scared|afraid|terrified|frightened) of~1 {_RELATION}(?! (?:health|condition|surgery|death|illness|driving) )",
+        rf"{_RELATION} (?:se|से)~2 (?:dar|darr|डर) (?:lag\S*|<raha>|gay[ai]|लग\S*)",
+        rf"(?:he|she|{_RELATION})(?: (?:is|always|also|secretly|keeps?|even))* (?:watch\S*|read|reads|reading|check\S*|track\S*|spy\S*|spies)~1 my (?:phone|messages?|chats?|whatsapp|location|calls?|mobile)",
         r"domestic (?:violence|abuse)|ghar\S* hinsa|dowry|dahej|घरेलू हिंसा|दहेज",
     ),
     "violence": _compile(
@@ -397,6 +402,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:some(?:one|body)|he|she|they|usne|kisi ne)~4 (?:rope|noose|phanda|rassi)~4 (?:my|mere|mujhe)|mere~2 (?:rassi|phanda)",
         r"strangl\S*|throttl\S*|chok(?:ed|ing|es) (?:me|him|her)|kill (?:me|us)|blackmail\S*|ब्लैकमेल\S*",
         r"(?:push|shov|drag|grabb?)(?:es|ed|ing|ged|ging) (?:me|her|him|us)(?! (?:to (?:study|work|try|do)) )",
+        r"(?:he|she|uncle|boss|teacher|cousin|neighbou?r|stranger|(?:father|brother) in law|sasur|jeth|devar)~1 touch(?:es|ing|ed) (?:me|her)(?! (?:deeply|emotionally) )",
+        r"(?:he|she|they)(?: (?:has|have|had))? (?:lock(?:s|ed) (?:me|her|us)|burn(?:s|t|ed) (?:me|her|us|(?:my|her) (?:hand|arm|face|leg|back|skin|body)))",
         r"(?:touching|touched|groped|groping) (?:me|her)(?! (?:deeply|emotionally) )|forced (?:me|her|himself)",
         r"(?:gala|gale|gardan) (?:dab|ghot|ghont)\S*|(?:गला|गले|गर्दन) (?:दब|घोंट|घोट)\S*",
         r"snatch\S*|chh?ee?n (?:liya|li|kar|ke)|छीन\S*",
@@ -444,12 +451,21 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         rf"(?:पैसे|पैसा|रुपये|रुपए)~3 {_CUT}|(?:बैंक|मेरे|मेरा) (?:खाते|खाता|अकाउंट)",
     ),
 }
+_BUMPED = r"(?:head|forehead|skull|elbow|knee|toe|hand|leg|foot|shin|finger|nose|face|arm|back|shoulder|chin|mouth)"
+_SHE = r"(?:she|mom|mum|mummy|mother|sister|daughter|wife|girlfriend|aunt|aunty|grandmother|grandma|dadi|nani|girl|woman|lady|baby|child|kid)"
+_HE = r"(?:he|dad|daddy|papa|father|brother|son|husband|boyfriend|uncle|grandfather|grandpa|dada|nana|boy|man|baby|child|kid|friend)"
+_FILLS = r"(?: (?:has|have|just|accidentally|also|must have|slipped|and)){0,3}"
 # Removed before looking for violence: a car, a current or a stroke can "hit" too.
 _NOT_AN_ATTACK = _compile(
     r"(?:jhatk[ae]|झटक[ाे])~1 (?:maa?r|मार)\S*",
     r"(?:dogs?|puppy|cat|monkeys?|cow|bull|pit ?bull|german shepherd|rottweiler|labrador|snake|bees?)~1 attack(?:ed|s|ing)?|attacked by~3 (?:dogs?|monkeys?|cat|cow|bull|pit ?bull|bees)",
     # "I hit my head": an accident. "He hit my head" stays an attack.
     r"i(?: (?:just|slipped|fell|tripped|fainted|down|and|then|have|accidentally|must have|think i)){0,4} (?:hit|banged|bumped|knocked) my (?:head|forehead|skull|elbow|knee|toe|hand|leg|foot|shin|finger|nose|face|arm|back|shoulder)",
+    # "She fell and hit her head", "he hit his head": the same person. "He hit her head" stays an attack, and
+    # so does "a man hit his head with a rod".
+    rf"(?:fell|fallen|slipped|tripped|fainted|collapsed)(?: (?!(?:he|they|who|man|husband|boyfriend|someone|somebody|police) )\S+){{0,6}} (?:hit|banged|bumped|knocked) (?:his|her|their|the) {_BUMPED}",
+    rf"{_SHE}{_FILLS} (?:hit|banged|bumped|knocked) her {_BUMPED}(?! with )|{_HE}{_FILLS} (?:hit|banged|bumped|knocked) his {_BUMPED}(?! with )",
+    rf"(?<=^ )(?:hit|banged|bumped|knocked) (?:his|her|their|the) {_BUMPED}",
     r"(?:lak[wv]a|laqwa|current|karant|लकवा|करंट)~1 (?:ma+r|मार)\S*",
     r"(?:car|truck|bus|bike|auto|lorry|scooter|vehicle)~2 hit (?:me|him|her|us|them|my|a)",
     r"(?:car|bus|truck|bike|auto|tempo|gaadi|gadi) ne~2 ma+r\S*",
