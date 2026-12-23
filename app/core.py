@@ -1,5 +1,6 @@
 """Application logic. Must not import FastAPI: an MCP server will reuse this module."""
 
+import logging
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import date
@@ -56,6 +57,25 @@ SCHEMA_VERSION = "1.0"
 SUPPORTED_STATES = {"haryana": "Haryana"}
 SETTINGS = settings.CURRENT
 SESSIONS = open_store(SETTINGS.session_db, SETTINGS.max_sessions)
+
+
+logger = logging.getLogger("verisahay")
+
+
+def _load(session_id: str | None) -> Session | None:
+    """The session, or None. A store that fails must never stop the help."""
+    try:
+        return SESSIONS.get(session_id)
+    except Exception as error:
+        logger.error("store=failed action=get error=%s", type(error).__name__)
+        return None
+
+
+def _save(session_id: str, session: Session) -> None:
+    try:
+        SESSIONS.save(session_id, session)
+    except Exception as error:
+        logger.error("store=failed action=save error=%s", type(error).__name__)
 
 
 def _today() -> date:
@@ -449,12 +469,10 @@ def triage(request: ChatRequest) -> TriageResponse:
     message is no answer to that one. So answers can raise the urgency here, but are not saved.
     """
     with SESSIONS.transaction():
-        before = SESSIONS.get(request.session_id)
+        before = _load(request.session_id)
         result = _assess(request, before or Session())
         if before and request.session_id:
-            SESSIONS.save(
-                request.session_id, replace(result.session, answered=before.answered)
-            )
+            _save(request.session_id, replace(result.session, answered=before.answered))
     return TriageResponse(
         mode=MODE,
         language=result.language,
@@ -470,14 +488,12 @@ def chat(request: ChatRequest, fallback: bool = False) -> ChatResponse:
     """fallback marks the reply as the fixed steps used when the AI fails. In the mock they are
     always the same steps."""
     with SESSIONS.transaction():
-        before = SESSIONS.get(request.session_id)
+        before = _load(request.session_id)
         # An unknown or expired ID still gets help, under a new ID.
         session_id = request.session_id if before and request.session_id else uuid4().hex
         result = _assess(request, before or Session())
         question = _next_question(result)
-        SESSIONS.save(
-            session_id, _with_question(result.session, question[0] if question else None)
-        )
+        _save(session_id, _with_question(result.session, question[0] if question else None))
     return ChatResponse(
         session_id=session_id,
         mode=MODE,

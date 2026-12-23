@@ -1,6 +1,7 @@
 """HTTP layer. Logic belongs in app/core.py."""
 
 import asyncio
+import logging
 import os
 import re
 from collections.abc import AsyncIterator
@@ -13,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import core
+from app import core, settings
 from app.limits import Limits, RateLimiter
 from app.middleware import (
     TRACE_HEADER,
@@ -38,6 +39,7 @@ SLOW_SECONDS = 5
 RETRY_AFTER_SECONDS = 5
 PURGE_SECONDS = 60
 LIMITER = RateLimiter()
+logger = logging.getLogger("verisahay")
 
 
 def allowed_origins(setting: str | None) -> list[str]:
@@ -48,6 +50,14 @@ def allowed_origins(setting: str | None) -> list[str]:
     if not all(re.fullmatch(r"https?://[A-Za-z0-9.-]+(:\d+)?", origin) for origin in origins):
         raise ValueError("ALLOWED_ORIGINS must list full origins, such as https://a.example")
     return origins
+
+
+def origins_or_default(setting: str | None) -> tuple[list[str], list[str]]:
+    """The origins, and the name of the setting if it was wrong. Then only local pages may call the API."""
+    try:
+        return allowed_origins(setting), []
+    except ValueError:
+        return DEFAULT_ORIGINS, ["ALLOWED_ORIGINS"]
 
 
 async def handle_invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -68,17 +78,23 @@ def add_error_handlers(target: FastAPI) -> None:
 async def _delete_expired_sessions() -> None:
     while True:
         await asyncio.sleep(PURGE_SECONDS)
-        await asyncio.to_thread(lambda: core.SESSIONS.purge())
+        try:
+            await asyncio.to_thread(core.SESSIONS.purge)
+        except Exception as error:
+            logger.error("store=failed action=purge error=%s", type(error).__name__)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    for name in [*settings.WRONG, *WRONG_ORIGINS]:
+        logger.warning("setting=%s is wrong, a safe value is used", name)
     task = asyncio.create_task(_delete_expired_sessions())
     yield
     task.cancel()
 
 
 configure_logging()
+ORIGINS, WRONG_ORIGINS = origins_or_default(os.environ.get("ALLOWED_ORIGINS"))
 app = FastAPI(title="VeriSahay Incident Agent", version=core.SCHEMA_VERSION, lifespan=lifespan)
 add_error_handlers(app)
 # The last one added is the outermost: TraceAndLog > CORSMiddleware > CrashGuard > Limits > routes.
@@ -86,7 +102,7 @@ app.add_middleware(Limits, limiter=LIMITER)
 app.add_middleware(CrashGuard)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=allowed_origins(os.environ.get("ALLOWED_ORIGINS")),
+    allow_origins=ORIGINS,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type", TRACE_HEADER, "X-Mock-Scenario"],
     expose_headers=[TRACE_HEADER, "Retry-After"],

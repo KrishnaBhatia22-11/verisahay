@@ -9,7 +9,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - [x] Part 2: source gate (`app/sources.py`, `python -m scripts.check_sources`)
 - [x] Part 3: incident record (`app/store.py`, setting `SESSION_DB`, default is memory)
 - [x] Part 4: limits (`app/limits.py`)
-- [ ] Part 5: works when things break
+- [x] Part 5: works when things break (`tests/test_failures.py` breaks every function of the logic once)
 - [ ] Part 6: test the tests
 - [ ] Part 7: random conversations
 - [ ] Part 8: fair testing by real people
