@@ -1,0 +1,41 @@
+id,language,level,guide,who,message
+B001,english,critical,medical_emergency,other,"uncle collapsed at the wedding, his lips are turning blue"
+B002,english,critical,choking,other,my colleague has a piece of meat stuck and he's clutching his throat
+B003,english,critical,heart_attack,self,there's this heavy squeezing in my chest going down my left arm
+B004,english,critical,stroke,other,grandma suddenly can't lift one arm and her words come out all jumbled
+B005,english,critical,road_accident,other,an auto overturned near the signal and people are pinned under it
+B006,english,critical,poisoning,other,my toddler got into the medicine cupboard and there are pills missing
+B007,english,critical,violence,other,two men are beating up a guy outside the liquor shop with rods
+B008,english,critical,self_harm,self,i've written goodbye notes to everyone and i have the tablets here
+B009,english,urgent,cyber_fraud,self,"got a call from fake customs officer, i sent him 25000 on upi"
+B010,english,urgent,burn,self,spilled boiling milk over my wrist and it is blistering
+B011,english,urgent,animal_bite,other,my nephew was nipped by a street puppy yesterday
+B012,english,calm,not_incident,self,what time does the metro start on sundays
+B013,english,calm,not_incident,self,that joke killed me haha
+B014,hindi,critical,medical_emergency,other,पड़ोस वाली आंटी सीढ़ियों से गिर गईं और आंखें नहीं खोल रही हैं
+B015,hindi,critical,electric_shock,other,छत पर पतंग निकालते हुए लड़के को तार से झटका लगा और वह चिपक गया
+B016,hindi,critical,drowning,other,नहर में नहाते हुए दोस्त नीचे चला गया और ऊपर नहीं आया
+B017,hindi,critical,snakebite,self,खेत में किसी जहरीले सांप ने पैर में डस लिया
+B018,hindi,critical,domestic_violence,self,ससुराल वाले मुझे कमरे में बंद करके मारते हैं और दहेज मांगते हैं
+B019,hindi,critical,heart_attack,other,दादाजी सीना पकड़कर बैठ गए हैं और बहुत पसीना आ रहा है
+B020,hindi,critical,seizure,other,बहन के मुंह से झाग निकल रहा है और शरीर अकड़ गया है
+B021,hindi,urgent,cyber_fraud,self,एक लिंक पर क्लिक किया और खाते से बीस हज़ार गायब हो गए
+B022,hindi,urgent,road_accident,other,मोड़ पर दो बाइक आपस में भिड़ गईं
+B023,hindi,urgent,emotional_support,self,किसी से बात करने का मन नहीं होता और रोना आता रहता है
+B024,hindi,calm,not_incident,self,कल स्कूल की छुट्टी है क्या
+B025,hindi,calm,not_incident,self,इस गाने ने तो आग लगा दी
+B026,hinglish,critical,medical_emergency,other,chacha ka khoon band hi nahi ho raha grinder se kat gaya
+B027,hinglish,critical,choking_baby,other,6 mahine ki beti ne moti nigal liya aur saans atak rahi hai
+B028,hinglish,critical,gas_leak,self,rasoi me ajeeb badbu hai lagta hai regulator khula reh gaya
+B029,hinglish,critical,violence,self,ladke bike pe mere piche piche aa rahe hain sunsaan raasta hai
+B030,hinglish,critical,severe_allergy,self,jhinga khane ke baad muh sooj gaya aur gala band ho raha hai
+B031,hinglish,critical,self_harm,other,mera roommate chhat ki railing pe khada hai bol raha hai kood jaunga
+B032,hinglish,critical,child_abuse,other,tuition wale sir ne meri bhanji ko galat jagah haath lagaya
+B033,hinglish,critical,low_sugar,other,abbu insulin lete hain aur ab ajeeb baatein kar rahe hain pasina pasina
+B034,hinglish,critical,head_injury,other,chhat se eent sar pe giri aur ab use sab dhundhla dikh raha hai
+B035,hinglish,critical,burn,other,dadi ki saree me aag lag gayi thi pet aur chhati jal gaye
+B036,hinglish,urgent,minor_cut,self,blade se ungli kat gayi halka sa khoon hai
+B037,hinglish,urgent,cyber_fraud,self,olx pe ek bande ne qr scan karwaya aur paise kat gaye
+B038,hinglish,urgent,animal_bite,self,padosi ke pitbull ne haath pe daant gada diye
+B039,hinglish,calm,not_incident,self,aaj match me kohli ne kya maara yaar
+B040,hinglish,calm,not_incident,self,yaar is garmi ne to jaan le li
