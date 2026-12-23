@@ -9,7 +9,7 @@ from typing import Literal, get_args
 
 from app import rules
 from app.danger_for_guides import DIABETES
-from app.danger_two_parts import FOOD_IN_THROAT
+from app.danger_two_parts import FOOD_IN_THROAT, HIGH_SUGAR
 from app.people import Who
 from app.replies import ReplyKey
 from app.text import words
@@ -18,7 +18,7 @@ from app.text import words
 # has diabetes.
 Hint = Literal[
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
-    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes",
+    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar",
 ]
 HINTS: tuple[Hint, ...] = get_args(Hint)
 
@@ -130,6 +130,7 @@ _BITE_IN_OTHER_WORDS = words(
 )
 _SPOILED_FOOD = words(r"food poison\S*|फूड पॉइज\S*")
 _DIABETES = words(DIABETES)
+_HIGH_SUGAR = words(HIGH_SUGAR)
 _HEAD_HIT = words(
     r"(?:sir|sar|maa?th[ae]|सिर|माथ[ाे])~4 (?:takra|टकरा)\S*|(?:takra|टकरा)\S*~3 (?:sir|sar|सिर)",
     r"(?:hit|hits|banged|bumped|hurt|injur\S*|knocked|bang)~2 (?:my|his|her|their|the) (?:head|forehead|skull)|head injur\S*",
@@ -202,6 +203,8 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("animal_bite")
     if _DIABETES.search(text):
         found.add("diabetes")
+    if _HIGH_SUGAR.search(text):
+        found.add("high_sugar")
     return frozenset(found)
 
 
@@ -231,6 +234,8 @@ def choose(found: Iterable[Hint], signs: Iterable[str], who: Who) -> ReplyKey | 
         return None  # another guide would need the age
     if "low blood sugar" in signs and "diabetes" in guides:
         guides.add("low_sugar")
+    if "high_sugar" in guides:
+        guides -= {"low_sugar", "high_sugar"}  # never give sugar to somebody whose sugar is high
     guides.discard("diabetes")
     if len(guides) != 1:
         return None
