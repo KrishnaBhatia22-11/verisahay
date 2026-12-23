@@ -220,3 +220,116 @@ def test_the_guide_fits_the_new_signs():
     assert "sugar" in steps("I took too much insulin") and "Do not give food" not in steps("he took too much insulin")
     assert "wire" not in steps("he was hit by lightning")
     assert "weapon" not in rules.danger_signs("Cleaning liquid splashed into my eye and it burns")
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("i am being held against my will", "violence now"),
+        ("i am locked in and he has the key", "violence now"),
+        ("he said he will burn me alive", "violence now"),
+        ("auto driver is taking me somewhere else", "violence now"),
+        ("cab driver wrong route le ja raha hai", "violence now"),
+        ("my grandfather is talking nonsense suddenly", "stroke"),
+        ("he has a nail through his foot", "serious injury"),
+        ("umbilical cord is out", "childbirth"),
+        ("he drank a full bottle of whisky", "poisoning"),
+        ("stranger gave me a drink and i feel dizzy", "poisoning"),
+        ("chooha maar dawa kha li", "poisoning"),
+        ("he is trapped under the tractor", "trapped or crushed"),
+        ("short circuit ho gaya chingari nikal rahi hai", "fire"),
+        ("mera dost message kar raha hai ki yeh aakhri baat hai", "self-harm"),
+        ("this is my last message to everyone", "self-harm"),
+    ],
+)
+def test_misses_of_the_fourth_probe(message, sign):
+    from app import rules
+
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "the cab driver took the wrong route and I was late",
+        "my friend is talking nonsense about cricket",
+        "I hammered a nail through the wood",
+        "he bought a full bottle of whisky",
+        "my shoe is stuck under the sofa",
+        "she gave me a drink and we talked",
+        "the driver is taking me home",
+    ],
+)
+def test_calm_words_near_the_fourth_probe(message):
+    from app import rules
+
+    assert not rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "incident"),
+    [
+        ("bichhu ne kaata", "medical_emergency"),
+        ("a scorpion stung me", "medical_emergency"),
+        ("drain cleaner in my eye", "medical_emergency"),
+        ("eyes splashed with bleach", "medical_emergency"),
+        ("my card was used by someone", "cyber_fraud"),
+        ("someone used my debit card", "cyber_fraud"),
+        ("my stepfather comes into my room at night", "domestic_violence"),
+    ],
+)
+def test_the_kind_of_problem_in_new_words(message, incident):
+    from app import rules
+
+    assert rules.detect_incident(message) == incident
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("i am standing on the railway track", "self-harm"),
+        ("she is lying on the train tracks", "self-harm"),
+        ("ab bardasht nahi hota, mar jaungi", "self-harm"),
+        ("अब बर्दाश्त नहीं होता, मर जाऊंगी", "self-harm"),
+        ("i cannot see from one eye suddenly", "stroke"),
+        ("mujhe achanak dikhna band ho gaya", "stroke"),
+        ("अचानक दिखना बंद हो गया", "stroke"),
+        ("she has the worst headache of her life", "stroke"),
+    ],
+)
+def test_misses_of_the_fifth_probe(message, sign):
+    from app import rules
+
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["I am standing at the railway station", "the train is on the track", "I cannot see the button", "I have a small headache", "garmi bardasht nahi hoti"],
+)
+def test_calm_words_near_the_fifth_probe(message):
+    from app import rules
+
+    assert not rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "incident"),
+    [
+        ("haddi toot gayi", "medical_emergency"),
+        ("his leg is broken and bent", "medical_emergency"),
+        ("I broke my arm", "medical_emergency"),
+        ("मेरी हड्डी टूट गई", "medical_emergency"),
+        ("wasp stung him on the tongue", "medical_emergency"),
+        ("bees attacked us", "medical_emergency"),
+        ("boss is forcing me to sleep with him", "violence"),
+        ("my neighbour beats his wife", "domestic_violence"),
+        ("someone grabbed my bag and ran", "violence"),
+        ("my phone is broken", "unknown"),
+        ("the chair leg is broken", "unknown"),
+    ],
+)
+def test_the_kind_of_problem_in_more_new_words(message, incident):
+    from app import rules
+
+    assert rules.detect_incident(message) == incident
