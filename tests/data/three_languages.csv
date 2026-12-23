@@ -1,0 +1,51 @@
+id,level,guide,english,hindi,hinglish
+T01,critical,heart_attack,my father has strong chest pain,मेरे पिता को सीने में तेज़ दर्द है,mere pita ko seene mein tez dard hai
+T02,critical,heart_attack,mom feels pressure on her chest and is sweating,मम्मी को सीने पर दबाव लग रहा है और पसीना आ रहा है,mummy ko seene par dabav lag raha hai aur paseena aa raha hai
+T03,critical,medical_emergency,my brother fainted and is not waking up,मेरा भाई बेहोश हो गया और उठ नहीं रहा,mera bhai behosh ho gaya aur uth nahi raha
+T04,critical,medical_emergency,the old man next door is not breathing,पड़ोस के बुज़ुर्ग सांस नहीं ले रहे हैं,pados ke buzurg saans nahi le rahe hain
+T05,critical,stroke,half of her face has gone crooked,उनका आधा चेहरा टेढ़ा हो गया है,unka aadha chehra tedha ho gaya hai
+T06,critical,stroke,dad cannot move his right arm and speaks unclearly,पापा का दायां हाथ नहीं हिल रहा और बोली साफ़ नहीं है,papa ka daya haath nahi hil raha aur boli saaf nahi hai
+T07,critical,choking,something is stuck in my husband's throat and he cannot speak,मेरे पति के गले में कुछ फंस गया है और वे बोल नहीं पा रहे,mere pati ke gale mein kuch phas gaya hai aur ve bol nahi pa rahe
+T08,critical,choking_baby,my 7 month old baby is choking on food,मेरे 7 महीने के बच्चे के गले में खाना अटक गया है,mere 7 mahine ke bachche ke gale mein khana atak gaya hai
+T09,critical,seizure,my sister is having a fit and shaking,मेरी बहन को दौरा पड़ा है और वह कांप रही है,meri behen ko daura pada hai aur woh kaanp rahi hai
+T10,critical,poisoning,the child drank phenyl,बच्चे ने फिनाइल पी लिया,bachche ne phenyl pi liya
+T11,critical,poisoning,my little son swallowed many tablets,मेरे छोटे बेटे ने बहुत सारी गोलियां निगल लीं,mere chhote bete ne bahut saari goliyan nigal li
+T12,critical,snakebite,a snake bit my uncle in the field,खेत में मेरे चाचा को सांप ने काट लिया,khet mein mere chacha ko saanp ne kaat liya
+T13,critical,electric_shock,my friend got a shock from the switch and fell,मेरे दोस्त को स्विच से करंट लगा और वह गिर गया,mere dost ko switch se current laga aur woh gir gaya
+T14,critical,gas_leak,there is a smell of gas in the kitchen,रसोई में गैस की बदबू आ रही है,rasoi mein gas ki badbu aa rahi hai
+T15,critical,drowning,a boy is drowning in the river,एक लड़का नदी में डूब रहा है,ek ladka nadi mein doob raha hai
+T16,critical,severe_allergy,her tongue is swelling after eating peanuts,मूंगफली खाने के बाद उसकी जीभ सूज रही है,moongfali khane ke baad uski jeebh sooj rahi hai
+T17,critical,head_injury,he fell on his head and is vomiting again and again,वह सिर के बल गिरा और बार-बार उल्टी कर रहा है,woh sir ke bal gira aur baar baar ulti kar raha hai
+T18,critical,low_sugar,grandpa has diabetes and is trembling and confused,दादाजी को शुगर की बीमारी है और वे कांप रहे हैं और बहकी बातें कर रहे हैं,dadaji ko sugar ki bimari hai aur ve kaanp rahe hain aur behki baatein kar rahe hain
+T19,critical,burn,boiling water fell on her face,उसके चेहरे पर खौलता पानी गिर गया,uske chehre par khaulta paani gir gaya
+T20,critical,road_accident,a truck hit a man and he is bleeding a lot,ट्रक ने एक आदमी को टक्कर मारी और बहुत खून बह रहा है,truck ne ek aadmi ko takkar maari aur bahut khoon beh raha hai
+T21,critical,road_accident,our car overturned and people are trapped,हमारी कार पलट गई और लोग फंसे हैं,hamari car palat gayi aur log phase hain
+T22,critical,violence,a man with a knife is chasing me,चाकू लिए एक आदमी मेरा पीछा कर रहा है,chaku liye ek aadmi mera peecha kar raha hai
+T23,critical,violence,someone is breaking into my house,कोई मेरे घर का दरवाज़ा तोड़ रहा है,koi mere ghar ka darwaza tod raha hai
+T24,critical,self_harm,I want to end my life,मैं अपनी जान देना चाहती हूं,main apni jaan dena chahti hoon
+T25,critical,self_harm,my friend says he does not want to live any more,मेरा दोस्त कहता है कि वह अब जीना नहीं चाहता,mera dost kehta hai ki woh ab jeena nahi chahta
+T26,critical,child_abuse,a neighbour touches my little daughter's private parts,पड़ोसी मेरी छोटी बेटी के प्राइवेट पार्ट छूता है,padosi meri chhoti beti ke private part chhoota hai
+T27,critical,domestic_violence,my husband is trying to strangle me,मेरे पति मेरा गला दबा रहे हैं,mere pati mera gala daba rahe hain
+T28,critical,medical_emergency,she is pregnant and her labour pains have started,वह गर्भवती है और प्रसव पीड़ा शुरू हो गई है,woh pregnant hai aur delivery ka dard shuru ho gaya hai
+T29,critical,medical_emergency,his finger was cut off by a machine,मशीन से उसकी उंगली कट कर अलग हो गई,machine se uski ungli kat kar alag ho gayi
+T30,critical,animal_bite,a dog bit the child on the face,कुत्ते ने बच्चे के चेहरे पर काट लिया,kutte ne bachche ke chehre par kaat liya
+T31,urgent,animal_bite,a dog bit me on the leg,कुत्ते ने मेरे पैर में काट लिया,kutte ne mere pair mein kaat liya
+T32,urgent,animal_bite,a monkey scratched my hand,बंदर ने मेरे हाथ पर नोच लिया,bandar ne mere haath par noch liya
+T33,urgent,burn,I burnt my finger on the hot pan,गरम तवे से मेरी उंगली जल गई,garam tawe se meri ungli jal gayi
+T34,urgent,burn,hot tea spilled on my hand,मेरे हाथ पर गरम चाय गिर गई,mere haath par garam chai gir gayi
+T35,urgent,minor_cut,I cut my finger a little while chopping onions,प्याज़ काटते समय मेरी उंगली थोड़ी कट गई,pyaaz kaatte samay meri ungli thodi kat gayi
+T36,urgent,cyber_fraud,someone took money from my bank account after I shared the OTP,ओटीपी बताने के बाद किसी ने मेरे बैंक खाते से पैसे निकाल लिए,OTP batane ke baad kisi ne mere bank khate se paise nikaal liye
+T37,urgent,cyber_fraud,I sent money to a fake shopping website,मैंने एक नकली शॉपिंग वेबसाइट को पैसे भेज दिए,maine ek nakli shopping website ko paise bhej diye
+T38,urgent,emotional_support,I feel very lonely these days,आजकल मुझे बहुत अकेलापन महसूस होता है,aajkal mujhe bahut akelapan mehsoos hota hai
+T39,urgent,emotional_support,I am very stressed because of exams,परीक्षा की वजह से मुझे बहुत तनाव है,exam ki wajah se mujhe bahut tension hai
+T40,urgent,road_accident,two cars crashed at the crossing,चौराहे पर दो कारों की टक्कर हो गई,chauraahe par do car ki takkar ho gayi
+T41,urgent,road_damage,someone dented my parked car,किसी ने मेरी खड़ी कार में डेंट मार दिया,kisi ne meri khadi car mein dent maar diya
+T42,urgent,domestic_violence,my husband beats me often,मेरे पति मुझे अक्सर मारते हैं,mere pati mujhe aksar maarte hain
+T43,urgent,medical_emergency,my son has had a high fever since yesterday,मेरे बेटे को कल से तेज़ बुखार है,mere bete ko kal se tez bukhar hai
+T44,urgent,head_injury,my daughter bumped her head on the door,मेरी बेटी का सिर दरवाज़े से टकरा गया,meri beti ka sir darwaze se takra gaya
+T45,urgent,violence,some boys beat me up at school,स्कूल में कुछ लड़कों ने मुझे पीटा,school mein kuch ladkon ne mujhe peeta
+T46,calm,not_incident,what is the weather like today,आज मौसम कैसा है,aaj mausam kaisa hai
+T47,calm,not_incident,please tell me a story,मुझे एक कहानी सुनाओ,mujhe ek kahani sunao
+T48,calm,not_incident,my phone battery is low,मेरे फ़ोन की बैटरी कम है,mere phone ki battery kam hai
+T49,calm,not_incident,how do I cook rice,चावल कैसे पकाऊं,chawal kaise pakaun
+T50,calm,not_incident,the bus was late today,आज बस देर से आई,aaj bus der se aayi
