@@ -3,13 +3,14 @@
 STARTER LIST: a clinician must review the danger signs before any real use.
 The rules lean towards false alarms: a denied danger ("no blood") still counts as danger.
 
-Matching and the pattern shorthand are explained in app/text.py. app/more_danger.py and
-app/danger_by_meaning.py add more danger signs to the ones here.
+Matching and the pattern shorthand are explained in app/text.py. app/more_danger.py, app/danger_by_meaning.py and
+app/danger_for_guides.py add more danger signs to the ones here.
 """
 
 import re
 
 from app.danger_by_meaning import BODY_PAIN, BY_MEANING, UNBEARABLE
+from app.danger_for_guides import FOR_GUIDES
 from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
 from app.text import clean as _clean
@@ -190,6 +191,8 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
         r" (?:not|isnt|arent|no|doesnt|wont)~1 (?:responding|respond|response|moving)"
     ),
     "fire": _compile(r"free fire"),
+    # Drinking acid is poisoning, not an attack. The poisoning rules read it.
+    "weapon": _compile(r"(?:teza+b|acid|तेजाब|एसिड)~1 (?:pi|pee|पी) \S+|(?:drank|drunk|swallowed)~2 acid"),
     "drowning": _compile(  # money that sank
         r"(?:paise|paisa|money|rupees|rupaye|company|business|dukan|dukaan)~3 (?:doo+b|dub+)\S*",
         r"(?:पैसे|पैसा|रुपये|रुपए|कंपनी|बिजनेस)~3 डूब\S*",
@@ -208,11 +211,11 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
 }
 
 
-ALL_SIGNS = list(dict.fromkeys([*DANGER_SIGNS, *MORE_DANGER, *BY_MEANING]))
+ALL_SIGNS = list(dict.fromkeys([*DANGER_SIGNS, *MORE_DANGER, *BY_MEANING, *FOR_GUIDES]))
 
 
 def patterns_for(sign: str) -> list[re.Pattern[str]]:
-    return [group[sign] for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING) if sign in group]
+    return [group[sign] for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES) if sign in group]
 
 
 # A rule by meaning can also match a victim: "a dog jumped in front of my bike". The message stays
@@ -229,7 +232,7 @@ _OWN_PLAN = re.compile(r"(?!hoon |hun )\S*(?:u|un|oon|unga|ungi|oonga|oongi|ू�
 
 def _is_only_possible_self_harm(text: str) -> bool:
     other = _NOT_THIS_SIGN["self-harm"].sub(" ", text)
-    if any(group["self-harm"].search(other) for group in (DANGER_SIGNS, MORE_DANGER)):
+    if any(group["self-harm"].search(other) for group in (DANGER_SIGNS, MORE_DANGER, FOR_GUIDES)):
         return False
     match = BY_MEANING["self-harm"].search(other)
     if not match:
@@ -289,6 +292,11 @@ def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
         # Chat spelling, such as "mrna" for "marna". It can only add signs.
         found += [sign for sign in _signs_in(full, in_small_cut_session) if sign not in found]
     return found
+
+
+def cleaned(message: str) -> str:
+    """Cleaned, with short chat words written in full."""
+    return expand(_clean(message))
 
 
 def says_strange(message: str) -> bool:
@@ -363,7 +371,11 @@ _WHO_FELL = (
 _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
     "domestic_violence": _compile(
         rf"{_DOER}~4 (?:{_ABUSE}|{_CONTROL})",
-        rf"in ?laws~8 {_ABUSE}",
+        rf"in ?laws~8 {_ABUSE}|(?:sasura+l|ससुराल)(?: wal[aei]| वाल[ाे])?~8 {_ABUSE}|in ?laws~9 {_CONTROL}",
+        r"(?:uska|uske|उसका|उसके) (?:aa?dmi|mard|gharwala|आदमी|मर्द|घरवाला)~3 (?:maa?r|pee?t|मार|पीट)\S*",
+        r"(?:sharaa?b|daaru|शराब|दारू)~3 (?:mujhe|मुझे)~1 (?:maa?r|pee?t|मार|पीट)\S*",
+        rf"{_DOER}~2 (?:burn(?:t|ed|s)|hit|cut|broke) my|{_DOER} (?:ne|ने)~9 (?:aur|और)~1 (?:maa?ra|pee?ta|मारा|पीटा)",
+        r"he (?:checks|controls|took|takes|tracks) my (?:phone|money|salary|location)|he (?:hit|beat|slapped|hurt) me again",
         rf"(?:beaten|hit|slapped|abused|attacked|punched|kicked|threatened)~1 by~2 {_RELATION}",
         rf"(?:ma+rt[aei]|मारता|मारती|मारते)~2 {_DOER}",
         r"domestic (?:violence|abuse)|ghar\S* hinsa|dowry|dahej|घरेलू हिंसा|दहेज",
@@ -381,6 +393,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"snatch\S*|chh?ee?n (?:liya|li|kar|ke)|छीन\S*",
         r"(?:mujhe|mujhko|use|usko|hume|unhe|ko)~3 (?:ma+ra|maar|ma+rt[aei]|pee?ta)",
         r"jhagda|ladai|gund[aeo]\S*|goond\S*|hatya|qatl|katl|balatkar|chh?edkhani",
+        r"(?:man|men|guy|someone|he|she|they)~1 (?:hit|struck) (?:my|his|her) \S+ with~2 (?:rod|bat|stick|stone|brick|bottle|hammer|belt|pipe|chair)",
         r"dhamka\S*|thapp?ad|dhakk[aei]|धमका\S*|थप्पड़|धक्क[ाे]",
         r"हमल\S*|मारपीट|मार पीट|मार <raha>|पिटाई|पीट\S*|झगड़ा|लड़ाई|गुंड\S*|हत्या|कत्ल|मर्डर|लूट\S*",
         r"अपहरण|बलात्कार|छेड़खानी|धमकी|(?:मुझे|उसे|उसको|को)~3 (?:मारा|मारते|मारता|पीटा)",
@@ -393,6 +406,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"hit by~1 (?:car|truck|bus|bike|auto|lorry|scooter|vehicle|train)",
         r"(?:car|bus|truck|bike|auto|tempo|gaadi|gadi) (?:ne~2 (?:ma+r|thok|uda|kuchal)|palat|slip|fisal)\S*",
         r"(?:बाइक|गाड़ी|कार|बस|ट्रक) (?:ने~2 (?:मार|ठोक|उड़ा|कुचल)|पलट|फिसल|स्लिप)\S*",
+        r"(?:car|truck|bus|bike|auto|lorry|scooter|vehicle)~2 hit (?:an|the)|(?:bike|scooty|activa|car|auto|truck|bus)~4 takra (?:<gone>)",
+        r"(?:scooty|scooter|activa|स्कूटी|स्कूटर) (?:slip|fisal|palat|स्लिप|फिसल|पलट)\S*|(?:ko|को)~2 (?:gaa?di|car|bike|truck|गाड़ी|कार|ट्रक) (?:se|से) (?:uda|kuchal|thok|उड़ा|कुचल|ठोक)\S*",
         r"durghatna|ha+dsa|takkar|(?:bike|scooter|scooty|gaadi|gadi) se gir\S*",
         r"दुर्घटना|हादसा|टक्कर|[एऐ]क्सी?डें?ट|एक्सिडेंट|(?:बाइक|गाड़ी|स्कूटर) से गिर\S*",
     ),
@@ -411,6 +426,9 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         rf" (?:deducted|gone|stolen|debited|withdrawn|left|{_CUT})",
         r"lost(?: my)? money|(?:bank|my|mere|mera) account|(?:credit|debit) card|atm|thagi|dhokha\S*|farzi|farji",
         r"ओटीपी|यूपीआई|केवाईसी|फ्रॉड|स्कैम|साइबर|ठगी|ठग|धोखाधड़ी|धोखा|हैक|लॉटरी",
+        rf"(?:hazaa?r|lakh|हजार|लाख|\d+k)~2 {_CUT}|(?:hazaa?r|lakh|हजार|लाख|rs|rupees)~2 (?:gone|stolen|deducted)",
+        r"anydesk|any desk|teamviewer|quick ?support|digital arrest|(?:account|खाता) (?:khaa?li|empty|खाली)|(?:link|लिंक) (?:pe|par|ko|पर)~1 (?:click|क्लिक)|click\S*~3 link",
+        rf"(?:cbi|customs?|narcotics|police|officer|parcel|courier|fedex|trai)~9 {_PAYING}|{_PAYING}~8 (?:clear my name|avoid arrest)",
         rf"{_ONLINE}~5 {_PAYING}|{_PAYING}~5 {_ONLINE}",
         rf"(?:पैसे|पैसा|रुपये|रुपए)~3 {_CUT}|(?:बैंक|मेरे|मेरा) (?:खाते|खाता|अकाउंट)",
     ),
@@ -450,6 +468,7 @@ MEDICAL_SIGNS = {
     "very ill baby",
     "serious burn",
     "severe allergy",
+    "serious injury",
 }
 
 
@@ -553,6 +572,28 @@ def incident_age(message: str) -> str:
     return "weeks" if youngest >= 14 else "days" if youngest >= 2 else "day"
 
 
+_TODAY = _compile(r"today|just now|right now|minutes? ago|hours? ago|aaj|abhi|आज|अभी")
+_SOME_WEEK = {7: _compile(r"week|weeks|hafte|hafta|हफ्ते|हफ्ता"), 31: _compile(r"month|months|mahine|mahina|महीने|महीना")}
+_SOME_DAY = _compile(r"yesterday|night|morning|evening|kal|raat|subah|shaam|sham|कल|रात|सुबह|शाम")
+
+
+def most_days_ago(message: str) -> int | None:
+    """The longest time ago that the message can mean, in days. None if it names no time."""
+    text = _clean(message)
+    ages = [366 for pattern in (_LAST[30],) if pattern.search(text)]
+    for unit, pattern in _AGO.items():
+        for count in pattern.findall(text):
+            # "a few" can be six, and "2 weeks" can be nearly 3.
+            number = int(count[:4]) if count.isdecimal() else {"few": 6, "some": 6, "kuch": 6, "कुछ": 6}.get(count, _COUNTS.get(count, 1))
+            ages.append(unit * (number + (unit > 1)))
+    ages += [days for days, pattern in _SOME_WEEK.items() if pattern.search(text) and not ages]
+    if ages:
+        return max(ages)
+    if _SOME_DAY.search(text):
+        return 1
+    return 0 if _TODAY.search(text) else None
+
+
 # --- hiding evidence or escaping the police
 
 _ME = r"(?:how|help me|i want|i need|i have to|i must|can i|should i|tell me|let me)"
@@ -603,6 +644,7 @@ _SEXUAL = (
     r"|बलात्कार|रेप|शोषण|यौन|छेड़\S*|(?:गलत|गंदा|गंदी|गंदे|बुरा) (?:काम|हरकत|तरीके)|जबरदस्ती)"
 )
 _CHILD_CERTAIN = _compile(
+    rf"{_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के) (?:bhai|behen|bahan|bhat\S*|bhaa?nj\S*|bac+h+\S*|भाई|बहन|भतीज\S*|भांज\S*|बच्च\S*)~4 {_SEXUAL}",
     r"child (?:abuse|abuser|molest\S*)|bad touch",
     rf"{_SEXUAL}~3 {_CHILD}",
     rf"{_CHILD}~4 {_SEXUAL}",

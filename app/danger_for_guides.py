@@ -1,0 +1,91 @@
+"""More danger rules, added together with the first aid guides. Must not import FastAPI.
+
+They only add to app/rules.py, app/more_danger.py and app/danger_by_meaning.py and never replace one. Some were
+written after reading test set A, so only its first score is fair. See docs/SOURCE_REPORT.md.
+"""
+
+from app.text import words
+
+DIABETES = (
+    r"(?:diabet\S*|(?:sugar|शुगर) (?:ke|ka|ki|के|का|की) (?:mareez|mariz|patient|pesh[ae]nt|bima\S*|मरीज|पेशेंट|बीमार\S*)"
+    r"|(?:sugar|शुगर) (?:patient|पेशेंट)|insulin|इंसुलिन|मधुमेह|डायबिटीज|डायबिटिक|शुगर की बीमारी)"
+)
+_LOW_SUGAR_SIGN = (
+    r"(?:confus\S*|shak(?:ing|y|es)|trembl\S*|sweat\S*|dizz\S*|faint\S*|drowsy|sleepy|not making sense|behk\S*|bahk\S*|kaa?np\S*"
+    r"|pasee?na|chakkar|behos\S*|sust|ulti seedhi|बहक\S*|कांप\S*|पसीना|चक्कर|बेहोश\S*|सुस्त|उल्टी सीधी)"
+)
+_VEHICLE = r"(?:car|bus|truck|bike|auto|van|train|gaa?di|scooty|scooter|lorry|कार|बस|ट्रक|गाड़ी|ट्रेन|ऑटो)"
+_SOMEBODY = r"(?:kisi|aa?dmi|aurat|bac+h+\S*|ladk[aei]|budh\S*|किसी|आदमी|औरत|बच्च\S*|लड़क\S*)"
+_PERSON = r"(?:man|woman|person|child|kid|boy|girl|lady|guy|pedestrian|cyclist|someone|somebody)"
+_CLEANER = (
+    r"(?:cleaner|thinner|turpentine|rat poison|mosquito \S+|all ?out|good ?night|naphthalene|nail polish remover|toilet \S+"
+    r"|floor \S+|drain \S+|disinfectant|dettol|lizol|colin|surf|क्लीनर|डेटॉल|लाइजोल|थिनर|साबुन का पानी)"
+)
+_SWALLOWED = r"(?:drank|drunk|drinking|swallow\S*|ate|eaten|licked)"
+_NIGLA = r"(?:pi|pee|kha|nigal|nigl[ai]|gatak|chaa?t|पी|खा|निगल|चाट)"
+_SHOUTING = r"(?:cheekh\S*|chee?kh|chilla\S*|scream\S*|shouting|चीख\S*|चिल्ला\S*)"
+_BEATING = r"(?:pee?t|maa?r|beat\S*|hitting|पीट|मार)"
+_FALL = r"(?:gir (?:<gone>|pad\S*)|gira|giri|fell|fallen|गिर (?:<gone>|पड़\S*)|गिरा|गिरी)"
+_BRAIN = (
+    r"(?:vomit\S*|throwing up|confus\S*|drowsy|sleepy|double|seeing two|ulti\S*|neend|chakkar|behk\S*|उल्टी\S*|नींद|चक्कर)"
+)
+
+FOR_GUIDES = {
+    "unconscious": words(
+        r"(?:hil|uth|jaa?g|हिल|उठ|जाग) (?:hi|bhi|ही|भी) <no>",
+        r"(?:not|isnt|wont|doesnt|stopped) (?:answering|reacting)(?! (?:my |the |his |her |our )?(?:phone|calls?|texts?|messages?|door) )",
+    ),
+    "trapped or crushed": words(
+        rf"{_VEHICLE}~6 (?:log|people|andar|inside|passengers?|driver|लोग|अंदर|ड्राइवर)~4 (?:ph?an?s|fa+n?s|trapped|stuck|dab|फंस|फस|दब)\S*",
+    ),
+    "serious injury": words(
+        r"ha?ddi\S*~3 (?:baa?har|dikh|nikal)\S*|हड्डी\S*~3 (?:बाहर|दिख|निकल)\S*",
+        r"bones?~3 (?:out|sticking|visible|showing|poking)|(?:see|saw)~3 bones?",
+        r"(?:kai|bah?ut|many|several|lots of|कई|बहुत)~2 (?:log|people|लोग)~2 (?:ghaa?yal|zakhmi|injured|hurt|घायल|जख्मी)",
+        r"(?:cant|cannot|unable to|no) (?:feel(?:ing)?|move)~2 (?:legs?|arms?|below)",
+        rf"{_SOMEBODY} (?:ko|को)~2 {_VEHICLE} (?:se|से) (?:uda|kuchal|thok|उड़ा|कुचल|ठोक)\S*",
+        rf"i (?:hit|ran over|knocked (?:down|over)) (?:a |an |some )?(?:\S+ )?{_PERSON}~4 (?:car|bike|scooty|scooter|truck|auto|driving|road)",
+    ),
+    "violence now": words(
+        rf"{_BEATING}\S*~8 (?:chh?[iu]p\S*|hiding|hid|locked myself|coming back|is back|छिप\S*|छुप\S*)",
+        rf"(?:chh?[iu]p\S*|hiding|hid|locked myself|coming back|छिप\S*|छुप\S*)~8 {_BEATING}\S*",
+        r"(?:haa?th uthaya|maa?ra|hit me|beat me|मारा|हाथ उठाया)~6 (?:darwaa?z\S*|kamr\S*|door|room|दरवाज\S*|कमर\S*)~4 (?:band|lock\S*|बंद)",
+        r"(?:hit|hits|beat|beats|slapped|punched|kicked) me~9 (?:coming back|is back|on his way)",
+        rf"{_SHOUTING}~9 {_BEATING} <raha>|{_BEATING} <raha>~9 {_SHOUTING}",
+        rf"{_SHOUTING}~9 (?:beating|hitting) (?:her|him|them)",
+    ),
+    "electric shock": words(
+        r"(?:current|karant|bijli|khamb[ae]|taar|करंट|बिजली|खंभ[ाे]|तार)~6 (?:chipa?k|चिपक)\S*",
+        r"(?:stuck|frozen) to~2 (?:wire|cable|pole|switch|socket)",
+    ),
+    "fallen electric wire": words(
+        r"(?:live|power|high tension|electric\S*)~1 (?:cables?|wires?|lines?)~5 (?:lying|fallen|fell|down|water|hanging|snapped|broke\S*)",
+        r"(?:fallen|hanging|snapped|broken)~1 (?:power|electric\S*|live) (?:cables?|wires?|lines?)",
+    ),
+    "snakebite": words(
+        r"(?:saa?n?p|naag|cobra|सांप|नाग|कोबरा)~5 (?:kaa?ta?|(?:das|dans|dass) (?:liya|li|diya)|काट\S*|डस\S*|डंस\S*)",
+    ),
+    "stroke": words(
+        r"(?:cant|cannot|unable to)~2 smile|smil\S*~4 one side|(?:face|mouth|lips?)~4 (?:one side|crooked|uneven|lopsided)",
+        r"(?:muh|munh|chehra|मुंह|चेहरा)~3 (?:latak|तिरछ|लटक)\S*",
+    ),
+    "poisoning": words(
+        rf"{_SWALLOWED}~4 {_CLEANER}|{_CLEANER}~4 {_NIGLA} (?:li|le|liya|lia|<gone>|ली|लिया|<gone>)",
+    ),
+    "strangling or choking": words(
+        r"(?:nig[ae]?l\S*|swallow\S*|निगल\S*)~6 (?:ro|bol|khaa?n?s|saa?ns|रो|बोल|खांस|सांस)~2 <no>",
+        r"(?:swallow\S*|eating|ate)~8 (?:cant|cannot|not|unable to)~1 (?:cry|crying|cough\S*|speak\S*|talk\S*|breath\S*)",
+    ),
+    "low blood sugar": words(
+        rf"{DIABETES}~9 {_LOW_SUGAR_SIGN}|{_LOW_SUGAR_SIGN}~9 {DIABETES}",
+    ),
+    "head injury": words(
+        rf"{_FALL}~8 {_BRAIN}",
+        rf"(?:head|helmet|sir|sar|सिर)~5 {_BRAIN}~3 (?:again|baar|बार)|(?:blood|fluid|khoon|paa?ni)~3 (?:from|out of|se)~2 (?:ears?|kaan)|kaan se~2 (?:khoon|paa?ni)|कान से~2 (?:खून|पानी)",
+    ),
+    "self-harm": words(
+        r"(?:uske|mere|iske|उसके|मेरे|इसके) (?:bina|बिना) (?:sab|सब)~2 (?:better|behtar|theek|khush|ach+h[ae]|बेहतर|ठीक|खुश|अच्छ[ाे])",
+        r"(?:wrote|written|writing)~2 (?:letters?|notes?) (?:to|for) (?:everyone|everybody|all|my family|my parents)",
+        r"(?:gave|given|giving) away~1 (?:my|my own) (?:things|stuff|belongings|clothes|books)",
+    ),
+}

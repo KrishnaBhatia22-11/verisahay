@@ -87,6 +87,8 @@ def test_an_expired_session_gets_a_new_id_and_keeps_nothing(clock):  # noqa: F81
         ("someone hit my car and my leg hurts", "road_accident"),
         ("someone hit me", "violence"),
         ("meri bike ko kisi ne thok diya, dent aa gaya", "road_damage"),
+        ("kisi ne meri car ka bumper tod diya", "road_damage"),
+        ("kisi ne meri car ka bumper tod diya, meri maa ko chot lagi", "road_accident"),
         ("my grandmother fell from the bed", "medical_emergency"),
         ("dadi gir gayi", "medical_emergency"),
         ("my phone fell from the table", "unknown"),

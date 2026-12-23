@@ -53,9 +53,12 @@ _ABOUT_VEHICLE = words(
 # "parked" or a word for damage it stays a road accident.
 _SOMEONE_HIT_IT = words(
     rf"(?:some(?:one|body)|another car|a car|kisi ne) (?:just )?(?:hit|bumped(?: into)?|scratched|dented) (?:my|our) (?:parked )?{_VEHICLE}",
+    rf"(?:parking (?:mein |me )?)?(?:kisi ne|किसी ने) (?:mer[aei]|hamar[ai]|मेर[ाेी]|हमार[ाी]) {_VEHICLE} (?:k[aei]|का|की|के) {_PART}"
+    r" (?:tod|thok|kharonch|तोड़|ठोक) (?:diya|di|दिया|दी)",
     rf"(?:mer[aei]|hamar[ai]|मेर[ाेी]|हमार[ाी]) {_VEHICLE} (?:ko|mein|me|main|को|में) (?:kisi ne|किसी ने) (?:thok|maa?r|ठोक|मार)\S*"
     r"(?: (?:diya|di|दिया|दी))?",
 )
+_BROKE_A_PART = words(rf"{_PART} (?:tod|kharonch|तोड़) (?:diya|di|दिया|दी)")
 _CRASH = words(r"hit|bumped|takra\S*|टकरा\S*")
 _CRASH_WITH_THING = words(
     rf"(?:hit|bumped)(?: into)? (?:(?:a|the|my|our) )?(?:small )?{_THING}|{_THING} se takra\S*|{_THING} से टकरा\S*"
@@ -64,6 +67,7 @@ _SIDE_MIRROR = words(r"(?:side|rear view|left|right) mirror")
 _LAMP = words(r"(?:head|tail|back|rear) lights?")
 
 _NOBODY_HURT = words(
+    r"(?:nobody|no ?one) (?:is|was) (?:in|inside)(?: it| the car)?|(?:kisi ko|किसी को) (?:lagi|लगी) <no>",
     r"(?:nobody|no ?one|none of us)(?: (?:is|was|got|has been))? (?:hurt|injured)",
     r"(?<=^ )(?:nobody|no ?one|none|(?:kisi ko|koi) (?:bhi )?<no>|(?:किसी को|कोई) (?:भी )?नहीं)(?= $)",
     r"(?:every(?:one|body)|we|i|we all|all)(?: (?:is|are|am))?(?: all)? (?:fine|ok|okay|safe|alright)|im (?:fine|ok|okay|safe)",
@@ -102,7 +106,7 @@ def without_hit_vehicle(text: str) -> str:
 
 def _parked_or_damaged(text: str) -> str:
     match = _SOMEONE_HIT_IT.search(text)
-    if match and ("parked" in text or _DAMAGED.search(text)):
+    if match and ("parked" in text or _DAMAGED.search(text) or _BROKE_A_PART.search(match[0] + " ")):
         text = _SOMEONE_HIT_IT.sub(" my car damaged ", text)
         text = f" {' '.join(text.split())} "
     return text
