@@ -42,3 +42,4 @@ Each line: what we chose, what we did not choose, and why.
 | The page asks triage and chat at the same time | Only chat | 112 is on the screen even if chat is slow or fails |
 | The page tells the user that a message is too long | Cut it at 2000 characters | The danger could be in the part that is cut off |
 | "Hide this page" replaces the page | Open a new tab | With a new tab, the chat would still be behind it |
+| High sugar, or insulin that was not taken, switches off the guide that gives sugar | Read "diabetic and confused" as low sugar every time | The NHS page on high blood sugar calls confusion or drowsiness with high sugar an emergency. The general 112 reply says no food |
