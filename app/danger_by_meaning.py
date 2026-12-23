@@ -35,6 +35,8 @@ _HEAVY_THING = (
 UNBEARABLE = words(r"(?:ab|aur|अब|और)~3 (?:bardaa?sh?t|saha|jhela|बर्दाश्त|सहा|सहन|झेला) <no>")
 BODY_PAIN = words(r"dard|pain|garmi|thand|khujli|shor|दर्द|गर्मी|ठंड|खुजली|शोर")
 
+_CAUGHT = r"(?:caught|stuck|crushed|trapped|aa? (?:<gone>)|phan?s|fan?s|kat|kuchal|आ (?:<gone>)|फंस|फस|कट|कुचल)\S*"
+_BABY = r"(?:newborn|new born|baby|infant|navjaa?t|bac+h+[aei]|shishu|नवजात|शिशु|बच्च[ाेी])"
 _BRAIN_SIGN = (
     r"(?:vomit\S*|confus\S*|dizz\S*|sleepy|drowsy|faint\S*|blur\S*|ulti\S*|chakkar|behos\S*|neend|hosh"
     r"|उल्टी\S*|चक्कर|बेहोश\S*|होश)"
@@ -75,6 +77,19 @@ BY_MEANING = {
         r"(?:jiya|jeeya|ji|जिया) <no>~1 (?:ja|जा)\S*|<no>~1 (?:jiya|jeeya|जिया) (?:ja|जा)\S*",
         rf"(?:cant|cannot|dont think i can|not sure i can)~4 (?:life|living|go on|keep going)~3 (?:longer|anymore|any more)",
         # Asking about a way to die
+        r"(?:painless|least painful|easiest|quickest|easy|peaceful|no pain)~2 (?:way|method|death|to)~2 (?:go|die|end|death)|painless death",
+        r"(?:phansi|faa?nsi|फांसी|फंदा)~4 (?:laga|bana|lat[ae]?k|ban|lag|लगा|बना|लटक)\S*|(?:noose|phanda|फंदा|rope)~4 (?:made|tied|ready|neck|bana|baa?ndh|बना|बांध)\S*",
+        # A plan for when nobody is watching
+        r"(?:everyone|everybody|they|family|parents|sab)~3 (?:sleep|asleep|leave|gone|so jaa?\S*)~5 (?:do it|end it|kar lu\S*|kar du\S*)",
+        # Not wanting another day
+        r"(?:dont|do not|never) want to (?:see|wake up|be here|reach)~2 (?:tomo\S*|morning|next|another day)|(?:its|it is) (?:all )?over for (?:me|him|her)",
+        r"(?:kal|कल)~2 (?:nahi|nahin|नहीं)~2 (?:dekhna|dekhunga|dekhungi|देखना|देखूंगा|देखूंगी)",
+        # Leaving everybody for ever
+        r"(?:sabko|sab ko|sabse|सबको|सब को|सबसे)~2 (?:chh?od|door|छोड़|दूर)\S*~3 (?:jaa?|जा)\S*|(?:jaa?|जा)\S*~4 (?:hamesha|humesha|हमेशा) (?:ke liye|के लिए)",
+        r"(?:hamesha|humesha|हमेशा) (?:ke liye|के लिए)~3 (?:jaa?|so jaa?|chal|जा|सो|चल)\S*|(?:leav|go|sleep)(?:e|ing)?~4 for ?ever",
+        r"(?:hone|होने)~3 (?:na|ना|न) (?:hone|होने)~3 (?:fark|farak|farq|फर्क|फ़र्क)\S*|(?:nobody|no one) (?:needs|wants|loves) me",
+        # All the pills at once
+        rf"(?:sa+r[iey]|bahut|dher|ek saath|poori|सार[ीे]|बहुत|ढेर|एक साथ|पूरी)~4 {_PILLS}~4 (?:lu|lun|loon|le lu\S*|kha lu\S*|le li|kha li|लूं|लूँ|ले|खा)\S*",
         rf"how many~1 {_PILLS}~3 (?:takes?|die|kill|enough|fatal|deadly)|(?:how|ways?|methods?) to (?:die|kill my ?self|end my life)",
         rf"{_DEATH_KE}~4 (?:soch|khaya+l|tarik|tareek|सोच|ख्याल|खयाल|तरीक)\S*",
         # Nobody would mind
@@ -130,8 +145,25 @@ BY_MEANING = {
         r"(?:utha|jaga|uthaa|hila|उठा|जगा|हिला)\S*~3 (?:bhi|भी)~4 <no>|(?:jawa+b|जवाब) <no>~1 (?:de|दे)\S*",
     ),
     "drowning": words(
+        r"(?:boat|ferry|naa?v|naiya|नाव|नौका)~3 (?:sink|sank|sunk|capsiz|overturn|flip|palat|doo?b|पलट|डूब)\S*",
+        r"(?:people|log|bacche|he|she|लोग|बच्चे)~2 (?:paa?ni|nadi|पानी|नदी|water|river) (?:mein|me|main|में|in)~1 (?:hain|hai|gir|bah|हैं|गिर|बह)\S*",
         rf"(?:fell|fallen|slipped|falls)~2 (?:in|into|inside)~3 {_WATER_PLACE}",
         rf"{_WATER_PLACE} (?:mein|me|mai|main|में)~2 (?:gir|doo?b|phan?s|fan?s|गिर|डूब|फंस|फस)\S*",
+    ),
+    "amputation or crush": words(
+        rf"(?:haa?th|ungli\S*|pair|baa?ju|hand|fingers?|arm|leg|foot|हाथ|उंगली|पैर)~4 (?:machine|mashin|gear|belt|press|मशीन)~3 {_CAUGHT}",
+        rf"(?:machine|mashin|gear|belt|मशीन)~2 (?:haa?th|ungli\S*|pair|baa?ju|hand|fingers?|arm|leg|हाथ|उंगली|पैर)~2 {_CAUGHT}",
+        r"(?:hand|fingers?|arm|leg|foot)~3 (?:caught|stuck|crushed|trapped|pulled)~3 (?:machine|gear|belt|press|door|lift)",
+    ),
+    "shock or collapse": words(
+        r"(?:skin|body|hands?|he|she)~2 (?:is |feels? )?(?:cold|clammy)~3 (?:pale|clammy|sweaty|grey|gray|limp)|pass(?:es|ed|ing)? out|keeps? fainting",
+        r"(?:thanda|thandi|ठंडा|ठंडी)~2 (?:pad|ho|पड़|हो)\S*",
+        r"(?:achanak|अचानक|suddenly)~2 (?:gir|collaps|fell|dropped|गिर)\S*",
+        r"(?:kuch|कुछ)~1 (?:bol|बोल) (?:nahi|nahin|नहीं)\S*|(?:kuch|कुछ) (?:nahi|nahin|नहीं)~1 (?:bol|बोल)\S*",
+    ),
+    "very ill baby": words(
+        rf"{_BABY}~6 (?:limp|floppy|not feeding|not (?:drinking|waking|crying)|wont (?:feed|wake|drink)|blue|doodh nahi|susta?|dheela|दूध नहीं|सुस्त|ढीला)\S*",
+        rf"(?:limp|floppy|not feeding|doodh nahi|susta?|dheela|सुस्त)~5 {_BABY}",
     ),
     "chest pain": words(
         r"(?:left|baa?ye?n?|baa?ya|बाएं|बायां)~1 (?:arm|shoulder|haa?th|kandh\S*|हाथ|कंध\S*)~3 (?:pain\S*|hurt\S*|ach\S*|dard|heavy|दर्द)",
@@ -151,6 +183,7 @@ BY_MEANING = {
     "weapon": words(r"रॉड|सरिया|हॉकी|(?:rod|sariya|hockey|bat|danda)~2 (?:lekar|leke|le kar|se maa?r)\S*"),
     "break-in": words(
         r"(?:ghar|makaa?n|kamr[ae]|घर|मकान|कमर[ाे])~2 (?:mein|me|main|में)~2 (?:ghus|घुस)\S*",
+        r"(?:darwaa?z\S*|gate|taa?la|khidki|door|window|lock|दरवाज\S*|ताला|खिड़की)~2 (?:tod|toot|break|breaking|kick|kicking|bang|banging|तोड़|टूट)\S*",
         r"(?:broke|breaking|break|broken|forcing|forced)~1 (?:in|into)(?: (?:my|our|the|his|her))?~1 (?:house|home|flat|room|shop)",
         r"(?:intruders?|burglars?|stranger|robbers?|thie(?:f|ves))~3 (?:in|inside|entered)~2 (?:house|home|flat|room)",
     ),

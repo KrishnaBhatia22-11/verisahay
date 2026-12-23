@@ -353,6 +353,9 @@ MEDICAL_SIGNS = {
     "swallowed object",
     "trapped or crushed",
     "head injury",
+    "amputation or crush",
+    "shock or collapse",
+    "very ill baby",
     "serious burn",
     "severe allergy",
 }

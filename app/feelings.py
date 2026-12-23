@@ -38,6 +38,11 @@ _FEELING = words(
     r"(?:not|never) good enough|good for nothing|(?:looks?|seems?|sounds?|been)~2 (?:low|down|sad|upset|withdrawn)",
     r"(?:not|hasnt|havent|wont|doesnt)~1 (?:come|coming|leave|leaving|left)~2 (?:his|her|my|their) room",
     r"break ?up~2 (?:hua|ho|hui|ke baad)|ब्रेकअप",
+    r"worr(?:y|ied|ying)|(?:cant|cannot|dont) sleep(?= (?:at|because|due|and|from|properly) |(?= $))|(?:very|so|really|always)~1 anxious",
+    r"(?:lonely|sad|stressed|useless|worthless|hopeless|empty|numb|miserable)",
+    r"yaad~2 (?:aati|aa rahi|satati)|(?:dimaa?g|mood) (?:kharab|off|bhaari)|bahut pareshan|gumsum|chup~1 (?:rehta|rehti|rehte)",
+    r"(?:याद)~2 (?:आती|आ रही|सताती)|(?:दिमाग|मूड) खराब|बहुत परेशान|गुमसुम|चुप~1 (?:रहता|रहती|रहते)",
+    r"(?:kisi|kisee|किसी)~1 (?:laa?yak|kaa?m|लायक|काम)~2 <no>|(?:mann?|मन)~2 <no> lag\S*|मन~2 नहीं लग\S*",
     # Hinglish
     r"tension|tanaa?v|udaa?s\S*|dukhi|niraa?sh?\S*|hataa?sh|maa?yoo?s|akel[ae]pan",
     rf"akel[aei]~4 {_LONELY}|{_LONELY}~4 akel[aei]|man+~4 <no> (?:lag|kar)\S*",
@@ -68,6 +73,7 @@ _PEOPLE = words(
 )
 # "I don't want to talk to anyone": not a person who needs help.
 _NOBODY = words(
+    r"(?:uski|unki|iski|kisi ki|उसकी|उनकी|किसी की)~2 (?:yaad|याद)|(?:kisi|किसी)~1 (?:laa?yak|kaa?m|लायक|काम)",
     r"kisi (?:se|kaam|cheez|bhi)|किसी (?:से|काम|चीज|भी)|(?:talk|speak) to (?:some|any)(?:one|body)",
     r"tell some(?:one|body)",
 )
