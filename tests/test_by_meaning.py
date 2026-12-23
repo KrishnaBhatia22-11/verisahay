@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from app import rules
-from app.schemas import ChatRequest
 from scripts.score_messages import result_of
 from tests.test_chat import chat, clock, numbers  # noqa: F401
 from tests.test_conversations import has_text

@@ -84,7 +84,6 @@ _STRUCK = r"(?:fell|hit|struck|lag\S*|gir\S*|takra\S*|chot|bang\S*|bump\S*|ल�
 _BAD_SIGHT = (
     r"(?:blur\S*|double|cant see|cannot see|seeing stars|dhundh?l\S*|(?:do do|<no>) dikh\S*|dikh <no>|dikhai <no>|धुंधल\S*|(?:दो दो|नहीं) दिख\S*|दिखाई नहीं)"
 )
-_BLOOD_LOSS = r"(?:khoon|khun|blood|bleeding|खून)"
 _HIT_ME = r"(?:maa?r(?:t|a|e|i|ne|ta|te|ti)?\S*|pee?t\S*|beat\S*|hit\S*|मार\S*|पीट\S*)"
 _SHUT_IN = r"(?:(?:kamr\S*|ghar) (?:mein|me|mai) (?:band|bandh)|(?:कमर\S*|घर) में बंद|lock\S* (?:me|her|us)~2 (?:in|inside|up|room))"
 _VEHICLE = r"(?:car|bus|truck|auto|rickshaw|tempo|van|jeep|tractor|lorry|gaa?di|बस|ट्रक|ऑटो|रिक्शा|टेंपो|जीप|ट्रैक्टर|गाड़ी|कार)"

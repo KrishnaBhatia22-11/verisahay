@@ -324,14 +324,23 @@ def _rights(message: str, key: ReplyKey, session: Session) -> tuple[RightsKey, .
     return ()
 
 
+def _all_signs(
+    message: str, before: Session, new_signs: list[str], answers: dict[Question, Answer]
+) -> dict[str, None]:
+    """Every danger of the session, in the order it was found. A sign is never taken away."""
+    signs = dict.fromkeys([*before.danger_signs, *new_signs, *_signs_from_answers(answers)])
+    text = clean(message)
+    if before.pending == "burn_size" and questions.says_large_burn(text):
+        signs["serious burn"] = None
+    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text))
+
+
 def _assess(request: ChatRequest, before: Session) -> Assessment:
+    """Read one message together with what the session already knows. The heart of the app."""
     small_cut = _is_small_cut(request, before)
     new_signs = [] if small_cut else rules.danger_signs(request.message, before.small_cut)
     answers = _answers(request.message, before)
-    signs = dict.fromkeys([*before.danger_signs, *new_signs, *_signs_from_answers(answers)])
-    if before.pending == "burn_size" and questions.says_large_burn(clean(request.message)):
-        signs["serious burn"] = None
-    signs |= dict.fromkeys(danger_for_guides.signs_after(before.hints, clean(request.message)))
+    signs = _all_signs(request.message, before, new_signs, answers)
     hints = _new_hints(request.message, before, answers)
     damage = _only_damage(request, before, signs, answers)
     incident_type = _incident_type(request, before.incident_type, small_cut, damage)

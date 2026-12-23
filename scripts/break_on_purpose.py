@@ -92,7 +92,7 @@ CHANGES = [
     Change("guides: a step without a source is fine", "app/sources.py", "    known = all(step and set(step)", "    known = True or all(step and set(step)", "test_sources"),
     Change("guides: an old injury with a guide is normal", "app/core.py", '(hints - {"diabetes"} or rules.says_strange', "(rules.says_strange", "test_guides"),
     Change("guides: the patient reads about someone else", "app/core.py", "        by_language = FOR_THE_USER.get(result.reply_key, by_language)", "        pass", "test_guides"),
-    Change("guides: a later message is read alone", "app/core.py", "    signs |= dict.fromkeys(danger_for_guides.signs_after(", "    dict.fromkeys(danger_for_guides.signs_after(", "test_conversations_60"),
+    Change("guides: a later message is read alone", "app/core.py", "    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text))", "    return signs", "test_conversations_60"),
     Change("guides: no sound means not a baby", "app/questions.py", 'if question == "under_one" and _NOT', 'if False and _NOT', "test_conversations_60"),
     # sources, store and limits
     Change("sources: an old source is fine", "app/sources.py", "<= MAX_AGE_DAYS[self.kind]", "<= 10_000", "test_sources"),
