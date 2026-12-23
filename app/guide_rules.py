@@ -112,7 +112,7 @@ _BY_ACCIDENT = words(
     r"galti se|by mistake|mistaken\S*|accident\S*|by accident|thinking it was|thought it was|samajh(?: ?kar| ke)|गलती से|समझ ?कर"
 )
 _SMALL_CHILD = words(
-    r"(?:my |our |the |a )?(?:baby|toddler|child|kid|bac+h+\S*|munn[ai]|बच्च\S*|मुन्न[ाी]|शिशु)|(?:chh?ot[aei]|छोट[ाेी]) (?:bhai|behen|bahan|भाई|बहन)"
+    r"(?:my |our |the |a )?(?:baby|toddler|child|kid|bac+h+\S*|munn[ai]|बच्च\S*|मुन्न[ाी]|शिशु)|(?:chh?ot[aei]|छोट[ाेी]) (?:bhai|behen|bahan|bet[aei]|भाई|बहन|बेट[ाेी])|(?:little|small|younger) (?:son|daughter|boy|girl|brother|sister)"
     r"|(?:[1-9]|one|two|three|four|five|ek|do|teen|char) (?:year|yr|saal|sal|साल)\S*(?: old| k[aei]| का| की| के)?"
 )
 _BREED = r"(?:pit ?bull|german shepherd|rottweiler|labrador|bulldog|street puppy)"

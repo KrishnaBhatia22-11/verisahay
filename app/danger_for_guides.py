@@ -9,7 +9,7 @@ from app.text import words
 DIABETES = (
     r"(?:diabet\S*|(?:sugar|शुगर) (?:ke|ka|ki|के|का|की) (?:ma?r(?:ee|i)z|patient|pesh[ae]nt|bima\S*|मरीज|पेशेंट|बीमार\S*)"
     r"|(?:sugar|शुगर) (?:patient|पेशेंट)|insulin|इंसुलिन|मधुमेह|डायबिटीज|डायबिटिक|शुगर की बीमारी"
-    r"|(?:ko|mujhe|unhe|unko|usko|को|मुझे|उन्हें) (?:bhi )?(?:sugar|शुगर) (?:hai|hain|h|reh\S*|है|हैं|रह\S*))"
+    r"|(?:ko|mujhe|unhe|unko|usko|use|inhe|को|मुझे|उन्हें|उसे|इन्हें) (?:bhi )?(?:sugar|शुगर) (?:hai|hain|h|reh\S*|है|हैं|रह\S*))"
 )
 _LOW_SUGAR_SIGN = (
     r"(?:confus\S*|shak(?:ing|y|es?)|trembl\S*|sweat\S*|dizz\S*|faint\S*|drowsy|sleepy|not making sense|behk\S*|bahk\S*|kaa?[nm]p\S*"
