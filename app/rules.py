@@ -239,8 +239,8 @@ def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
 # --- incident type
 
 _RELATION = (
-    r"(?:husband|wife|hubby|spouse|partner|boyfriend|girlfriend|in ?laws|(?:mother|father) in law"
-    r"|father|mother|dad|parents|pati|patni|biwi|bivi|shohar|sasural|saas|sasur|papa|pita|gharwale|ghar wale"
+    r"(?:husb[ae]nd|wife|hubby|spouse|partner|boyfriend|girlfriend|in ?laws|(?:mother|father) in law"
+    r"|father|mother|dad|parents|pati|pti|patni|biwi|bivi|shohar|sasural|saas|sasur|papa|pita|gharwale|ghar wale"
     r"|पति|पत्नी|बीवी|शौहर|ससुराल|सास|ससुर|पापा|पिता|घरवाले|घर वाले)"
 )
 # "pati ko maara" means the husband was hit, so a relation followed by ko/ka/ke/ki is skipped.
@@ -269,19 +269,21 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
     "violence": _compile(
         r"(?<!heart )(?<!panic )(?<!asthma )attack(?:ed|er|ers|ing|s)?|assault\S*|beaten|beating",
         r"stabbed|stabbing|murder\S*|robbed|robbery|kidnap\S*|raped?|molest\S*|harass\S*|stalk\S*",
-        r"(?:hits?|slaps?|slapped|punched|kicks?|kicked|beats?|shot) (?:me|him|her|us|them|my)|threaten\S*|fight",
+        r"(?:hits?|slaps?|slapped|punched|kicks?|kicked|beats?|shot) (?:me|him|her|us|them|my)|thr(?:ea|e)t(?:en|n)\S*|fight",
         r"ma+r ?pee?t|ma+r <raha>|hamla|humla|pee?t (?:<raha>|diya|rahe)|pitai|dhamki|loot\S*",
         r"strangl\S*|throttl\S*|chok(?:ed|ing|es) (?:me|him|her)|kill (?:me|us)",
         r"(?:gala|gale|gardan) (?:dab|ghot|ghont)\S*|(?:गला|गले|गर्दन) (?:दब|घोंट|घोट)\S*",
         r"snatch\S*|chh?ee?n (?:liya|li|kar|ke)|छीन\S*",
         r"(?:mujhe|mujhko|use|usko|hume|unhe|ko)~3 (?:ma+ra|maar|ma+rt[aei]|pee?ta)",
         r"jhagda|ladai|gund[aeo]\S*|goond\S*|hatya|qatl|katl|balatkar|chh?edkhani",
+        r"dhamka\S*|thapp?ad|dhakk[aei]|धमका\S*|थप्पड़|धक्क[ाे]",
         r"हमल\S*|मारपीट|मार पीट|मार <raha>|पिटाई|पीट\S*|झगड़ा|लड़ाई|गुंड\S*|हत्या|कत्ल|मर्डर|लूट\S*",
         r"अपहरण|बलात्कार|छेड़खानी|धमकी|(?:मुझे|उसे|उसको|को)~3 (?:मारा|मारते|मारता|पीटा)",
     ),
     "road_accident": _compile(
         r"ac+ide?a?nts?|ax?cide?nt|aksident|crash|crashed|collision|hit and run|run over|ran over",
         r"(?:car|truck|bus|bike|auto|lorry|scooter|vehicle)~2 hit (?:me|him|her|us|them|my|a)",
+        r"(?:fell|fallen) (?:off|from)~1 (?:bike|scooter|scooty|motorcycle|cycle|auto|car|truck|bus|train)",
         r"hit by~1 (?:car|truck|bus|bike|auto|lorry|scooter|vehicle|train)",
         r"(?:car|bus|truck|bike|auto|tempo|gaadi|gadi) (?:ne~2 (?:ma+r|thok|uda|kuchal)|palat|slip|fisal)\S*",
         r"(?:बाइक|गाड़ी|कार|बस|ट्रक) (?:ने~2 (?:मार|ठोक|उड़ा|कुचल)|पलट|फिसल|स्लिप)\S*",
