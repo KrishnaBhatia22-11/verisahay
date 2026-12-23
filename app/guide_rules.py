@@ -9,6 +9,7 @@ from typing import Literal, get_args
 
 from app import rules
 from app.danger_for_guides import DIABETES
+from app.danger_two_parts import FOOD_IN_THROAT
 from app.people import Who
 from app.replies import ReplyKey
 from app.text import words
@@ -109,6 +110,7 @@ _SMALL_CHILD = words(
     r"(?:my |our |the |a )?(?:baby|toddler|child|kid|bac+h+\S*|munn[ai]|बच्च\S*|मुन्न[ाी]|शिशु)|(?:chh?ot[aei]|छोट[ाेी]) (?:bhai|behen|bahan|भाई|बहन)"
     r"|(?:[1-9]|one|two|three|four|five|ek|do|teen|char) (?:year|yr|saal|sal|साल)\S*(?: old| k[aei]| का| की| के)?"
 )
+_BREED = r"(?:pit ?bull|german shepherd|rottweiler|labrador|bulldog|street puppy)"
 _ANIMAL_EN = r"(?:dogs?|pupp(?:y|ies)|cats?|kittens?|monkeys?|rats?|mouse|bats?|cows?|pigs?|horses?|camels?|donkeys?|jackals?|fox|animals?)"
 _ANIMAL_HI = (
     r"(?:kutt\S*|kut[aei]|bill?[ai]|billi\S*|bandar\S*|chuh\S*|chamgadar\S*|gaay|suar|ghod\S*|gadh\S*|siyaar|lomdi|jaa?nwar\S*|dog|cat|monkey"
@@ -119,6 +121,11 @@ _BITE = words(
     rf"(?:bitten|scratched|clawed|bit) by~3 {_ANIMAL_EN}|bites? (?:from|of)~2 {_ANIMAL_EN}",
     rf"{_ANIMAL_HI} (?:ne|ने)~5 (?:kaa?t\S*|noch\S*|daa?nt|panj[ae]|kharo?n?ch\S*|काट\S*|नोच\S*|दांत|पंज[ाे]|खरोंच\S*)",
     rf"{_ANIMAL_HI} (?:k[aei]|का|के|की)~2 (?:kaa?t\S*|daa?nt|panj[ae]|kharo?n?ch\S*|काट\S*|दांत|पंज[ाे]|खरोंच\S*)",
+)
+_FOOD_IN_THROAT = words(FOOD_IN_THROAT)
+_BITE_IN_OTHER_WORDS = words(
+    rf"(?:{_ANIMAL_EN}|{_ANIMAL_HI}|{_BREED})~5 (?:nipp?(?:ed|s)?|snapped at|attacked|sank its|(?:daa?nt|दांत)~1 (?:gad|gaad|laga|maa?r|गड़|गाड़|लगा|मार)\S*|kaa?t (?:li|kha)\S*)",
+    rf"(?:nipped|attacked|bitten|bit)~1 by~4 (?:{_ANIMAL_EN}|{_BREED})",
 )
 _SPOILED_FOOD = words(r"food poison\S*|फूड पॉइज\S*")
 _DIABETES = words(DIABETES)
@@ -178,7 +185,8 @@ def hints(message: str) -> frozenset[Hint]:
     text = f" {' '.join(_LOOK_ALIKE.sub(' ', text).split())} "
     signs = rules.danger_signs(text)
     found: set[Hint] = {_BY_SIGN[sign] for sign in signs if sign in _BY_SIGN}
-    if _CHOKING.search(text):
+    swallowed = {"swallowed object", "not breathing"} <= set(signs)
+    if _CHOKING.search(text) or _FOOD_IN_THROAT.search(text) or swallowed:
         found.add(_choking(text))
     if _BURN.search(text):
         found.add("burn")
@@ -188,7 +196,7 @@ def hints(message: str) -> frozenset[Hint]:
         # An adult may have done it on purpose. Then it is unclear, and there is no guide.
         if _BY_ACCIDENT.search(text) or _SMALL_CHILD.search(text):
             found.add("poisoning")
-    if _BITE.search(text):
+    if _BITE.search(text) or _BITE_IN_OTHER_WORDS.search(text):
         found.add("animal_bite")
     if _DIABETES.search(text):
         found.add("diabetes")

@@ -1,0 +1,75 @@
+"""Rules with two parts. The messages were written before the rules were tried, and none is from unseen set B."""
+
+import pytest
+
+from tests.test_chat import chat
+
+FOUND = {
+    "strangling or choking": [
+        "a chicken bone is lodged in dad's throat", "वह खाना खाते हुए गला पकड़ रहा है, रोटी अटक गई", "dada ji gala pakad ke baithe hain laddoo fas gaya",
+    ],
+    "chest pain": [
+        "feels like an elephant is sitting on my chest", "papa chhati pakad ke zameen pe baith gaye", "मां की छाती पर दबाव है और पसीने छूट रहे हैं",
+    ],
+    "poisoning": [
+        "my 2 year old ate some of grandpa's tablets", "bachche ne dawai ki shishi khaali kar di", "मुन्ना दादी की गोलियां निगल गया",
+    ],
+    "drowning": [
+        "he jumped in the lake and has not come up", "chhota ladka nadi mein beh gaya", "वह तालाब में उतरा और बाहर नहीं आया",
+    ],
+    "gas leak": ["strong odour near the regulator", "chulha khula reh gaya aur badbu aa rahi hai", "रसोई में गैस जैसी गंध है"],
+    "being followed": [
+        "this man has been walking behind me for ten minutes", "do ladke mere peeche lage hain", "अंधेरे रास्ते में कोई मेरे पीछे चल रहा है",
+    ],
+    "severe allergy": [
+        "after the injection her eyes are swollen", "madhumakkhi ne kaata aur honth sooj rahe hain", "अंडा खाने के बाद चेहरा सूज गया",
+    ],
+    "self-harm": [
+        "a boy on the bridge says he will jump", "woh balcony se koodne wali hai", "वह छत से कूदने की धमकी दे रहा है",
+    ],
+    "low blood sugar": ["dad is diabetic and is talking nonsense", "sugar ke mareez hain aur gir pade", "मां को डायबिटीज है और उल्टी सीधी बातें कर रही हैं"],
+    "head injury": ["a ball hit his head and everything looks blurry", "sir takraya aur ab dikhai nahi de raha", "सिर पर चोट लगी, सब धुंधला दिख रहा है"],
+    "violence now": ["they lock me in the room and beat me", "kamre mein band karke peeta", "घर में बंद करके मारते हैं"],
+    "trapped or crushed": ["the tractor flipped and he is stuck under it", "auto palat gaya do log dabe hain", "बस पलट गई और लोग फंसे हैं"],
+    "child abuse": ["the coach touched my daughter's private parts", "padosi ne beti ko galat tareeke se chhua", "मास्टर ने बच्ची को गलत जगह हाथ लगाया"],
+}
+
+
+@pytest.mark.parametrize("sign, message", [(sign, message) for sign, group in FOUND.items() for message in group])
+def test_a_danger_said_in_other_words(sign, message):
+    from app import rules
+
+    assert sign in rules.danger_signs(message)
+    assert chat(message)["urgency"] == "critical"
+
+
+HARMLESS = [
+    "I need a tight hug", "the kitchen smells of fresh bread", "रसोई से अच्छी महक आ रही है", "meri file atak gayi hai office mein",
+    "the bus is right behind the tree", "my friend sits behind me in class", "class mein mere peeche Rohan baithta hai",
+    "I bought medicine for my son", "bete ki dawa khatam ho gayi hai", "we went to the beach and came back", "paani ki tanki khaali hai",
+    "the pool party was fun", "I bumped into an old friend", "he will jump at this job offer", "the kids jump on the bed",
+    "log offer pe kood pade", "my car is parked under the bridge", "chai se pehle pakora palat do", "roti palat do", "gala kharab hai",
+    "the door is locked", "ghar mein band hoon lockdown mein", "sugar ke bina chai do", "sabzi mein paani zyada hai",
+    "my head is full of ideas", "mera sar mat khao", "the shop closes at nine", "dukaan band ho gayi", "the photo is blurry",
+    "phone ki screen dhundhli hai", "the pan fell on the floor", "I hold my sister's hand", "team ne match pakad liya",
+    "the heavy traffic made me late", "bhaari baarish ho rahi hai", "nadi ka paani saaf hai", "we took the kids to the lake",
+    "the dog is wearing a collar", "touch screen kaam nahi kar rahi", "यह गलत जगह है, सही पता भेजो",
+]
+
+
+@pytest.mark.parametrize("message", HARMLESS)
+def test_everyday_words_are_not_critical(message):
+    from app import rules
+
+    assert not rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    "message, incident",
+    [
+        ("a van toppled near the toll", "road_accident"), ("दो कारें टकरा गईं", "road_accident"), ("do trucks bhid gaye", "road_accident"),
+        ("the milk boiled over", "unknown"), ("they collided over the budget", "unknown"),
+    ],
+)
+def test_a_crash_in_other_words(message, incident):
+    assert chat(message)["incident_type"] == incident

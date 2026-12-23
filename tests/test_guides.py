@@ -424,6 +424,18 @@ def test_the_injector_comes_first_and_then_112(language, message):
     assert tuple(texts(body)[:2]) == guide[:2] and "112" in guide[0] and "112" in guide[1]
 
 
+@pytest.mark.parametrize(
+    "message, guide",
+    [
+        ("a chicken bone is lodged in my uncle's throat", "choking"),
+        ("5 mahine ke bete ne sikka nigal liya aur saans nahi le raha", "choking_baby"),
+        ("his neighbour's pitbull attacked him", "animal_bite"), ("कुत्ते ने पैर में दांत गड़ा दिए", "animal_bite"),
+    ],
+)
+def test_a_guide_in_other_words(message, guide):
+    assert shown(chat(message)) == guide
+
+
 SELF_MESSAGES = {
     "burn": "I burnt my face with hot oil", "poisoning": "I drank phenyl by mistake", "snakebite": "a snake bit me",
     "heart_attack": "my chest hurts a lot", "stroke": "my face is drooping", "head_injury": "I hit my head and I am vomiting",

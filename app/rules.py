@@ -11,6 +11,7 @@ import re
 
 from app.danger_by_meaning import BODY_PAIN, BY_MEANING, UNBEARABLE
 from app.danger_for_guides import FOR_GUIDES
+from app.danger_two_parts import OVERTURNED, TWO_PARTS, WRONG_TOUCH
 from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
 from app.text import clean as _clean
@@ -211,11 +212,11 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
 }
 
 
-ALL_SIGNS = list(dict.fromkeys([*DANGER_SIGNS, *MORE_DANGER, *BY_MEANING, *FOR_GUIDES]))
+ALL_SIGNS = list(dict.fromkeys([*DANGER_SIGNS, *MORE_DANGER, *BY_MEANING, *FOR_GUIDES, *TWO_PARTS]))
 
 
 def patterns_for(sign: str) -> list[re.Pattern[str]]:
-    return [group[sign] for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES) if sign in group]
+    return [group[sign] for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING, FOR_GUIDES, TWO_PARTS) if sign in group]
 
 
 # A rule by meaning can also match a victim: "a dog jumped in front of my bike". The message stays
@@ -232,7 +233,7 @@ _OWN_PLAN = re.compile(r"(?!hoon |hun )\S*(?:u|un|oon|unga|ungi|oonga|oongi|ू�
 
 def _is_only_possible_self_harm(text: str) -> bool:
     other = _NOT_THIS_SIGN["self-harm"].sub(" ", text)
-    if any(group["self-harm"].search(other) for group in (DANGER_SIGNS, MORE_DANGER, FOR_GUIDES)):
+    if any(group["self-harm"].search(other) for group in (DANGER_SIGNS, MORE_DANGER, FOR_GUIDES, TWO_PARTS)):
         return False
     match = BY_MEANING["self-harm"].search(other)
     if not match:
@@ -320,7 +321,7 @@ def _signs_in(text: str, in_small_cut_session: bool) -> list[str]:
     harm, rest = _split_harm(text)
     if harm:
         found.append(HARM_TO_OTHERS)
-    if _hurts_a_child(rest):
+    if _hurts_a_child(rest) or WRONG_TOUCH.search(rest):
         found.append(CHILD_ABUSE)
     return found
 
@@ -399,6 +400,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"अपहरण|बलात्कार|छेड़खानी|धमकी|(?:मुझे|उसे|उसको|को)~3 (?:मारा|मारते|मारता|पीटा)",
     ),
     "road_accident": _compile(
+        OVERTURNED,
+        r"(?:bikes?|cars?|trucks?|buses|autos?|scooters?|gaa?di\S*|vehicles|बाइक|गाड़ी|गाड़ियां|कारें|कार|ट्रक|बस)~5 (?:collided?|rammed|bhid\S*|takra\S*|भिड़\S*|टकरा\S*)",
         r"ac+ide?a?nts?|ax?cide?nt|aksident|crash|crashed|collision|hit and run|run over|ran over",
         r"(?:car|truck|bus|bike|auto|lorry|scooter|vehicle)~2 hit (?:me|him|her|us|them|my|a)",
         r"(?:fell|fallen) (?:off|from)~1 (?:bike|scooter|scooty|motorcycle|cycle|auto|car|truck|bus|train)",
@@ -435,6 +438,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
 }
 # Removed before looking for violence: a car, a current or a stroke can "hit" too.
 _NOT_AN_ATTACK = _compile(
+    r"(?:dogs?|puppy|cat|monkeys?|cow|bull|pit ?bull|german shepherd|rottweiler|labrador|snake|bees?)~1 attack(?:ed|s|ing)?|attacked by~3 (?:dogs?|monkeys?|cat|cow|bull|pit ?bull|bees)",
     # "I hit my head": an accident. "He hit my head" stays an attack.
     r"i(?: (?:just|slipped|fell|tripped|fainted|down|and|then|have|accidentally|must have|think i)){0,4} (?:hit|banged|bumped|knocked) my (?:head|forehead|skull|elbow|knee|toe|hand|leg|foot|shin|finger|nose|face|arm|back|shoulder)",
     r"(?:lak[wv]a|laqwa|current|karant|लकवा|करंट)~1 (?:ma+r|मार)\S*",

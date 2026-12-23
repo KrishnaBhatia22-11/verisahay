@@ -1,0 +1,128 @@
+"""Danger rules made of two parts: what happened, and what it did. Must not import FastAPI.
+
+Each part is a wide group of words, in either order and in three languages. So a new sentence is found if both ideas
+are in it. Written after the first score of unseen set B, see docs/UNSEEN_SCORES.md. They can only add danger.
+"""
+
+from app.danger_for_guides import DIABETES
+from app.text import words
+
+
+def _both(one: str, two: str, between: int = 6) -> str:
+    return rf"(?:{one}~{between} {two}|{two}~{between} {one})"  # the brackets keep both halves together
+
+
+_THROAT = r"(?:throat|neck|windpipe|gal[aei]|गल[ाेी])"
+_FOOD = (
+    r"(?:food|meat|chicken|fish|bone|bread|roti|rice|apple|grape|nut|candy|sweet|toffee|piece|tukd[ae]|khaa?na|haddi|kaanta|laddo+|paan"
+    r"|खाना|रोटी|हड्डी|टॉफी|लड्डू|टुकड़[ाे]|कांटा)"
+)
+_STUCK = r"(?:stuck|lodged|blocked|jammed|atak\S*|atk\S*|ph?an?s\S*|fa+n?s\S*|अटक\S*|फंस\S*|फस\S*)"
+_HOLDS = r"(?:clutch\S*|grab\S*|hold\S*|point\S*|pakad\S*|pakd\S*|पकड़\S*)"
+_CHEST = r"(?:chest|see?n[ae]|chh?aa?ti|सीन[ाे]|छाती)"
+_CHEST_FEELS = (
+    r"(?:squeez\S*|crush\S*|tight\S*|pressure|heav\S*|burn\S*|elephant|bhaa?ri|dabaa?v|dabaa?w|jakad\S*|jal\S*|भारी|दबाव|जकड़\S*|जलन)"
+)
+_SWEATS = r"(?:sweat\S*|pas+ee?n\S*|पसीन\S*)"
+_SMALL_CHILD = (
+    r"(?:toddler|baby|child|kid|son|daughter|infant|(?:[1-6]|one|two|three|four|five|six) year old|bac+h+\S*|bet[aei]|munn[ai]|बच्च\S*|बेट[ाेी]|मुन्न[ाी])"
+)
+_MEDICINE = r"(?:medicines?|pills?|tablets?|syrup|capsules?|dawaa?\S*|dawai\S*|goliyaa?n?|goli|दवा\S*|गोलिय\S*|गोली|सिरप|टैबलेट)"
+_TOOK_IT = (
+    r"(?:missing|empty|open\S*|got into|got hold|swallow\S*|chew\S*|ate|eaten|drank|khaa?li|kha (?:li|liya|gaya|gayi|gya|gyi)|pi (?:li|liya|gaya|gayi)|nig[ae]?l\S*|खाली"
+    r"|खा (?:ली|लिया|गया|गई)|पी (?:ली|लिया|गया|गई)|निगल\S*)"
+)
+_WATER = (
+    r"(?:water|river|canal|pool|lake|pond|well|sea|beach|swimming|nahar|nehar|nadi|taa?laa?b|kuaa?n|kue|samundar|paa?ni|नहर|नदी|तालाब|कुएं|कुआं|समुद्र|पानी)"
+)
+_NOT_UP = (
+    r"(?:(?:not|hasnt|havent|didnt|never|isnt|wont)~2 (?:come|coming|came|surfac\S*) (?:up|back|out)|went under|gone under|swept away|baa?har <no>~2 (?:aa|nik)\S*"
+    r"|(?:upar|ooper|oopar) <no>~2 (?:aa)\S*|beh (?:<gone>)|बह (?:<gone>)|(?:ऊपर|बाहर) नहीं~2 (?:आ|निकल)\S*|dikh <no>~1 <raha>|दिख नहीं~1 रह\S*)"
+)
+_BAD_SMELL = r"(?:smell\S*|stink\S*|odou?r|badbu\S*|badboo\S*|boo|gandh|mehak|बदबू|बू|गंध|महक)"
+_GAS_THING = r"(?:regulator|gas stove|burner|gas (?:knob|pipe)|chulh[ae]|रेगुलेटर|चूल्ह[ाे]|बर्नर)"
+_KITCHEN = r"(?:kitchen|kichen|rasoi|किचन|रसोई)"
+_LEFT_OPEN = r"(?:left (?:on|open)|khul[aei] (?:reh|chh?oo?t|chh?od|hai|tha)\S*|(?:band karna|off karna) bhool\S*|खुल[ाेी] (?:रह|छूट|छोड़|है|था)\S*)"
+_BEHIND = (
+    r"(?:(?:mere|humare|hamare) p(?:ee|i)c+hh?[ey](?: p(?:ee|i)c+hh?[ey])?|(?:मेरे|हमारे) पीछे(?: पीछे)?|(?:right |walking |driving )?behind (?:me|us))"
+)
+_COMES = (
+    r"(?:aa <raha>|aa rahe|lag[ae] (?:hai|hain|hua|hue|h)|pad[ae] (?:hai|hain|h)|chal <raha>|daud\S*|आ <raha>|लग[ाे] (?:है|हैं|हुआ|हुए)|पड़[ाे] (?:है|हैं)|दौड़\S*"
+    r"|for (?:ten|\d+|some|a few) (?:min\S*|streets)|since|everywhere|keeps? (?:turning|walking|coming)|wont (?:go|leave))"
+)
+_SUNSAAN = r"(?:sunsaa?n|veeraa?n|andher\S*|deserted|empty (?:road|street)|dark (?:road|street|lane)|सुनसान|वीरान|अंधेर\S*)"
+_FACE = r"(?:face|lips?|tongue|eyes?|mouth|muu?n?h|chehr\S*|honth\S*|jeebh|aa?nkh\S*|मुंह|चेहर\S*|होंठ\S*|जीभ|आंख\S*)"
+_SWELLS = r"(?:swell\S*|swollen|puff\S*|soo?j\S*|soojan|phool\S*|सूज\S*|फूल\S*)"
+_AFTER_FOOD = (
+    r"(?:prawns?|shrimps?|peanuts?|nuts?|egg|fish|milk|medicine|injection|sting|bee|wasp|khaa?ne ke baa?d|khaa?te hi|dawaa?i?|jhee?nga|moongfali|anda|machh?li|madhumakkhi"
+    r"|खाने के बाद|खाते ही|दवा\S*|झींगा|मूंगफली|अंडा|मछली|मधुमक्खी|इंजेक्शन)"
+)
+_CLOSES = (
+    r"(?:clos(?:ing|es|ed)(?: up)?|(?:band|tight) ho\S*(?: <raha>| <gone>)?|बंद हो\S*(?: <raha>| <gone>)?|choke hoo?\S*)"
+)
+_HIGH_PLACE = (
+    r"(?:rail(?:ing)?s?|ledge|parapet|roof|terrace|balcony|bridge|flyover|window|\d+(?:th|rd|nd|st) floor|chh?at|chh?ajj[ae]|pul|mundh?er|tower|tanki"
+    r"|रेलिंग|छत|छज्ज[ाे]|पुल|मुंडेर|बालकनी|टंकी|टावर)"
+)
+_WILL_JUMP = (
+    r"(?:(?:going to|gonna|will|wants to|want to|threaten\S*(?: to)?|about to|says?~3) jump|ready to jump|kood (?:jaa?\S*|raha|rahi|dung\S*|ne)|koodn[ae]|koodung\S*|कूद (?:जा\S*|रह\S*)|कूदन[ाे]|कूदूंग\S*)"
+)
+_CHILD_WORD = (
+    r"(?:bhaa?nji|bhaa?nja|bhatee?j[aei]|bet[aei]|behen|bahan|bac+h+\S*|ladki|poti|niece|nephew|daughter|son|sister|student|child|kid|girl|boy"
+    r"|भांजी|भांजा|भतीज[ाेी]|बेट[ाेी]|बहन|बच्च\S*|लड़की|पोती)"
+)
+_WRONG_TOUCH = (
+    r"(?:gala?t (?:jagah|jagha|tar?ee?ke|tarah)~3 (?:haa?th|chh?u\S*|touch\S*)|private parts?~3 (?:touch\S*|haa?th|chh?u\S*)|touch\S*~4 (?:private|inappropriate\S*|wrong(?:ly)?|under (?:her|his) \S+)"
+    r"|inappropriate\S* touch\S*|गलत (?:जगह|तरीके|तरह)~3 (?:हाथ|छू\S*|टच\S*)|प्राइवेट पार्ट\S*~3 (?:हाथ|छू\S*|टच\S*))"
+)
+_ODD = (
+    r"(?:confus\S*|nonsense|rambl\S*|weird|strange\S*|odd|(?:ajee?b|ulti seedhi|ulti pulti|bahki)~3 (?:baa?t\S*|harkat\S*|bol\S*|behav\S*)|pas+ee?na|sweat\S*|gir (?:<gone>|pad\S*)|collaps\S*"
+    r"|(?:अजीब|उल्टी सीधी|बहकी)~3 (?:बात\S*|हरकत\S*|बोल\S*)|गिर (?:<gone>|पड़\S*))"
+)
+_HEAD = r"(?:head|skull|forehead|sir|sar|khopdi|maath[ae]|सिर|सर|खोपड़ी|माथ[ाे])"
+_STRUCK = r"(?:fell|hit|struck|lag\S*|gir\S*|takra\S*|chot|bang\S*|bump\S*|लग\S*|गिर\S*|टकरा\S*|चोट)"
+_BAD_SIGHT = (
+    r"(?:blur\S*|double|cant see|cannot see|seeing stars|dhundh?l\S*|(?:do do|<no>) dikh\S*|dikh <no>|dikhai <no>|धुंधल\S*|(?:दो दो|नहीं) दिख\S*|दिखाई नहीं)"
+)
+_BLOOD_LOSS = r"(?:khoon|khun|blood|bleeding|खून)"
+_HIT_ME = r"(?:maa?r(?:t|a|e|i|ne|ta|te|ti)?\S*|pee?t\S*|beat\S*|hit\S*|मार\S*|पीट\S*)"
+_SHUT_IN = r"(?:(?:kamr\S*|ghar) (?:mein|me|mai) (?:band|bandh)|(?:कमर\S*|घर) में बंद|lock\S* (?:me|her|us)~2 (?:in|inside|up|room))"
+_VEHICLE = r"(?:car|bus|truck|auto|rickshaw|tempo|van|jeep|tractor|lorry|gaa?di|बस|ट्रक|ऑटो|रिक्शा|टेंपो|जीप|ट्रैक्टर|गाड़ी|कार)"
+_OVERTURNED = r"(?:overturn\S*|toppled|flipped|rolled over|palat\S*|palt\S*|ulat\S*|पलट\S*|उलट\S*)"
+_UNDER_IT = r"(?:pinned|trapped|under (?:it|the \S+)|stuck|crushed|dab\S*|dub\S*|ph?an?s\S*|fa+n?s\S*|दब\S*|फंस\S*|फस\S*)"
+
+FOOD_IN_THROAT = rf"{_both(_FOOD, _STUCK, 4)}~9 {_THROAT}|{_THROAT}~9 {_both(_FOOD, _STUCK, 4)}"
+
+TWO_PARTS = {
+    "strangling or choking": words(
+        FOOD_IN_THROAT,
+        rf"{_HOLDS}~2 {_THROAT}|{_THROAT}~1 {_HOLDS}",
+    ),
+    "chest pain": words(
+        _both(_CHEST_FEELS, _CHEST, 4),
+        rf"{_CHEST}~2 {_HOLDS}|{_HOLDS}~2 {_CHEST}",
+        rf"{_CHEST}~8 {_SWEATS}|{_SWEATS}~8 {_CHEST}",
+    ),
+    "poisoning": words(rf"{_SMALL_CHILD}~9 {_both(_MEDICINE, _TOOK_IT, 4)}|{_both(_MEDICINE, _TOOK_IT, 4)}~5 {_SMALL_CHILD}"),
+    "drowning": words(_both(_WATER, _NOT_UP, 9)),
+    "gas leak": words(
+        _both(_BAD_SMELL, _GAS_THING, 8),
+        rf"{_GAS_THING}~3 {_LEFT_OPEN}",
+        rf"{_KITCHEN}~4 {_BAD_SMELL}~9 (?:gas|cylinder|गैस|सिलेंडर)|(?:gas|cylinder|गैस|सिलेंडर)~9 {_KITCHEN}~4 {_BAD_SMELL}",
+    ),
+    "being followed": words(
+        rf"{_BEHIND}~3 {_COMES}|{_SUNSAAN}~9 {_BEHIND}|{_BEHIND}~9 {_SUNSAAN}",
+    ),
+    "severe allergy": words(
+        rf"{_AFTER_FOOD}~9 {_both(_FACE, _SWELLS, 3)}|{_both(_FACE, _SWELLS, 3)}~9 {_AFTER_FOOD}",
+        rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
+    ),
+    "self-harm": words(_both(_HIGH_PLACE, _WILL_JUMP, 9)),
+    "low blood sugar": words(_both(DIABETES, _ODD, 9)),
+    "head injury": words(rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
+    "violence now": words(_both(_SHUT_IN, _HIT_ME, 5)),
+    "trapped or crushed": words(_both(_OVERTURNED, _UNDER_IT, 9)),
+}
+# A vehicle on its side is an accident, also when nobody says so.
+OVERTURNED = rf"{_VEHICLE}~4 {_OVERTURNED}|{_OVERTURNED}~3 {_VEHICLE}"
+WRONG_TOUCH = words(_both(_CHILD_WORD, _WRONG_TOUCH, 9))
