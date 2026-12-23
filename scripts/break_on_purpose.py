@@ -90,6 +90,10 @@ CHANGES = [
     Change("guides: a large burn is not serious", "app/core.py", '        signs["serious burn"] = None', "        pass", "test_guides"),
     Change("guides: the 2027 rule is shown now", "app/core.py", ">= _NEW_FRAUD_RULE", ">= date(2020, 1, 1)", "test_guides"),
     Change("guides: a step without a source is fine", "app/sources.py", "    known = all(step and set(step)", "    known = True or all(step and set(step)", "test_sources"),
+    Change("guides: an old injury with a guide is normal", "app/core.py", '(hints - {"diabetes"} or rules.says_strange', "(rules.says_strange", "test_guides"),
+    Change("guides: the patient reads about someone else", "app/core.py", "        by_language = FOR_THE_USER.get(result.reply_key, by_language)", "        pass", "test_guides"),
+    Change("guides: a later message is read alone", "app/core.py", "    signs |= dict.fromkeys(danger_for_guides.signs_after(", "    dict.fromkeys(danger_for_guides.signs_after(", "test_conversations_60"),
+    Change("guides: no sound means not a baby", "app/questions.py", 'if question == "under_one" and _NOT', 'if False and _NOT', "test_conversations_60"),
     # sources, store and limits
     Change("sources: an old source is fine", "app/sources.py", "<= MAX_AGE_DAYS[self.kind]", "<= 10_000", "test_sources"),
     Change("sources: a guide without a checker is fine", "app/sources.py", "bool(self.checked_by.strip() and self.links)", "bool(self.links)", "test_sources"),
@@ -107,7 +111,7 @@ CHANGES = [
     # changed after the second review
     Change("review: a stranger is strangling", "app/rules.py", "    if _STRANGLING in found and _STRANGLING not in", "    if False and _STRANGLING not in", "test_second_review"),
     Change("review: a stranger stays strangling", "app/rules.py", "        found.remove(_STRANGLING)", "        pass", "test_second_review"),
-    Change("review: an old stranger case is normal", "app/core.py", 'urgency == "normal" and rules.says_strange(request.message)', "False", "test_second_review"),
+    Change("review: an old stranger case is normal", "app/core.py", ' or rules.says_strange(request.message)', "", "test_second_review"),
     Change("errors: a too long message gets no 112", "app/core.py", 'error["type"] == "string_too_long" and', "False and", "test_errors"),
     Change("review: fraud by a stranger is medical", "app/rules.py", '    signs = _listed_signs(_STRANGE.sub(" ", text))', "    signs = _listed_signs(text)", "test_second_review"),
     Change("review: control at home is not abuse", "app/rules.py", '(?:{_ABUSE}|{_CONTROL})",', '(?:{_ABUSE})",', "test_second_review"),

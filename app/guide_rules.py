@@ -42,7 +42,8 @@ _FITS_WITH: dict[str, set[str]] = {
     "burn": {"serious burn", "fire"},
     "seizure": {"seizure", *_NOT_AWAKE},
     "poisoning": {"poisoning", "overdose", rules.POSSIBLE_SELF_HARM, *_NOT_AWAKE},
-    "snakebite": {"snakebite"},
+    # "Should I cut it with a knife and suck out the poison?" The guide says no.
+    "snakebite": {"snakebite", "weapon", "poisoning"},
     "heart_attack": {"chest pain"},
     "stroke": {"stroke", "shock or collapse"},
     "severe_allergy": {"severe allergy", "not breathing", "strangling or choking"},
@@ -64,10 +65,16 @@ _HOT_THING = (
     r"(?:oil|water|milk|tea|coffee|soup|iron|pan|stove|tawa|press|cooker|kadhai|silencer|tel|paa?ni|doodh|chai|dal"
     r"|तेल|पानी|दूध|चाय|दाल|तवा|तवे|प्रेस|कुकर|कढ़ाई|साइलेंसर)"
 )
+_SOMEONE = (
+    r"(?:son|daughter|baby|child|kid|boy|girl|mother|father|mom|mum|dad|sister|brother|wife|husband|friend|bac+h+\S*|bet[aei]|bhai|behen"
+    r"|bahan|mummy|maa|papa|pati|patni|dost|बच्च\S*|बेट\S*|भाई|बहन|मां|मम्मी|पापा|पति|पत्नी|दोस्त)"
+)
 _BURNT = r"(?:burn(?:t|ed|s|ing)?|scald\S*|jal (?:<gone>)|jala|jali|jhulas\S*|जल (?:<gone>)|जला|जली|झुलस\S*)"
 _BURN = words(
     rf"{_BODY_PART}~3 {_BURNT}|{_BURNT}~3 {_BODY_PART}",
     rf"{_HOT}~1 {_HOT_THING}~6 {_BODY_PART}|{_BODY_PART}~5 {_HOT}~1 {_HOT_THING}",
+    rf"{_HOT}~1 {_HOT_THING}~4 (?:on|over)~1 (?:me|us|him|her|them|{_SOMEONE})(?! (?:phone|laptop|dress|shirt|table|bed|bag|book|car|clothes) )",
+    rf"(?:mujh|mere|us|uske|un|unke|{_SOMEONE}|मुझ|मेरे|उस|उसके) (?:par|pe|upar|पर|ऊपर|के ऊपर)~2 {_HOT}~1 {_HOT_THING}",
     rf"(?:touch\S*|spill\S*|splash\S*)~3 {_HOT}~1 {_HOT_THING}",
     r"(?:acid|chemical|teza+b|तेजाब)~3 (?:burn\S*|jal\S*|जल\S*)|(?:chhaa?l[ae]|छाल[ाे]|blisters?)~4 (?:burn\S*|jal\S*|जल\S*)",
 )
@@ -93,6 +100,8 @@ _UNDER_ONE = words(
 _OVER_ONE = words(
     r"(?:[1-9]\d?|" + _NUMBER_WORD + r") (?:years?|yrs?|saal|sal|साल|वर्ष)|toddler|(?:1[2-9]|[2-9]\d) " + _MONTHS,
 )
+# As an answer to "under 1 year old?": "she is 8 months", "no, she is 3".
+_MONTHS_ONLY = words(rf"(?:[1-9]|1[01]|{_NUMBER_WORD}) {_MONTHS}")
 _BY_ACCIDENT = words(
     r"galti se|by mistake|mistaken\S*|accident\S*|by accident|thinking it was|thought it was|samajh(?: ?kar| ke)|गलती से|समझ ?कर"
 )
@@ -199,9 +208,9 @@ def with_age(before: frozenset[Hint], message: str, under_one: str | None) -> fr
     if "choking_child" not in before:
         return before
     text = rules.cleaned(message)
-    if under_one == "yes" or _UNDER_ONE.search(text):
+    if under_one == "yes" or _UNDER_ONE.search(text) or _MONTHS_ONLY.search(text):
         return before - {"choking_child"} | {"choking_baby"}
-    if under_one == "no" or _OVER_ONE.search(text):
+    if _OVER_ONE.search(text) or under_one == "no":
         return before - {"choking_child"} | {"choking"}
     return before
 

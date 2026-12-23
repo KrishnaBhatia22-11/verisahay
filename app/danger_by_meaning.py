@@ -150,7 +150,7 @@ BY_MEANING = {
         rf"(?:ek|एक)~2 {_KE_LIMB}~2 <no>|{_KE_LIMB}~1 <no> (?:utha?|hil|chal|उठ|हिल|चल)\S*|{_KE_LIMB}~1 (?:utha?|hil|उठ\S*|हिल) <no>",
     ),
     "being followed": words(
-        r"(?:follow(?:s|ing|ed)?|chas(?:es|ing|ed)) (?:me|us|her|him|them|my)",
+        r"(?:foll?ow(?:s|ing|ed)?|chas(?:es|ing|ed)) (?:me|us|her|him|them|my)",
         r"(?:peecha|picha|pichha|peechha) (?:kar|<raha>)\S*|पीछा (?:कर|<raha>)\S*",
     ),
     "low blood sugar": words(
@@ -159,6 +159,7 @@ BY_MEANING = {
     ),
     "gas leak": words(
         r"cylinder~6 (?:hiss\S*|sound|noise|smell\S*|aa?waa?z|badbu|badboo|bu)|(?:hiss\S*|sound|noise|smell\S*)~4 cylinder",
+        r"(?:cylinder|regulator|chulh[ae]|सिलेंडर|सिलिंडर|रेगुलेटर|चूल्ह[ाे])~2 (?:gas|गैस)~2 (?:nik[ae]?l\S*|leak\S*|निकल\S*|लीक\S*)",
         r"(?:सिलेंडर|सिलिंडर)~6 (?:आवाज|बदबू|गंध|महक|बू)",
     ),
     "strangling or choking": words(

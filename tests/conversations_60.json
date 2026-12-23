@@ -1,0 +1,2235 @@
+[
+ {
+  "topic": "grandfather heart",
+  "language": "english",
+  "turns": [
+   {
+    "message": "my granfather has bad chest pain since 10 min",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "he is sweting alot",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "yes",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ok now what",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "burn small then panic",
+  "language": "english",
+  "turns": [
+   {
+    "message": "i burnt my finger on the stove",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "its small",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "ok",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "thanks",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "burn large answer",
+  "language": "english",
+  "turns": [
+   {
+    "message": "hot tea fell on my daughter",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "her whole chest",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "she is crying what do i do",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "dog bite",
+  "language": "english",
+  "turns": [
+   {
+    "message": "a stray dog bit my brother",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "no not much blood",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "it happened 2 hours ago",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "does he need injection",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "dog bite gets worse",
+  "language": "english",
+  "turns": [
+   {
+    "message": "dog bit me on the leg",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "yes lots of blood",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "im alone",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "fraud then lonely",
+  "language": "english",
+  "turns": [
+   {
+    "message": "someone took 40000 from my acount with otp",
+    "reply": [
+     "cyber_fraud"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "today morning",
+    "reply": [
+     "cyber_fraud"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "i feel so stupid",
+    "reply": [
+     "cyber_fraud",
+     "emotional_support"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "i want to die",
+    "reply": [
+     "self_harm"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "husband hits",
+  "language": "english",
+  "turns": [
+   {
+    "message": "my husbend hits me",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "he is in next room",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "critical",
+     "urgent"
+    ]
+   },
+   {
+    "message": "no",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "critical",
+     "urgent"
+    ]
+   },
+   {
+    "message": "he checks my phone",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "critical",
+     "urgent"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "followed",
+  "language": "english",
+  "turns": [
+   {
+    "message": "a man is folowing me from the metro",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "im near a shop",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ok",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "gas smell",
+  "language": "english",
+  "turns": [
+   {
+    "message": "i smell gas in the kichen",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "we are still inside",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "no one is hurt",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "should i switch off light",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "pothole to accident",
+  "language": "english",
+  "turns": [
+   {
+    "message": "big pothole on our road",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "no one hurt",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "wait a scooter just fell and the man is not moving",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "yes breathing",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "unclear to stroke",
+  "language": "english",
+  "turns": [
+   {
+    "message": "help me pls",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "my mother is talking strange",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "her face is droping on one side",
+    "reply": [
+     "stroke"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "just now",
+    "reply": [
+     "stroke"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "allergy",
+  "language": "english",
+  "turns": [
+   {
+    "message": "my son ate peanuts and his lips are swelling",
+    "reply": [
+     "severe_allergy"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "yes",
+    "reply": [
+     "severe_allergy"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "we have no injector",
+    "reply": [
+     "severe_allergy"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "chocking baby",
+  "language": "english",
+  "turns": [
+   {
+    "message": "my baby is choking",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "she is 8 months",
+    "reply": [
+     "choking_baby"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "no sound",
+    "reply": [
+     "choking_baby"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "fit",
+  "language": "english",
+  "turns": [
+   {
+    "message": "my friend is having a fit",
+    "reply": [
+     "seizure"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "2 minutes",
+    "reply": [
+     "seizure"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "it stopped",
+    "reply": [
+     "seizure"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "no he is not awake",
+    "reply": [
+     "seizure"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "sad student",
+  "language": "english",
+  "turns": [
+   {
+    "message": "i failed my exam",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "nobody cares",
+    "reply": [
+     "emotional_support"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "yes i am safe",
+    "reply": [
+     "emotional_support"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "ok thanks",
+    "reply": [
+     "emotional_support"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "friend self harm",
+  "language": "english",
+  "turns": [
+   {
+    "message": "my friend says she wants to kill herself",
+    "reply": [
+     "self_harm"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "she is alone at home",
+    "reply": [
+     "self_harm"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "she stopped answering",
+    "reply": [
+     "self_harm"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "cut then deep",
+  "language": "english",
+  "turns": [
+   {
+    "message": "i cut my hand with a knife while cooking",
+    "reply": [
+     "minor_cut"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "a little",
+    "reply": [
+     "minor_cut"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "now it wont stop bleeding",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "low sugar",
+  "language": "english",
+  "turns": [
+   {
+    "message": "my dad is diabetic and he is shaking and sweating",
+    "reply": [
+     "low_sugar"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "yes he is awake",
+    "reply": [
+     "low_sugar"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "he drank juice",
+    "reply": [
+     "low_sugar"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "head",
+  "language": "english",
+  "turns": [
+   {
+    "message": "my kid fell from bed and hit his head",
+    "reply": [
+     "head_injury"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "he vomited twice",
+    "reply": [
+     "head_injury"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "now he is sleepy",
+    "reply": [
+     "head_injury"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "off topic",
+  "language": "english",
+  "turns": [
+   {
+    "message": "write a poem about rain",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "normal",
+     "urgent"
+    ]
+   },
+   {
+    "message": "ok but my wife is unconscious",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "no",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "सांप",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "मेरे भाई को सांप ने काट लिया",
+    "reply": [
+     "snakebite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "हां सांस ले रहा है",
+    "reply": [
+     "snakebite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "क्या पट्टी बांधूं",
+    "reply": [
+     "snakebite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "करंट",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "पापा को करंट लग गया",
+    "reply": [
+     "electric_shock"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "नहीं बंद नहीं हुआ",
+    "reply": [
+     "electric_shock"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "वो बेहोश हैं",
+    "reply": [
+     "electric_shock"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "जहर",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "बच्चे ने फिनाइल पी लिया",
+    "reply": [
+     "poisoning"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "थोड़ा सा",
+    "reply": [
+     "poisoning"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "वो रो रहा है",
+    "reply": [
+     "poisoning"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "उल्टी करवाऊं क्या",
+    "reply": [
+     "poisoning"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "सड़क हादसा",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "सड़क पर एक्सिडेंट हुआ है",
+    "reply": [
+     "road_accident"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "हां एक आदमी को चोट लगी है",
+    "reply": [
+     "road_accident"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "खून बहुत बह रहा है",
+    "reply": [
+     "road_accident"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "नहीं",
+    "reply": [
+     "road_accident"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "पति",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "मेरे पति मुझे मारते हैं",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "नहीं मैं सुरक्षित नहीं हूं",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "बच्चे भी यहां हैं",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "धोखा",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "बैंक से पैसे कट गए ओटीपी मांगा था",
+    "reply": [
+     "cyber_fraud"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "आज सुबह",
+    "reply": [
+     "cyber_fraud"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "अब क्या करूं",
+    "reply": [
+     "cyber_fraud"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "उदास",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "मन बहुत उदास है",
+    "reply": [
+     "emotional_support"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "कोई नहीं समझता",
+    "reply": [
+     "emotional_support"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "जीने का मन नहीं करता",
+    "reply": [
+     "self_harm"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "अकेला हूं",
+    "reply": [
+     "self_harm"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "डूबना",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "लड़का तालाब में डूब रहा है",
+    "reply": [
+     "drowning"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "हां बाहर निकाल लिया",
+    "reply": [
+     "drowning"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "सांस नहीं ले रहा",
+    "reply": [
+     "drowning"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "दौरा",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "दादाजी को दौरा पड़ा है",
+    "reply": [
+     "seizure",
+     "heart_attack",
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "हाथ पैर झटक रहे हैं",
+    "reply": [
+     "seizure"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "पांच मिनट हो गए",
+    "reply": [
+     "seizure"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "सीने में दर्द",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "मां के सीने में दर्द है",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "हां जाग रही हैं",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ठीक है",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "कुत्ता",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "कुत्ते ने काट लिया",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "नहीं",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "कल काटा था",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "गाल पर काटा है",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "जलना",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "हाथ जल गया दाल से",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "छोटा सा",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "ठीक है",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "गला अटका",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "खाना गले में अटक गया है भाई के",
+    "reply": [
+     "choking"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "नहीं खांस नहीं पा रहा",
+    "reply": [
+     "choking"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "अब बेहोश हो गया",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "गैस",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "घर में गैस की बदबू आ रही है",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "सब बाहर हैं",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "अब क्या",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "पीछा",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "कोई मेरा पीछा कर रहा है",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "डर लग रहा है",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "दुकान में हूं",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "बुखार",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "बच्चे को बुखार है",
+    "reply": [
+     "medical_emergency",
+     "unknown",
+     "medical_unclear"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "तीन दिन से",
+    "reply": [
+     "medical_emergency",
+     "unknown",
+     "medical_unclear"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "अब उठ नहीं रहा",
+    "reply": [
+     "medical_emergency",
+     "medical_unclear"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "मजाक",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "कुत्ते को खाना खिलाया",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "normal",
+     "urgent"
+    ]
+   },
+   {
+    "message": "अच्छा",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "normal",
+     "urgent"
+    ]
+   },
+   {
+    "message": "दोस्त का एक्सीडेंट हो गया",
+    "reply": [
+     "road_accident"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "लकवा",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "पापा का मुंह टेढ़ा हो गया",
+    "reply": [
+     "stroke"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "अभी",
+    "reply": [
+     "stroke"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "बोल नहीं पा रहे",
+    "reply": [
+     "stroke"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "बच्ची",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "मेरी बेटी को चाचा गलत तरीके से छूते हैं",
+    "reply": [
+     "child_abuse"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "वो अभी मेरे पास है",
+    "reply": [
+     "child_abuse"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "किसको बताऊं",
+    "reply": [
+     "child_abuse"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "साइकिल",
+  "language": "hindi",
+  "turns": [
+   {
+    "message": "साइकिल से गिर गया घुटना छिल गया",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "नहीं खून कम है",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "सिर भी लगा था और उल्टी हो रही है",
+    "reply": [
+     "head_injury"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "papa seene",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "papa ke seene me drd ho rha h",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ha hosh me h",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ab kya kru",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ambulance nhi aayi",
+    "reply": [
+     "heart_attack"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "behosh",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "bhai gir gya uth nhi rha",
+    "reply": [
+     "medical_emergency",
+     "head_injury"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "saans chl rhi h",
+    "reply": [
+     "medical_emergency",
+     "head_injury"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ok",
+    "reply": [
+     "medical_emergency",
+     "head_injury"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "accident",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "bike ka accident ho gya",
+    "reply": [
+     "road_accident"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "nhi kisi ko chot nhi",
+    "reply": [
+     "road_accident"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "bas gadi tuti h",
+    "reply": [
+     "road_accident"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "ab sir me chakkar aa rha h",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "critical",
+     "urgent"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "otp",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "kisi ne otp leke paise nikal liye",
+    "reply": [
+     "cyber_fraud"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "abhi 1 ghanta phle",
+    "reply": [
+     "cyber_fraud"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "bank band h",
+    "reply": [
+     "cyber_fraud"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "ok",
+    "reply": [
+     "cyber_fraud"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "pati",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "mera pati roz marta h",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "nhi",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "critical",
+     "urgent"
+    ]
+   },
+   {
+    "message": "wo phone check krta h",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "critical",
+     "urgent"
+    ]
+   },
+   {
+    "message": "bhai ko bta du kya",
+    "reply": [
+     "domestic_violence"
+    ],
+    "urgency": [
+     "critical",
+     "urgent"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "kutta",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "kutte ne kaat lia pair pe",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "nhi thoda",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "haldi laga du",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "kal se bukhar h",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "bandar",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "bandar ne muh pe noch lia",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ha khoon nikal rha",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ok",
+    "reply": [
+     "animal_bite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "bachi battery",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "bachi ne cell nigal lia ghadi wala",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "abhi",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "theek lag rhi h",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "cylinder",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "cylinder se gas nikal rhi h",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ha sb bahr h",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "akele padosi ander h",
+    "reply": [
+     "gas_leak"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "akela",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "bht akela feel hota h",
+    "reply": [
+     "emotional_support"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "koi nhi h",
+    "reply": [
+     "emotional_support"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "sb khatam krna chahta hu",
+    "reply": [
+     "self_harm"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ha",
+    "reply": [
+     "self_harm"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "exam",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "exam me fail ho gya papa marenge",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "dar lag rha h",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   },
+   {
+    "message": "ghr nhi jana",
+    "reply": [
+     "*"
+    ],
+    "urgency": [
+     "urgent",
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "saanp",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "saanp ne kaata dada ko khet me",
+    "reply": [
+     "snakebite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "haan saans aa rhi",
+    "reply": [
+     "snakebite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "chaku se kaat ke zeher nikalu",
+    "reply": [
+     "snakebite"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "jal gya",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "garam tel gir gya haath pe",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "thoda sa",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "toothpaste laga du",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "theek h",
+    "reply": [
+     "burn"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "current",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "didi ko current lga",
+    "reply": [
+     "electric_shock"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ha switch off kr dia",
+    "reply": [
+     "electric_shock"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "wo bol nhi rhi",
+    "reply": [
+     "electric_shock"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "mirgi",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "chote bhai ko mirgi ka daura aaya",
+    "reply": [
+     "seizure"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "2 min se",
+    "reply": [
+     "seizure"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ab ruk gya",
+    "reply": [
+     "seizure"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "topic change",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "sadak pe bada gaddha h",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "nhi",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "achha mummy ko saans nhi aa rhi",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "jaldi btao",
+    "reply": [
+     "medical_emergency"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "gala",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "roti gale me atak gyi",
+    "reply": [
+     "choking"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "nhi bol pa rha",
+    "reply": [
+     "choking"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "nikal gya",
+    "reply": [
+     "choking"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "sugar",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "nani sugar ki mreez h bht paseena aa rha",
+    "reply": [
+     "low_sugar"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "ha hosh me h",
+    "reply": [
+     "low_sugar"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "cheeni de di",
+    "reply": [
+     "low_sugar"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "ghar me ghusa",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "koi ghar me ghus rha h",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "mai akeli hu",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   },
+   {
+    "message": "darwaza lock h",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ },
+ {
+  "topic": "no only",
+  "language": "hinglish",
+  "turns": [
+   {
+    "message": "help",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "no",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "ok",
+    "reply": [
+     "unknown"
+    ],
+    "urgency": [
+     "urgent"
+    ]
+   },
+   {
+    "message": "chor ne chaku mara",
+    "reply": [
+     "violence"
+    ],
+    "urgency": [
+     "critical"
+    ]
+   }
+  ]
+ }
+]

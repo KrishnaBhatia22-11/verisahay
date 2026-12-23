@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from typing import Any
 from uuid import uuid4
 
-from app import feelings, guide_rules, questions, rules, settings, sources, vehicles
+from app import danger_for_guides, feelings, guide_rules, questions, rules, settings, sources, vehicles
 from app.contacts import (
     ALL_CONTACTS,
     BY_INCIDENT,
@@ -331,6 +331,7 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
     signs = dict.fromkeys([*before.danger_signs, *new_signs, *_signs_from_answers(answers)])
     if before.pending == "burn_size" and questions.says_large_burn(clean(request.message)):
         signs["serious burn"] = None
+    signs |= dict.fromkeys(danger_for_guides.signs_after(before.hints, clean(request.message)))
     hints = _new_hints(request.message, before, answers)
     damage = _only_damage(request, before, signs, answers)
     incident_type = _incident_type(request, before.incident_type, small_cut, damage)

@@ -75,6 +75,12 @@ _LARGE = words(
     r"(?:बहुत )?(?:बड़[ाीे]|गहर[ाीे]|पूर[ाीे])|चेहर\S*|गुप्त\S*",
 )
 
+# After "under 1 year old?": "no sound" says nothing about the age.
+_NOT_ABOUT_AGE = words(
+    r"no(?:t|pe)? (?!(?:he|she|they|it|is|hes|shes|its|under|over|older|more|a|the|my|1|one|not|no|baby|child|bigger) )\S+"
+    r"|<no> (?!(?:ek|do|teen|bada|badi|bade|wo|woh|vo|1|<no>|ji|एक|दो|तीन|बड़ा|बड़ी|वह|वो|जी) )\S+"
+)
+
 
 def says_large_burn(text: str) -> bool:
     """The answer to "Where is the burn, and how big is it?" """
@@ -120,6 +126,8 @@ def read_answer(question: Question, text: str) -> Answer:
         if _ALONE.search(text):
             return "no"
         return "yes" if plain == "unclear" and _WITH_SOMEONE.search(text) else plain
+    if question == "under_one" and _NOT_ABOUT_AGE.search(text):
+        return "unclear"
     if question == "money_time":
         return "yes" if names_a_time(text) else "unclear"
     if question == "heavy_bleeding":

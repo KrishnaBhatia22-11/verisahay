@@ -269,6 +269,19 @@ Seven steps now have a full source, and others have one for a part. These are st
 
 When the user is the patient, the guide says "you". Then "Ask someone near you to help" is also our own caution.
 
+## 60 conversations
+
+`tests/conversations_60.json` has 60 made-up conversations, 20 per language, written with the expected results before the first run.
+On the first run 17 of the 60 conversations did not match somewhere (40 of 203 messages). In 9 of them the expectation was wrong or
+too strict, for example a pothole is not damage to a vehicle. The general bugs were fixed:
+
+- A choking baby could get the guide for adults after the answer "no sound", because "no" was read as "not under 1 year old".
+- "He vomited" after a hit on the head, or "on the cheek" after a bite, was not read together with the first message.
+- Hot liquid that falls on a person, gas that comes out of a cylinder, "folowing", "lga" and "mreez" were missed.
+- "Should I cut it and take the poison out?" hid the snakebite guide, which says not to do it.
+
+Known false alarms that stay, because the urgency is never lowered: "no not much blood", "haath jal gaya", a scraped knee.
+
 ## Language check
 
 An AI compared every Hindi and Hinglish step with the English one, line by line. Three lines were corrected: "drowsy" had

@@ -7,7 +7,7 @@ written after reading test set A, so only its first score is fair. See docs/SOUR
 from app.text import words
 
 DIABETES = (
-    r"(?:diabet\S*|(?:sugar|शुगर) (?:ke|ka|ki|के|का|की) (?:mareez|mariz|patient|pesh[ae]nt|bima\S*|मरीज|पेशेंट|बीमार\S*)"
+    r"(?:diabet\S*|(?:sugar|शुगर) (?:ke|ka|ki|के|का|की) (?:ma?r(?:ee|i)z|patient|pesh[ae]nt|bima\S*|मरीज|पेशेंट|बीमार\S*)"
     r"|(?:sugar|शुगर) (?:patient|पेशेंट)|insulin|इंसुलिन|मधुमेह|डायबिटीज|डायबिटिक|शुगर की बीमारी)"
 )
 _LOW_SUGAR_SIGN = (
@@ -30,14 +30,34 @@ _BRAIN = (
     r"(?:vomit\S*|throwing up|confus\S*|drowsy|sleepy|double|seeing two|ulti\S*|neend|chakkar|behk\S*|उल्टी\S*|नींद|चक्कर)"
 )
 
+_NO_BEFORE = r"(?<! no )(?<! not )(?<! without )(?<! never )"
+_NO_AFTER = r"(?! (?:<no>|bhi <no>) )"
+# Words that are a danger only together with what the user has said before.
+_AFTER_A_HEAD_INJURY = words(
+    rf"{_NO_BEFORE}(?:{_BRAIN}|asleep|unsteady|slurr\S*|cant (?:walk|speak|see)|behak\S*|sust|seizure|fit|daura|सुस्त|दौरा|बहक\S*){_NO_AFTER}",
+)
+
 _ANIMAL = (
     r"(?:dog|cat|monkey|rat|animal|kutt\S*|bill?i|bandar|chuh\S*|jaa?nwar\S*|कुत्त\S*|बिल्ल\S*|बंदर\S*|चूह\S*|जानवर\S*)"
 )
 _BIT = r"(?:bit|bitten|bite|scratched|clawed|kaa?t\S*|noch\S*|daa?nt|panj[ae]|काट\S*|नोच\S*|दांत|पंज[ाे])"
 _FACE_OR_NECK = (
-    r"(?:face|cheeks?|lips?|nose|eyes?|forehead|chin|neck|throat|chehr\S*|gaal|honth\S*|hoth\S*|naak|aa?nkh\S*|maa?th[ae]|gardan|gal[ae]"
-    r"|चेहर\S*|गाल|होंठ\S*|नाक|आंख\S*|माथ[ाे]|गर्दन|गल[ाे])"
+    r"(?:face|cheeks?|lips?|nose|eyes?|forehead|chin|neck|throat|chehr\S*|mu+n?h|gaal|honth\S*|hoth\S*|naak|aa?nkh\S*|maa?th[ae]|gardan|gal[ae]"
+    r"|चेहर\S*|मुंह|मुह|गाल|होंठ\S*|नाक|आंख\S*|माथ[ाे]|गर्दन|गल[ाे])"
 )
+_NOT_ON_FACE = words(rf"not (?:on|in|near)(?: (?:the|his|her|my))? {_FACE_OR_NECK}")
+_ON_FACE_OR_NECK = words(rf"{_NO_BEFORE}{_FACE_OR_NECK}(?! (?:par|pe|ko|mein|पर|को|में)? ?<no> )")
+
+
+def signs_after(hints: frozenset[str], text: str) -> list[str]:
+    """Signs in a later message that only the first one explains: "he vomited" after a hit on the head."""
+    signs = []
+    if "head_injury" in hints and _AFTER_A_HEAD_INJURY.search(text):
+        signs.append("head injury")
+    if "animal_bite" in hints and _ON_FACE_OR_NECK.search(_NOT_ON_FACE.sub(" ", text)):
+        signs.append("serious bite")
+    return signs
+
 
 FOR_GUIDES = {
     "serious bite": words(

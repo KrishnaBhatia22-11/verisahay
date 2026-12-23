@@ -46,7 +46,7 @@ _OFTEN_SHORTENED = """
 marna marne marta marti mar maar mann man karna karne karta karti karte karke kar karu karun ghar khatam
 nahi nahin raha rahi rahe gaya gayi gaye kuch khud khoon dard behosh zindagi jindagi zinda bahut sab
 mujhe mujhse tumhe usko uska uski mera meri mere pati patni bachcha bacche bachche bete beti behen bhai
-dost lagta lagti lagte rehta rehti rehna hota hoti hain hun hoon hu par pe chahta chahti sakta sakti
+dost laga lagi lage lagta lagti lagte rehta rehti rehna hota hoti hain hun hoon hu par pe chahta chahti sakta sakti
 jana jata jati girna gir gira giri pada padi pata band sans saans haath hath pair sir pet kamra kam
 problem please because about people someone really want
 """.split()
