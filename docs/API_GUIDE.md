@@ -458,7 +458,8 @@ Other fields of the chat reply:
 - The first chat reply gives a `session_id`. Send it with every later message, to chat and to triage.
 - **Always use the ID from the newest chat reply.** An unknown or expired ID still gets help, under a new ID.
 - A session ends 60 minutes after its last message, or when the server restarts without `SESSION_DB`. At most 10,000 are kept (`MAX_SESSIONS`).
-- The server keeps labels only, such as "road accident" and "bleeding". It never keeps the message.
+- The server keeps labels only, such as "road accident" and "bleeding". It never keeps the message. Some labels are private
+  too, such as "self-harm", "child abuse" or "diabetes", so treat the session ID and the database file as secret.
 - Once a session is critical, it stays critical.
 - Triage never creates a session. For the first message, send `session_id: null` to both.
 - Call `DELETE` when the user presses "clear" or quick exit.
