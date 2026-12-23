@@ -396,3 +396,49 @@ def test_evidence_refusal_later_in_the_session_keeps_the_helplines():
 
 def test_he_beats_me_is_violence():
     assert rules.detect_incident("he beats me every day") == "violence"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "my daughter is 8 and a man touched her",
+        "my son is crying, the teacher touched him",
+        "meri beti ko uncle ne galat tarah se chhua",
+        "मेरी बेटी को अंकल ने गलत तरह से छुआ",
+        "i am 12 and mom left me alone for 3 days",
+        "main 11 saal ki hu, mummy papa mujhe akela chhod gaye",
+        "baby found in the garbage",
+        "kachre mein bachcha mila hai",
+        "कूड़े में बच्चा मिला है",
+    ],
+)
+def test_touched_left_alone_or_thrown_away(message):
+    from app import core, rules
+    from app.schemas import ChatRequest
+
+    assert rules.CHILD_ABUSE in rules.danger_signs(message)
+    answer = core.chat(ChatRequest(message=message))
+    assert [contact.number for contact in answer.contacts][:2] == ["112", "1098"]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "my daughter is 8 and the story touched her heart",
+        "my son found his toy in the garbage",
+        "i am 12 and my friend left me on read",
+        "i am 30 and mom left me alone",
+        "bachche ne kachra uthaya",
+    ],
+)
+def test_calm_words_about_children(message):
+    from app import rules
+
+    assert rules.CHILD_ABUSE not in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize("message", ["car accident i am trapped inside", "accident ho gaya, main gaadi mein phasa hu"])
+def test_trapped_after_an_accident(message):
+    from app import rules
+
+    assert "trapped or crushed" in rules.danger_signs(message)

@@ -748,6 +748,11 @@ _CHILD_CERTAIN = _compile(
     rf"(?:has |have |he |she )?(?:locked|locks|locking)(?: up)? (?:the |my |our |his |her )?{_CHILD}(?! (?:seat|room|door|bag|cycle|cupboard) )",
     rf"{_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के) (?:bhai|behen|bahan|bhat\S*|bhaa?nj\S*|bac+h+\S*|भाई|बहन|भतीज\S*|भांज\S*|बच्च\S*)~4 {_SEXUAL}",
     r"child (?:abuse|abuser|molest\S*)|bad touch",
+    rf"{_CHILD}~7 touch(?:es|ed|ing) (?:her|him)(?! (?:heart|deeply|soul|emotionally|hand) )",
+    rf"{_CHILD}~5 (?:galat|गलत) (?:tarah|tareeke|jagah|तरह|तरीके|जगह)(?: (?:se|par|pe|से|पर))? (?:chh?u\S*|chh?oo\S*|छु\S*|छू\S*)",
+    # A child that somebody threw away.
+    rf"{_CHILD}~1 (?:found|thrown|dumped|left|abandoned)~2 (?:garbage|dustbin|trash|dump|bin)",
+    rf"(?:kachr\S*|kood\S*|dustbin|कचर\S*|कूड़\S*) (?:mein|me|में)~2 {_CHILD}~2 (?:mil\S*|pad\S*|मिल\S*|पड़\S*)",
     rf"{_CHILD} (?:ko|को)~3 (?:rassi|zanjeer|zanjir|chain|रस्सी|जंजीर)~2 (?:baa?ndh\S*|बांध\S*)|(?:tied|chained)(?: up)? (?:his|her|their|the|a) {_CHILD}",
     rf"{_SEXUAL}~3 {_CHILD}",
     rf"{_CHILD}~4 {_SEXUAL}",
@@ -795,6 +800,12 @@ _TOUCHES_ME = _compile(
 _MARRIED_OFF = _compile(r"marry me|marriage|married|shaa?di|शादी")
 
 
+_LEFT_ALONE = _compile(
+    r"(?:mom|mum|mother|dad|father|parents|they|papa|mummy)~2 (?:left|abandoned) me(?: (?:alone|here|at home|behind)| $)",
+    r"(?:mummy|papa|maa|ma|parents|मम्मी|पापा|मां)~2 (?:mujhe|मुझे)~1 (?:akel\S*|अकेल\S*)~1 (?:chh?od|छोड़)\S*",
+)
+
+
 def says_i_am_a_child(message: str) -> bool:
     return bool(_I_AM_A_CHILD.search(_clean(message)))
 
@@ -810,6 +821,7 @@ def _hurts_a_child(text: str) -> bool:
         return True
     attacked = any(_INCIDENTS[name].search(text) for name in ("domestic_violence", "violence"))
     attacked = attacked or bool(_TOUCHES_ME.search(text)) or bool(_MARRIED_OFF.search(text))
+    attacked = attacked or bool(_LEFT_ALONE.search(text))
     return attacked and bool(_I_AM_A_CHILD.search(text))
 
 
