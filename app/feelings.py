@@ -1,0 +1,93 @@
+"""Words for sadness, stress and loneliness, and for wanting to share something personal.
+
+Brought over from the VeriSahay Basic project. Must not import FastAPI. Self-harm and every danger
+sign are always checked first, see app/core.py. All texts must be cleaned.
+"""
+
+from typing import Literal
+
+from app.people import who_needs_help
+from app.text import words
+
+_LONELY = r"(?:feel\S*|fil|mehsoo?s|mahsoo?s|lagta|lagti|lag <raha>)"
+
+_FEELING = words(
+    r"depres\S*|dipres\S*|sad|sadness|unhappy|miserable|hopeless\S*|helpless|worthless|lonely|loneliness",
+    r"(?:feel\S*|so|all|completely|always|very)~1 alone|anxi(?:ous|ety)\S*|panic\S*|stress(?:ed|ful|ing)?",
+    r"overwhelmed|nervous\S*|heart ?broken|cry|cries|crying|cried|mental\S*|emotional\S*|burn(?:t|ed)? ?out",
+    r"feel\S* (?:so |very )?empty",
+    r"(?:feel\S*|been|is|am|im)~1 (?:low|down)(?= (?:since|after|lately|these|for|and|because|all|today) | $)",
+    r"feel\S* (?:(?:so|very|really|just|like|a|an|such|completely|totally|quite|bit|always|too) )*"
+    r"(?:failure|loser|useless|hollow|low|down|lost|broken|drained|heavy|guilty|ashamed|unloved|unwanted|homesick)",
+    r"life feels~2 heavy|(?:numb|dead|empty|hollow|broken|hurting) inside|homesick|heavy heart",
+    r"heart (?:is|feels) (?:so |very )?heavy|grief|griev\S+|frustrat\S+|break ?down|no ?(?:one|body) to talk",
+    r"(?:very|so|too) tense|dimag~1 tense|(?:very|so|bahut|bohot|bilkul|ekdum) akel[aei]",
+    r"andar se (?:toot|tut|khaa?li)\S*|(?:sab|kuch|sab kuch|kuch bhi) (?:bekaa?r|ac+h+a <no>|feeka)",
+    r"(?:awful|terrible|horrible|bad|low) about (?:myself|my life)|(?:cant|cannot) stop (?:worry|think|cry|overthink)\S*",
+    r"overthink\S*|ro(?:ti|ta) (?:hoon|hun|hu|hai|hain)|nothing (?:makes|feels)~4 (?:happy|good)",
+    r"(?:not|never|dont|cant)~2 happy|lost (?:all )?(?:interest|hope)|no (?:hope|motivation)",
+    r"hate (?:myself|my life)|(?:nobody|no one) (?:loves|cares|understands|likes)|mood~1 (?:off|kharab|low|swings?)",
+    # Hinglish
+    r"tension|tanaa?v|udaa?s\S*|dukhi|niraa?sh?\S*|hataa?sh|maa?yoo?s|akel[ae]pan",
+    rf"akel[aei]~4 {_LONELY}|{_LONELY}~4 akel[aei]|man+~4 <no> (?:lag|kar)\S*",
+    r"(?:man+|dil)~1 (?:bhaa?ri|udaa?s|dukhi)|ghab[r]+a\S*|bechain\S*|ron[ae] (?:aa|ka)\S*",
+    rf"ro(?:ti|ta|te) (?:reh|rah|hoon|hu)\S*|ro rah[aei]|(?:toot|tut|tuut)\S*(?: hu[ai])? {_LONELY}",
+    r"(?:dil|himmat) (?:toot|tut)\S*|ma+nsik",
+    # Hindi
+    r"डिप्रेश\S*|अवसाद|उदास\S*|दुखी|निराश\S*|हताश|मायूस\S*|अकेल[ाे]पन|अकेल[ाेी]~4 (?:महसूस|लग)\S*|बहुत अकेल\S*",
+    r"अंदर से (?:टूट|खाली)\S*|(?:सब|कुछ|सब कुछ|कुछ भी) (?:बेकार|अच्छा नहीं)|मूड~1 (?:खराब|ऑफ)",
+    r"रो(?:ती|ता) (?:हूं|है|हैं)|बेचैन\S*|घबरा\S*|चिंता|तनाव|टेंशन|स्ट्रेस|एं[गज]\S*टी|पैनिक|रोना आ\S*",
+    r"रो(?:ती|ता|ते) रह\S*|रो रह\S+|मन~4 नहीं (?:लग|कर)\S*|मन~1 (?:भारी|दुखी)|दिल टूट\S*|मानसिक",
+)
+# Something is happening that needs its own help. The feeling must not hide it.
+_CONCRETE = words(
+    r"missing|(?:cant|cannot) find|lost my~1 (?:son|daughter|child|kid|baby|phone|wallet|bag)|stole\S*|theft",
+    r"robb\S+|stalk\S*|follow(?:s|ing|ed) (?:me|her|him|us)|blackmail\S*|harass\S*|molest\S*|rape\S*",
+    r"touch(?:es|ed|ing) me|trapped|locked|baby|infant|newborn|toddler|viral|navjaat|darwa[zj]a tod\S*",
+    r"(?:car|bike|scooter|scooty|auto|truck|bus|gaa?di)|takra\S*|कार|बाइक|स्कूटर|गाड़ी|बस|ट्रक|टकरा\S*",
+    r"(?:child|kid|bac+h+\S*)~4 (?:cry\S*|ro rah\S+)|kho ga\S+|gum ho\S*|chori|chura\S*|peecha|pichha|ched\S*",
+    r"खो ग\S+|गुम|चोरी|पीछा|ब्लैकमेल|छेड़\S*|वायरल|नवजात|शिशु",
+)
+# "Mental illness" and "emotional pain" are feelings, not a body problem.
+_OF_THE_MIND = words(r"(?:mental\S*|emotional\S*|ma+nsik) \S+|मानसिक \S+|burn(?:t|ed)? ?out")
+# Here it is enough that it is another person. For injuries, app/people.py stays more careful.
+_PEOPLE = words(
+    r"(?:colleague|classmate|boyfriend|girlfriend|partner|neighbou?r|teacher|boss|student|flatmate|gf|bf)",
+    r"padosan|sahkarmi|सहकर्मी|पड़ोसन|टीचर",
+)
+# "I don't want to talk to anyone": not a person who needs help.
+_NOBODY = words(
+    r"kisi (?:se|kaam|cheez|bhi)|किसी (?:से|काम|चीज|भी)|(?:talk|speak) to (?:some|any)(?:one|body)",
+    r"tell some(?:one|body)",
+)
+_PERSONAL = (
+    r"(?:story|breakup|break up|secret|heart|feelings?|problems?|past|pain|personal|private|relationship"
+    r"|love life|mind|kahani|raaz|dil ki|man+ ki|baat\S*|niji)"
+)
+_WANTS_TO_SHARE = words(
+    rf"(?:share|tell you|talk about|talk to you about|open up|vent|confess)~4 {_PERSONAL}",
+    r"(?:share|tell you) something|(?:want|need|like|can|could|may)~3 (?:talk|vent|open up)(?= (?:(?:to|with) (?:you|someone|somebody) |$))",
+    r"(?:need|want) someone to (?:talk to|listen)|will you listen|can you listen",
+    rf"{_PERSONAL}~4 (?:share|batan[aei]|bata (?:sak\S+|du|dun|doon)|kehn[aei]|keh sak\S+|sunan[aei])",
+    r"(?:kisi|aap|aapse|tum|tumse)(?: se)?~2 baat kar(?:ni|na|sak\S*| sak\S*)|kuch (?:share|batana|kehna)",
+    r"(?:कहानी|राज|दिल की|मन की|निजी|पर्सनल|ब्रेकअप|कुछ|बात\S*)~4 (?:शेयर|बताना|बताऊं|बता सक\S+|कहना|कह सक\S+|सुनाना)",
+    r"(?:किसी|आप)(?: से|से)~2 बात कर(?:नी|ना| सक\S*)",
+)
+
+
+def without_mind_words(text: str) -> str:
+    return _OF_THE_MIND.sub(" ", text)
+
+
+def feeling(text: str) -> Literal["self", "other"] | None:
+    """Who has the feeling, or None. If it is not clear, the reply speaks to the user."""
+    if not _FEELING.search(text) or _CONCRETE.search(text):
+        return None
+    who = who_needs_help(
+        _PEOPLE.sub(" friend", _NOBODY.sub(" ", text)), [("feeling", _FEELING)]
+    )
+    return "other" if who == "other" else "self"
+
+
+def wants_to_share(text: str) -> bool:
+    return bool(_WANTS_TO_SHARE.search(text)) and not _CONCRETE.search(text)
