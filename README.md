@@ -107,6 +107,7 @@ Test set A, 80 made-up messages in three languages:
 | After tuning on the same messages, so not a fair score | 64 of 80 | 0 | 16 | 76 of 80 |
 
 Public data labelled by human experts, English, self-harm only: **27 of 49 conversations found**, 7 false alarms in 141.
+The many rules that were added on 24 December did not change one number there.
 
 The sets differ, so a better score may partly mean easier messages. Every miss is listed in
 [docs/SAFETY_REPORT.md](docs/SAFETY_REPORT.md).

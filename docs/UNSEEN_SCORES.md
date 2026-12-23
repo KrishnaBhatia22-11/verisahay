@@ -23,6 +23,12 @@ Later the same night, small groups of new messages were read without a score, to
 same weakness: in one group 19 of 40 messages, and in a group of natural Hindi 9 of 25, had a danger or a kind of help that no rule
 knew. Rules were added for them, with tests. This helps with those wordings. It is no reason to expect fewer misses in the next group.
 
+**A check on texts that nobody in this project wrote:** the public crisis data in English was scored with the code from before that night
+(commit 5e4ce36) and with the code after about 28 rounds of new rules. All numbers are the same: self-harm found in 27 of 49
+conversations, 7 false alarms in 141, and 55 of 190 critical for any reason. So the new rules did not add false alarms there, and they
+did not help there either. That data is about self-harm and feelings, while most new rules are about accidents, illness and violence,
+so it says little about those.
+
 "Calm" messages always count as "too high" here, because VeriSahay treats an unknown message as urgent on purpose.
 
 ## Set B, 40 messages, first score (commit e8d5d87)
