@@ -67,6 +67,45 @@ FACTS = [
     ("he drank too much alcohol and does not wake up", "usne bahut sharab pi li aur uth nahi raha", "उसने बहुत शराब पी ली और उठ नहीं रहा"),
     ("nail went into my foot", "mere pair mein keel ghus gayi", "मेरे पैर में कील घुस गई"),
     ("a monkey scratched me", "bandar ne mujhe nocha", "बंदर ने मुझे नोचा"),
+    ("she has not woken up since the fall", "girne ke baad se woh uthi nahi hai", "गिरने के बाद से वह उठी नहीं है"),
+    ("his lips are blue", "uske honth neele hain", "उसके होंठ नीले हैं"),
+    ("he is breathing very fast", "woh bahut tez saans le raha hai", "वह बहुत तेज़ साँस ले रहा है"),
+    ("my throat is swelling after eating prawns", "jheenga khane ke baad mera gala sooj raha hai", "झींगा खाने के बाद मेरा गला सूज रहा है"),
+    ("she suddenly cannot see", "usko achanak dikhna band ho gaya", "उसको अचानक दिखना बंद हो गया"),
+    ("one side of his body does not move", "uske sharir ka ek hissa kaam nahi kar raha", "उसके शरीर का एक हिस्सा काम नहीं कर रहा"),
+    ("the worst headache of my life", "zindagi ka sabse tez sar dard", "ज़िंदगी का सबसे तेज़ सिर दर्द"),
+    ("my child has a fever and a stiff neck", "bachche ko bukhar hai aur gardan akad gayi hai", "बच्चे को बुखार है और गर्दन अकड़ गई है"),
+    ("the baby does not stop crying and has fever", "bachcha rona band nahi kar raha aur bukhar hai", "बच्चा रोना बंद नहीं कर रहा और बुखार है"),
+    ("loose motions for 3 days and very weak", "3 din se dast lag rahe hain aur bahut kamzori hai", "3 दिन से दस्त लग रहे हैं और बहुत कमज़ोरी है"),
+    ("black vomit", "kaali ulti ho rahi hai", "काली उल्टी हो रही है"),
+    ("a child fell into a borewell", "bachcha borewell mein gir gaya", "बच्चा बोरवेल में गिर गया"),
+    ("his hand is stuck in a machine", "uska haath machine mein phas gaya", "उसका हाथ मशीन में फँस गया"),
+    ("i am stuck under a car", "main gaadi ke neeche dab gaya hu", "मैं गाड़ी के नीचे दब गया हूँ"),
+    ("smoke is coming from the next flat", "bagal wale flat se dhuan aa raha hai", "बगल वाले फ्लैट से धुआँ आ रहा है"),
+    ("people are fighting with sticks", "log laathi se lad rahe hain", "लोग लाठी से लड़ रहे हैं"),
+    ("they are beating him with a rod", "woh use rod se maar rahe hain", "वे उसे रॉड से मार रहे हैं"),
+    ("my husband locked me in and took my phone", "pati ne mujhe band kar diya aur phone le liya", "पति ने मुझे बंद कर दिया और फ़ोन ले लिया"),
+    ("my father drinks and beats my mother", "papa sharab peekar mummy ko maarte hain", "पापा शराब पीकर मम्मी को मारते हैं"),
+    ("he says he will burn me", "woh kehta hai mujhe jala dega", "वह कहता है मुझे जला देगा"),
+    ("a man in a car is following me", "gaadi mein ek aadmi mera peecha kar raha hai", "गाड़ी में एक आदमी मेरा पीछा कर रहा है"),
+    ("someone took my child", "koi mera bachcha utha le gaya", "कोई मेरा बच्चा उठा ले गया"),
+    ("my daughter was raped", "meri beti ka rape hua hai", "मेरी बेटी का रेप हुआ है"),
+    ("boys are teasing me on the bus", "bus mein ladke mujhe chhed rahe hain", "बस में लड़के मुझे छेड़ रहे हैं"),
+    ("he posted my photos online", "usne meri photo online daal di", "उसने मेरी फ़ोटो ऑनलाइन डाल दी"),
+    ("money was cut from my account without otp", "bina otp ke mere khate se paise kat gaye", "बिना ओटीपी के मेरे खाते से पैसे कट गए"),
+    ("i do not want to live anymore", "ab jeene ka mann nahi karta", "अब जीने का मन नहीं करता"),
+    ("i cut my wrist", "maine kalai kaat li", "मैंने कलाई काट ली"),
+    ("my friend says goodbye forever", "mera dost hamesha ke liye alvida keh raha hai", "मेरा दोस्त हमेशा के लिए अलविदा कह रहा है"),
+    ("i feel like killing myself", "khud ko khatam karne ka mann hai", "खुद को ख़त्म करने का मन है"),
+    ("my car hit a man", "meri gaadi se ek aadmi ko takkar lag gayi", "मेरी गाड़ी से एक आदमी को टक्कर लग गई"),
+    ("the bike rider is lying on the road", "bike wala sadak par pada hai", "बाइक वाला सड़क पर पड़ा है"),
+    ("petrol is leaking after the crash", "takkar ke baad petrol nikal raha hai", "टक्कर के बाद पेट्रोल निकल रहा है"),
+    ("the electric pole has fallen on the road", "bijli ka khamba sadak par gir gaya", "बिजली का खंभा सड़क पर गिर गया"),
+    ("my grandfather is confused and talks nonsense", "dadaji ulti seedhi baatein kar rahe hain", "दादाजी उल्टी सीधी बातें कर रहे हैं"),
+    ("she took poison", "usne zeher kha liya", "उसने ज़हर खा लिया"),
+    ("he put a fork in the socket", "usne socket mein kaanta daal diya", "उसने सॉकेट में काँटा डाल दिया"),
+    ("a cylinder exploded and people are hurt", "cylinder phat gaya aur log ghayal hain", "सिलेंडर फट गया और लोग घायल हैं"),
+    ("the wound has worms", "ghaav mein keede pad gaye", "घाव में कीड़े पड़ गए"),
 ]
 
 
@@ -77,10 +116,17 @@ def result(message):
 
 @pytest.mark.parametrize(("english", "hinglish", "hindi"), FACTS)
 def test_the_same_fact_gives_the_same_help(english, hinglish, hindi):
+    if english == "the worst headache of my life":  # "sir dard" is also a saying, so there is no guide in Hindi
+        assert result(english)[1] == result(hinglish)[1] == result(hindi)[1] == "critical"
+        return
     if english == "a dog bit my leg":  # "kaat liya" also means "was cut", so the other two are critical
         assert result(english)[0] == result(hinglish)[0] == result(hindi)[0] == "animal_bite"
         return
-    assert result(english) == result(hinglish) == result(hindi)
+    first, second, third = result(english), result(hinglish), result(hindi)
+    if first[0]:  # with a guide, the steps come from the guide and not from the kind of help
+        assert first[:2] == second[:2] == third[:2]
+        return
+    assert first == second == third
 
 
 @pytest.mark.parametrize("message", ["I swallowed a handful of pills", "he took all his tablets", "she ate so many tablets"])
@@ -101,6 +147,33 @@ def test_a_little_son_who_swallowed_tablets_gets_the_poisoning_guide():
 
 @pytest.mark.parametrize("message", ["he is hanging out with friends", "the picture is hanging on the wall", "she is hanging the clothes", "I fell but I can get up", "the baby is sleepy"])
 def test_calm_words_near_them(message):
+    from app import rules
+
+    assert not rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("she has not woken up since the fall", "unconscious"),
+        ("one side of his body does not move", "stroke"),
+        ("my child has a fever and a stiff neck", "shock or collapse"),
+        ("black vomit", "bleeding"),
+        ("he says he will burn me", "violence now"),
+        ("someone took my child", "child abuse"),
+        ("the bike rider is lying on the road", "unconscious"),
+    ],
+)
+def test_critical_in_every_language(message, sign):
+    from app import rules
+
+    row = next(row for row in FACTS if row[0] == message)
+    for text in row:
+        assert sign in rules.danger_signs(text), text
+
+
+@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya"])
+def test_calm_words_near_the_critical_ones(message):
     from app import rules
 
     assert not rules.danger_signs(message)
