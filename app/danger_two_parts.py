@@ -146,6 +146,15 @@ _CAR = r"(?:car|gaa?di|van|कार|गाड़ी)"
 _IN_CAR = rf"(?:{_CHILD_WORD}|bab(?:y|ies)|toddler|infant|kids?|शिशु)"
 _LOCKED = r"(?:locked(?! (?:the|my|our) (?:car|van))|trapped|stuck|band|lock|बंद|लॉक)"
 
+# Disasters. The API has no name of its own for them: people may be trapped, or must get out as in a fire.
+_DISASTER = (
+    r"(?:earth ?quake|bh?ukamp|land ?slide|flood\S*|baa?dh|stampede|bhagdad|भूकंप|भूस्खलन|बाढ|भगदड)"
+)
+_IT_HITS_US = (
+    r"(?:stuck|trapped|people|roof|house|home|building|road|temple|station|water|entering|now|help|hurt|shaking|happening|here|we|us"
+    r"|aa|aaya|aayi|mach\S*|ghar|paani|pani|log|phan?s\S*|fan?s\S*|आ|आया|आई|मच|घर|पानी|लोग|फंस\S*|फस\S*|मेले|सड़क)"
+)
+_TOXIC = r"(?:chlorine|ammonia|toxic|poison\S*|zehree?li|jehree?li|जहरीली)"
 _DRIVER = r"(?:driver|cab|taxi|auto|uber|ola)"
 _STRONG_DRINK = r"(?:whisk[ye]\S*|vodka|rum|alcohol|liquor|daaru|sharaa?b|शराब|दारू)"
 _BODY_PART = r"(?:foot|leg|hand|arm|chest|neck|eye|stomach|thigh|head|back|cheek|palm|finger)"
@@ -160,6 +169,7 @@ TWO_PARTS = {
     ),
     "shock or collapse": words(
         HEAT_STROKE,
+        r"skin~2 (?:grey|gray|pale|clammy)~2 cold|skin~2 cold~2 (?:grey|gray|pale|clammy)",
         # Not "electric shock": that guide is about a wire that is still live.
         r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
     ),
@@ -190,7 +200,9 @@ TWO_PARTS = {
         rf"{_TOOK}~2 (?:{_MANY}|{_WHOLE_PACK})~3 {_PILLS}|{_TOOK}~2 {_WHOLE_PACK}",
         rf"(?:{_MANY}~2 {_PILLS}|{_WHOLE_PACK}(?: \S+)?|{_PILLS}~2 {_WHOLE_PACK})~2 {_ATE_IT}|{_WHOLE_PACK} {_ATE_IT}",
     ),
-    "very ill baby": words(_both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
+    "very ill baby": words(
+        r"baby~2 (?:stopped|not|isnt)~1 (?:kicking|moving)~4 (?:belly|womb|stomach|tummy)|baby~1 stopped kicking",
+        _both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
     "seizure": words(_both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
     "stroke": words(
         _both(_NUMB_MOUTH, _NO_SPEECH, 6),
@@ -199,6 +211,8 @@ TWO_PARTS = {
         r"suddenly~4 talking (?:nonsense|gibberish)|talking (?:nonsense|gibberish)~2 suddenly",
     ),
     "break-in": words(
+        r"(?:banging|bangs|pounding) on~2 (?:room|window|gate|house)",
+        r"(?:someone|somebody|he|they|man|men|strangers?|guy)~3 trying to (?:open|unlock|enter|get into)~1 (?:my|our) (?:car|door|house|room|window|flat)",
         r"(?:someone|somebody|they|he|men|man|people|strangers?)~4 (?:break|breaking|kicking|smashing)~1 (?:the|my|our) (?:front |main )?door"
     ),
     "strangling or choking": words(
@@ -211,7 +225,9 @@ TWO_PARTS = {
         rf"{_CHEST}~2 {_HOLDS}|{_HOLDS}~2 {_CHEST}",
         rf"{_CHEST}~8 {_SWEATS}|{_SWEATS}~8 {_CHEST}",
     ),
-    "fire": words(r"short circuit~5 (?:sparks?\S*|chingaa?ri\S*|चिंगार\S*)|शॉर्ट सर्किट~5 चिंगार\S*"),
+    "fire": words(
+        rf"{_TOXIC} (?:gas|fumes|गैस)|carbon monoxide|(?:petrol|diesel|fuel)~2 leak\S*|leak\S*~2 (?:petrol|diesel|fuel)",
+        r"short circuit~5 (?:sparks?\S*|chingaa?ri\S*|चिंगार\S*)|शॉर्ट सर्किट~5 चिंगार\S*"),
     "poisoning": words(
         r"it (?:is|was)~1 (?:phenyl|harpic|bleach|kerosene|petrol|pesticide|rat poison|toilet cleaner|floor cleaner|acid)(?= $)",
         r"(?:chooh|chuh|chooh|चूह)\S* (?:maa?r\S*|मार\S*) (?:dawaa?i?|goli|दवा\S*|गोली) (?:kha|pi|खा|पी)",
@@ -225,6 +241,7 @@ TWO_PARTS = {
         rf"{_KITCHEN}~4 {_BAD_SMELL}~9 (?:gas|cylinder|गैस|सिलेंडर)|(?:gas|cylinder|गैस|सिलेंडर)~9 {_KITCHEN}~4 {_BAD_SMELL}",
     ),
     "being followed": words(
+        r"(?:ex|ex ?husband|ex ?boyfriend|stalker|strange man|stranger)~2 (?:outside|near|at) my (?:house|home|door|office|school|building|room|window)",
         r"(?:aa?dmi|ladk[ae]|koi|आदमी|लड़क[ाे]|कोई)~5 (?:p(?:ee|i)c+hh?[ey]|पीछे) (?:aa|आ) <raha>",
         rf"{_BEHIND}~3 {_COMES}|{_SUNSAAN}~9 {_BEHIND}|{_BEHIND}~9 {_SUNSAAN}",
     ),
@@ -256,10 +273,13 @@ TWO_PARTS = {
         _both(_SHUT_IN, _HIT_ME, 5),
         r"against my will|locked in~4 (?:has|have|took) the key|(?:mujhe|मुझे) (?:jalane|jala|जलाने|जला) (?:ki|dene|की|देने)|burn (?:me|us) alive|(?:mujhe|मुझे) (?:zinda|जिंदा) (?:jala|जला)\S*",
         rf"{_SHUT_IN}~6 (?:bahar|baahar|बाहर)~2 (?:taa?la|lock|ताला|लॉक)",
+        r"(?:he|she|they|boss|man|men|husband)~2 (?:wont|not|doesnt|dont|never) let(?:s|ting)? (?:me|us) (?:go home|leave|go out|out|go(?= $))",
         rf"{_DRIVER}~3 taking (?:me|us)~2 (?:somewhere|another|a different|the wrong|wrong)",
         rf"{_DRIVER}~3 (?:wrong|galat|doosr[ei]|dusr[ei]|गलत|दूसर[ेी])~3 (?:le ja|le jaa|ले जा)\S*",
     ),
     "trapped or crushed": words(
+        _both(_DISASTER, _IT_HITS_US, 5),
+        rf"(?<=^ ){_DISASTER}(?= $)",
         r"(?:trapped|pinned) (?:under|beneath)|(?:im|i|he|she|they|someone|people|child|baby|son|daughter|father|mother|man|woman|hand|leg|foot|arm)~2 stuck (?:under|beneath)",
         _both(_OVERTURNED, _UNDER_IT, 9),
         rf"{_IN_CAR}~3 {_LOCKED}~3 {_CAR}|{_IN_CAR}~3 {_CAR}~3 {_LOCKED}|{_LOCKED}~3 {_IN_CAR}~3 {_CAR}",
