@@ -22,11 +22,11 @@ from typing import Any, get_args
 from app.people import Who
 from app.questions import Question
 from app.schemas import IncidentType
-from app.sessions import LIFETIME, MAX_SESSIONS, Session, SessionStore
+from app.sessions import LIFETIME, MAX_SESSIONS, Session, SessionStore, Support
 
 FILE_ERRORS = (sqlite3.Error, OSError, ValueError)  # ValueError: a path that cannot exist
 RETRY_SECONDS = 30  # after an error, use only memory for this long
-SCHEMA_VERSION = 1
+FILE_VERSION = 1
 logger = logging.getLogger("verisahay")
 
 
@@ -39,7 +39,13 @@ def _to_text(session: Session) -> str:
     return json.dumps({name: sorted(v) if isinstance(v, frozenset) else v for name, v in asdict(session).items()})
 
 
-_ALLOWED = {"incident_type": get_args(IncidentType), "who": get_args(Who), "pending": (None, *get_args(Question))}
+_ALLOWED = {
+    "incident_type": get_args(IncidentType),
+    "who": get_args(Who),
+    "support": get_args(Support),
+    "pending": (None, *get_args(Question)),
+}
+_YES_OR_NO = ("discreet", "small_cut", "stuck", "damage")
 
 
 def _from_text(text: str) -> Session | None:
@@ -50,13 +56,16 @@ def _from_text(text: str) -> Session | None:
             return None
         if any(values[name] not in allowed for name, allowed in _ALLOWED.items()):
             return None
-        if not all(isinstance(sign, str) for sign in values["danger_signs"]):
+        if not all(isinstance(values[name], bool) for name in _YES_OR_NO):
+            return None
+        signs = values["danger_signs"]
+        if not isinstance(signs, list) or not all(isinstance(sign, str) for sign in signs):
             return None
         for name in ("asked", "answered"):
             values[name] = frozenset(values[name])
             if not values[name] <= set(get_args(Question)):
                 return None
-        return Session(**{**values, "danger_signs": tuple(values["danger_signs"])})
+        return Session(**{**values, "danger_signs": tuple(signs)})
     except (ValueError, TypeError):
         return None
 
@@ -80,7 +89,7 @@ class SqliteFile:
             connection.execute("PRAGMA secure_delete = ON")
             connection.execute("PRAGMA synchronous = NORMAL")
             version = connection.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, SCHEMA_VERSION):
+            if version not in (0, FILE_VERSION):
                 raise sqlite3.DatabaseError("unknown schema version")
             if version == 0:
                 connection.execute("BEGIN IMMEDIATE")
@@ -88,7 +97,7 @@ class SqliteFile:
                     "CREATE TABLE IF NOT EXISTS sessions (key TEXT PRIMARY KEY, updated REAL NOT NULL, labels TEXT NOT NULL)"
                 )
                 connection.execute("CREATE INDEX IF NOT EXISTS by_time ON sessions (updated)")
-                connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                connection.execute(f"PRAGMA user_version = {FILE_VERSION}")
                 connection.execute("COMMIT")
         except sqlite3.Error:
             connection.close()

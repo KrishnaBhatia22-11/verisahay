@@ -19,8 +19,6 @@ IncidentType = Literal[
 Urgency = Literal["critical", "urgent", "normal"]
 UserRole = Literal["victim", "witness", "family", "unknown"]
 Stage = Literal["right_now", "next_24_hours", "next_weeks"]
-
-
 StateName = Annotated[str, Field(max_length=settings.CURRENT.max_state_length)]
 
 

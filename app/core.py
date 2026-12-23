@@ -57,8 +57,6 @@ SCHEMA_VERSION = "1.0"
 SUPPORTED_STATES = {"haryana": "Haryana"}
 SETTINGS = settings.CURRENT
 SESSIONS = open_store(SETTINGS.session_db, SETTINGS.max_sessions)
-
-
 logger = logging.getLogger("verisahay")
 
 
@@ -389,17 +387,18 @@ def _numbered(texts: list[str]) -> list[Step]:
 
 
 def _call_now(result: Assessment) -> str:
-    """Critical fraud and the special replies use the default sentence. Abuse at home always keeps its
-    own, because calling right now may not be safe."""
-    at_home = result.session.incident_type == "domestic_violence"
-    key = "domestic_violence" if at_home else result.reply_key
-    return CALL_NOW.get(key, CALL_NOW["default"])[result.language]
+    """Critical fraud and the special replies use the default sentence."""
+    return CALL_NOW.get(_call_now_key(result, result.reply_key), CALL_NOW["default"])[result.language]
+
+
+def _call_now_key(result: Assessment, otherwise: str) -> str:
+    """Abuse at home always keeps its own sentence, because calling right now may not be safe."""
+    return "domestic_violence" if result.session.incident_type == "domestic_violence" else otherwise
 
 
 def _reply_text(result: Assessment) -> str:
     if result.only_emergency_reply:
-        at_home = result.session.incident_type == "domestic_violence"
-        return CALL_NOW["domestic_violence" if at_home else "default"][result.language]
+        return CALL_NOW[_call_now_key(result, "default")][result.language]
     road_and_stuck = result.reply_key == "road_accident" and result.session.stuck
     # The road text says "firm pressure". The unknown text says "I am not sure what happened", which
     # is wrong when we know of a danger such as a fire or a gas leak.

@@ -149,6 +149,16 @@ def test_a_large_body_without_a_length_is_refused():
     check_error(client.post("/v1/triage", content=pieces()), 413, "too_large")
 
 
+def test_a_body_in_many_pieces_arrives_whole():
+    def pieces():
+        for letter in '{"message": "my father has chest pain"}':
+            yield letter.encode()
+            yield b""
+
+    response = client.post("/v1/chat", content=pieces(), headers={"Content-Type": "application/json"})
+    assert response.json()["urgency"] == "critical"
+
+
 @pytest.mark.parametrize("length", ["-1", "abc", "5", "99999999999999999999"])
 def test_a_wrong_length_header_never_crashes(length):
     response = client.post("/v1/chat", content=b'{"message": "hello"}', headers={"Content-Length": length})
@@ -188,9 +198,11 @@ def test_state_is_limited():
 def test_defaults():
     found, wrong = settings.load({})
     assert (found.max_body_bytes, found.max_state_length, found.requests_per_minute, found.max_sessions) == (
-        32_768, 100, 120, 1000,
+        32_768, 100, 120, 10_000,
     )
     assert wrong == []
+    # One client cannot push out the sessions of the others: they expire first.
+    assert found.max_sessions > found.requests_per_minute * 60
 
 
 @pytest.mark.parametrize("name", ["MAX_BODY_BYTES", "MAX_STATE_LENGTH", "REQUESTS_PER_MINUTE", "MAX_SESSIONS"])

@@ -390,7 +390,8 @@ def test_expired_session_still_gets_danger_help(clock):
     assert chat("he is not breathing", session_id=session)["urgency"] == "critical"
 
 
-def test_at_most_1000_sessions_and_the_oldest_goes_first():
+def test_at_most_1000_sessions_and_the_oldest_goes_first(monkeypatch):
+    monkeypatch.setattr(core, "SESSIONS", SessionStore(max_sessions=1000))
     first = chat("there was an accident")["session_id"]
     second = chat("there was an accident")["session_id"]
     chat("ok", session_id=first)  # used again, so second is now the oldest

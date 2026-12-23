@@ -326,3 +326,21 @@ def test_strange_paths_use_memory(path, monkeypatch, tmp_path):
     assert store.get("a") == CRITICAL
     if isinstance(store, SafeStore):
         store.close()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"support": "zebra"}, {"small_cut": "x"}, {"stuck": 3}, {"discreet": None}, {"damage": []},
+        {"danger_signs": "abc"}, {"danger_signs": {"a": 1}}, {"danger_signs": None}, {"incident_type": []},
+    ],
+)
+def test_a_row_with_a_strange_value_is_not_used(make, path, change):
+    # Found in review: an unknown "support" made every message of that session fail.
+    store = make()
+    store.save("a", Session(support="sharing"))
+    with sqlite3.connect(path) as file:
+        labels = json.loads(file.execute("SELECT labels FROM sessions").fetchone()[0])
+        file.execute("UPDATE sessions SET labels = ?", (json.dumps({**labels, **change}),))
+    file.close()
+    assert store.get("a") is None

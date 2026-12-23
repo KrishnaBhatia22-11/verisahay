@@ -84,27 +84,27 @@ class Limits:
         await self.app(scope, _replay(body, receive), send)
 
 
-async def _read_body(scope: Scope, receive: Receive, most: int) -> list[Message] | None:
-    """The messages of the whole body, or None if it is too large."""
+async def _read_body(scope: Scope, receive: Receive, most: int) -> Message | None:
+    """The whole body as one message, or None if it is too large."""
     length = Headers(scope=scope).get("content-length", "")
     if length.isascii() and length.isdigit() and (len(length) > 12 or int(length) > most):
         return None
-    messages: list[Message] = []
-    size = 0
+    body = bytearray()
     while True:
         message = await receive()
-        messages.append(message)
-        size += len(message.get("body", b""))
-        if size > most:
+        if message["type"] != "http.request":
+            return message  # the client has left
+        body += message.get("body", b"")
+        if len(body) > most:
             return None
-        if message["type"] != "http.request" or not message.get("more_body"):
-            return messages
+        if not message.get("more_body"):
+            return {"type": "http.request", "body": bytes(body), "more_body": False}
 
 
-def _replay(messages: list[Message], receive: Receive) -> Receive:
-    waiting = iter(messages)
+def _replay(first: Message, receive: Receive) -> Receive:
+    waiting = [first]
 
     async def next_message() -> Message:
-        return next(waiting, None) or await receive()
+        return waiting.pop() if waiting else await receive()
 
     return next_message

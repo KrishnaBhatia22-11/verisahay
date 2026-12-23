@@ -13,7 +13,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - [x] Part 6: test the tests (`python -m scripts.break_on_purpose`)
 - [x] Part 7: random conversations: 20,000 played, 0 problems
 - [x] Part 8: fair testing by real people (guide, template, `python -m scripts.human_messages`), tested with fake rows only
-- [ ] Part 9: measure and clean
+- [x] Part 9: measure and clean (`python -m scripts.measure`)
 - [ ] Part 10: second full review
 - [ ] Part 11: documents
 - [ ] Finish: full tests, scan, push the branch
@@ -34,7 +34,8 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - Part 4: `GET /v1/contacts` and `/v1/health` have no limit, so a limited user can always load the helplines. DELETE
   has its own limit, so clearing a session works even when chat is limited.
 - Part 4: the limit uses the address of the connection and ignores `X-Forwarded-For`, because anyone can write that
-  header. Behind a proxy, all users would look like one client until the server is told to trust that proxy.
+  header. Behind a proxy, all users look like one client unless uvicorn trusts that proxy (`--forwarded-allow-ips`).
+  By default uvicorn trusts only a proxy on the same computer.
 - Part 4, old test changed: a session ID of 100,000 characters is now refused with 413 and the 112 sentence. Before,
   it got a normal answer. An ID of 30,000 characters still does.
 

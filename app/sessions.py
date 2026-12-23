@@ -19,6 +19,7 @@ from app.settings import Settings
 
 MAX_SESSIONS = Settings().max_sessions
 LIFETIME = 3600  # seconds after the last message
+Support = Literal["", "emotional_support", "emotional_support_other", "sharing"]
 
 
 @dataclass(frozen=True)
@@ -30,7 +31,7 @@ class Session:
     stuck: bool = False  # something is stuck in the wound
     who: Who = "unclear"  # who needs help
     damage: bool = False  # only a vehicle is damaged, as far as we know
-    support: Literal["", "emotional_support", "emotional_support_other", "sharing"] = ""
+    support: Support = ""
     pending: Question | None = None  # the last question that still has no clear answer
     asked: frozenset[Question] = frozenset()
     answered: frozenset[Question] = frozenset()

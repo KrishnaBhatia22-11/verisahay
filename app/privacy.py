@@ -3,7 +3,8 @@
 Nothing in the app sends text anywhere yet. This is ready for Phase 3, where text would go to an AI.
 
 IT DOES NOT CATCH names, home addresses, places or map positions. It also misses numbers in a form that is not
-handled here, such as Hindi words for 11 to 99, or a phone number with other words in the middle. So masked text is still private: never log or store it.
+handled here, such as Hindi words for 11 to 99, or a phone number with other words in the middle. So masked text
+is still private: never log or store it.
 
 Digits are read in any script, as words ("nine eight") and with spaces or dashes between them. A long number of
 an unknown kind is hidden too. Helplines, amounts, ages, dates and times stay.

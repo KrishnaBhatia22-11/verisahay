@@ -13,8 +13,8 @@ from dataclasses import dataclass
 class Settings:
     require_review: bool = False  # show only guides that a named person has approved
     session_db: str = ""  # path of the SQLite file. Empty: sessions stay in memory
-    max_sessions: int = 1000
-    max_body_bytes: int = 32_768  # 2000 emoji written as \\u codes need about 24,000
+    max_sessions: int = 10_000  # more than one client can create in the 60 minutes a session lives
+    max_body_bytes: int = 32_768  # 2000 emoji written as \u codes need about 24,000
     max_state_length: int = 100
     requests_per_minute: int = 120  # for each client. One message is two requests: triage and chat
 
