@@ -4,7 +4,7 @@
 
 - [x] Part 1: honest scores in `docs/SAFETY_REPORT.md`
 - [x] Part 2: 14416 in the "unknown" reply
-- [ ] Part 3: better rules, measured fairly (at most 3 rounds)
+- [x] Part 3: better rules, measured fairly (at most 3 rounds)
 - [ ] Part 4: conversations
 - [ ] Part 5: attack tests
 - [ ] Part 6: strict review
