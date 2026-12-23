@@ -143,6 +143,15 @@ CHANGES += [
     Change("danger: a phone that falls counts as a person", "app/rules.py", '"serious injury": _compile(THING_FELL),', "", "test_panic"),
 ]
 
+CHANGES += [
+    Change("page: the 112 button is gone", "web/index.html", 'href="tel:112"', 'href="#"', "test_web_page"),
+    Change("page: the not-reviewed label is gone", "web/texts.js", "Not reviewed by a doctor or lawyer", "Checked", "test_web_page"),
+    Change("page: messages are stored", "web/app.js", '  box.value = "";\n', '  box.value = "";\n  localStorage.last = message;\n', "test_web_page"),
+    Change("page: text goes in as HTML", "web/app.js", "if (text) element.textContent = text;", "if (text) element.innerHTML = text;", "test_web_page"),
+    Change("page: a phone number may break", "web/style.css", "flex: none; white-space: nowrap;", "", "test_web_page"),
+    Change("page: a script from outside", "web/index.html", 'src="app.js"', 'src="https://example.com/app.js"', "test_web_page"),
+]
+
 # Also remove every danger sign once, from each file that has rules for it. Nothing is replaced (old is
 # empty): a line at the end of the file makes the rule match nothing.
 CHANGES += [
@@ -159,7 +168,7 @@ CHANGES += [
 
 
 def _copy_project(target: Path) -> None:
-    for folder in ("app", "tests", "scripts", "docs", "examples", ".github"):
+    for folder in ("app", "tests", "scripts", "docs", "examples", "web", ".github"):
         shutil.copytree(ROOT / folder, target / folder, ignore=shutil.ignore_patterns("__pycache__"))
     for file in (".gitignore", "README.md"):
         shutil.copy(ROOT / file, target / file)
