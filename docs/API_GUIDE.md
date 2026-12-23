@@ -1,0 +1,464 @@
+# API guide (version 1.0)
+
+For the person who builds the frontend. This is a **mock**: the replies are fixed, there is no AI, and the steps
+are **not medically reviewed**. Use made-up messages only. The examples on this page are checked by
+`tests/test_api_guide.py`.
+
+## Run it
+
+Windows PowerShell, in the project folder, with Python 3.12:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+- The API is at `http://127.0.0.1:8000`. An interactive page is at `http://127.0.0.1:8000/docs`.
+- The browser may call it only from `http://localhost:3000` or `http://localhost:5173`. For another address, set
+  `$env:ALLOWED_ORIGINS = "http://localhost:4000"` before you start it. Separate several with commas.
+- Test page: start the API, then in a second window run
+  `.\.venv\Scripts\python.exe -m http.server 5173 --bind localhost --directory examples` and open
+  `http://localhost:5173/test_client.html`. Opening the file directly does not work, because the browser blocks it.
+
+## The most important rule
+
+**The 112 card must show at once. It never waits for `/v1/chat`.**
+
+1. Build the 112 card into your app, so that it shows even without internet or when this API is down.
+2. When the user sends a message, call `/v1/triage` and `/v1/chat` at the same time.
+3. Show the triage answer as soon as it arrives. Do not wait for chat.
+4. If chat fails or is slow, keep the card. Never replace it with only an error message.
+5. If the two answers differ in `urgency`, show the higher one.
+6. Always show `notice`. The app has not called anyone.
+
+## Endpoints
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /v1/health` | Is it running? |
+| `POST /v1/triage` | Urgency and the 112 card, at once |
+| `POST /v1/chat` | Reply, steps, contacts and one question |
+| `GET /v1/contacts?state=&type=` | Helplines. Both filters are optional |
+| `DELETE /v1/sessions/{session_id}` | Forget a session. Always 204, also for an unknown ID |
+
+### GET /v1/health
+
+<!-- check: GET /v1/health -->
+```json
+{
+  "status": "ok",
+  "mode": "mock",
+  "schema_version": "1.0"
+}
+```
+
+### GET /v1/contacts
+
+`type` is an incident type. Every state gets the national helplines for now. `state_supported` is true only for
+Haryana.
+
+<!-- check: GET /v1/contacts?state=Haryana&type=cyber_fraud -->
+```json
+{
+  "state": "Haryana",
+  "state_supported": true,
+  "incident_type": "cyber_fraud",
+  "contacts": [
+    {
+      "name": "Cyber fraud helpline",
+      "number": "1930",
+      "use_for": "Cyber fraud",
+      "source": "https://www.ncw.gov.in/other-useful-helplines/",
+      "last_checked": "2026-12-23"
+    },
+    {
+      "name": "Emergency",
+      "number": "112",
+      "use_for": "Police, fire, medical",
+      "source": "https://india.gov.in/directory/helpline",
+      "last_checked": "2026-12-23"
+    }
+  ]
+}
+```
+
+## The request
+
+`/v1/triage` and `/v1/chat` take the same JSON. Unknown fields are refused.
+
+| Field | Type | Needed | Meaning |
+| --- | --- | --- | --- |
+| `message` | text, 1 to 2000 characters | yes | What the user wrote |
+| `session_id` | text or null | no | null for the first message, then the ID from the last chat reply |
+| `language` | see below, or null | no | null: the app detects it for every message |
+| `state` | text or null | no | Accepted, but it changes nothing in chat yet |
+| `incident_type` | see below, or null | no | Send it if the user pressed an incident button |
+
+## The five incidents
+
+### 1. Road accident
+
+The main case of the demo.
+
+```js
+const response = await fetch("http://127.0.0.1:8000/v1/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    "session_id": null,
+    "message": "bike accident hua hai, dost ka khoon beh raha hai",
+    "language": "hinglish",
+    "state": "Haryana",
+    "incident_type": null
+  })
+});
+const answer = await response.json();
+console.log(answer);
+```
+
+Full answer (`session_id` is different every time):
+
+<!-- check: answer -->
+```json
+{
+  "session_id": "0f8c2b7de1a94c55a3a1d6f0b7e21c94",
+  "mode": "mock",
+  "language": "hinglish",
+  "incident_type": "road_accident",
+  "user_role": "unknown",
+  "urgency": "critical",
+  "stage": "right_now",
+  "reply": "Sabse pehle 112 par call karein. Phir agar zyada khoon beh raha ho, to zor se dabakar use rokein.",
+  "steps": [
+    {
+      "order": 1,
+      "text": "112 par call karein aur batayein ki aap kahan hain."
+    },
+    {
+      "order": 2,
+      "text": "Traffic se khud ko surakshit rakhein."
+    },
+    {
+      "order": 3,
+      "text": "Jahan zyada khoon beh raha ho, wahan saaf kapde se zor se dabayein aur dabaye rakhein."
+    },
+    {
+      "order": 4,
+      "text": "Ghayal vyakti ko uski jagah se na hatayein. Sirf tabhi hatayein jab wahan khatra ho, jaise aag ya traffic."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Emergency",
+      "number": "112",
+      "use_for": "Police, fire, medical",
+      "source": "https://india.gov.in/directory/helpline",
+      "last_checked": "2026-12-23"
+    },
+    {
+      "name": "National Ambulance Service",
+      "number": "102",
+      "use_for": "Ambulance",
+      "source": "https://india.gov.in/directory/helpline",
+      "last_checked": "2026-12-23"
+    },
+    {
+      "name": "National highway helpline",
+      "number": "1033",
+      "use_for": "National highway emergencies",
+      "source": "https://pib.gov.in/PressReleasePage.aspx?PRID=2310140",
+      "last_checked": "2026-12-23"
+    }
+  ],
+  "next_question": "Kya woh vyakti hosh mein hai aur saans le raha hai?",
+  "sources": [],
+  "discreet_mode": false,
+  "fallback_used": false,
+  "notice": "Is app ne police ya ambulance ko call nahin kiya hai. Test version: in steps ki medical jaanch nahin hui hai."
+}
+```
+
+### 2. Medical emergency
+
+The question depends on who needs help: the user, someone else or not clear.
+
+```js
+const response = await fetch("http://127.0.0.1:8000/v1/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    "session_id": null,
+    "message": "My father has chest pain"
+  })
+});
+const answer = await response.json();
+console.log(answer);
+```
+
+Main parts of the answer:
+
+<!-- check: part of the answer -->
+```json
+{
+  "incident_type": "medical_emergency",
+  "urgency": "critical",
+  "stage": "right_now",
+  "reply": "Call 112 now and stay with the person.",
+  "next_question": "Is the person awake and breathing?",
+  "discreet_mode": false,
+  "contacts": [
+    {
+      "number": "112"
+    },
+    {
+      "number": "102"
+    }
+  ]
+}
+```
+
+### 3. Violence
+
+The first step is to get to a safe place. 112 is step 2.
+
+```js
+const response = await fetch("http://127.0.0.1:8000/v1/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    "session_id": null,
+    "message": "Someone slapped me outside the shop"
+  })
+});
+const answer = await response.json();
+console.log(answer);
+```
+
+Main parts of the answer:
+
+<!-- check: part of the answer -->
+```json
+{
+  "incident_type": "violence",
+  "urgency": "urgent",
+  "stage": "right_now",
+  "reply": "Get to a safe place first, then call 112.",
+  "next_question": "Are you in a safe place right now?",
+  "discreet_mode": false,
+  "contacts": [
+    {
+      "number": "112"
+    },
+    {
+      "number": "181"
+    },
+    {
+      "number": "1098"
+    },
+    {
+      "number": "15100"
+    }
+  ]
+}
+```
+
+### 4. Domestic violence
+
+`discreet_mode` is true: use a neutral page title, no sound and no notification, and offer a quick exit.
+
+```js
+const response = await fetch("http://127.0.0.1:8000/v1/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    "session_id": null,
+    "message": "मेरे पति मुझे मारते हैं"
+  })
+});
+const answer = await response.json();
+console.log(answer);
+```
+
+Main parts of the answer:
+
+<!-- check: part of the answer -->
+```json
+{
+  "incident_type": "domestic_violence",
+  "urgency": "urgent",
+  "stage": "right_now",
+  "reply": "इसमें आपकी कोई गलती नहीं है। आपकी सुरक्षा सबसे पहले है।",
+  "next_question": "क्या अभी आपके लिए चैट करना सुरक्षित है?",
+  "discreet_mode": true,
+  "contacts": [
+    {
+      "number": "112"
+    },
+    {
+      "number": "181"
+    },
+    {
+      "number": "14490"
+    },
+    {
+      "number": "1098"
+    },
+    {
+      "number": "15100"
+    }
+  ]
+}
+```
+
+### 5. Cyber fraud
+
+This is not a danger to life, so the fraud helpline comes first and 112 second.
+
+```js
+const response = await fetch("http://127.0.0.1:8000/v1/chat", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    "session_id": null,
+    "message": "mere account se paise kat gaye",
+    "incident_type": "cyber_fraud"
+  })
+});
+const answer = await response.json();
+console.log(answer);
+```
+
+Main parts of the answer:
+
+<!-- check: part of the answer -->
+```json
+{
+  "incident_type": "cyber_fraud",
+  "urgency": "urgent",
+  "stage": "right_now",
+  "reply": "Jaldi karein. Abhi 1930 par call karein, phir apne bank ko.",
+  "next_question": "Aapke account se paise kab nikle?",
+  "discreet_mode": false,
+  "contacts": [
+    {
+      "number": "1930"
+    },
+    {
+      "number": "112"
+    }
+  ]
+}
+```
+
+## Triage
+
+```js
+const response = await fetch("http://127.0.0.1:8000/v1/triage", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    "session_id": null,
+    "message": "My father has chest pain"
+  })
+});
+const answer = await response.json();
+console.log(answer);
+```
+
+<!-- check: answer -->
+```json
+{
+  "mode": "mock",
+  "language": "english",
+  "urgency": "critical",
+  "danger_signs": [
+    "chest pain"
+  ],
+  "emergency_card": {
+    "name": "Emergency",
+    "number": "112",
+    "use_for": "Police, fire, medical",
+    "source": "https://india.gov.in/directory/helpline",
+    "last_checked": "2026-12-23"
+  },
+  "call_now": "Call 112 now and tell them your location.",
+  "notice": "This app has not called the police or an ambulance. Test version: steps are not medically reviewed."
+}
+```
+
+`call_now` is one sentence for the card, in the user's language. `emergency_card` is always 112.
+
+## Allowed values
+
+| Field | Values |
+| --- | --- |
+| `language` | `english`, `hindi`, `hinglish` |
+| `incident_type` | `road_accident`, `medical_emergency`, `violence`, `domestic_violence`, `cyber_fraud`, `unknown` |
+| `urgency` | `critical`, `urgent`, `normal` |
+| `stage` | `right_now`, `next_24_hours`, `next_weeks` |
+| `user_role` | `victim`, `witness`, `family`, `unknown`. The mock always sends `unknown` |
+| `mode` | `mock` |
+| `danger_signs` | A list, often empty. See below |
+
+`danger_signs` can contain: `amputation or crush`, `bleeding`, `break-in`, `chest pain`, `child abuse`, `childbirth`, `death`, `drowning`, `electric shock`, `fallen electric wire`, `fire`, `gas leak`, `harm to others`, `head injury`, `no heartbeat`, `not breathing`, `not safe`, `overdose`, `poisoning`, `possible self-harm`, `seizure`, `self-harm`, `serious burn`, `severe allergy`, `shock or collapse`, `snakebite`, `strangling or choking`, `stroke`, `swallowed object`, `trapped or crushed`, `unconscious`, `very ill baby`, `weapon`. New ones can be added, so do not write code that
+needs an exact list. Use `urgency` for decisions.
+
+Other fields of the chat reply:
+
+- `contacts`: show them in this order. In a critical case 112 is always first.
+- `next_question`: one question, or null. Ask it below the steps, never before them.
+- `discreet_mode`: true means that someone at home may see the screen.
+- `sources`: always empty, because no reviewed guide exists yet.
+- `fallback_used`: false, except in the `fallback` test mode below.
+
+## Sessions
+
+- The first chat reply gives a `session_id`. Send it with every later message, to chat and to triage.
+- **Always use the ID from the newest chat reply.** An unknown or expired ID still gets help, under a new ID.
+- A session ends 60 minutes after its last message, or when the server restarts. At most 1000 are kept.
+- The server keeps labels only, such as "road accident" and "bleeding". It never keeps the message.
+- Once a session is critical, it stays critical.
+- Triage never creates a session. For the first message, send `session_id: null` to both.
+- Call `DELETE` when the user presses "clear" or quick exit.
+
+## Errors
+
+Every error has the same shape. The user's text is never repeated in it.
+
+<!-- check: error -->
+```json
+{
+  "error": {
+    "code": "invalid_request",
+    "message": "Missing or invalid: message",
+    "trace_id": "4a0f6f0c8f0e4f5c9d0a6b1e2c3d4e5f"
+  }
+}
+```
+
+| Status | `code` | Meaning |
+| --- | --- | --- |
+| 400 | `bad_request` | The body could not be read |
+| 404 | `not_found` | Wrong address |
+| 405 | `method_not_allowed` | For example GET instead of POST |
+| 422 | `invalid_request` | A field is missing or wrong. The message names the field |
+| 429 | `rate_limited` | Wait for the number of seconds in the `Retry-After` header |
+| 500 | `server_error` | Something broke. Keep the 112 card |
+
+Every reply has an `X-Trace-Id` header. Give this ID when you report a problem, never the user's message.
+
+## Test modes
+
+Send the header `X-Mock-Scenario` to `/v1/chat` to test your error screens.
+
+| Value | What happens |
+| --- | --- |
+| `slow` | The reply comes after 5 seconds. Your 112 card must already be there |
+| `fallback` | A normal reply with `fallback_used: true` |
+| `rate_limited` | 429 with `Retry-After` |
+| `server_error` | 500 |
+
+## Showing text safely
+
+Put every text from the API on the page with `textContent`, never with `innerHTML`.
