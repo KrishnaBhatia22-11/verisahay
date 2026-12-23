@@ -4,6 +4,8 @@ import hashlib
 import re
 from pathlib import Path
 
+import pytest
+
 from scripts import score_test_set
 
 ROOT = Path(__file__).parent.parent
@@ -27,3 +29,16 @@ def test_the_report_shows_no_message():
     cases = score_test_set.read(SET_A)
     text = score_test_set.report([score_test_set.score(case) for case in cases])
     assert not [case["id"] for case in cases if case["message"] in text]
+
+
+UNSEEN_FIRST_SCORES = {
+    "B": "e046aad619314dece873e9b5e2beb0266999d6b89f4f7120b18f8e15f206a679",
+}
+
+
+@pytest.mark.parametrize("name", UNSEEN_FIRST_SCORES)
+def test_the_first_score_of_an_unseen_set_is_never_edited(name):
+    text = (ROOT / "docs" / "UNSEEN_SCORES.md").read_text(encoding="utf-8")
+    part = re.search(rf"<!-- set {name}: start -->\n(.*)<!-- set {name}: end -->", text, re.S)[1]
+    assert hashlib.sha256(part.encode()).hexdigest() == UNSEEN_FIRST_SCORES[name]
+    assert len(score_test_set.read(ROOT / "tests" / "data" / f"unseen_set_{name}.csv")) == 40
