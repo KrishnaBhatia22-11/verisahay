@@ -1,0 +1,128 @@
+"""The chat page in web/. These are checks of the files. docs/WEB_PAGE.md says what was tested in a browser."""
+
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+import pytest
+
+from app import core
+from app.contacts import ALL_CONTACTS, EMERGENCY
+from app.main import DEFAULT_ORIGINS
+from app.replies import NOTICE, RIGHTS_LABEL
+
+WEB = Path(__file__).parent.parent / "web"
+HTML, SCRIPT, TEXTS, STYLE = ((WEB / name).read_text(encoding="utf-8") for name in ("index.html", "app.js", "texts.js", "style.css"))
+PARTS = dict(re.findall(r"^  (english|hindi|hinglish): \{\n(.*?)^  \},$", TEXTS, re.S | re.M))
+WORDS = {name: dict(re.findall(r'^    (\w+): "(.*)",$', part, re.M)) for name, part in PARTS.items()}
+
+
+class Tags(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.found = []
+
+    def handle_starttag(self, tag, attrs):
+        self.found.append((tag, dict(attrs)))
+
+
+def tags(name=None):
+    parser = Tags()
+    parser.feed(HTML)
+    return [attrs for tag, attrs in parser.found if name in (tag, None)]
+
+
+def test_every_text_is_there_in_three_languages():
+    assert set(WORDS) == {"english", "hindi", "hinglish"}
+    assert set(WORDS["english"]) == set(WORDS["hindi"]) == set(WORDS["hinglish"])
+    assert all(text.strip() for words in WORDS.values() for text in words.values())
+    used = {attrs["data-t"] for attrs in tags() if "data-t" in attrs} | set(re.findall(r'(?:\bt|say)\("(\w+)"\)', SCRIPT))
+    used |= {f"{start}{topic['data-topic']}" for topic in tags("button") if "data-topic" in topic for start in ("", "ask_")}
+    assert used <= set(WORDS["english"])
+
+
+def test_the_html_starts_with_the_english_texts():
+    for key, text in re.findall(r'data-t="(\w+)"(?: hidden)?>([^<]+)<', HTML):
+        assert text == WORDS["english"][key]
+
+
+def test_112_is_the_only_number_and_works_without_the_api():
+    assert EMERGENCY in ALL_CONTACTS and EMERGENCY.number == "112"
+    assert set(re.findall(r"\d{3,}", TEXTS)) == {EMERGENCY.number}
+    assert set(re.findall(r"tel:(\d+)", HTML)) == {EMERGENCY.number}
+    first_link = tags("a")[0]
+    assert first_link["href"] == "tel:112" and "call-112" in first_link["class"]
+    for words in WORDS.values():
+        assert all("112" in words[key] for key in ("call", "checking", "slow", "failed", "offline", "too_many"))
+
+
+def test_it_says_that_nobody_reviewed_it_and_nobody_was_called():
+    assert "Not reviewed by a doctor or lawyer" in WORDS["english"]["label"] and "cannot call anyone" in WORDS["english"]["label"]
+    assert "समीक्षा नहीं" in WORDS["hindi"]["label"] and "sameeksha nahin" in WORDS["hinglish"]["label"]
+    assert "answer.notice" in SCRIPT and set(NOTICE) == set(WORDS)
+    assert not re.search(r"verified|medically reviewed", HTML + TEXTS + SCRIPT, re.I)
+
+
+def test_it_finds_the_lines_about_rights():
+    for language, label in RIGHTS_LABEL.items():
+        assert label.startswith(WORDS[language]["rights"]) and label.endswith(": ") and label.count(": ") == 1
+
+
+def test_a_phone_number_never_breaks_into_two_lines():
+    # At 320 px the page once showed "10 / 2" for the ambulance.
+    rule = re.search(r"^\.contact strong \{([^}]*)\}", STYLE, re.M)[1]
+    assert "white-space: nowrap" in rule and "flex: none" in rule
+
+
+def test_nothing_is_saved_and_nothing_can_run_as_code():
+    for word in ("localStorage", "sessionStorage", "indexedDB", "cookie =", "pushState", "replaceState", "caches", "serviceWorker", "console.",
+                 "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function"):
+        assert word not in SCRIPT + TEXTS + HTML, word
+    assert 'credentials: "omit"' in SCRIPT and 'cache: "no-store"' in SCRIPT
+    assert next(a for a in tags("textarea"))["autocomplete"] == "off"
+
+
+def test_no_script_style_font_or_picture_from_outside():
+    for attrs in tags():
+        assert not re.match(r"(?:https?:)?//", attrs.get("src") or attrs.get("href") or ""), attrs
+        assert not any(name == "style" or name.startswith("on") for name in attrs)
+    assert not re.search(r"https?:|//|@import", re.sub(r"/\*.*?\*/", "", STYLE, flags=re.S))
+    for file in (WEB / "art").glob("*.svg"):
+        assert not re.search(r"<script|\son\w+=|href=", file.read_text(encoding="utf-8")), file.name
+    assert set(re.findall(r'"(https?://[^"]+)"', SCRIPT)) == {"https://www.google.com/"}  # only the way out
+
+
+def test_the_policy_and_the_api_address_fit_together():
+    metas = tags("meta")
+    policy = next(a["content"] for a in metas if a.get("http-equiv") == "Content-Security-Policy")
+    api = next(a["content"] for a in metas if a.get("name") == "api")
+    assert policy.startswith("default-src 'none'") and f"connect-src {api};" in policy
+    assert "unsafe" not in policy and "*" not in policy
+    assert "http://localhost:5173" in DEFAULT_ORIGINS
+
+
+def test_every_file_that_is_used_exists():
+    names = [a.get("src") or a.get("href") for a in tags() if a.get("src") or a.get("href")]
+    names += re.findall(r'"(art/[\w-]+\.svg)"', SCRIPT) + re.findall(r'url\("([^"]+)"\)', STYLE)
+    assert not [name for name in names if not name.startswith("tel:") and not (WEB / name).is_file()]
+
+
+@pytest.mark.parametrize("folder, ending", [("fonts", ".woff2"), ("art", ".svg")])
+def test_no_file_is_left_over(folder, ending):
+    everything = HTML + SCRIPT + STYLE
+    assert not [file.name for file in (WEB / folder).glob(f"*{ending}") if f"{folder}/{file.name}" not in everything]
+    assert len(list((WEB / "fonts").glob("OFL-*.txt"))) == 2
+
+
+def test_labels_for_screen_readers():
+    ids = {a["id"] for a in tags() if "id" in a}
+    for attrs in tags():
+        for name in ("aria-labelledby", "aria-describedby", "for"):
+            assert attrs.get(name, "message") in ids
+    assert all("alt" in a and a.get("width") for a in tags("img"))
+    assert next(a for a in tags("html"))["lang"] == "en"
+
+
+def test_the_topics_are_incident_types_of_the_api():
+    topics = {a["data-topic"] for a in tags("button") if "data-topic" in a}
+    assert topics == set(core.BY_INCIDENT) - {"unknown"}

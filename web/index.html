@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src http://127.0.0.1:8000; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <!-- The address of the API. The policy above must name the same address. -->
+  <meta name="api" content="http://127.0.0.1:8000">
+  <title>VeriSahay</title>
+  <link rel="icon" id="icon" href="art/bob-happy.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="texts.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="call-112" href="tel:112"><strong>112</strong> <span data-t="call">Emergency: call 112</span></a>
+    <button id="hide" type="button" data-t="hide">Hide this page</button>
+  </header>
+
+  <main>
+    <p class="label" data-t="label">Test version. Written from published sources. Not reviewed by a doctor or lawyer. This page cannot call anyone for you.</p>
+
+    <div class="languages" role="group" aria-label="Language / भाषा">
+      <button type="button" data-language="english" lang="en" aria-pressed="true">English</button>
+      <button type="button" data-language="hindi" lang="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" data-language="hinglish" lang="hi-Latn" aria-pressed="false">Hinglish</button>
+    </div>
+
+    <div class="start">
+      <div class="cover">
+        <h1>VeriSahay</h1>
+        <p class="says" data-t="hello">Hi, I am Bob. Tell me what happened.</p>
+        <img class="hero" src="art/bob-hero.svg" alt="" width="190" height="190">
+      </div>
+    </div>
+
+    <section id="chat" aria-labelledby="chat-title" hidden>
+      <div class="chat-top">
+        <img id="face" src="art/bob-happy.svg" alt="" width="56" height="56">
+        <h2 id="chat-title" tabindex="-1" data-t="chat">Chat with Bob</h2>
+        <button id="again" type="button" data-t="again">Start again</button>
+      </div>
+      <p id="hide-help" data-t="hide_help" hidden>“Hide this page” clears the chat and opens another website. It does not clear the history of your browser.</p>
+      <div id="log" role="log" aria-labelledby="chat-title"></div>
+    </section>
+
+    <p id="status" role="status"></p>
+
+    <form id="form" autocomplete="off">
+      <label for="message" data-t="write">Write what happened</label>
+      <div class="row">
+        <textarea id="message" rows="2" maxlength="2000" autocomplete="off" aria-describedby="privacy"></textarea>
+        <button id="send" type="submit" data-t="send">Send</button>
+      </div>
+      <p id="privacy" data-t="privacy">Please use made-up messages only. Do not write names, addresses or numbers. Your messages are not saved.</p>
+    </form>
+
+    <div class="start">
+      <h2 id="topics-title" data-t="topics">What happened? Write above, or tap a picture.</h2>
+      <div class="topics" role="group" aria-labelledby="topics-title">
+        <button type="button" data-topic="road_accident"><img src="art/road.svg" alt="" width="300" height="220"><span data-t="road_accident">Road accident</span></button>
+        <button type="button" data-topic="medical_emergency"><img src="art/medical.svg" alt="" width="300" height="220"><span data-t="medical_emergency">Medical emergency</span></button>
+        <button type="button" data-topic="violence"><img src="art/violence.svg" alt="" width="300" height="220"><span data-t="violence">Violence</span></button>
+        <button type="button" data-topic="domestic_violence"><img src="art/home.svg" alt="" width="300" height="220"><span data-t="domestic_violence">Not safe at home</span></button>
+        <button type="button" data-topic="cyber_fraud"><img src="art/cyber.svg" alt="" width="300" height="220"><span data-t="cyber_fraud">Online fraud</span></button>
+      </div>
+    </div>
+  </main>
+  <noscript><p class="label">The chat needs JavaScript. In an emergency, call 112. चैट के लिए JavaScript चाहिए। आपात स्थिति में 112 पर कॉल करें।</p></noscript>
+</body>
+</html>

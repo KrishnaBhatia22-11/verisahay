@@ -59,6 +59,7 @@ py -3.12 -m venv .venv
 ```
 
 Then open `http://127.0.0.1:8000/docs`. For the frontend and all settings, read [docs/API_GUIDE.md](docs/API_GUIDE.md).
+There is also a [small chat page](docs/WEB_PAGE.md) in `web/`, in English, Hindi and Hinglish.
 
 Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 
@@ -83,7 +84,7 @@ More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [pla
 
 ## Test results (24 December 2026)
 
-- Automated tests: **5358 passed, 0 failed**. They show that the code does what we expect. They do not show
+- Automated tests: **5374 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
 - The tests were tested too: 187 deliberate mistakes in the code were all noticed, after missing tests were added.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
