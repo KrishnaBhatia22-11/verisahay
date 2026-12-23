@@ -82,6 +82,11 @@ _BURN = words(
     rf"{_HOT}~1 {_HOT_THING}~4 (?:on|over)~1 (?:me|us|him|her|them|{_SOMEONE})(?! (?:phone|laptop|dress|shirt|table|bed|bag|book|car|clothes) )",
     rf"(?:mujh|mere|us|uske|un|unke|{_SOMEONE}|मुझ|मेरे|उस|उसके) (?:par|pe|upar|पर|ऊपर|के ऊपर)~2 {_HOT}~1 {_HOT_THING}",
     rf"(?:touch\S*|spill\S*|splash\S*)~3 {_HOT}~1 {_HOT_THING}",
+    # What people put on a burn, or what sticks to it
+    r"(?:ice|toothpaste|tooth paste|butter|oil|ghee|cream|honey|turmeric|haldi|ointment|colgate)~2 (?:on|to|over)~2 burns?(?! pile )"
+    r"|stuck~2 (?:to|on|in)~2 burns?|burns? from (?:an? |the )?(?:iron|stove|oven|pan|oil|tea|water|steam|fire|silencer|cooker|cracker)",
+    r"(?:hot|boiling|molten|melted)~1 (?:tar|plastic|wax|metal)~2 (?:on|over)~1 (?:my|his|her|me|him)",
+    r"(?:jale|जले)~1 (?:par|pe|पर|पे)~2 (?:barf|toothpaste|colgate|ghee|haldi|tel|makkhan|chipak\S*|बर्फ|टूथपेस्ट|कोलगेट|घी|हल्दी|तेल|मक्खन|चिपक\S*)",
     r"(?:acid|chemical|teza+b|तेजाब)~3 (?:burn\S*|jal\S*|जल\S*)|(?:chhaa?l[ae]|छाल[ाे]|blisters?)~4 (?:burn\S*|jal\S*|जल\S*)",
 )
 _STUCK = r"(?:stuck|lodged|atak\S*|atka|ph?an?s\S*|fa+n?s\S*|अटक\S*|फंस\S*|फस\S*)"
@@ -101,6 +106,7 @@ _NUMBER_WORD += r"|एक|दो|तीन|चार|पांच|छह|सा�
 _MONTHS = r"(?:months?|mahin\S*|maheen\S*|weeks?|hafte|महीन\S*|हफ्ते|माह)"
 _UNDER_ONE = words(
     rf"(?:[1-9]|1[01]|{_NUMBER_WORD}) {_MONTHS} (?:old|k[aei]|का|की|के)",
+    rf"(?<!years )(?:baby|infant|bacha|bachcha|बच्चा)~2 (?:[1-9]|1[01]|{_NUMBER_WORD}) {_MONTHS}|(?<!years )(?:[1-9]|1[01]|{_NUMBER_WORD}) {_MONTHS} (?:baby|infant)",
     r"infant|newborn|new born|navjaa?t|नवजात|(?:under|less than|not yet) (?:1|one)(?: year)?",
 )
 _OVER_ONE = words(
