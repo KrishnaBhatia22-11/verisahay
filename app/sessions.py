@@ -20,6 +20,8 @@ class Session:
     incident_type: IncidentType = "unknown"
     danger_signs: tuple[str, ...] = ()  # any sign means the session is critical
     discreet: bool = False
+    small_cut: bool = False
+    stuck: bool = False  # something is stuck in the wound
 
 
 class SessionStore:

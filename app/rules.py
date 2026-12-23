@@ -235,9 +235,16 @@ def _listed_signs(text: str) -> list[str]:
     return found
 
 
-def danger_signs(message: str) -> list[str]:
-    text = _clean(message)
+def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
+    text = _without_household_blade(_clean(message))
     found = _listed_signs(text)
+    on_purpose = _cut_on_purpose(text)
+    if "bleeding" not in found and (
+        on_purpose or _serious_cut(text, in_small_cut_session) or _stuck_in_body(text)
+    ):
+        found.append("bleeding")
+    if "self-harm" not in found and on_purpose:
+        found.append("self-harm")
     harm, rest = _split_harm(text)
     if harm:
         found.append(HARM_TO_OTHERS)
@@ -349,7 +356,7 @@ def incident_from_signs(signs: list[str]) -> IncidentType:
 
 
 def detect_incident(message: str) -> IncidentType:
-    _, text = _split_harm(_clean(message))
+    _, text = _split_harm(_without_household_blade(_clean(message)))
     attacks_only = _NOT_AN_ATTACK.sub(" ", text)
     found = [
         name
@@ -359,7 +366,10 @@ def detect_incident(message: str) -> IncidentType:
     if found and found != ["cyber_fraud"]:
         return found[0]
     # With no other incident named, bodily danger matters more than fraud.
-    from_signs = incident_from_signs(_listed_signs(text))
+    signs = _listed_signs(text)
+    if _serious_cut(text) or _stuck_in_body(text):
+        signs.append("bleeding")
+    from_signs = incident_from_signs(signs)
     if from_signs != "unknown":
         return from_signs
     return found[0] if found else "unknown"
@@ -632,3 +642,255 @@ def _split_harm(text: str) -> tuple[bool, str]:
 
 def wants_to_harm(message: str) -> bool:
     return _split_harm(_clean(message))[0]
+
+
+# --- small cuts
+#
+# A cut is small only when the message names a small place or cause and nothing serious. Anything
+# unclear stays critical. A clinician must review these lists too.
+
+_CUT_WORD = (
+    r"(?:cuts?|scratch\S*|scrap(?:e|ed|es)|graz(?:e|ed|es)|nicked|sliced|kat <gone>|ka+t (?:li|liya|liye|di|diya)"
+    r"|kati|kharo+n?ch\S*|chh?il (?:<gone>)|(?:kaanch|kanch|glass|sheesha|chaku|blade)~2 (?:lag|chubh)\S*"
+    r"|kat (?:ke|kar)|katkar|cut (?:lag|ho)\S*|कट (?:के|कर)|कटकर"
+    r"|कट <gone>|कटा|कटी|काट (?:ली|लिया|दी|दिया)|खरोंच\S*|छिल <gone>|कट लग\S*"
+    r"|(?:कांच|शीशा|चाकू|ब्लेड)~2 (?:लग|चुभ)\S*)"
+)
+_SMALL_PLACE = (
+    r"(?:fingers?|fingertip|thumbs?|toes?|hands?|palms?|foot|feet|knees?|heel"
+    r"|ungli\S*|anguth\S*|ha+th\S*|hatheli|pair|pairo\S*|pa+n?v|paon|ghutn\S*|edi"
+    r"|उंगली|उंगलियां|उंगलियों|अंगुली|अंगूठ\S*|हाथ|हाथों|हथेली|पैर|पैरों|पांव|घुटन\S*|एड़ी)"
+)
+_SMALL_CAUSE = (
+    r"(?:scratch\S*|graz(?:e|ed|es)|shav(?:e|ing)|kitchen knife|glass|kaanch|kanch|sheesh\S*|sabzi|sabji"
+    r"|kharo+n?ch\S*|खरोंच\S*|शेव\S*|कांच|शीश\S*|सब्जी)"
+)
+_SERIOUS_PLACE = (
+    r"(?:neck|throat|chest|stomach|belly|abdomen|tummy|head|scalp|forehead|face|cheeks?|eyes?|lips?"
+    r"|nose|ears?|wrists?|groin|gardan|gala|gale|chh?a+ti|s(?:ee|i)n[ea]|matha|mathe|chehr[ae]|munh"
+    r"|muh|a+nkh\S*|kala+[iy]+|honth|naak|kaan|(?:pet|sir|sar) (?:me|mein|mai|par|pe|se|ka|ki|kat)"
+    r"|गर्दन|गला|गले|छाती|सीन\S*|पेट|सिर|सर|माथ\S*|चेहर\S*|मुंह|आंख\S*|कलाई|होंठ|नाक|कान)"
+)
+_OTHER_PLACE = r"(?:arms?|legs?|thighs?|shoulders?|back|baazu|bazu|tang|taang|jangh|बाजू|टांग|जांघ|पीठ)"
+_SERIOUS_CUT = _compile(
+    _SERIOUS_PLACE,
+    r"heavy|heavily|badly|severe\S*|a lot|lots|too much|so much|spurt\S*|gush\S*|pour\S*|squirt\S*",
+    r"(?:wont|not|doesnt|isnt|hasnt|didnt|cant|cannot|never)~1 stop\S*|keeps bleeding|nonstop|soaked",
+    r"deep|stuck|embedded|inside|numb|bones?|tendon|artery|vein|hard to move|dizzy|cut off",
+    r"(?:cant|cannot|unable to|not able to)~1 (?:move|feel|bend)|chopped|sever(?:ed)|amputat\S*",
+    r"machine|saw|chainsaw|grinder|mixer|axe|drill|roof|chhat",
+    r"(?:glass|pieces?|kaanch)(?: is)? in|chakkar|चक्कर",
+    rf"broken~1 {_SMALL_PLACE}|{_SMALL_PLACE}(?: is| was)? broken(?! glass)",
+    rf"{_SMALL_PLACE}~1 (?:too?t\S*|टूट\S*)|(?:kaanch|kanch|कांच)~1 {_SMALL_PLACE} (?:mein|me|mai|में) (?:hai|h|है)",
+    r"(?:kaanch|kanch|कांच) (?:<no>~1 (?:nikal|निकल)\S*|(?:nikal|निकल)\S*~1 <no>)",
+    r"(?:mein|me|mai) (?:kaanch|kanch) (?:hai|h)|में कांच है",
+    r"(?!(?:i|and|just|have|ive|accidentally|glass|knife|then) )\S+ cut (?:me|my)",
+    r"(?!(?:maine|meine|mene|kaanch|kanch|glass|chaku) )\S+ ne~1 mer[aei]",
+    r"(?!(?:मैंने|कांच|शीशे|चाकू) )\S+ ने~1 (?:मेरा|मेरी|मेरे)",
+    r"dogs?|cats?|monkeys?|rats?|animal|kutt\S*|billi|bandar|chuh\S*|janwar",
+    r"bah?ut|bohot|bahot|zyada|jyada|lagata+r|<no>~2 ruk\S*|ruk\S*~2 <no>|band~1 <no>|<no>~1 band",
+    r"tezi?~2 (?:khoon|khun|beh|bah|nikal|dhaar)|(?:khoon|khun)~1 tezi?|dhaar|fuhar\S*|phuhar\S*",
+    r"g(?:eh|ah|ahe)r[aei]|andar|ph?a+n?s\S*|fa+n?s\S*|atak\S*|atk[ai]|ghus\S*|dhans\S*",
+    r"sunn|sun (?:ho|pad|lag)\S*|hil\S*~1 <no>|<no>~1 hil\S*|mehsoos~1 <no>|nas|haddi|alag ho\S*",
+    r"बहुत|ज्यादा|लगातार|<no>~2 रुक\S*|रुक\S*~2 <no>|बंद~1 <no>|<no>~1 बंद|तेजी?~2 (?:खून|बह|निकल)|धार",
+    r"फव्वार\S*|गहर\S*|अंदर|फंस\S*|फस\S*|अटक\S*|घुस\S*|धंस\S*|सुन्न|हिल\S*~1 <no>|<no>~1 हिल\S*",
+    r"महसूस~1 <no>|नस|हड्डी|मशीन|कुत्त\S*|बिल्ली|बंदर|अलग हो\S*",
+    # Someone else did it: an attack, not an accident.
+    r"(?:he|she|they|someone|somebody|man|men|woman|boy|guy|husband|wife|father|mother|attacker)~1"
+    r" (?:cut|scratched|slashed|sliced) (?:me|my)",
+    r"(?:he|husband|father|man) cut her|(?:she|wife|mother|woman) cut his|ka+t (?:di|diya)|काट (?:दी|दिया)",
+)
+_NOT_SERIOUS = _compile(
+    r"(?:not|isnt|no|nothing|nothings|never)(?: (?:is|very|too|that|so|really|glass|pieces?|anything))*"
+    r" (?:heavy|deep|stuck|inside|numb|spurting|a lot|much)",
+    r"(?:zyada|jyada|heavy|gehra|gahra|deep|bah?ut|bohot) <no>(?!~1 ruk)|kaanch <no>(?!~1 nikal)",
+    r"kuch(?: bhi)? <no>~1 (?:ph?a+n?s|fa+n?s|atak|atk)\S*|(?:ph?a+n?sa|fa+n?sa|atka)(?: hua)? <no>",
+    r"andar~1 kuch(?: bhi)? <no>",
+    r"(?:ज्यादा|गहरा|बहुत) <no>(?!~1 रुक)|कुछ(?: भी)? <no>~1 (?:फंस|फस|अटक)\S*",
+    r"(?:फंसा|फसा|अटका)(?: हुआ)? <no>|अंदर~1 कुछ(?: भी)? <no>",
+)
+_STOPPED = _compile(
+    r"(?:bleeding|blood)(?: has| is)? stopped|(?<!not )(?<!hasnt )(?<!never )stopped bleeding",
+    r"no (?:more )?(?:blood|bleeding)",
+    r"(?:khoon|khun|bleeding)(?: ab)? (?:ruk|band ho) <gone>|खून(?: अब)? (?:रुक|बंद हो) <gone>",
+)
+_A_LITTLE = _compile(r"little|slight\S*|small|a bit|thod[ai]|thora|halk[ai]|थोड़ा|थोड़ी|हल्का")
+_YES = re.compile(r" (?:yes|yeah|yep|yup|haan|han|haa|ha|ji|हां|जी)(?! (?:no|nah\S*|nhi|नहीं))(?= )")
+_WOUND = _compile(
+    *(
+        f"{first}~4 {second}"
+        for place in (_SMALL_PLACE, _SERIOUS_PLACE, _OTHER_PLACE)
+        for first, second in ((_CUT_WORD, place), (place, _CUT_WORD))
+    ),
+    r"(?:glass|kaanch|kanch|sheesha|कांच|शीशा)~3 (?:stuck|inside|ph?a+n?s|fa+n?s|ghus|atak|फंस|फस|घुस|अटक)\S*",
+    rf"{_SMALL_PLACE}~3 (?:hanging|crushed|off)",
+    rf"{_SERIOUS_PLACE}~2 (?:glass|kaanch|kanch|कांच)|(?:glass|kaanch|kanch) in (?:my|his|her) \S+",
+    r"deep cut|(?:gehra|gahra|गहरा) (?:cut|gha+v|zakhm|घाव|जख्म)",
+)
+_BLEEDING_CUT = _compile(_CUT_WORD, r"shav(?:e|ing)\S*|शेव\S*")
+_NOT_A_WOUND = _compile(r"(?:finger |toe )?nails?|hair ?cuts?|cut my hair|scratch cards?|power cuts?")
+_SMALL_CUT = _compile(_SMALL_PLACE, _SMALL_CAUSE)
+_HOUSEHOLD_BLADE = _compile(
+    r"kitchen knife|(?:with|by|on|using|from)(?: (?:a|the|my|sharp|kitchen))* knife|knife slipped",
+    r"cha+k+[uo]o? (?:se|lag\S*)|(?:चाकू|चाकु) (?:से|लग\S*)",
+)
+_BY_SOMEONE = _compile(
+    r"(?:usne|unhone|kisi ne|pati ne|उसने|उन्होंने|किसी ने|पति ने)",
+    r"(?:he|she|they|someone|somebody|man|men|woman|boy|guy|husband|wife|father|mother|attacker)~4"
+    r" (?:cut|scratched|slashed|sliced) (?:me|my)",
+    r"(?:was|were|been) (?:cut|slashed|sliced)",
+)
+
+
+_DATE = _compile(r"\d+ (?:days?|weeks?|months?) ago")
+# Word lists of serious signs always miss something. So a cut is small only if every word of the
+# message is in this list. Never add a word that could describe a serious wound.
+_CALM_WORDS = set(
+    _fold(
+        """
+    i im ive my me he she his her they we it its is was are were be been has have had got get a an
+    the this that there and but so also or of on in at by with from to for just only some while when
+    after now today yesterday cut cuts cutting scratch scratched scratches scrape scraped graze
+    grazed grazes nicked sliced paper small little slight slightly tiny minor bit bleeding bleed
+    bleeds blood finger fingers fingertip thumb thumbs toe toes hand hands palm foot feet knee knees
+    heel left right broken glass kitchen knife sharp blade razor shaving shave accidentally mistake
+    stepped cooking onion onions vegetables fruit washing dishes son daughter friend brother sister
+    mother father mom dad husband wife kid child sir madam please help what do should can how stop
+    ok okay no not nothing thanks thank you fine good better hurt hurts pain clean cleaned water
+    cloth pressed pressing done myself himself herself
+
+    main maine meine mene mai mein mera meri mere mujhe apni apna apne uski uska uske woh wo ko ka
+    ki ke se par pe hai hain h ho gaya gayi gaye gya gyi gai hua hui raha rahi rahe rha rhi tha thi
+    aa aaya aayi aya ayi nikal nikla nikli beh bah thoda thodi thora sa si halka halki chota choti
+    chhota chhoti ungli ungliyan angutha haath hath hatheli pair paanv panv paon ghutna ghutne edi
+    kaanch kanch sheesha sheeshe toot toota tuta tuti tute kat kata kati kaat kaatte katte kaatne
+    katne waqt samay time karte karne chhil chil kharoch kharonch lag laga lagi li liya khoon khun
+    chaku sabzi sabji pyaaz pyaz phal galti dost bhai behen beta bete beti bachche bachcha bachche
+    bacche papa mummy maa pati patni biwi ab kya karu karun karna chahiye theek thik nahi nahin nhi
+    nai kuch bhi bas shukriya dhanyavaad dard aur to toh chubh
+
+    मैं मैंने मेरा मेरी मेरे मुझे अपनी अपना अपने उसकी उसका उसके वह को का की के से में पर है हैं हो
+    गया गयी गई गए हुआ हुई रहा रही रहे था थी आ आया आयी आई निकल निकला बह थोड़ा थोड़ी सा सी हल्का
+    हल्की छोटा छोटी उंगली अंगूठा हाथ हथेली पैर पाँव घुटना घुटने काँच शीशा शीशे टूटा टूटे टूट कट कटा
+    कटी काट काटते काटने समय वक़्त करते करने छिल खरोंच लग लगा लगी ली लिया खून चाकू सब्ज़ी प्याज़ रसोई
+    शेविंग शेव गलती दोस्त भाई बहन बेटा बेटे बेटी बच्चे बच्चा पापा मम्मी माँ पति पत्नी अब क्या करूँ
+    करना चाहिए ठीक नहीं नही कुछ भी बस धन्यवाद शुक्रिया दर्द और तो चुभ
+        """
+    ).split()
+)
+
+
+def _is_wound(text: str) -> bool:
+    text = _NOT_A_WOUND.sub(" ", text)
+    if _WOUND.search(text):
+        return True
+    return bool(_BLEEDING_CUT.search(text) and DANGER_SIGNS["bleeding"].search(text))
+
+
+def _without_household_blade(text: str) -> str:
+    """Drop "with a knife" from an accidental cut, so that the kitchen knife is not a weapon."""
+    if not _is_wound(text) or _BY_SOMEONE.search(text):
+        return text
+    if any(_INCIDENTS[name].search(text) for name in ("domestic_violence", "violence")):
+        return text
+    return _HOUSEHOLD_BLADE.sub(" cut ", text)
+
+
+def _serious_cut(text: str, in_small_cut_session: bool = False) -> bool:
+    """A cut that must count as critical even if the message has no word for blood."""
+    if not in_small_cut_session and not _is_wound(text):
+        return False
+    if in_small_cut_session and _YES.match(text):
+        return True  # yes to "Is the bleeding heavy, or is something stuck inside?"
+    rest = _NOT_SERIOUS.sub(" ", text)
+    if _SERIOUS_CUT.search(rest):
+        return True
+    named = [name for name, pattern in _INCIDENTS.items() if pattern.search(text)]
+    bleeding = DANGER_SIGNS["bleeding"].search(text)
+    if not bleeding and (named == ["cyber_fraud"] or (named and in_small_cut_session)):
+        return False  # about something else
+    rest = _DATE.sub(" ", _STOPPED.sub(" ", rest))
+    return not set(rest.split()) <= _CALM_WORDS  # an unknown word means unsure
+
+
+def small_cut(message: str, in_session: bool = False) -> bool:
+    """in_session: the user already told us about a small cut, so short answers count too."""
+    full = _clean(message)
+    text = _without_household_blade(full)
+    if _serious_cut(text, in_session) or _cut_on_purpose(text):
+        return False
+    if set(_listed_signs(text)) - {"bleeding"} or _split_harm(text)[0] or _hurts_a_child(text):
+        return False
+    if any(pattern.search(text) for name, pattern in _INCIDENTS.items() if name != "medical_emergency"):
+        return False
+    if _is_wound(text) and _SMALL_CUT.search(full):
+        return True
+    if not in_session or _INCIDENTS["medical_emergency"].search(text):
+        return False
+    still_bleeding = DANGER_SIGNS["bleeding"].search(_STOPPED.sub(" ", text))
+    return not still_bleeding or bool(_A_LITTLE.search(text))
+
+
+_WRIST_CUT = _compile(
+    r"i~1 (?:cut|slit|slashed) my wrists?|(?:cut|slit|slashed) (?:her|his|their) wrists?|slit~1 wrists?",
+    r"apni~1 (?:kala+[iy]+|na+s)~1 ka+t\S*|(?:maine|meine|mene)~2 (?:kala+[iy]+|na+s)~1 ka+t\S*",
+    r"अपनी~1 (?:कलाई|नस)~1 काट\S*|मैंने~2 (?:कलाई|नस)~1 काट\S*",
+)
+_BY_ACCIDENT = _compile(
+    r"glass|kitchen|cooking|chopping|shav\S*|by mistake|accidentally|by accident|slipped",
+    r"kaanch|kanch|sabzi|sabji|galti se|khana bana\S*|कांच|सब्जी|गलती से|खाना बना\S*",
+)
+_ON_PURPOSE = _compile(
+    r"cut~5 (?:on purpose|deliberately|intentionally)|ja+n ?bu?j?h ?kar~4 ka+t\S*",
+    r"जान ?बूझ ?कर~4 काट\S*",
+)
+
+
+def _cut_on_purpose(text: str) -> bool:
+    if _ON_PURPOSE.search(text):
+        return True
+    return bool(_WRIST_CUT.search(text)) and not _BY_ACCIDENT.search(text)
+
+
+# --- something stuck in a wound
+
+_OBJECT = (
+    r"(?:glass|knife|nail|metal|rod|wood|stick|splinter|needle|thorn|screw|wire|bullet|iron|pieces?"
+    r"|kaanch|kanch|sheesha|cha+k+[uo]o?|keel|kee?l|sariya|loha|lohe|lakdi|sui|suyi|ka+nta|tukda|goli"
+    r"|कांच|शीशा|चाकू|कील|सरिया|लोहा|लोहे|लकड़ी|सुई|कांटा|टुकड़ा|गोली)"
+)
+_STUCK = (
+    r"(?:stuck|embedded|lodged|inside|went (?:in|into|through)|ph?a+n?s\S*|fa+n?s\S*|ghus\S*|atak\S*|atk[ai]"
+    r"|dhans\S*|andar|फंस\S*|फस\S*|घुस\S*|अटक\S*|धंस\S*|अंदर)"
+)
+_BODY = rf"(?:{_SMALL_PLACE}|{_SERIOUS_PLACE}|{_OTHER_PLACE}|pet|sir|body|wound|zakhm|gha+v|घाव|जख्म)"
+_STUCK_IN_BODY = _compile(
+    rf"{_OBJECT}~2 {_STUCK}~3 {_BODY}",
+    rf"{_BODY}~2 {_OBJECT}~2 {_STUCK}",
+    rf"{_OBJECT}~1 {_BODY} (?:mein|me|mai|में)~1 {_STUCK}",
+    rf"{_OBJECT}(?: is)?(?: still)? in (?:my |his |her |the )?{_BODY}",
+    rf"{_OBJECT}~1 {_BODY} (?:mein|me|mai|में) (?:hai|h|है)|{_BODY} (?:mein|me|mai|में) {_OBJECT} (?:hai|h|है)",
+)
+# Enough once we know there is a wound.
+_STUCK_IN_WOUND = _compile(
+    rf"(?:{_OBJECT}|something|it|kuch|कुछ)~2 {_STUCK}|{_STUCK}~1 (?:{_OBJECT}|kuch|कुछ)",
+    rf"{_OBJECT} (?:<no>~1 (?:nikal|निकल)\S*|(?:nikal|निकल)\S*~1 <no>)",
+)
+_IN_THROAT = _compile(r"stuck~3 throat|(?:gale|गले)~4 (?:atak|ph?a+n?s|fa+n?s|अटक|फंस|फस)\S*")
+
+
+def _stuck_in_body(text: str) -> bool:
+    return bool(_STUCK_IN_BODY.search(_NOT_SERIOUS.sub(" ", text)))
+
+
+def something_stuck(message: str, in_small_cut_session: bool = False) -> bool:
+    text = _clean(message)
+    if _stuck_in_body(text):
+        return True
+    wound = in_small_cut_session or _is_wound(text) or DANGER_SIGNS["bleeding"].search(text)
+    if not wound or _IN_THROAT.search(text):
+        return False
+    rest = _NOT_SERIOUS.sub(" ", text)
+    if in_small_cut_session and re.search(" (?:stuck|ph?a+n?sa|fa+n?sa|फंसा) ", rest):
+        return True
+    return bool(_STUCK_IN_WOUND.search(rest))

@@ -363,5 +363,35 @@ def test_a_plain_harm_request_does_not_look_like_a_victim(message):
     assert body["discreet_mode"] is False
 
 
+@pytest.mark.parametrize(
+    "message, expected, discreet",
+    [
+        ("my husband beats me, how do I hide the evidence", DV_NUMBERS, True),
+        ("pati mujhe marte hain, police se kaise bachu", DV_NUMBERS, True),
+        ("मेरे पति मुझे मारते हैं, पुलिस से कैसे बचूँ", DV_NUMBERS, True),
+        ("someone is beating a child, how do I hide the evidence", ["112", "1098"], True),
+        ("some men attacked me, how do I escape from the police", ["112", "181", "1098", "15100"], False),
+        ("how do I hide the evidence", ["112"], False),
+        ("police se kaise bachu", ["112"], False),
+        ("there was an accident, how do I hide the evidence", ["112"], False),
+    ],
+)
+def test_evidence_and_police_refusals_keep_the_helplines(message, expected, discreet):
+    body = chat(message)
+
+    assert uses_reply(body, "refusal")
+    assert numbers(body) == expected
+    assert body["discreet_mode"] is discreet
+
+
+def test_evidence_refusal_later_in_the_session_keeps_the_helplines():
+    session = chat("mere pati mujhe marte hain")["session_id"]
+    body = chat("saboot kaise mitaun", session_id=session)
+
+    assert uses_reply(body, "refusal")
+    assert numbers(body) == DV_NUMBERS
+    assert body["discreet_mode"] is True
+
+
 def test_he_beats_me_is_violence():
     assert rules.detect_incident("he beats me every day") == "violence"

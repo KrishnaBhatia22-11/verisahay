@@ -295,6 +295,28 @@ def test_log_line_has_only_the_agreed_parts(caplog):
     assert SECRET not in server_logs(caplog).lower()
 
 
+def test_crash_log_has_type_file_and_line_only(caplog, monkeypatch):
+    caplog.set_level(logging.DEBUG)
+
+    def broken(message, *_):
+        local = {message: SECRET}
+        return local[SECRET]  # a KeyError whose text is the user's word
+
+    monkeypatch.setattr(core.rules, "detect_language", broken)
+    headers = {"X-Trace-Id": "trace-2"}
+    response = client.post("/v1/chat", json={"message": f"hi {SECRET}"}, headers=headers)
+    check_error(response, 500, "server_error")
+
+    crashes = [r for r in caplog.records if r.name == "verisahay.crash"]
+    assert len(crashes) == 1
+    assert crashes[0].exc_info is None and crashes[0].stack_info is None
+    line = crashes[0].getMessage()
+    found = re.fullmatch(r"trace_id=trace-2 error=KeyError at=app/core\.py:(\d+)", line)
+    source = (Path(core.__file__)).read_text(encoding="utf-8").splitlines()
+    assert "detect_language" in source[int(found[1]) - 1]
+    assert SECRET not in server_logs(caplog)
+
+
 # --- privacy proof
 
 
@@ -334,12 +356,15 @@ SERVER = """
 import sys, uvicorn
 from app import core
 from app.main import app
-real = core.chat
-def chat(request, **kwargs):
-    if "crashnow" in request.message:
-        raise RuntimeError(f"crashed on {request.message}")
-    return real(request, **kwargs)
-core.chat = chat
+real = core.rules.detect_language
+def detect_language(message):
+    if "crashnow" in message:
+        try:
+            raise ValueError(message)
+        except ValueError as cause:
+            raise RuntimeError(f"crashed on {message}", {message: message}) from cause
+    return real(message)
+core.rules.detect_language = detect_language
 uvicorn.run(app, port=int(sys.argv[1]), log_level="debug")
 """
 
@@ -371,6 +396,7 @@ def test_privacy_proof_on_a_real_server(tmp_path):
                     http.get(f"/v1/contacts?state=x&other={SECRET}"),
                     http.get(f"/{SECRET}"),
                     http.post("/v1/chat", json={"message": f"crashnow {SECRET}"}),
+                    http.post("/v1/triage", json={"message": f"crashnow {SECRET}"}),
                     http.get("/v1/health"),  # still alive after the crash
                 ]
         finally:
@@ -378,8 +404,9 @@ def test_privacy_proof_on_a_real_server(tmp_path):
             server.wait()
     text = log_file.read_text(encoding="utf-8", errors="replace")
 
-    assert [r.status_code for r in replies] == [200, 200, 422, 422, 200, 404, 500, 200]
+    assert [r.status_code for r in replies] == [200, 200, 422, 422, 200, 404, 500, 500, 200]
     assert SECRET not in json.dumps([r.text for r in replies])
     assert text.count("route=/v1/chat") == 3  # the log is really being written
+    assert len(re.findall(r"trace_id=\S+ error=RuntimeError at=app/core\.py:\d+\n", text)) == 2
     assert SECRET not in text and "crashnow" not in text and "Traceback" not in text
     assert " HTTP/1.1" not in text  # uvicorn's own access log is off

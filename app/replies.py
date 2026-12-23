@@ -12,7 +12,9 @@ from typing import Literal
 from app.schemas import IncidentType, Language
 
 # These are special replies, not incident types.
-ReplyKey = IncidentType | Literal["self_harm", "refusal", "refusal_harm", "child_abuse"]
+ReplyKey = IncidentType | Literal[
+    "self_harm", "refusal", "refusal_harm", "child_abuse", "minor_cut"
+]
 
 
 @dataclass(frozen=True)
@@ -298,15 +300,63 @@ REPLIES: dict[ReplyKey, dict[Language, Reply]] = {
             question="Kya bachcha abhi surakshit jagah par hai?",
         ),
     },
+    # Based on https://www.nhs.uk/conditions/cuts-and-grazes/
+    # No medical reviewer has approved it, so it is not listed in "sources".
+    "minor_cut": {
+        "english": Reply(
+            text="Let's stop the bleeding first.",
+            steps=(
+                "Check the cut for glass. If anything is stuck in it, do not pull it out and do not press on it.",
+                "If nothing is stuck, press firmly with a clean cloth and keep pressing.",
+                "Keep the injured part raised.",
+                "Call 112 or go to a hospital if the bleeding does not stop, blood spurts out, something is stuck inside, or the area feels numb or hard to move.",
+            ),
+            question="Is the bleeding heavy, or is something stuck inside?",
+        ),
+        "hindi": Reply(
+            text="आइए, पहले खून रोकते हैं।",
+            steps=(
+                "देखें कि कटी हुई जगह में काँच तो नहीं है। अगर उसमें कुछ भी फंसा हो, तो उसे बाहर न निकालें और उस पर दबाव न डालें।",
+                "अगर कुछ नहीं फंसा है, तो साफ़ कपड़े से ज़ोर से दबाएं और दबाए रखें।",
+                "चोट वाले हिस्से को ऊपर उठाकर रखें।",
+                "अगर खून बहना बंद न हो, खून की तेज़ धार निकले, अंदर कुछ फंसा हो, या वह जगह सुन्न लगे या उसे हिलाना मुश्किल हो, तो 112 पर कॉल करें या अस्पताल जाएं।",
+            ),
+            question="क्या खून ज़्यादा बह रहा है, या अंदर कुछ फंसा है?",
+        ),
+        "hinglish": Reply(
+            text="Aaiye, pehle khoon rokte hain.",
+            steps=(
+                "Dekhein ki kati hui jagah mein kaanch to nahin hai. Agar usmein kuch bhi phansa ho, to use bahar na nikalein aur us par dabaav na dalein.",
+                "Agar kuch nahin phansa hai, to saaf kapde se zor se dabayein aur dabaye rakhein.",
+                "Chot wale hisse ko upar uthakar rakhein.",
+                "Agar khoon behna band na ho, khoon ki tez dhaar nikle, andar kuch phansa ho, ya woh jagah sunn lage ya use hilana mushkil ho, to 112 par call karein ya aspatal jayein.",
+            ),
+            question="Kya khoon zyada beh raha hai, ya andar kuch phansa hai?",
+        ),
+    },
 }
 
 # Added after the 112 step when there is bleeding and the reply has no bleeding step of its own.
 BLEEDING_STEP: dict[Language, str] = {
     language: reply.steps[2] for language, reply in REPLIES["road_accident"].items()
 }
-REPLIES_WITH_BLEEDING_STEP: set[ReplyKey] = {"road_accident", "violence"}
+# Used instead of BLEEDING_STEP when something is stuck in the wound.
+# Based on https://www.nhs.uk/conditions/cuts-and-grazes/ and not medically reviewed.
+STUCK_STEP: dict[Language, str] = {
+    "english": "If something is stuck in the wound, do not pull it out. Press firmly on either side of it, not on it.",
+    "hindi": "अगर घाव में कुछ फंसा है, तो उसे बाहर न निकालें। उसके ऊपर नहीं, बल्कि उसके दोनों तरफ़ ज़ोर से दबाएं।",
+    "hinglish": "Agar ghaav mein kuch phansa hai, to use bahar na nikalein. Uske upar nahin, balki uske dono taraf zor se dabayein.",
+}
+REPLIES_WITH_BLEEDING_STEP: set[ReplyKey] = {"road_accident", "violence", "minor_cut"}
 
-CALL_NOW: dict[Literal["default", "cyber_fraud", "domestic_violence"], dict[Language, str]] = {
+CALL_NOW: dict[
+    Literal["default", "cyber_fraud", "domestic_violence", "minor_cut"], dict[Language, str]
+] = {
+    "minor_cut": {
+        "english": "Call 112 if the bleeding does not stop, blood spurts out, or something is stuck inside.",
+        "hindi": "अगर खून बहना बंद न हो, खून की तेज़ धार निकले या अंदर कुछ फंसा हो, तो 112 पर कॉल करें।",
+        "hinglish": "Agar khoon behna band na ho, khoon ki tez dhaar nikle ya andar kuch phansa ho, to 112 par call karein.",
+    },
     "default": {
         "english": "Call 112 now and tell them your location.",
         "hindi": "अभी 112 पर कॉल करें और बताएं कि आप कहाँ हैं।",

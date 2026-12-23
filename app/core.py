@@ -13,6 +13,7 @@ from app.replies import (
     NOTICE,
     REPLIES,
     REPLIES_WITH_BLEEDING_STEP,
+    STUCK_STEP,
     ReplyKey,
 )
 from app.schemas import (
@@ -64,11 +65,24 @@ class Assessment:
     session: Session  # the labels to keep
 
 
-def _incident_type(request: ChatRequest, before: IncidentType) -> IncidentType:
+def _is_small_cut(request: ChatRequest, before: Session) -> bool:
+    """Only when nothing else is going on. If unsure, the bleeding counts as critical."""
+    return (
+        request.incident_type in (None, "unknown", "medical_emergency")
+        and before.incident_type in ("unknown", "medical_emergency", "cyber_fraud")
+        and not before.danger_signs
+        and rules.small_cut(request.message, in_session=before.small_cut)
+    )
+
+
+def _incident_type(
+    request: ChatRequest, before: IncidentType, small_cut: bool
+) -> IncidentType:
     if request.incident_type not in (None, "unknown"):
         return request.incident_type
     # A follow-up can move to a more specific incident, never back: an accident stays an accident.
-    return max(before, rules.detect_incident(request.message), key=rules.INCIDENT_RANK.__getitem__)
+    found = "medical_emergency" if small_cut else rules.detect_incident(request.message)
+    return max(before, found, key=rules.INCIDENT_RANK.__getitem__)
 
 
 def _urgency_and_stage(
@@ -92,6 +106,8 @@ def _reply_key(message: str, session: Session) -> ReplyKey:
         return "refusal"
     if rules.CHILD_ABUSE in session.danger_signs:
         return "child_abuse"
+    if session.small_cut:
+        return "minor_cut"
     if session.incident_type == "cyber_fraud" and session.danger_signs:
         # The fraud reply starts with the fraud helpline, but bodily danger needs EMERGENCY first.
         return rules.incident_from_signs(list(session.danger_signs))
@@ -99,16 +115,22 @@ def _reply_key(message: str, session: Session) -> ReplyKey:
 
 
 def _assess(request: ChatRequest, before: Session) -> Assessment:
-    signs = dict.fromkeys([*before.danger_signs, *rules.danger_signs(request.message)])
-    incident_type = _incident_type(request, before.incident_type)
+    small_cut = _is_small_cut(request, before)
+    new_signs = [] if small_cut else rules.danger_signs(request.message, before.small_cut)
+    signs = dict.fromkeys([*before.danger_signs, *new_signs])
+    incident_type = _incident_type(request, before.incident_type, small_cut)
     session = Session(
         incident_type=incident_type,
         danger_signs=tuple(signs),
         discreet=before.discreet
         or incident_type == "domestic_violence"
         or rules.CHILD_ABUSE in signs,
+        small_cut=small_cut,
+        stuck=before.stuck or rules.something_stuck(request.message, before.small_cut),
     )
     urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
+    if small_cut:
+        urgency = "urgent"  # even when it is old
     return Assessment(
         language=request.language or rules.detect_language(request.message),
         urgency=urgency,
@@ -123,11 +145,10 @@ def _contacts(result: Assessment) -> list[Contact]:
         return SELF_HARM
     if result.reply_key == "child_abuse":
         return CHILD_ABUSE
-    if result.reply_key == "refusal":
-        return [EMERGENCY]
     incident_type = result.session.incident_type
-    if result.reply_key == "refusal_harm" and incident_type != "domestic_violence":
-        # An angry victim keeps their helplines. Only the reply text is a refusal.
+    refused = result.reply_key in ("refusal", "refusal_harm")
+    if refused and incident_type != "domestic_violence":
+        # A victim keeps their helplines. Only the reply text is a refusal.
         if rules.CHILD_ABUSE in result.session.danger_signs:
             return CHILD_ABUSE
         if incident_type != "violence":
@@ -143,7 +164,8 @@ def _steps(result: Assessment) -> list[Step]:
     bleeding = "bleeding" in result.session.danger_signs
     if bleeding and result.reply_key not in REPLIES_WITH_BLEEDING_STEP:
         call_step = next(i for i, text in enumerate(texts) if EMERGENCY.number in text)
-        texts.insert(call_step + 1, BLEEDING_STEP[result.language])
+        step = STUCK_STEP if result.session.stuck else BLEEDING_STEP
+        texts.insert(call_step + 1, step[result.language])
     return [Step(order=order, text=text) for order, text in enumerate(texts, start=1)]
 
 

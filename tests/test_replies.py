@@ -4,7 +4,7 @@ from typing import get_args
 import pytest
 
 from app.contacts import ALL_CONTACTS
-from app.replies import CALL_NOW, NOTICE, REPLIES
+from app.replies import CALL_NOW, NOTICE, REPLIES, STUCK_STEP
 from app.schemas import IncidentType, Language
 from scripts.build_replies_review import OUTPUT, render
 
@@ -40,6 +40,7 @@ def test_every_incident_type_and_special_reply_exists():
         "refusal",
         "refusal_harm",
         "child_abuse",
+        "minor_cut",
     }
 
 
@@ -81,11 +82,22 @@ def test_every_number_exists_in_contacts(where, language, text):
 
 @pytest.mark.parametrize("language", sorted(LANGUAGES))
 def test_shared_sentences_mention_the_right_numbers(language):
-    assert set(CALL_NOW) == {"default", "cyber_fraud", "domestic_violence"}
+    assert set(CALL_NOW) == {"default", "cyber_fraud", "domestic_violence", "minor_cut"}
     assert digits(CALL_NOW["default"][language]) == ["112"]
     assert digits(CALL_NOW["cyber_fraud"][language]) == ["1930", "112"]
     assert digits(CALL_NOW["domestic_violence"][language]) == ["112"]
+    assert digits(CALL_NOW["minor_cut"][language]) == ["112"]
     assert digits(NOTICE[language]) == []
+
+
+def test_stuck_step_is_in_the_right_script():
+    assert set(STUCK_STEP) == LANGUAGES
+    assert not re.search(r"[A-Za-z]", STUCK_STEP["hindi"])
+    assert STUCK_STEP["hinglish"].isascii()
+    assert STUCK_STEP["english"] == (
+        "If something is stuck in the wound, do not pull it out. "
+        "Press firmly on either side of it, not on it."
+    )
 
 
 def test_review_file_matches_the_code():

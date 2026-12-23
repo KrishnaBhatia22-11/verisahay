@@ -5,7 +5,7 @@ Run from the project folder: python -m scripts.build_replies_review
 
 from pathlib import Path
 
-from app.replies import BLEEDING_STEP, CALL_NOW, NOTICE, REPLIES
+from app.replies import BLEEDING_STEP, CALL_NOW, NOTICE, REPLIES, STUCK_STEP
 
 OUTPUT = Path(__file__).parent.parent / "docs" / "REPLIES_REVIEW.md"
 LANGUAGES = ("english", "hindi", "hinglish")
@@ -36,6 +36,8 @@ def render() -> str:
         lines.append(_row(f"call_now: {key}", [sentences[language] for language in LANGUAGES]))
     bleeding = [BLEEDING_STEP[language] for language in LANGUAGES]
     lines.append(_row("Added after the 112 step when someone is bleeding", bleeding))
+    stuck = [STUCK_STEP[language] for language in LANGUAGES]
+    lines.append(_row("Used instead when something is stuck in the wound", stuck))
     lines.append(_row("notice", [NOTICE[language] for language in LANGUAGES]))
     return "\n".join(lines) + "\n"
 
