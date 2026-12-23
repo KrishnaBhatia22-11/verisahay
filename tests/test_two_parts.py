@@ -59,6 +59,12 @@ def test_an_illness_is_not_answered_as_sadness(message):
     assert chat(message)["reply"] not in replies
 
 
+def test_heat_stroke_is_a_collapse():
+    from app import rules
+
+    assert rules.danger_signs("he got sunstroke at the farm") == ["shock or collapse"]
+
+
 def test_a_fall_from_a_height_is_a_serious_injury():
     from app import rules
 

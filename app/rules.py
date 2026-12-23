@@ -11,7 +11,7 @@ import re
 
 from app.danger_by_meaning import BODY_PAIN, BY_MEANING, UNBEARABLE
 from app.danger_for_guides import FOR_GUIDES
-from app.danger_two_parts import OVERTURNED, THING_FELL, TWO_PARTS, WRONG_TOUCH
+from app.danger_two_parts import HEAT_STROKE, OVERTURNED, THING_FELL, TWO_PARTS, WRONG_TOUCH
 from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
 from app.spelling import respell
@@ -194,6 +194,7 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
     ),
     "fire": _compile(r"free fire"),
     "serious injury": _compile(THING_FELL),
+    "stroke": _compile(HEAT_STROKE),  # read as "shock or collapse"
     # Drinking acid is poisoning, not an attack. The poisoning rules read it.
     "weapon": _compile(r"(?:teza+b|acid|तेजाब|एसिड)~1 (?:pi|pee|पी) \S+|(?:drank|drunk|swallowed)~2 acid"),
     "drowning": _compile(  # money that sank
@@ -471,6 +472,9 @@ _NOT_AN_ATTACK = _compile(
     r"(?:car|bus|truck|bike|auto|tempo|gaadi|gadi) ne~2 ma+r\S*",
     r"(?:बाइक|गाड़ी|कार|बस|ट्रक) ने~2 मार\S*",
 )
+# "I cut my wrist by accident" was no road accident. With a vehicle in the message it stays one.
+_WITHOUT_A_VEHICLE = _compile("by~1 accident")
+_ANY_VEHICLE = _compile(r"cars?|bikes?|scooters?|scooty|activa|autos?|motorcycles?|trucks?|bus|buses|lorry|vans?|jeep|tractor|cycle|vehicles?|train|road|traffic|driv\S*|rid(?:e|ing)")
 INCIDENT_RANK: dict[IncidentType, int] = {
     "unknown": 0,
     **{name: rank for rank, name in enumerate(reversed(_INCIDENTS), start=1)},
@@ -521,11 +525,9 @@ def detect_incident(message: str) -> IncidentType:
 def _incident_in(text: str) -> IncidentType:
     _, text = _split_harm(_without_household_blade(without_hit_vehicle(text)))
     attacks_only = _NOT_AN_ATTACK.sub(" ", text)
-    found = [
-        name
-        for name, pattern in _INCIDENTS.items()
-        if pattern.search(attacks_only if name in ("violence", "domestic_violence") else text)
-    ]
+    on_the_road = text if _ANY_VEHICLE.search(text) else _WITHOUT_A_VEHICLE.sub(" ", text)
+    texts = {"violence": attacks_only, "domestic_violence": attacks_only, "road_accident": on_the_road}
+    found = [name for name, pattern in _INCIDENTS.items() if pattern.search(texts.get(name, text))]
     if found and found != ["cyber_fraud"]:
         return found[0]
     # With no other incident named, bodily danger matters more than fraud.

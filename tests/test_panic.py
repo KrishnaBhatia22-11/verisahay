@@ -53,3 +53,25 @@ def test_the_whole_story_in_small_pieces():
     answer = talk("my mom", "she fell", "hit her head", "she is sleepy")
     assert answer.incident_type == "medical_emergency" and answer.urgency == "critical"
     assert "112" in answer.steps[0].text
+
+
+@pytest.mark.parametrize("message", ["heat stroke, he is confused", "he has sunstroke", "usko loo lag gayi hai", "दादा को लू लग गई है"])
+def test_a_heat_stroke_is_critical_but_not_a_stroke(message):
+    answer = talk(message)
+    assert answer.urgency == "critical" and "112" in answer.steps[0].text
+    assert "stroke" not in rules.danger_signs(message)
+    assert answer.steps[1:] == talk("he is unconscious" if message.isascii() and "loo" not in message else {"usko loo lag gayi hai": "woh behosh hai"}.get(message, "वह बेहोश है")).steps[1:]
+
+
+def test_heat_stroke_and_a_stroke_together_keep_both():
+    assert {"stroke", "shock or collapse"} <= set(rules.danger_signs("heat stroke, and now his face is drooping"))
+
+
+@pytest.mark.parametrize("message", ["I cut my wrist by accident", "he drank cleaner by accident", "I burned my hand by accident"])
+def test_by_accident_is_not_a_road_accident(message):
+    assert talk(message).incident_type == "medical_emergency"
+
+
+@pytest.mark.parametrize("message", ["I saw a road accident", "he was injured in an accident", "a car hit him by accident", "I hit a man with my car by accident", "I hit someone by accident while driving"])
+def test_a_road_accident_stays_one(message):
+    assert talk(message).incident_type == "road_accident"
