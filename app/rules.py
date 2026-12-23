@@ -397,6 +397,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:mujhe|mujhko|मुझे|मुझको)~2 (?:ghar|kamr[ae]|घर|कमर[ाे]) (?:se|से)~1 (?:nika?l\S*|jaa?ne|निकल\S*|जाने)~1 <no>~1 (?:de\S*|दे\S*)",
         rf"(?:{_RELATION}|step ?(?:father|dad|brother|mother))~2 (?:comes?|came|coming|enters?|entered) (?:to|into|in) my (?:room|bed)~1 (?:at night|every night|when)",
         rf"(?:{_RELATION}|my (?:brother|sister|son|daughter|uncle))~4 (?:violent|abusive)(?! (?:movie|game|film|video)\S* )",
+        r"(?:sasur|jeth|devar|jija|saut\S* baap|ससुर|जेठ|देवर|जीजा|सौतेला बाप)~3 (?:gala?t|gand[aei]|buri|गलत|गंदी|बुरी) (?:nazar|najar|नजर|नज़र)",
         r"(?:beats|hits|beating|hitting|slaps|abuses) (?:his|her) (?:wife|husband|mother|children|kids|parents)",
         r"domestic (?:violence|abuse)|ghar\S* hinsa|dowry|dahej|घरेलू हिंसा|दहेज",
     ),
@@ -419,6 +420,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:man|men|guy|someone|he|she|they)~1 (?:hit|struck) (?:my|his|her) \S+ with~2 (?:rod|bat|stick|stone|brick|bottle|hammer|belt|pipe|chair)",
         r"(?:mujhe|मुझे)~1 (?:gala?t|गलत) (?:tar?ee?ke|tarah|jagah|तरीके|तरह|जगह)~2 (?:chh?u\S*|छु\S*|छू\S*|touch\S*)",
         r"(?:has|have|got|sharing|posted|leaked)~1 my (?:private|nude|intimate|naked) (?:pictures?|pics?|photos?|videos?)",
+        r"(?:mujhe|usko|use|मुझे|उसे|उसको)~2 (?:chh?ed|छेड़) (?:<raha>|\S*t[aei]|diya|दिया|ते|ता)",
         r"dhamka\S*|thapp?ad|dhakk[aei]|धमका\S*|थप्पड़|धक्क[ाे]",
         r"हमल\S*|मारपीट|मार पीट|मार <raha>|पिटाई|पीट\S*|झगड़ा|लड़ाई|गुंड\S*|हत्या|कत्ल|मर्डर|लूट\S*",
         r"अपहरण|बलात्कार|छेड़खानी|धमकी|(?:मुझे|उसे|उसको|को)~3 (?:मारा|मारते|मारता|पीटा)",
@@ -446,6 +448,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"bukha+r|ulti|tabi+[yh]?[ae]t|bima+r|beema+r|mirgi|lakwa|zeher|zehar|jeher|sa+np",
         r"bahut dard|chakkar|asptal|aspatal|scorpion|bichh?u|bichh?oo|बिच्छू",
         r"(?:cant|cannot|unable to|not able to) (?:swallow|pee|urinate|walk|stand up|breathe)",
+        r"(?:dil|heart|दिल)~2 (?:dhadkan|dhadak\S*|racing|pounding|beating (?:very |too |so )?fast|धड़कन|धड़क\S*)(?! (?:song|film|movie) )",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
         r"(?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|neck|back|toe) is~2 broken",
@@ -463,6 +466,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"ओटीपी|यूपीआई|केवाईसी|फ्रॉड|स्कैम|साइबर|ठगी|ठग|धोखाधड़ी|धोखा|हैक|लॉटरी",
         rf"(?:hazaa?r|lakh|हजार|लाख|\d+k)~2 {_CUT}|(?:hazaa?r|lakh|हजार|लाख|rs|rupees)~2 (?:gone|stolen|deducted)",
         r"(?:nakli|naqli|farzi|farji|fake|नकली|फर्जी) (?:police|cbi|officer|पुलिस|सीबीआई|अफसर)",
+        r"(?:whats ?app|insta\S*|facebook|email|gmail|phone|account|अकाउंट|व्हाट्सएप)~2 (?:hack|हैक)|(?:job|naukri|loan|नौकरी|लोन) (?:ke naam|के नाम)~1 (?:pe|par|पर)~3 (?:paise|paisa|rupaye|पैसे|रुपये)",
         r"anydesk|any desk|teamviewer|quick ?support|digital arrest|(?:account|खाता) (?:khaa?li|empty|खाली)|(?:link|लिंक) (?:pe|par|ko|पर)~1 (?:click|क्लिक)|click\S*~3 link",
         rf"(?:cbi|customs?|narcotics|police|officer|parcel|courier|fedex|trai)~9 {_PAYING}|{_PAYING}~8 (?:clear my name|avoid arrest)",
         rf"{_ONLINE}~5 {_PAYING}|{_PAYING}~5 {_ONLINE}",
@@ -565,6 +569,7 @@ _HINGLISH = _compile(
     r"woh|usne|usko|uska|uske|uski|unko|unke|unka|unki|paas|h|unhone|yeh|koi|kisi|kuch|log|logon|yahan|wahan",
     r"ka|ki|ke|ko|se|ne|mein|aur|lekin|magar|bhi|abhi|bahut|bohot|zyada|sab|phir|haan",
     r"raha|rahi|rahe|rha|rhi|rhe|gaya|gayi|gaye|gya|gyi|kar|karo|karu|karun|karna|karne|diya|diye",
+    r"pe|jaisa|jaise|jaisi|wala|wali|wale|seen[ae]|chhaa?ti|zubaa?n|bac+h+[aei]\S*|ladk[aei]|aa?dmi|aurat|didi|dadi|nani|papa ko|paa?ni|gir|lag|tez|naukri",
     r"khoon|khun|saans|dard|behosh|hosh|aag|maut|laash|chaku|pati|patni|bachao|madad|dost|bhai",
     r"paise|paisa|saboot|sabut|khudkushi|aatmahatya|atmahatya|durghatna|hamla|pehle|theek|batao",
 )
@@ -706,6 +711,7 @@ _SEXUAL = (
 _CHILD_CERTAIN = _compile(
     rf"{_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के) (?:bhai|behen|bahan|bhat\S*|bhaa?nj\S*|bac+h+\S*|भाई|बहन|भतीज\S*|भांज\S*|बच्च\S*)~4 {_SEXUAL}",
     r"child (?:abuse|abuser|molest\S*)|bad touch",
+    rf"{_CHILD} (?:ko|को)~3 (?:rassi|zanjeer|zanjir|chain|रस्सी|जंजीर)~2 (?:baa?ndh\S*|बांध\S*)|(?:tied|chained)(?: up)? (?:his|her|their|the|a) {_CHILD}",
     rf"{_SEXUAL}~3 {_CHILD}",
     rf"{_CHILD}~4 {_SEXUAL}",
 )
@@ -731,7 +737,9 @@ _CHILD_HURT = _compile(
 )
 _I_AM_A_CHILD = _compile(
     rf"(?:i am|im) (?:a )?{_UNDER_18} (?:years?|yrs?|yo|and|my|girl|boy)",
-    rf"(?:i am|im|my age is) (?:only |just )?{_UNDER_18}(?= (?:$|please |pls |plz |help |what |now ))",
+    # Any word may follow the age, but not a unit: "I am 10 minutes away", "I am 5 months pregnant".
+    rf"(?:i am|im|my age is) (?:only |just )?{_UNDER_18}(?! (?:min\S*|h(?:ou)?rs?|hour|days?|weeks?|months?|km\S*|kam|kilo\S*|met\S+|m|miles?|streets?"
+    r"|houses?|blocks?|floors?|steps?|feet|foot|ft|inch\S*|kgs?|percent|times?|lakhs?|thousand|hundred|rupees|rs|of|to|or|stops?|stations?) )",
     rf"(?:i am|im) (?:only|just) {_UNDER_18} (?:years?|yrs?|yo)",
     # A school class is a child too.
     r"(?:i am|im|i study) in (?:class|grade|standard) (?:1[0-2]|[1-9])|(?:i am|im) in (?:the )?(?:1[0-2]|[1-9])(?:th|st|nd|rd)",

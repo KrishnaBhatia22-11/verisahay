@@ -100,3 +100,17 @@ def test_an_age_alone_is_not_child_abuse():
     from app import rules
 
     assert not rules.danger_signs("i am 14")
+
+
+@pytest.mark.parametrize("message", ["my dad hits me i am 14 near the market", "I am 12 he beats me daily", "my uncle touches me I am 9 and scared"])
+def test_any_word_may_follow_the_age(message):
+    from app import rules
+
+    assert "child abuse" in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize("message", ["he hits me I am 5 months pregnant", "he hit me I am 10 minutes away", "she beats me I am 5 feet tall", "he hits me I am 15 km from home"])
+def test_a_unit_after_the_number_is_no_age(message):
+    from app import rules
+
+    assert "child abuse" not in rules.danger_signs(message)
