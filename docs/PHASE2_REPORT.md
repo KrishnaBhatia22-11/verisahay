@@ -11,7 +11,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - [x] Part 4: limits (`app/limits.py`)
 - [x] Part 5: works when things break (`tests/test_failures.py` breaks every function of the logic once)
 - [x] Part 6: test the tests (`python -m scripts.break_on_purpose`)
-- [ ] Part 7: random conversations
+- [x] Part 7: random conversations: 20,000 played, 0 problems
 - [ ] Part 8: fair testing by real people
 - [ ] Part 9: measure and clean
 - [ ] Part 10: second full review
