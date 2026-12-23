@@ -1,7 +1,7 @@
 """Application logic. Must not import FastAPI: an MCP server will reuse this module."""
 
 import logging
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any
@@ -35,6 +35,7 @@ from app.replies import (
     ReplyKey,
 )
 from app.schemas import (
+    MAX_MESSAGE_LENGTH,
     ChatRequest,
     ChatResponse,
     Contact,
@@ -304,7 +305,7 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
         answered=answered,
     )
     urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
-    if small_cut:
+    if small_cut or (urgency == "normal" and rules.says_strange(request.message)):
         urgency = "urgent"  # even when it is old
     reply_key = _reply_key(request.message, session)
     return Assessment(
@@ -529,22 +530,27 @@ def _error(code: str, message: str, trace_id: str) -> ErrorResponse:
     return ErrorResponse(error=ErrorDetail(code=code, message=message, trace_id=trace_id))
 
 
+_IN_EMERGENCY = f"If this is an emergency, call {EMERGENCY.number}."
+
+
 def error_for_status(status: int, trace_id: str) -> ErrorResponse:
     """A fixed message for each status, so nothing the user typed can appear in it."""
-    emergency = f"If this is an emergency, call {EMERGENCY.number}."
     if status >= 500:
-        return _error("server_error", f"Something went wrong. {emergency}", trace_id)
+        return _error("server_error", f"Something went wrong. {_IN_EMERGENCY}", trace_id)
     code, message = {
         400: ("bad_request", "The request could not be read."),
         404: ("not_found", "This address does not exist."),
         405: ("method_not_allowed", "This method is not allowed here."),
-        413: ("too_large", f"The request is too large. {emergency}"),
-        429: ("rate_limited", f"Too many requests. Please wait and try again. {emergency}"),
+        413: ("too_large", f"The request is too large. {_IN_EMERGENCY}"),
+        429: ("rate_limited", f"Too many requests. Please wait and try again. {_IN_EMERGENCY}"),
     }.get(status, ("request_failed", "The request could not be completed."))
     return _error(code, message, trace_id)
 
 
-def invalid_request(errors: Iterable[Mapping[str, Any]], trace_id: str) -> ErrorResponse:
+def invalid_request(errors: Sequence[Mapping[str, Any]], trace_id: str) -> ErrorResponse:
     """Build the error reply from field names only, never from the submitted values."""
     fields = dict.fromkeys(_field_name(error) for error in errors)
-    return _error("invalid_request", "Missing or invalid: " + ", ".join(fields), trace_id)
+    text = "Missing or invalid: " + ", ".join(fields)
+    if any(error["type"] == "string_too_long" and _field_name(error) == "message" for error in errors):
+        text += f". The message is too long, the limit is {MAX_MESSAGE_LENGTH} characters. {_IN_EMERGENCY}"
+    return _error("invalid_request", text, trace_id)

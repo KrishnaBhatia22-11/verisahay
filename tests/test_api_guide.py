@@ -64,7 +64,7 @@ def test_error_example():
 
 def test_every_allowed_value_is_listed():
     values = {value for kind in (IncidentType, Language, Stage, Urgency, UserRole) for value in get_args(kind)}
-    signs = {*rules.ALL_SIGNS, rules.HARM_TO_OTHERS, rules.CHILD_ABUSE, rules.POSSIBLE_SELF_HARM, rules.STRANGE_WORD, core.NOT_SAFE}
+    signs = {*rules.ALL_SIGNS, rules.HARM_TO_OTHERS, rules.CHILD_ABUSE, rules.POSSIBLE_SELF_HARM, core.NOT_SAFE}
     assert not {value for value in values | signs if f"`{value}`" not in GUIDE}
 
 

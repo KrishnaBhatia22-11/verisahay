@@ -218,9 +218,8 @@ def patterns_for(sign: str) -> list[re.Pattern[str]]:
 # A rule by meaning can also match a victim: "a dog jumped in front of my bike". The message stays
 # critical, but the reply for the attack or the accident is kept and Tele-MANAS is added.
 POSSIBLE_SELF_HARM = "possible self-harm"
-# "strang..." finds strangling in any spelling, but also "strange" and "stranger". Such a message stays
-# critical, but it is not about a body, so the reply for a fraud or an attack is kept.
-STRANGE_WORD = "unclear danger"
+# "strang..." finds strangling in any spelling, but also "strange" and "stranger". These words alone are
+# no danger sign. The message is urgent, never normal: see says_strange.
 _STRANGE = _compile(r"strange(?:r|rs|ly|st)?")
 _MORE_THAN_LOW_MOOD: tuple[IncidentType, ...] = ("domestic_violence", "violence", "road_accident")
 # "jaunga", "kha lungi", "जाऊंगी": the user says what they will do.
@@ -292,13 +291,17 @@ def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
     return found
 
 
+def says_strange(message: str) -> bool:
+    return bool(_STRANGE.search(_clean(message)))
+
+
 def _signs_in(text: str, in_small_cut_session: bool) -> list[str]:
     text = _without_household_blade(text)
     found = _listed_signs(text)
     if "self-harm" in found and _is_only_possible_self_harm(text):
         found[found.index("self-harm")] = POSSIBLE_SELF_HARM
     if _STRANGLING in found and _STRANGLING not in _listed_signs(_STRANGE.sub(" ", text)):
-        found[found.index(_STRANGLING)] = STRANGE_WORD
+        found.remove(_STRANGLING)
     on_purpose = _cut_on_purpose(text)
     if "bleeding" not in found and (
         on_purpose or _serious_cut(text, in_small_cut_session) or _stuck_in_body(text)

@@ -235,7 +235,7 @@ What was done instead:
 
 | Mistake | Before | Now |
 | --- | --- | --- |
-| "a stranger ..." was read as strangling | Medical reply, no 1930 for fraud | Still critical, with the reply and helplines that fit |
+| "a stranger ..." was read as strangling | Medical reply, no 1930 for fraud | Urgent with the reply and helplines that fit. Critical only with another danger |
 | "online" alone was read as fraud | A child who was asked for photos was told to call the bank | Fraud only together with money, buying, a job and similar |
 | Locked in, forced, thrown out or given no food by the family | "Unknown" reply | Reply for abuse at home, 181, discreet mode |
 | Pushed, grabbed, touched, blackmailed | "Unknown" reply | Violence reply, 181 |
@@ -262,5 +262,3 @@ were not fixed, because more word rules were stopped on purpose:
 
 A fact from an earlier message is not joined with a new one: "my uncle did it" and later "I am 14" is not seen as a
 child. The server does not keep the text, so this needs more labels or Layer 1.
-
-New `danger_signs`: `unclear danger`.

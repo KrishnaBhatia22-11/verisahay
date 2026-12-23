@@ -418,7 +418,7 @@ console.log(answer);
 | `mode` | `mock` |
 | `danger_signs` | A list, often empty. See below |
 
-`danger_signs` can contain: `amputation or crush`, `being followed`, `bleeding`, `break-in`, `chest pain`, `child abuse`, `childbirth`, `death`, `drowning`, `electric shock`, `fallen electric wire`, `fire`, `gas leak`, `harm to others`, `head injury`, `low blood sugar`, `no heartbeat`, `not breathing`, `not safe`, `overdose`, `poisoning`, `possible self-harm`, `seizure`, `self-harm`, `serious burn`, `severe allergy`, `shock or collapse`, `snakebite`, `strangling or choking`, `stroke`, `swallowed object`, `trapped or crushed`, `unclear danger`, `unconscious`, `very ill baby`, `weapon`. New ones can be added, so do not write code that
+`danger_signs` can contain: `amputation or crush`, `being followed`, `bleeding`, `break-in`, `chest pain`, `child abuse`, `childbirth`, `death`, `drowning`, `electric shock`, `fallen electric wire`, `fire`, `gas leak`, `harm to others`, `head injury`, `low blood sugar`, `no heartbeat`, `not breathing`, `not safe`, `overdose`, `poisoning`, `possible self-harm`, `seizure`, `self-harm`, `serious burn`, `severe allergy`, `shock or collapse`, `snakebite`, `strangling or choking`, `stroke`, `swallowed object`, `trapped or crushed`, `unconscious`, `very ill baby`, `weapon`. New ones can be added, so do not write code that
 needs an exact list. Use `urgency` for decisions.
 
 Other fields of the chat reply:
@@ -464,7 +464,8 @@ Every error has the same shape. The user's text is never repeated in it.
 | 429 | `rate_limited` | More than 120 requests in a minute. Wait for the number of seconds in the `Retry-After` header |
 | 500 | `server_error` | Something broke. Keep the 112 card |
 
-The messages for 413, 429 and 500 also say to call 112 in an emergency. `GET /v1/contacts` has no limit, so you can always
+The messages for 413, 429 and 500 also say to call 112 in an emergency, and so does 422 when `message` has more than
+2000 characters. `GET /v1/contacts` has no limit, so you can always
 load the helplines. `state` may have up to 100 characters.
 
 Every reply has an `X-Trace-Id` header. Give this ID when you report a problem, never the user's message.

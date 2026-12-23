@@ -21,7 +21,8 @@ Each line: what we chose, what we did not choose, and why.
 | Contacts without a request limit | One limit for everything | A limited user must still find a helpline |
 | Limit by connection address | Trust `X-Forwarded-For` | Anyone can write that header |
 | 10,000 sessions | 1,000 | With 1,000, one client could push out the sessions of others in about 8 minutes |
-| "Stranger" stays critical, but as `unclear danger` | Remove the false match | No danger rule may get weaker without Krishna. Now the reply fits, and fraud shows 1930 |
+| "Strange" or "stranger" alone is urgent, never normal | Keep it critical, because "strang" also finds "strangled" | Krishna decided. Real strangling and any other danger in the message stay critical |
+| The error for a too long message names 112 | Only name the wrong field | A long message can be about an emergency. The text itself is never repeated |
 | Hide too many numbers in the mask | Only hide exact formats | A hidden amount is a small loss, a leaked phone number is not |
 | A test set is scored once and then kept | Improve the rules and score again | A second score on known messages looks better than the truth |
 | Break the code on purpose with our own script | A tool such as mutmut | No new dependency, and we choose the mistakes that matter for safety |

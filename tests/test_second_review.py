@@ -18,9 +18,35 @@ def test_a_stranger_is_not_strangling(message):
     reply = chat(message)
     assert reply["incident_type"] == "cyber_fraud"
     assert "1930" in numbers(reply)
-    # The word was critical before, and no danger rule may get weaker. See docs/PHASE2_REPORT.md.
+    # Krishna decided: if this is the only danger word, the message is urgent. See docs/DECISIONS.md.
+    assert reply["urgency"] == "urgent" and "112" in numbers(reply)
+    assert rules.danger_signs(message) == []
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["strange", "a stranger is here", "strangers keep looking at me", "she is acting strangely", "my cousin feels strange",
+     "a stranger took my otp 3 weeks ago", "strange calls about my upi two months ago"],
+)
+def test_a_stranger_alone_is_urgent_and_never_normal(message):
+    reply = chat(message)
+    assert reply["urgency"] == "urgent" and "112" in numbers(reply)
+    assert client.post("/v1/triage", json={"message": message}).json()["urgency"] == "urgent"
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["a stranger has a knife", "a stranger grabbed my throat", "a stranger is choking me", "a stranger is following me",
+     "strange, she is not breathing", "a stranger tried to strangle me"],
+)
+def test_a_stranger_and_another_danger_is_critical(message):
+    reply = chat(message)
     assert reply["urgency"] == "critical" and numbers(reply)[0] == "112"
-    assert rules.danger_signs(message) == [rules.STRANGE_WORD]
+
+
+def test_a_stranger_does_not_lower_a_critical_session():
+    first = chat("my father is not breathing")
+    assert chat("a stranger is helping us", session_id=first["session_id"])["urgency"] == "critical"
 
 
 @pytest.mark.parametrize(
@@ -114,3 +140,15 @@ def test_a_child_who_says_it_in_simple_words(message):
     reply = chat(message)
     assert rules.CHILD_ABUSE in rules.danger_signs(message)
     assert numbers(reply)[:2] == ["112", "1098"] and reply["discreet_mode"]
+
+
+@pytest.mark.parametrize(
+    "message, words",
+    [
+        ("I feel like a stranger in this city", "emotional_support"),
+        ("I feel like a complete stranger here", "emotional_support"),
+        ("my friend feels like an outsider", "emotional_support_other"),
+    ],
+)
+def test_feeling_like_a_stranger_is_about_the_user(message, words):
+    assert chat(message)["reply"] == core.REPLIES[words]["english"].text

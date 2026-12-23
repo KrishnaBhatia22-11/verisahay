@@ -5,7 +5,7 @@
 ## Before the first call (Krishna)
 
 1. The provider terms forbid high-risk use. Use made-up messages only, and ask Groq in writing before any real user.
-2. Decide the model and the cost limit. Turn on Zero Data Retention.
+2. Decide the model. Paid use is not allowed, so only a free tier is possible. Turn on Zero Data Retention.
 3. A message set written by other people, locked before the prompt is written (`scripts/human_messages.py`).
 
 ## What Layer 1 does

@@ -19,6 +19,7 @@ IncidentType = Literal[
 Urgency = Literal["critical", "urgent", "normal"]
 UserRole = Literal["victim", "witness", "family", "unknown"]
 Stage = Literal["right_now", "next_24_hours", "next_weeks"]
+MAX_MESSAGE_LENGTH = 2000
 StateName = Annotated[str, Field(max_length=settings.CURRENT.max_state_length)]
 
 
@@ -42,7 +43,7 @@ class Step(Model):
 
 class ChatRequest(Model):
     session_id: str | None = None
-    message: str = Field(min_length=1, max_length=2000, repr=False)
+    message: str = Field(min_length=1, max_length=MAX_MESSAGE_LENGTH, repr=False)
     language: Language | None = None
     state: StateName | None = None
     incident_type: IncidentType | None = None

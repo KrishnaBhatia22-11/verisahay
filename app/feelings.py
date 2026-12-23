@@ -75,7 +75,7 @@ _PEOPLE = words(
 _NOBODY = words(
     r"(?:uski|unki|iski|kisi ki|उसकी|उनकी|किसी की)~2 (?:yaad|याद)|(?:kisi|किसी)~1 (?:laa?yak|kaa?m|लायक|काम)",
     r"kisi (?:se|kaam|cheez|bhi)|किसी (?:से|काम|चीज|भी)|(?:talk|speak) to (?:some|any)(?:one|body)",
-    r"tell some(?:one|body)",
+    r"tell some(?:one|body)|like an? (?:complete |total )?stranger",
 )
 _PERSONAL = (
     r"(?:story|breakup|break up|secret|heart|feelings?|problems?|past|pain|personal|private|relationship"

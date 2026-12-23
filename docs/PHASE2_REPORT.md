@@ -16,7 +16,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - [x] Part 9: measure and clean (`python -m scripts.measure`)
 - [x] Part 10: second full review: 101 new cases read by hand, changed code broken again on purpose
 - [x] Part 11: documents
-- [x] Finish: full tests (3177 passed), scan of all tracked files, push of the branch
+- [x] Finish: full tests (3177 passed, 3200 after the answers below), scan of all tracked files, push of the branch
 
 ## Decisions made alone
 
@@ -43,8 +43,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - Part 9: `MAX_SESSIONS` is now 10,000 by default. With 1,000, one client could push out the sessions of all others.
 - Part 10: you said no more rounds of word rules. I fixed only wrong replies and whole missing meanings, and listed the
   dangers that are still missed in `SAFETY_REPORT.md`.
-- Part 10: "stranger" was critical by accident. I did not lower it, because no danger rule may get weaker. It is now
-  called `unclear danger` and gets the fitting reply.
+- Part 10: "stranger" was critical by accident. Krishna then decided: alone it is urgent, never normal.
 
 ## Measurements (this computer, one server process)
 
@@ -60,16 +59,19 @@ After 20,000 requests memory was still 52 MB, so the growth is the session store
 
 ## New allowed values
 
-- `danger_signs`: `unclear danger`.
-
 - Error status 413 with `code` `too_large`. The message for 429 now also says to call 112 in an emergency.
 
-## Questions for Krishna
+- The error for a `message` over 2000 characters also names 112. The text is not repeated.
 
-- `CLAUDE.md` still says "Phase 1 only" and "no database". I did not change your rules file. Should the line say Phase 2?
-- May messages with only the word "strange" or "stranger" stop being critical? They would still be urgent with 112.
-- A message over 2000 characters gets "Missing or invalid: message" without 112. May this error also name 112?
-- Should a danger that only the user's own later words deny ("he is awake again") ever go down? Today it never does.
-- The person who reviews the guides, the people who write test messages, and test calls to the helplines are still
-  missing. Who will do this, and when?
-- Before Phase 3: who asks Groq in writing about the terms, and which cost limit do we set?
+## Answered by Krishna
+
+- `CLAUDE.md` now names Phase 1 and 2 as built. There is no AI until Krishna approves Phase 3.
+- "Strange" or "stranger" alone is urgent.
+- The error for a message over 2000 characters names 112.
+- Urgency never goes down when the user later denies a danger.
+- Paid use of an AI service is not allowed.
+
+## Still open
+
+- Who reviews the guides, writes test messages and test-calls the helplines, and when?
+- Before Phase 3: who asks Groq in writing about the terms?

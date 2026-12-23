@@ -93,7 +93,9 @@ CHANGES = [
     Change("limits: trust a forged address", "app/limits.py", '        address = scope["client"][0] if scope.get("client") else "unknown"', '        address = Headers(scope=scope).get("x-forwarded-for") or scope["client"][0]', "test_limits"),
     # changed after the second review
     Change("review: a stranger is strangling", "app/rules.py", "    if _STRANGLING in found and _STRANGLING not in", "    if False and _STRANGLING not in", "test_second_review"),
-    Change("review: a stranger is no danger any more", "app/rules.py", "        found[found.index(_STRANGLING)] = STRANGE_WORD", "        found.remove(_STRANGLING)", "test_second_review"),
+    Change("review: a stranger stays strangling", "app/rules.py", "        found.remove(_STRANGLING)", "        pass", "test_second_review"),
+    Change("review: an old stranger case is normal", "app/core.py", 'urgency == "normal" and rules.says_strange(request.message)', "False", "test_second_review"),
+    Change("errors: a too long message gets no 112", "app/core.py", 'error["type"] == "string_too_long" and', "False and", "test_errors"),
     Change("review: fraud by a stranger is medical", "app/rules.py", '    signs = _listed_signs(_STRANGE.sub(" ", text))', "    signs = _listed_signs(text)", "test_second_review"),
     Change("review: control at home is not abuse", "app/rules.py", '(?:{_ABUSE}|{_CONTROL})",', '(?:{_ABUSE})",', "test_second_review"),
     Change("review: in-laws only close to the word", "app/rules.py", '        rf"in ?laws~8 {_ABUSE}",\n', "", "test_second_review"),
@@ -107,8 +109,8 @@ CHANGES = [
     Change("review: a row with a wrong yes or no", "app/store.py", "if not all(isinstance(values[name], bool) for name in _YES_OR_NO):", "if False:", "test_store"),
     Change("review: only the last piece of a body", "app/limits.py", '"body": bytes(body)', '"body": message["body"]', "test_limits"),
     Change("review: abuse at home gets the normal call sentence", "app/core.py", 'return "domestic_violence" if result.session.incident_type == "domestic_violence" else otherwise', "return otherwise", "test_chat"),
-    Change("errors: 500 without 112", "app/core.py", 'f"Something went wrong. {emergency}"', '"Something went wrong."', "test_failures"),
-    Change("errors: 429 without 112", "app/core.py", 'f"Too many requests. Please wait and try again. {emergency}"', '"Too many requests. Please wait and try again."', "test_limits"),
+    Change("errors: 500 without 112", "app/core.py", 'f"Something went wrong. {_IN_EMERGENCY}"', '"Something went wrong."', "test_failures"),
+    Change("errors: 429 without 112", "app/core.py", 'f"Too many requests. Please wait and try again. {_IN_EMERGENCY}"', '"Too many requests. Please wait and try again."', "test_limits"),
 ]
 
 # Also remove every danger sign once, from each file that has rules for it. Nothing is replaced (old is
