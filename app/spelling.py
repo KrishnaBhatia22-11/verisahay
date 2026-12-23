@@ -32,7 +32,7 @@ _LEAVE = frozenset(
     pet pat pit pot put pati party pretty nation nice nose noose nurse nus tod toad today tood todo cool could cold gold good
     god guide band bend bond bind bone ban bean bin sans sense saas since seen seem same some sum summer simmer dir dirty dart
     dirt train turn torn tern kind khand kar car cat cut kit kite cute coat court card curd cord liya lie lay law low like look
-    luck lock lake leak lik jail jal jelly jolly july gas guess goose geese age ago egg aage aag ok oak leave live love
+    luck lock lake leak jail jal jelly jolly july gas guess goose geese age ago egg aage aag ok oak leave live love
     hosh hush hash house horse chor chore chair cheer char chaar choir phat fat fit feet foot fate fight photo pot phas fuss
     dost dosti dust test taste toast text chai chat chit cheat sheet shot chot chaat chhat bandar border brother
     bahar bihar bhar bara bada bade badi body beauty buddy bed bad bid bat bath both boot boat bet beta beti better butter bottle battle
@@ -50,6 +50,11 @@ _WHOLE_WORDS = {
     "finail": "phenyl", "finayl": "phenyl", "finyl": "phenyl", "phenayl": "phenyl", "phinail": "phenyl",
     "silendar": "cylinder", "silinder": "cylinder", "slinder": "cylinder", "batri": "battery", "baitery": "battery",
     "masin": "machine", "mashin": "machine", "kirosin": "kerosene", "kerosin": "kerosene", "leek": "leak", "lik": "leak",
+    # Typed in a panic
+    "cnt": "cant", "snak": "snake", "somone": "someone", "sumone": "someone", "comming": "coming", "upstares": "upstairs", "puls": "pulse",
+    "pils": "pills", "pilss": "pills", "ambulence": "ambulance", "ambulans": "ambulance", "embulance": "ambulance", "ambulanc": "ambulance",
+    "droping": "drooping", "beosh": "behosh", "bhosh": "behosh", "behos": "behosh", "ni": "nahi", "nai": "nahi", "kidnaped": "kidnapped", "brok": "broke", "al": "all",
+    "बेहोस": "बेहोश", "बेहोशश": "बेहोश", "बेओश": "बेहोश", "खुन": "खून", "जेहर": "जहर", "शांस": "सांस", "सांश": "सांस", "करेंट": "करंट", "एक्सिडेंड": "एक्सीडेंट",
 }
 # English danger words. One wrong, missing, extra or swapped letter is corrected, but never the first letter.
 _ENGLISH = """
@@ -109,6 +114,8 @@ _IS_KNOWN = frozenset(_KNOWN)
 def _known(word: str) -> str | None:
     if word in _IS_KNOWN:
         return word
+    if not word.isascii():
+        return _WHOLE_WORDS.get(word)
     if word in _LEAVE or not word.isascii() or not word.isalpha():
         return None
     if found := _WHOLE_WORDS.get(word) or _TYPOS.get(word) or _BY_LETTERS.get(re.sub(r"(.)\1+", r"\1", word)):
