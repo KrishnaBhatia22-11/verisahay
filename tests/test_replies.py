@@ -24,7 +24,7 @@ SENTENCES = [
     for part in reply_parts(reply)
 ] + [
     (name, language, text)
-    for name, shared in {"call_now": CALL_NOW, "notice": NOTICE}.items()
+    for name, shared in {**CALL_NOW, "notice": NOTICE}.items()
     for language, text in shared.items()
 ]
 
@@ -37,7 +37,7 @@ def test_every_incident_type_and_special_reply_exists():
     assert set(REPLIES) == {*get_args(IncidentType), "self_harm", "refusal"}
 
 
-@pytest.mark.parametrize("by_language", [*REPLIES.values(), CALL_NOW, NOTICE])
+@pytest.mark.parametrize("by_language", [*REPLIES.values(), *CALL_NOW.values(), NOTICE])
 def test_all_three_languages_exist(by_language):
     assert set(by_language) == LANGUAGES
 
@@ -74,7 +74,10 @@ def test_every_number_exists_in_contacts(where, language, text):
 
 @pytest.mark.parametrize("language", sorted(LANGUAGES))
 def test_shared_sentences_mention_the_right_numbers(language):
-    assert digits(CALL_NOW[language]) == ["112"]
+    assert set(CALL_NOW) == {"default", "cyber_fraud", "domestic_violence"}
+    assert digits(CALL_NOW["default"][language]) == ["112"]
+    assert digits(CALL_NOW["cyber_fraud"][language]) == ["1930", "112"]
+    assert digits(CALL_NOW["domestic_violence"][language]) == ["112"]
     assert digits(NOTICE[language]) == []
 
 

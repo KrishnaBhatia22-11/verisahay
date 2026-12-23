@@ -46,7 +46,7 @@ ALL_CONTACTS: list[Contact] = [
     LEGAL_AID,
 ]
 
-# The order is the order shown to the user.
+# The order is the order shown to the user. Critical cases always start with EMERGENCY.
 BY_INCIDENT: dict[IncidentType, list[Contact]] = {
     "road_accident": [EMERGENCY, AMBULANCE, HIGHWAY],
     "medical_emergency": [EMERGENCY, AMBULANCE],
@@ -55,3 +55,4 @@ BY_INCIDENT: dict[IncidentType, list[Contact]] = {
     "cyber_fraud": [CYBER_FRAUD, EMERGENCY],
     "unknown": [EMERGENCY],
 }
+SELF_HARM: list[Contact] = [EMERGENCY, MENTAL_HEALTH]

@@ -32,7 +32,8 @@ def render() -> str:
             lines.append(_row(f"Step {number}", list(steps)))
         lines.append(_row("Question", [reply.question or "none" for reply in replies]))
     lines += ["", "## Shared sentences", "", *HEADER]
-    lines.append(_row("call_now", [CALL_NOW[language] for language in LANGUAGES]))
+    for key, sentences in CALL_NOW.items():
+        lines.append(_row(f"call_now: {key}", [sentences[language] for language in LANGUAGES]))
     lines.append(_row("notice", [NOTICE[language] for language in LANGUAGES]))
     return "\n".join(lines) + "\n"
 

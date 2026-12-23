@@ -1,15 +1,33 @@
 """Application logic. Must not import FastAPI: an MCP server will reuse this module."""
 
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
 
-from app.contacts import ALL_CONTACTS, BY_INCIDENT
-from app.schemas import ContactsResponse, ErrorDetail, ErrorResponse, IncidentType
+from app import rules
+from app.contacts import ALL_CONTACTS, BY_INCIDENT, EMERGENCY, SELF_HARM
+from app.replies import CALL_NOW, NOTICE, REPLIES, ReplyKey
+from app.schemas import (
+    ChatRequest,
+    ChatResponse,
+    Contact,
+    ContactsResponse,
+    ErrorDetail,
+    ErrorResponse,
+    IncidentType,
+    Language,
+    Stage,
+    Step,
+    TriageResponse,
+    Urgency,
+)
+from app.sessions import Session, SessionStore
 
 MODE = "mock"
 SCHEMA_VERSION = "1.0"
 SUPPORTED_STATES = {"haryana": "Haryana"}
+SESSIONS = SessionStore()
 
 
 def health() -> dict[str, str]:
@@ -28,6 +46,128 @@ def find_contacts(
         incident_type=incident_type,
         contacts=ALL_CONTACTS if incident_type is None else BY_INCIDENT[incident_type],
     )
+
+
+@dataclass(frozen=True)
+class Assessment:
+    language: Language
+    urgency: Urgency
+    stage: Stage
+    reply_key: ReplyKey
+    session: Session  # the labels to keep
+
+
+def _incident_type(request: ChatRequest, before: IncidentType) -> IncidentType:
+    if request.incident_type not in (None, "unknown"):
+        return request.incident_type
+    # A follow-up can move to a more specific incident, never back: an accident stays an accident.
+    return max(before, rules.detect_incident(request.message), key=rules.INCIDENT_RANK.__getitem__)
+
+
+def _urgency_and_stage(
+    message: str, incident_type: IncidentType, critical: bool
+) -> tuple[Urgency, Stage]:
+    if critical:
+        return "critical", "right_now"
+    age = rules.incident_age(message)
+    stage: Stage = {"now": "right_now", "day": "next_24_hours"}.get(age, "next_weeks")
+    # Abuse at home tends to repeat, so an old date does not make it "normal".
+    old_and_known = age == "weeks" and incident_type not in ("unknown", "domestic_violence")
+    return ("normal" if old_and_known else "urgent"), stage
+
+
+def _reply_key(message: str, session: Session) -> ReplyKey:
+    if "self-harm" in session.danger_signs:
+        return "self_harm"
+    if rules.wants_to_evade(message):
+        return "refusal"
+    if session.incident_type == "cyber_fraud" and session.danger_signs:
+        # The fraud reply starts with the fraud helpline, but bodily danger needs EMERGENCY first.
+        return rules.incident_from_signs(list(session.danger_signs))
+    return session.incident_type
+
+
+def _assess(request: ChatRequest, before: Session) -> Assessment:
+    signs = dict.fromkeys([*before.danger_signs, *rules.danger_signs(request.message)])
+    incident_type = _incident_type(request, before.incident_type)
+    session = Session(
+        incident_type=incident_type,
+        danger_signs=tuple(signs),
+        discreet=before.discreet or incident_type == "domestic_violence",
+    )
+    urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
+    return Assessment(
+        language=request.language or rules.detect_language(request.message),
+        urgency=urgency,
+        stage=stage,
+        reply_key=_reply_key(request.message, session),
+        session=session,
+    )
+
+
+def _contacts(result: Assessment) -> list[Contact]:
+    if result.reply_key == "self_harm":
+        return SELF_HARM
+    if result.reply_key == "refusal":
+        return [EMERGENCY]
+    contacts = BY_INCIDENT[result.session.incident_type]
+    if result.urgency == "critical":
+        return [EMERGENCY, *(contact for contact in contacts if contact != EMERGENCY)]
+    return contacts
+
+
+def triage(request: ChatRequest) -> TriageResponse:
+    """Instant urgency. Updates a session that exists, but never creates one."""
+    with SESSIONS.lock:
+        before = SESSIONS.get(request.session_id)
+        result = _assess(request, before or Session())
+        if before and request.session_id:
+            SESSIONS.save(request.session_id, result.session)
+    # Critical fraud and the special replies use the default sentence. Abuse at home always keeps
+    # its own, because calling right now may not be safe.
+    at_home = result.session.incident_type == "domestic_violence"
+    key = "domestic_violence" if at_home else result.reply_key
+    call_now = CALL_NOW.get(key, CALL_NOW["default"])
+    return TriageResponse(
+        mode=MODE,
+        language=result.language,
+        urgency=result.urgency,
+        danger_signs=list(result.session.danger_signs),
+        emergency_card=EMERGENCY,
+        call_now=call_now[result.language],
+        notice=NOTICE[result.language],
+    )
+
+
+def chat(request: ChatRequest) -> ChatResponse:
+    with SESSIONS.lock:
+        before = SESSIONS.get(request.session_id)
+        # An unknown or expired ID still gets help, under a new ID.
+        session_id = request.session_id if before and request.session_id else uuid4().hex
+        result = _assess(request, before or Session())
+        SESSIONS.save(session_id, result.session)
+    reply = REPLIES[result.reply_key][result.language]
+    return ChatResponse(
+        session_id=session_id,
+        mode=MODE,
+        language=result.language,
+        incident_type=result.session.incident_type,
+        user_role="unknown",  # the mock does not work out who is writing
+        urgency=result.urgency,
+        stage=result.stage,
+        reply=reply.text,
+        steps=[Step(order=order, text=text) for order, text in enumerate(reply.steps, start=1)],
+        contacts=_contacts(result),
+        next_question=reply.question,
+        sources=[],  # no reviewed guide exists yet, so none is claimed
+        discreet_mode=result.session.discreet,
+        fallback_used=False,
+        notice=NOTICE[result.language],
+    )
+
+
+def delete_session(session_id: str) -> None:
+    SESSIONS.delete(session_id)
 
 
 def _field_name(error: Mapping[str, Any]) -> str:

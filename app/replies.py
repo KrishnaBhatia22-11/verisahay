@@ -257,10 +257,22 @@ REPLIES: dict[ReplyKey, dict[Language, Reply]] = {
     },
 }
 
-CALL_NOW: dict[Language, str] = {
-    "english": "Call 112 now and tell them your location.",
-    "hindi": "अभी 112 पर कॉल करें और बताएं कि आप कहाँ हैं।",
-    "hinglish": "Abhi 112 par call karein aur batayein ki aap kahan hain.",
+CALL_NOW: dict[Literal["default", "cyber_fraud", "domestic_violence"], dict[Language, str]] = {
+    "default": {
+        "english": "Call 112 now and tell them your location.",
+        "hindi": "अभी 112 पर कॉल करें और बताएं कि आप कहाँ हैं।",
+        "hinglish": "Abhi 112 par call karein aur batayein ki aap kahan hain.",
+    },
+    "cyber_fraud": {
+        "english": "Call 1930 now to report the fraud. If anyone is in danger, call 112.",
+        "hindi": "फ्रॉड की शिकायत करने के लिए अभी 1930 पर कॉल करें। अगर कोई खतरे में है, तो 112 पर कॉल करें।",
+        "hinglish": "Fraud ki shikayat karne ke liye abhi 1930 par call karein. Agar koi khatre mein hai, to 112 par call karein.",
+    },
+    "domestic_violence": {
+        "english": "If you are in danger, call 112 as soon as it is safe to call.",
+        "hindi": "अगर आप खतरे में हैं, तो जैसे ही कॉल करना सुरक्षित हो, 112 पर कॉल करें।",
+        "hinglish": "Agar aap khatre mein hain, to jaise hi call karna surakshit ho, 112 par call karein.",
+    },
 }
 
 NOTICE: dict[Language, str] = {

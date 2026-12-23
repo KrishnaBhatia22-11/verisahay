@@ -107,6 +107,6 @@ def test_helpline_numbers_live_only_in_contacts_and_replies():
 
 
 def test_logic_files_do_not_import_fastapi():
-    for name in ["core.py", "schemas.py", "contacts.py", "replies.py"]:
+    for name in ["core.py", "schemas.py", "contacts.py", "replies.py", "rules.py", "sessions.py"]:
         text = (APP_DIR / name).read_text(encoding="utf-8")
         assert not re.search(r"^\s*(from|import)\s+(fastapi|starlette)", text, re.M), name
