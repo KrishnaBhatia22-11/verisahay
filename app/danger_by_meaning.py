@@ -106,12 +106,13 @@ BY_MEANING = {
         r"|(?:जा|चल)\S*~3 दुनिया से",
         # Cutting one's own arm
         rf"(?:apn[aei]|khud k[aei]|अपन[ाेी]|खुद क[ाेी])~1 {_ARM}~4 (?:kaa?t|cut|blade|काट|कट|ब्लेड)\S*",
-        rf"(?:his|her|their|my) own~1 (?:arms?|wrists?|legs?|skin|hands?)~4 (?:cut|blade|knife)|(?:cut|cuts|cutting|slit)~1 (?:his|her|their|my) own",
+        rf"(?:his|her|their|my) own~1 (?:arms?|wrists?|legs?|skin|hands?)~4 (?:cut|blade|knife)|(?:cut|cuts|cutting|slit)~1 (?:his|her|their|my) own(?! (?:finger|thumb|toe))",
         # Asking God to end it
         rf"{_GOD}~4 (?:utha|bula|le ja|उठा|बुला|ले जा)\S*(?: (?:le|lo|लो|ले))?|god~3 take me|take me~2 god",
         # Something sharp in one's own hand, or an urge that is hard to stop
-        r"(?:blade|razor|cha+k+[uo]|knife|ब्लेड|चाकू)~5 (?:baith[ai]|khud ko|apne|बैठ[ाी]|खुद को|अपने)",
-        r"(?:cant|cannot|hard to) (?:stop|control) myself|khud ko (?:rok|control|sambhal) <no>|खुद को (?:रोक|संभाल) <no>",
+        r"(?:blade|razor|cha+k+[uo]|knife|ब्लेड|चाकू)~5"
+        rf" (?:baith[ai] (?:hu|hun|hoon)|khud ko|apn[aei] {_ARM}|बैठ[ाी] (?:हूं|हूँ)|खुद को|अपन[ाेी] {_ARM})",
+        r"(?:cant|cannot|hard to) (?:stop|control) myself(?! from)|khud ko (?:rok|control|sambhal) <no>|खुद को (?:रोक|संभाल) <no>",
     ),
     "stroke": words(
         r"(?:aa?waa?z|zubaa?n|jeebh|आवाज|जुबान|जीभ)~2 (?:ladkhad|lad kha|लड़खड़)\S*|(?:muh|munh|chehra|face|मुंह|चेहरा)~2"
@@ -121,6 +122,13 @@ BY_MEANING = {
         r"(?:words?|speech|speaking|talking|sentences?)~4 (?:jumbl\S*|garbl\S*|mixed up|muddled|unclear|not clear|no sense|slur\S*)",
         r"(?:he|she|his|her|dad|mom|mum|father|mother|papa|mummy)~4 (?:not making|makes no|no) sense|(?:bolne|baat karne|बोलने) (?:mein|me|main|में)~1 (?:dikkat|takle+f|दिक्कत|तकलीफ)",
         rf"(?:ek|एक)~2 {_KE_LIMB}~2 <no>|{_KE_LIMB}~1 <no> (?:utha?|hil|chal|उठ|हिल|चल)\S*|{_KE_LIMB}~1 (?:utha?|hil|उठ\S*|हिल) <no>",
+    ),
+    "strangling or choking": words(
+        r"(?:rope|noose|phanda|rassi|फंदा|रस्सी)~3 (?:around|on|round)~1 (?:my|his|her) neck",
+        r"(?:gale|गले)~2 (?:rassi|phanda|रस्सी|फंदा)",
+    ),
+    "overdose": words(
+        rf"(?:galti|mistake|accident\S*|गलती)~5 (?:sa+r[iey]|all|bahut|ek saath|poori|सार[ीे]|बहुत|पूरी)~3 {_PILLS}",
     ),
     "swallowed object": words(
         r"swallow\S*~4 (?:batter\S*|coin|magnet\S*|button|pin|needle|nail|glass|toy|key|ring|beads?|cell|screw|marble)",

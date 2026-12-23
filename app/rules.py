@@ -211,6 +211,30 @@ def patterns_for(sign: str) -> list[re.Pattern[str]]:
     return [group[sign] for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING) if sign in group]
 
 
+# A rule by meaning can also match a victim: "a dog jumped in front of my bike". The message stays
+# critical, but the reply for the attack or the accident is kept and Tele-MANAS is added.
+POSSIBLE_SELF_HARM = "possible self-harm"
+_MORE_THAN_LOW_MOOD: tuple[IncidentType, ...] = ("domestic_violence", "violence", "road_accident")
+# "jaunga", "kha lungi", "जाऊंगी": the user says what they will do.
+_BY_MISTAKE = _compile(r"galti se|by mistake|accidentally|by accident|गलती से")
+_OWN_PLAN = re.compile(r"(?!hoon |hun )\S*(?:u|un|oon|unga|ungi|oonga|oongi|ूं|ऊं|ूंगा|ूंगी|ऊंगा|ऊंगी)(?= |$)")
+
+
+def _is_only_possible_self_harm(text: str) -> bool:
+    other = _NOT_THIS_SIGN["self-harm"].sub(" ", text)
+    if any(group["self-harm"].search(other) for group in (DANGER_SIGNS, MORE_DANGER)):
+        return False
+    match = BY_MEANING["self-harm"].search(other)
+    if not match:
+        return False
+    if _BY_MISTAKE.search(text):
+        return True
+    next_words = " ".join(other[match.end() :].split()[:2])
+    if _OWN_PLAN.search(f"{match.group()} {next_words}"):
+        return False
+    return any(_INCIDENTS[name].search(text) for name in _MORE_THAN_LOW_MOOD)
+
+
 def _listed_signs(text: str) -> list[str]:
     found = []
     for sign in ALL_SIGNS:
@@ -240,6 +264,8 @@ def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
 def _signs_in(text: str, in_small_cut_session: bool) -> list[str]:
     text = _without_household_blade(text)
     found = _listed_signs(text)
+    if "self-harm" in found and _is_only_possible_self_harm(text):
+        found[found.index("self-harm")] = POSSIBLE_SELF_HARM
     on_purpose = _cut_on_purpose(text)
     if "bleeding" not in found and (
         on_purpose or _serious_cut(text, in_small_cut_session) or _stuck_in_body(text)
@@ -296,6 +322,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"stabbed|stabbing|murder\S*|robbed|robbery|kidnap\S*|raped?|molest\S*|harass\S*|stalk\S*",
         r"(?:hits?|slaps?|slapped|punched|kicks?|kicked|beats?|shot) (?:me|him|her|us|them|my)|thr(?:ea|e)t(?:en|n)\S*|fight",
         r"ma+r ?pee?t|ma+r <raha>|hamla|humla|pee?t (?:<raha>|diya|rahe)|pitai|dhamki|loot\S*",
+        r"(?:some(?:one|body)|he|she|they|usne|kisi ne)~4 (?:rope|noose|phanda|rassi)~4 (?:my|mere|mujhe)|mere~2 (?:rassi|phanda)",
         r"strangl\S*|throttl\S*|chok(?:ed|ing|es) (?:me|him|her)|kill (?:me|us)",
         r"(?:gala|gale|gardan) (?:dab|ghot|ghont)\S*|(?:गला|गले|गर्दन) (?:दब|घोंट|घोट)\S*",
         r"snatch\S*|chh?ee?n (?:liya|li|kar|ke)|छीन\S*",
@@ -309,6 +336,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"ac+ide?a?nts?|ax?cide?nt|aksident|crash|crashed|collision|hit and run|run over|ran over",
         r"(?:car|truck|bus|bike|auto|lorry|scooter|vehicle)~2 hit (?:me|him|her|us|them|my|a)",
         r"(?:fell|fallen) (?:off|from)~1 (?:bike|scooter|scooty|motorcycle|cycle|auto|car|truck|bus|train)",
+        r"in front of my (?:car|truck|bus|bike|auto|scooter|scooty)|(?:bike|car|gaa?di)~2 (?:control|balance) \S+",
         r"hit by~1 (?:car|truck|bus|bike|auto|lorry|scooter|vehicle|train)",
         r"(?:car|bus|truck|bike|auto|tempo|gaadi|gadi) (?:ne~2 (?:ma+r|thok|uda|kuchal)|palat|slip|fisal)\S*",
         r"(?:बाइक|गाड़ी|कार|बस|ट्रक) (?:ने~2 (?:मार|ठोक|उड़ा|कुचल)|पलट|फिसल|स्लिप)\S*",

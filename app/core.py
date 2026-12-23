@@ -12,6 +12,7 @@ from app.contacts import (
     CHILD_ABUSE,
     EMERGENCY,
     EMOTIONAL_SUPPORT,
+    MENTAL_HEALTH,
     SELF_HARM,
     UNKNOWN,
 )
@@ -303,6 +304,8 @@ def _contacts(result: Assessment) -> list[Contact]:
         if incident_type != "violence":
             return [EMERGENCY]
     contacts = BY_INCIDENT[incident_type]
+    if rules.POSSIBLE_SELF_HARM in result.session.danger_signs:
+        contacts = [*contacts, MENTAL_HEALTH]
     if result.urgency == "critical":
         return [EMERGENCY, *(contact for contact in contacts if contact != EMERGENCY)]
     return contacts
@@ -386,12 +389,18 @@ def _with_question(session: Session, question: Question | None) -> Session:
 
 
 def triage(request: ChatRequest) -> TriageResponse:
-    """Instant urgency. Updates a session that exists, but never creates one."""
+    """Instant urgency. Updates a session that exists, but never creates one.
+
+    The same message also goes to chat. If chat was faster, its next question is already open, and this
+    message is no answer to that one. So answers can raise the urgency here, but are not saved.
+    """
     with SESSIONS.lock:
         before = SESSIONS.get(request.session_id)
         result = _assess(request, before or Session())
         if before and request.session_id:
-            SESSIONS.save(request.session_id, result.session)
+            SESSIONS.save(
+                request.session_id, replace(result.session, answered=before.answered)
+            )
     # Critical fraud and the special replies use the default sentence. Abuse at home always keeps
     # its own, because calling right now may not be safe.
     at_home = result.session.incident_type == "domestic_violence"

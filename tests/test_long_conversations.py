@@ -8,7 +8,7 @@ import pytest
 from app import rules
 from app.replies import CALL_NOW, ON_PHONE_QUESTION, REPLIES, STUCK_QUESTION
 from app.sessions import LIFETIME
-from tests.test_chat import chat, clock  # noqa: F401
+from tests.test_chat import chat, clock, triage  # noqa: F401
 
 TALKS = json.loads(Path(__file__).with_name("conversations.json").read_text(encoding="utf-8"))
 
@@ -60,6 +60,15 @@ def all_languages(question):
     groups = [set(ON_PHONE_QUESTION.values()), set(STUCK_QUESTION.values())]
     groups += [{reply.question for reply in by_language.values()} for by_language in REPLIES.values()]
     return next(group for group in groups if question in group)
+
+
+def test_a_late_triage_does_not_answer_the_next_question():
+    session = chat("I cut my finger with a kitchen knife")["session_id"]
+    body = chat("no", session_id=session)  # the bleeding is not heavy
+    triage("no", session_id=session)  # the same message, but it arrives after chat
+    assert body["next_question"] == STUCK_QUESTION["english"]
+    again = chat("ok", session_id=session)
+    assert again["next_question"] == STUCK_QUESTION["english"]
 
 
 def test_an_expired_session_gets_a_new_id_and_keeps_nothing(clock):  # noqa: F811

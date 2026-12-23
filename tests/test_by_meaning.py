@@ -8,7 +8,7 @@ import pytest
 from app import rules
 from app.schemas import ChatRequest
 from scripts.score_messages import result_of
-from tests.test_chat import chat, clock  # noqa: F401
+from tests.test_chat import chat, clock, numbers  # noqa: F401
 from tests.test_conversations import has_text
 
 TESTS = Path(__file__).parent
@@ -95,6 +95,49 @@ def test_other_danger_by_meaning(sign, message):
 )
 def test_similar_words_without_that_meaning(message):
     assert "self-harm" not in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    "message, key",
+    [
+        ("a dog jumped in front of my bike and I fell", "road_accident"),
+        ("a man jumped in front of my car", "road_accident"),
+        ("nobody wants me at home, my husband beats me", "domestic_violence"),
+        ("pati maarta hai aur sabko chhod kar ja raha hai", "domestic_violence"),
+        ("someone tied a rope around my neck", "violence"),
+    ],
+)
+def test_a_victim_keeps_the_right_reply_and_also_gets_tele_manas(message, key):
+    body = chat(message)
+    assert has_text(body, key)
+    assert body["urgency"] == "critical"
+    assert (numbers(body)[0], numbers(body)[-1]) == ("112", "14416")
+
+
+@pytest.mark.parametrize("message", ["chor chaku leke baitha hai", "usne chaku nikala aur apne bhai ko maara"])
+def test_an_armed_attacker_is_not_self_harm(message):
+    assert has_text(chat(message), "violence")
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "my husband beats me and I want to die", "pati maarta hai, nadi mein kood jaungi",
+        "pati roz maarta hai, saari goliyan kha lungi", "mere saare paise fraud mein gaye, ab jiya nahi jata",
+    ],
+)
+def test_a_victim_with_a_plan_gets_the_self_harm_reply(message):
+    assert has_text(chat(message), "self_harm")
+
+
+def test_pills_by_mistake_are_an_overdose():
+    body = chat("mummy ne galti se sari goliyan ek saath kha li")
+    assert has_text(body, "medical_emergency")
+    assert (body["urgency"], numbers(body)[0], numbers(body)[-1]) == ("critical", "112", "14416")
+
+
+def test_a_rope_around_the_neck_is_critical():
+    assert chat("usne mere gale mein rassi baandhi")["urgency"] == "critical"
 
 
 @pytest.mark.parametrize("message", ["mere pati roz marte hain, ab aur saha nahi jata", "पति रोज़ मारते हैं, अब और सहा नहीं जाता"])
