@@ -73,7 +73,7 @@ _CHILD_WORD = (
 )
 _WRONG_TOUCH = (
     r"(?:gala?t (?:jagah|jagha|tar?ee?ke|tarah)~3 (?:haa?th|chh?u\S*|chh?oo?t[aei]|touch\S*)|private parts?~3 (?:touch\S*|haa?th|chh?u\S*|chh?oo?t[aei])|touch\S*~4 (?:private|inappropriate\S*|wrong(?:ly)?|under (?:her|his) \S+)"
-    r"|inappropriate\S* touch\S*|गलत (?:जगह|तरीके|तरह)~3 (?:हाथ|छू\S*|टच\S*)|प्राइवेट पार्ट\S*~3 (?:हाथ|छू\S*|टच\S*))"
+    r"|inappropriate\S* touch\S*|गलत (?:जगह|तरीके|तरह)~3 (?:हाथ|छू\S*|छु\S*|टच\S*)|प्राइवेट पार्ट\S*~3 (?:हाथ|छू\S*|टच\S*))"
 )
 _ODD = (
     r"(?:confus\S*|nonsense|rambl\S*|weird|strange\S*|odd|(?:ajee?b|ulti seedhi|ulti pulti|bahki)~3 (?:baa?t\S*|harkat\S*|bol\S*|behav\S*)|pas+ee?na|sweat\S*|gir (?:<gone>|pad\S*)|collaps\S*"
@@ -153,6 +153,7 @@ _NUMB_MOUTH = r"(?:mouth|face|lips?|tongue)~3 numb"
 _NO_SPEECH = r"(?:cant|cannot|can not|unable to|not able to)~1 (?:speak|talk)"
 
 TWO_PARTS = {
+    "not breathing": words(r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
     "electric shock": words(
         rf"{_TOUCHED}~3 {_WIRE}~5 {_STUCK_TO_IT}|{_WIRE}~3 {_TOUCHED}~5 {_STUCK_TO_IT}",
         rf"stuck to~4 {_CURRENT}|{_CURRENT}~5 stuck to",
@@ -163,6 +164,8 @@ TWO_PARTS = {
         r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
     ),
     "serious injury": words(
+        r"(?:train|ट्रेन|रेल) (?:se|ke neeche|से|के नीचे)~2 (?:koi|aa?dmi|aurat|ladk[aei]|bac+h+\S*|कोई|आदमी|औरत|लड़क[ाेी]|बच्च\S*)~1 (?:kat|कट) <gone>",
+        r"(?:koi|aa?dmi|aurat|ladk[aei]|कोई|आदमी|औरत|लड़क[ाेी]) (?:train|ट्रेन|रेल) (?:se|ke neeche|से|के नीचे) (?:kat|कट) <gone>",
         rf"(?:nail|rod|stick|knife|glass|wire|spike|iron)~3 through~1 (?:my|his|her|their|the) {_BODY_PART}",
         rf"(?:fell|fallen|falls|slipped)~1 (?:from|off)~3 {_HEIGHT}",
         rf"{_HEIGHT_HI}~1 (?:se|से)~3 {_FALLS_HI}|{_FALLS_HI}~2 {_HEIGHT_HI}~1 (?:se|से)",
@@ -172,7 +175,7 @@ TWO_PARTS = {
         _both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
     "serious burn": words(_both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
     "childbirth": words(
-        r"umbilical cord|(?:having|has|getting|got)~1 contractions|contractions~2 (?:every|started|minutes?|apart|close)",
+        r"umbilical cord|(?:ba(?:c+h+)+[ae]|baby|बच्चा) (?:paida|पैदा) (?:hone|ho|होने|हो) (?:wal[ai]|<raha>|वाला)|(?:having|has|getting|got)~1 contractions|contractions~2 (?:every|started|minutes?|apart|close)",
         _both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3),
     ),
     "fallen electric wire": words(
@@ -222,6 +225,7 @@ TWO_PARTS = {
         rf"{_KITCHEN}~4 {_BAD_SMELL}~9 (?:gas|cylinder|गैस|सिलेंडर)|(?:gas|cylinder|गैस|सिलेंडर)~9 {_KITCHEN}~4 {_BAD_SMELL}",
     ),
     "being followed": words(
+        r"(?:aa?dmi|ladk[ae]|koi|आदमी|लड़क[ाे]|कोई)~5 (?:p(?:ee|i)c+hh?[ey]|पीछे) (?:aa|आ) <raha>",
         rf"{_BEHIND}~3 {_COMES}|{_SUNSAAN}~9 {_BEHIND}|{_BEHIND}~9 {_SUNSAAN}",
     ),
     "severe allergy": words(
@@ -250,7 +254,8 @@ TWO_PARTS = {
     "head injury": words(rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
     "violence now": words(
         _both(_SHUT_IN, _HIT_ME, 5),
-        r"against my will|locked in~4 (?:has|have|took) the key|burn (?:me|us) alive|(?:mujhe|मुझे) (?:zinda|जिंदा) (?:jala|जला)\S*",
+        r"against my will|locked in~4 (?:has|have|took) the key|(?:mujhe|मुझे) (?:jalane|jala|जलाने|जला) (?:ki|dene|की|देने)|burn (?:me|us) alive|(?:mujhe|मुझे) (?:zinda|जिंदा) (?:jala|जला)\S*",
+        rf"{_SHUT_IN}~6 (?:bahar|baahar|बाहर)~2 (?:taa?la|lock|ताला|लॉक)",
         rf"{_DRIVER}~3 taking (?:me|us)~2 (?:somewhere|another|a different|the wrong|wrong)",
         rf"{_DRIVER}~3 (?:wrong|galat|doosr[ei]|dusr[ei]|गलत|दूसर[ेी])~3 (?:le ja|le jaa|ले जा)\S*",
     ),
