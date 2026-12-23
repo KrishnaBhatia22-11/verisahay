@@ -495,7 +495,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"cement~4 eyes?|(?:aa?nkh|आंख) (?:mein|में)~1 (?:cement|chun[ae]|सीमेंट|चून[ाे])|(?:wrong|galat|गलत) (?:medicine|tablet|dose|dawa\S*|goli|दवा\S*|गोली)|swallowed~1 (?:fish ?bone|bone)",
         r"(?:phisal|fisal|फिसल)~1 (?:<gone>|ga\S*|kar|ग\S*|कर)|(?:kulh\S*|kool?h\S*|kamar|कूल्ह\S*|कमर)~2 (?:dard|chot|दर्द|चोट)",
         r"(?:wild )?(?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)s?~1 attack(?:ed|s|ing)?|attacked by~3 (?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)",
-        r"(?:haa?th|pair|ungli|हाथ|पैर|उंगली)~3 (?:dab|kuchal|दब|कुचल)\S*|(?:swollen|sooj|suj|सूज)\S*~1 (?:hand|foot|leg|arm|ankle|knee)|(?:twisted|sprained)~1 (?:ankle|foot|knee|wrist|leg)|(?:pair|haa?th|takhna|पैर|हाथ|टखना) (?:mud|muchak|मुड़|मोच)\S*",
+        r"(?:haa?th|pair|ungli|हाथ|पैर|उंगली)~3 (?:dab|kuchal|दब|कुचल) (?:<gone>|ga\S*|ग\S*)|(?:swollen|sooj|suj|सूज)\S*~1 (?:hand|foot|leg|arm|ankle|knee)|(?:twisted|sprained)~1 (?:ankle|foot|knee|wrist|leg)|(?:pair|haa?th|takhna|पैर|हाथ|टखना) (?:mud|muchak|मुड़|मोच)\S*",
         r"(?:cant|cannot|can not|unable to) (?:pass urine|urinate|pee)|(?:dizzy|dizziness|light ?headed)|has cancer|(?:high|low) (?:blood pressure|bp)|(?:bp|बीपी)~1 (?:हाई|लो)|(?:ant|cockroach|fly)~3 (?:my|his|her) ear|(?:kaan|कान) (?:mein|में)~1 (?:cheenti|cockroach|machhar|चींटी|मच्छर|कॉकरोच)",
         r"rusty~1 (?:nail|metal|knife|wire|blade)|(?:pricked|poked) by~2 (?:needle|syringe)|fish ?hook",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
