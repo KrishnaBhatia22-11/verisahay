@@ -64,6 +64,18 @@ _WAS_A_SNAKE = words(r"snakes?|saa?[nm]p|cobra|viper|krait|सांप|ना�
 _HEAD_HURTS = words(r"head\S*|sir|sar|सिर")
 
 
+# After "I feel sad", a means, a high place or a farewell letter is a sign of self-harm.
+_MEANS = (
+    r"(?:pills?|tablets?|goli\S*|goliy\S*|rope|rassi|noose|phanda|blade|razor|knife|chaku|poison|zeher|gun|pistol|गोलि\S*|गोली|रस्सी|फंदा|ब्लेड|चाकू|जहर)"
+)
+_HIGH_PLACE = r"(?:roof|terrace|bridge|balcony|edge|cliff|tracks?|chh?at|pul|patri|छत|पुल|पटरी)"
+MEANS_AFTER_SADNESS = words(
+    rf"(?:have|has|got|bought|found|holding|collected|saved|kharid\S*|(?:mere|uske|मेरे|उसके) (?:paas|haa?th|पास|हाथ)|खरीद\S*)~4 {_MEANS}",
+    rf"(?:standing|sitting|going|went|khad\S*|baith\S*|खड़\S*|बैठ\S*)~3 {_HIGH_PLACE}|{_HIGH_PLACE}~3 (?:khad\S*|baith\S*|ja <raha>|खड़\S*|बैठ\S*|जा <raha>)",
+    r"(?:wrote|writing|written|left)~2 (?:letter|note)|(?:chitthi|khat|चिट्ठी|खत)~2 (?:likh|लिख)\S*",
+)
+
+
 # After "my husband hits me", this is danger right now.
 _ATTACKER_IS_NEAR = words(
     r"(?:he|she|they|hes|shes|theyre|husband|wife|boyfriend)(?: (?:is|are|has|have|just|now|already|almost|my))*"

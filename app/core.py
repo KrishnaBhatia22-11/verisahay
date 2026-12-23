@@ -227,7 +227,10 @@ def _signs_from_answers(answers: dict[Question, Answer]) -> list[str]:
 
 
 def _new_hints(message: str, before: Session, answers: dict[Question, Answer]) -> frozenset[guide_rules.Hint]:
-    return guide_rules.with_age(before.hints, message, answers.get("under_one")) | guide_rules.hints(message)
+    found = guide_rules.with_age(before.hints, message, answers.get("under_one")) | guide_rules.hints(message)
+    if guide_rules.poison_by_accident(before.danger_signs, message):
+        found |= {"poisoning"}  # "she drank phenyl", and later "by mistake"
+    return found
 
 
 def _guide(session: Session) -> ReplyKey | None:
@@ -334,6 +337,8 @@ def _all_signs(
         signs["serious burn"] = None
     if before.incident_type in ("violence", "domestic_violence") and rules.says_i_am_a_child(message):
         signs[rules.CHILD_ABUSE] = None  # "my dad hits me", and the age only in a later message
+    if before.support and danger_for_guides.MEANS_AFTER_SADNESS.search(expand(text)):
+        signs["self-harm"] = None  # "I feel sad", and later "I bought pills"
     return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, before.incident_type))
 
 

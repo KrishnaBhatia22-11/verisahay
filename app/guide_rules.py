@@ -258,6 +258,19 @@ def _choking(text: str) -> Hint:
     return "choking"
 
 
+# "She is 3 years old" is about the patient. "My baby is crying" may be about somebody else.
+_IS_SMALL = words(
+    r"(?:he|she|hes|shes|it)(?: is)?~2 (?:[1-9]|one|two|three|four|five|six) (?:years?|yrs?|months?)|(?:he|she) is (?:a |my |only a |just a )?(?:baby|toddler|small child)",
+    r"(?:woh|wo|vo|वह|वो)~2 (?:[1-9]|ek|do|teen|char|paa?nch|एक|दो|तीन|चार|पांच) (?:saal|sal|mahin\S*|साल|महीन\S*)",
+)
+
+
+def poison_by_accident(signs: Iterable[str], message: str) -> bool:
+    """Earlier messages named a poison, and this one says that it was an accident, or that "she is 3 years old"."""
+    text = rules.cleaned(message)
+    return bool({"poisoning", "overdose"} & set(signs) and (_BY_ACCIDENT.search(text) or _IS_SMALL.search(text)))
+
+
 def with_age(before: frozenset[Hint], message: str, under_one: str | None) -> frozenset[Hint]:
     """A choking child: the answer to "under 1 year old?", or an age in a later message."""
     text = rules.cleaned(message)
