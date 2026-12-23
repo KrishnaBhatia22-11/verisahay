@@ -17,7 +17,7 @@ from app.text import words
 # has diabetes.
 Hint = Literal[
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
-    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "choking_child", "diabetes",
+    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes",
 ]
 HINTS: tuple[Hint, ...] = get_args(Hint)
 
@@ -48,6 +48,7 @@ _FITS_WITH: dict[str, set[str]] = {
     "severe_allergy": {"severe allergy", "not breathing", "strangling or choking"},
     "head_injury": {"head injury", "shock or collapse"},
     "low_sugar": {"low blood sugar"},
+    "animal_bite": {"serious bite"},
 }
 # The first steps keep the helper alive, so these stay whatever else happened.
 _ALWAYS: frozenset[Hint] = frozenset({"electric_shock", "gas_leak", "drowning"})
@@ -99,6 +100,17 @@ _SMALL_CHILD = words(
     r"(?:my |our |the |a )?(?:baby|toddler|child|kid|bac+h+\S*|munn[ai]|बच्च\S*|मुन्न[ाी]|शिशु)|(?:chh?ot[aei]|छोट[ाेी]) (?:bhai|behen|bahan|भाई|बहन)"
     r"|(?:[1-9]|one|two|three|four|five|ek|do|teen|char) (?:year|yr|saal|sal|साल)\S*(?: old| k[aei]| का| की| के)?"
 )
+_ANIMAL_EN = r"(?:dogs?|pupp(?:y|ies)|cats?|kittens?|monkeys?|rats?|mouse|bats?|cows?|pigs?|horses?|camels?|donkeys?|jackals?|fox|animals?)"
+_ANIMAL_HI = (
+    r"(?:kutt\S*|kut[aei]|bill?[ai]|billi\S*|bandar\S*|chuh\S*|chamgadar\S*|gaay|suar|ghod\S*|gadh\S*|siyaar|lomdi|jaa?nwar\S*|dog|cat|monkey"
+    r"|कुत्त\S*|बिल्ल\S*|बंदर\S*|चूह\S*|चमगादड़\S*|गाय|सुअर|घोड़\S*|गध\S*|सियार|लोमड़ी|जानवर\S*)"
+)
+_BITE = words(
+    rf"{_ANIMAL_EN}~3 (?:bit|bitten|bites?|biting|scratched|scratch(?:es)?|clawed)(?! (?:my|the|our|his|her|a) (?:shoes?|bag|sofa|toy|bone|phone|slippers?|another|other))",
+    rf"(?:bitten|scratched|clawed|bit) by~3 {_ANIMAL_EN}|bites? (?:from|of)~2 {_ANIMAL_EN}",
+    rf"{_ANIMAL_HI} (?:ne|ने)~5 (?:kaa?t\S*|noch\S*|daa?nt|panj[ae]|kharo?n?ch\S*|काट\S*|नोच\S*|दांत|पंज[ाे]|खरोंच\S*)",
+    rf"{_ANIMAL_HI} (?:k[aei]|का|के|की)~2 (?:kaa?t\S*|daa?nt|panj[ae]|kharo?n?ch\S*|काट\S*|दांत|पंज[ाे]|खरोंच\S*)",
+)
 _SPOILED_FOOD = words(r"food poison\S*|फूड पॉइज\S*")
 _DIABETES = words(DIABETES)
 _HEAD_HIT = words(
@@ -108,6 +120,8 @@ _HEAD_HIT = words(
 # Said about something else. Removed before looking for a guide. The danger rules still read the whole message, so
 # the urgency stays.
 _LOOK_ALIKE = words(
+    # bites
+    r"hot ?dog\S*(?:~3 bites?)?|cat ?walk|bite to eat|bark(?:s|ing)? (?:is )?worse than~2 bite|(?:sapn[ae]|dream|movie|film|सपन[ाे]|फिल्म)~4 (?:dog|cat|kutt\S*|bandar|कुत्त\S*|बंदर)(?:~4 (?:bit\S*|kaa?t\S*|काट\S*))?",
     # choking
     r"chok(?:e|es|ed|ing) (?:up|back|on (?:my|his|her) (?:words|tears))|(?:drain|pipe|sink|road|traffic|nala|nali|नाली|पाइप)~3 chok\S*",
     r"chok\S*~3 (?:drain|pipe|sink|carburettor|match|final|exam|interview)|(?:match|final|exam|interview)~4 chok\S*",
@@ -165,6 +179,8 @@ def hints(message: str) -> frozenset[Hint]:
         # An adult may have done it on purpose. Then it is unclear, and there is no guide.
         if _BY_ACCIDENT.search(text) or _SMALL_CHILD.search(text):
             found.add("poisoning")
+    if _BITE.search(text):
+        found.add("animal_bite")
     if _DIABETES.search(text):
         found.add("diabetes")
     return frozenset(found)

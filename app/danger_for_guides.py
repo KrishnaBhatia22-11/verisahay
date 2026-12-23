@@ -30,7 +30,19 @@ _BRAIN = (
     r"(?:vomit\S*|throwing up|confus\S*|drowsy|sleepy|double|seeing two|ulti\S*|neend|chakkar|behk\S*|उल्टी\S*|नींद|चक्कर)"
 )
 
+_ANIMAL = (
+    r"(?:dog|cat|monkey|rat|animal|kutt\S*|bill?i|bandar|chuh\S*|jaa?nwar\S*|कुत्त\S*|बिल्ल\S*|बंदर\S*|चूह\S*|जानवर\S*)"
+)
+_BIT = r"(?:bit|bitten|bite|scratched|clawed|kaa?t\S*|noch\S*|daa?nt|panj[ae]|काट\S*|नोच\S*|दांत|पंज[ाे])"
+_FACE_OR_NECK = (
+    r"(?:face|cheeks?|lips?|nose|eyes?|forehead|chin|neck|throat|chehr\S*|gaal|honth\S*|hoth\S*|naak|aa?nkh\S*|maa?th[ae]|gardan|gal[ae]"
+    r"|चेहर\S*|गाल|होंठ\S*|नाक|आंख\S*|माथ[ाे]|गर्दन|गल[ाे])"
+)
+
 FOR_GUIDES = {
+    "serious bite": words(
+        rf"{_ANIMAL}~4 {_BIT}~6 {_FACE_OR_NECK}|{_ANIMAL}~4 {_FACE_OR_NECK}~4 {_BIT}|{_FACE_OR_NECK}~6 {_BIT}~4 {_ANIMAL}|{_BIT}~4 {_FACE_OR_NECK}~6 {_ANIMAL}",
+    ),
     "unconscious": words(
         r"(?:hil|uth|jaa?g|हिल|उठ|जाग) (?:hi|bhi|ही|भी) <no>",
         r"(?:not|isnt|wont|doesnt|stopped) (?:answering|reacting)(?! (?:my |the |his |her |our )?(?:phone|calls?|texts?|messages?|door) )",
@@ -80,6 +92,7 @@ FOR_GUIDES = {
         rf"{DIABETES}~9 {_LOW_SUGAR_SIGN}|{_LOW_SUGAR_SIGN}~9 {DIABETES}",
     ),
     "head injury": words(
+        r"(?:sir|sar|सिर|khopdi|खोपड़ी)(?: bhi| hi)? (?:phat|phoot|foot|फट|फूट) (?:<gone>|फट)",
         rf"{_FALL}~8 {_BRAIN}",
         rf"(?:head|helmet|sir|sar|सिर)~5 {_BRAIN}~3 (?:again|baar|बार)|(?:blood|fluid|khoon|paa?ni)~3 (?:from|out of|se)~2 (?:ears?|kaan)|kaan se~2 (?:khoon|paa?ni)|कान से~2 (?:खून|पानी)",
     ),

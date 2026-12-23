@@ -1,7 +1,7 @@
 # VeriSahay, Part 1: Incident Agent (mock)
 
 An API that gives fixed first steps and official Indian helplines when someone reports an incident: a road
-accident, a medical emergency, violence, domestic violence or cyber fraud. It has 14 first aid guides, for example for
+accident, a medical emergency, violence, domestic violence or cyber fraud. It has 15 first aid guides, for example for
 burns, choking and gas leaks. It understands some English, Hindi
 and Hinglish.
 
@@ -77,7 +77,7 @@ More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [pla
 
 ## Test results (23 December 2026)
 
-- Automated tests: **4340 passed, 0 failed**. They show that the code does what we expect. They do not show
+- Automated tests: **4768 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
 - The tests were tested too: 158 deliberate mistakes in the code were all noticed, after missing tests were added.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
@@ -94,7 +94,7 @@ Test set A, 80 made-up messages in three languages:
 | | Urgency right | Too low | Too high | Right guide |
 | --- | --- | --- | --- | --- |
 | **First score**, before any change | 43 of 80 | 21 | 16 | 26 of 80 |
-| After tuning on the same messages, so not a fair score | 64 of 80 | 0 | 16 | 75 of 80 |
+| After tuning on the same messages, so not a fair score | 64 of 80 | 0 | 16 | 76 of 80 |
 
 Public data labelled by human experts, English, self-harm only: **27 of 49 conversations found**, 7 false alarms in 141.
 

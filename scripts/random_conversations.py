@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 
 from app import core
 from app.contacts import ALL_CONTACTS
-from app.replies import NOTICE, ON_PHONE_QUESTION, REPLIES, STUCK_QUESTION, UNDER_ONE_QUESTION
+from app.replies import FOR_THE_USER, NOTICE, ON_PHONE_QUESTION, REPLIES, STUCK_QUESTION, UNDER_ONE_QUESTION
 from app.schemas import ChatRequest, ChatResponse, TriageResponse
 from app.sessions import LIFETIME, SessionStore
 
@@ -30,7 +30,7 @@ papa behosh hain|mujhe saans nahi aa rahi|khoon band nahi ho raha|ghar mein aag 
 main marna chahti hoon|bijli ka jhatka laga hai|usko daura pad raha hai|chaku lekar aaya hai
 पापा बेहोश हैं|मुझे सांस नहीं आ रही|सीने में दर्द है|घर में आग लगी है|मैं मरना चाहता हूं|उसके पास चाकू है
 my baby is choking|he is choking on food|4 mahine ke bachche ke gale mein kuch atak gaya|my child drank kerosene
-hot oil fell on her face|her face is drooping|her lips are swelling after a bee sting|he hit his head and is vomiting
+hot oil fell on her face|a dog bit my cheek|I drank phenyl by mistake|I am diabetic and shaking|her face is drooping|her lips are swelling after a bee sting|he hit his head and is vomiting
 my diabetic mother is confused and sweating|bijli ka taar gir gaya hai|haddi bahar aa gayi hai
 बहुत खून बह रहा है|सांप ने काट लिया|she is having a seizure|the baby is not waking up
 """.replace("\n", "|")
@@ -64,14 +64,16 @@ HELPLINES = {contact.number for contact in ALL_CONTACTS}
 def _same_question() -> dict[str, frozenset[str]]:
     """Every question text, with the same question in all languages."""
     groups = [set(ON_PHONE_QUESTION.values()), set(STUCK_QUESTION.values()), set(UNDER_ONE_QUESTION.values())]
-    groups += [{str(r.question) for r in by_language.values() if r.question} for by_language in REPLIES.values()]
+    groups += [{str(r.question) for r in by_language.values() if r.question} for by_language in [*REPLIES.values(), *FOR_THE_USER.values()]]
     return {text: frozenset(group) for group in groups for text in group}
 
 
 SAME_QUESTION = _same_question()
 # "Yes" is no answer to these two.
 OPEN_QUESTIONS = {
-    str(reply.question) for key in ("unknown", "cyber_fraud", "burn", "seizure", "poisoning", "stroke") for reply in REPLIES[key].values()
+    str(reply.question)
+    for key in ("unknown", "cyber_fraud", "burn", "seizure", "poisoning", "stroke")
+    for reply in [*REPLIES[key].values(), *FOR_THE_USER.get(key, {}).values()]
 }
 
 

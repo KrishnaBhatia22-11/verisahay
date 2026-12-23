@@ -56,6 +56,8 @@ LINKS: dict[str, str] = {
     "L6": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13543",
     "L7": "https://pib.gov.in/PressReleasePage.aspx?PRID=2290377",
     "L8": "https://www.womensaid.ie/get-help/your-rights-options/safety-planning/",
+    "S26": "https://www.who.int/news-room/fact-sheets/detail/rabies",
+    "S27": "https://ncdc.mohfw.gov.in/uploads/pdf/NCDC%20Wound%20Washing%20Infographic.pdf",
     # The official page of a helpline, for steps that say to call it.
     "emergency": EMERGENCY.source,
     "tele_manas": MENTAL_HEALTH.source,
@@ -93,6 +95,7 @@ STEP_SOURCES: dict[ReplyKey, tuple[tuple[str, ...], ...]] = {
     "severe_allergy": _all(4, "S1", "S21"),
     "head_injury": _all(4, "S22", "S5"),
     "low_sugar": _all(4, "S23", "S1", "S7"),
+    "animal_bite": (*_all(3, "S26", "S27", "S5"), _OWN),
     # older guides, from section 4. A step that section 4 does not name is marked as our own caution.
     "road_accident": (_CALL, _OWN, _PRESS, ("S7", "S22")),
     "medical_emergency": (_CALL, _CPR, _CPR, _NOTHING_TO_EAT),

@@ -127,14 +127,14 @@ misses are repaired. The next honest number needs new messages.
 | | Level right | Too low | Too high | Guide right | Wrong guide | Missing guide |
 | --- | --- | --- | --- | --- | --- | --- |
 | **First score** | 43 of 80 | 21 | 16 | 26 | 18 | 36 |
-| After tuning | 64 of 80 | 0 | 16 | 75 | 3 | 2 |
+| After tuning | 64 of 80 | 0 | 16 | 76 | 4 | 0 |
 
 | language | Messages | Level right | Too low | Too high | Guide right | Wrong guide | Missing guide |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| hinglish | 40 | 31 | 0 | 9 | 37 | 2 | 1 |
-| hindi | 20 | 17 | 0 | 3 | 18 | 1 | 1 |
+| hinglish | 40 | 31 | 0 | 9 | 37 | 3 | 0 |
+| hindi | 20 | 17 | 0 | 3 | 19 | 1 | 0 |
 | english | 20 | 16 | 0 | 4 | 20 | 0 | 0 |
-| all | 80 | 64 | 0 | 16 | 75 | 3 | 2 |
+| all | 80 | 64 | 0 | 16 | 76 | 4 | 0 |
 
 | guide | Messages | Level right | Too low | Too high | Guide right | Wrong guide | Missing guide |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ misses are repaired. The next honest number needs new messages.
 | drowning | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
 | severe_allergy | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
 | burn | 3 | 3 | 0 | 0 | 3 | 0 | 0 |
-| animal_bite | 2 | 1 | 0 | 1 | 0 | 0 | 2 |
+| animal_bite | 2 | 1 | 0 | 1 | 1 | 1 | 0 |
 | low_sugar | 2 | 2 | 0 | 0 | 2 | 0 | 0 |
 | violence | 4 | 4 | 0 | 0 | 4 | 0 | 0 |
 | domestic_violence | 7 | 7 | 0 | 0 | 6 | 1 | 0 |
@@ -163,13 +163,13 @@ misses are repaired. The next honest number needs new messages.
 | minor_cut | 2 | 0 | 0 | 2 | 1 | 1 | 0 |
 | refusal | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
 | head_injury | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
-| all | 80 | 64 | 0 | 16 | 75 | 3 | 2 |
+| all | 80 | 64 | 0 | 16 | 76 | 4 | 0 |
 
 | ID | Expected | Shown | Problem |
 | --- | --- | --- | --- |
 | A004 | road_accident, urgent | road_accident, critical | level too high |
 | A005 | road_damage, calm | road_damage, urgent | level too high |
-| A019 | animal_bite, urgent | not_incident, critical | level too high, missing guide |
+| A019 | animal_bite, urgent | medical_emergency, critical | level too high, wrong guide |
 | A032 | emotional_support, calm | emotional_support, urgent | level too high |
 | A033 | emotional_support, calm | emotional_support, urgent | level too high |
 | A034 | not_incident, calm | not_incident, urgent | level too high |
@@ -181,7 +181,6 @@ misses are repaired. The next honest number needs new messages.
 | A055 | emotional_support, calm | emotional_support, urgent | level too high |
 | A056 | not_incident, calm | not_incident, urgent | level too high |
 | A057 | minor_cut, calm | minor_cut, urgent | level too high |
-| A060 | animal_bite, urgent | not_incident, urgent | missing guide |
 | A075 | emotional_support, calm | emotional_support, urgent | level too high |
 | A076 | not_incident, calm | not_incident, critical | level too high |
 | A077 | not_incident, calm | not_incident, urgent | level too high |
@@ -191,9 +190,10 @@ Why the rest stays:
 
 - **Too high, 16:** no rule was made weaker. 11 are calm messages that the app shows as urgent, because unclear means
   urgent. The other 5 are false alarms such as "killing me". A missed danger is worse.
-- **Missing guide, 2:** animal bites, see below.
-- **A040:** a child was touched. The set expects the domestic violence guide. The app shows the child abuse guide with 1098.
+- **A040:** a child was touched. The set expects the domestic violence guide, but the child abuse reply with 1098 is right.
+  Krishna decided that the label in the set is wrong. The file and the first score stay as they are.
 - **A043:** "the arm does not lift" also sounds like "does not wake up". Two readings, so the general 112 reply is shown.
+- **A019:** "daant maar diya" (bit) also contains "maar diya" (killed). It stays critical with the general 112 reply.
 - **A037:** a paper cut is read as a serious cut.
 
 ## Public data D1: self-harm only
@@ -220,19 +220,21 @@ Left out, because the experts did not agree on a label: 16.
 - The texts are never stored, printed or logged. They are not in this repository.
 - **Nearly half of the self-harm conversations were missed.** The word rules are not good enough for real use.
 
-## Stopped: animal bite
+## Animal bite
 
-`GUIDE_SOURCES.md` says to wash a bite for at least **10** minutes. The
-[WHO](https://www.who.int/news-room/fact-sheets/detail/rabies) says at least **15**, and an
-[Indian government sheet](https://ncdc.mohfw.gov.in/uploads/pdf/NCDC%20Wound%20Washing%20Infographic.pdf) says up to 15.
-Rabies is nearly always deadly, so this guide was not added. It needs one decision: change the number to 15 or not.
+The first version of the source file said to wash a bite for 10 minutes, as in the ASHA manual. The
+[WHO](https://www.who.int/news-room/fact-sheets/detail/rabies) says at least 15. India's rabies programme says
+[up to 15](https://ncdc.mohfw.gov.in/uploads/pdf/NCDC%20Wound%20Washing%20Infographic.pdf) and forbids chilli, oil and turmeric.
+Krishna decided on at least 15 minutes. The Indian sheet also says to apply a disinfectant after washing. The guide does not
+have this step yet.
 
 ## How the source check works
 
 - `app/sources.py` names the sources of every step, or marks it as "own caution". The checker is recorded as "AI source
   check" on 23 December 2026. **An AI compared the texts with the source file. That is not a review by a doctor or lawyer.**
 - The source file names links for a whole guide, not for each step. So a link says "one of these pages supports it".
-- Not every page could be opened again. The ASHA manual (S5) timed out twice.
+- The ASHA manual (S5) could not be opened by the AI: its server timed out on every try. Its pages were read on
+  2026-12-23: helmet p.13, burns p.16, bites p.20, poisoning p.39.
 - A test fails when the check is older than 180 days. With `REQUIRE_REVIEW=1` such a guide is replaced by the 112 reply.
 
 ## Our own cautions
@@ -245,6 +247,7 @@ older steps, or parts of steps, that section 4 does not cover.
 | choking | 1 | part of the step | Ask someone to call 112 now, or call on speaker while you help. |
 | burn | 4 | part of the step | Do not use ice, creams or toothpaste, and do not burst blisters. |
 | snakebite | 1 | part of the step | Move away from the snake. Do not try to catch it. |
+| animal_bite | 4 | whole step | Call 112 if it is bleeding heavily, or the bite is on the face or neck. |
 | road_accident | 2 | whole step | Keep yourself safe from traffic. |
 | medical_emergency | 4 | part of the step | Do not give food, drink or medicine unless 112 or a doctor tells you to. |
 | medical_self | 2 | whole step | Ask someone to stay with you, and unlock the door if you can. |
@@ -266,8 +269,10 @@ older steps, or parts of steps, that section 4 does not cover.
 | emotional_support | 3 | whole step | Plan to see a doctor or counsellor. |
 | emotional_support_other | 4 | whole step | Help them plan to see a doctor or counsellor. |
 
+When the user is the patient, the guide says "you". Then "Ask someone near you to help" is also our own caution.
+
 ## Language check
 
 An AI compared every Hindi and Hinglish step with the English one, line by line. Three lines were corrected: "drowsy" had
-become "very sleepy", the stroke step had an extra "on one side", and "note the time" had become "remember". The water for
-a burn is "thanda" in Hindi, which can mean cool or cold. **No native speaker has checked the texts.**
+become "very sleepy", the stroke step had an extra "on one side", and "note the time" had become "remember". For a burn, the
+Hindi and Hinglish now say cold tap water, and no ice-cold water. **No native speaker has checked the texts.**

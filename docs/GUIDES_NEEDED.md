@@ -1,17 +1,11 @@
 # Guides that are still needed
 
-Updated on 23 December 2026. 14 first aid guides were added from [GUIDE_SOURCES.md](GUIDE_SOURCES.md): choking, choking baby,
+Updated on 23 December 2026. 15 first aid guides were added from [GUIDE_SOURCES.md](GUIDE_SOURCES.md): choking, choking baby,
 burn, seizure, poisoning, snakebite, electric shock (also a fallen wire), gas leak, drowning, heart attack, stroke, severe
-allergy, head injury and low sugar. They are written from published sources and not reviewed by a doctor or lawyer.
+allergy, head injury, low sugar and animal bite. They are written from published sources and not reviewed by a doctor or lawyer.
 
 A new guide needs a source for every step, or the mark "own caution", in `app/sources.py`. `python -m scripts.check_sources`
 lists what is old or incomplete.
-
-## Waiting for a decision
-
-| Situation | Reply shown now | Open point |
-| --- | --- | --- |
-| Animal bite | `unknown` | Wash for 10 or 15 minutes? See [SOURCE_REPORT.md](SOURCE_REPORT.md) |
 
 ## Found by the app, but without a guide
 

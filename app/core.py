@@ -24,6 +24,7 @@ from app.questions import Answer, Question
 from app.replies import (
     BLEEDING_STEP,
     CALL_NOW,
+    FOR_THE_USER,
     LOW_MOOD_STEP,
     NOTICE,
     ON_PHONE_QUESTION,
@@ -36,6 +37,7 @@ from app.replies import (
     STUCK_QUESTION,
     STUCK_STEP,
     UNDER_ONE_QUESTION,
+    Reply,
     ReplyKey,
     RightsKey,
 )
@@ -337,6 +339,8 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
     answered = before.answered | set(answers)
     if _NOT_AWAKE & set(new_signs):
         answered |= {"awake"}  # the user has just told us
+    if "bleeding" in new_signs:
+        answered |= {"heavy_bleeding"}
     session = Session(
         incident_type=incident_type,
         danger_signs=tuple(signs),
@@ -356,7 +360,8 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
         answered=answered,
     )
     urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
-    if small_cut or (urgency == "normal" and rules.says_strange(request.message)):
+    # A guide may still matter later: a bite can cause rabies weeks after it happened.
+    if small_cut or (urgency == "normal" and (hints - {"diabetes"} or rules.says_strange(request.message))):
         urgency = "urgent"  # even when it is old
     reply_key = _reply_key(request.message, session)
     return Assessment(
@@ -437,20 +442,27 @@ def _steps(result: Assessment) -> list[Step]:
     return _numbered([*texts, *(label + RIGHTS[line][result.language] for line in result.rights)])
 
 
+def _guide_reply(result: Assessment) -> Reply:
+    """The fixed reply. A guide says "you" when the user is the patient."""
+    by_language = REPLIES[result.reply_key]
+    if result.session.who == "self":
+        by_language = FOR_THE_USER.get(result.reply_key, by_language)
+    return by_language[result.language]
+
+
 def _guide_steps(result: Assessment) -> list[str]:
     """The steps of a first aid guide. In a critical case the first step names the emergency number."""
     key, language = result.reply_key, result.language
     if key not in guide_rules.HINTS:
         return []
-    texts = list(REPLIES[key][language].steps)
+    texts = list(_guide_reply(result).steps)
     if result.urgency != "critical" or key == "gas_leak":
         return texts  # a call from inside a room full of gas is dangerous, so the guide says "from outside"
-    if key == "severe_allergy":
-        texts[0], texts[1] = texts[1], texts[0]
-    elif EMERGENCY.number not in texts[0]:
+    if EMERGENCY.number not in texts[0]:
         texts.insert(0, REPLIES["medical_emergency"][language].steps[0])
     if result.session.who == "self":
-        texts.insert(1, REPLIES["medical_self"][language].steps[1])  # ask someone to stay with you
+        after = 2 if key == "severe_allergy" else 1  # its first two steps belong together: injector and call
+        texts.insert(after, REPLIES["medical_self"][language].steps[1])  # ask someone to stay with you
     return texts
 
 
@@ -458,13 +470,16 @@ def _numbered(texts: list[str]) -> list[Step]:
     return [Step(order=order, text=text) for order, text in enumerate(texts, start=1)]
 
 
+# Guides that are not always critical, and their step that says when to call the emergency number.
+_WHEN_TO_CALL: dict[ReplyKey, int] = {"burn": 4, "head_injury": 0, "animal_bite": 3}
+
+
 def _call_now(result: Assessment) -> str:
     """Critical fraud and the special replies use the default sentence."""
     if result.reply_key == "gas_leak" and not result.only_emergency_reply:
         return REPLIES["gas_leak"][result.language].steps[3]  # call from outside
-    if result.urgency != "critical" and result.reply_key in ("burn", "head_injury"):
-        step = 4 if result.reply_key == "burn" else 0  # when to call the emergency number
-        return REPLIES[result.reply_key][result.language].steps[step]
+    if result.urgency != "critical" and result.reply_key in _WHEN_TO_CALL:
+        return _guide_reply(result).steps[_WHEN_TO_CALL[result.reply_key]]
     return CALL_NOW.get(_call_now_key(result, result.reply_key), CALL_NOW["default"])[result.language]
 
 
@@ -481,7 +496,7 @@ def _reply_text(result: Assessment) -> str:
     # is wrong when we know of a danger such as a fire or a gas leak.
     if road_and_stuck or (result.reply_key == "unknown" and result.session.danger_signs):
         return CALL_NOW["default"][result.language]
-    return REPLIES[result.reply_key][result.language].text
+    return _guide_reply(result).text
 
 
 def _questions(result: Assessment) -> list[tuple[Question, str]]:
@@ -490,8 +505,13 @@ def _questions(result: Assessment) -> list[tuple[Question, str]]:
     on_phone: tuple[Question, str] = ("on_phone", ON_PHONE_QUESTION[language])
     if result.only_emergency_reply:
         return [on_phone]
-    if result.session.who == "self" and (key == "road_accident" or key in guide_rules.HINTS and result.urgency == "critical"):
-        return [("company", str(REPLIES["medical_self"][language].question))]
+    company: tuple[Question, str] = ("company", str(REPLIES["medical_self"][language].question))
+    if key == "road_accident" and result.session.who == "self":
+        return [company]
+    if key in FOR_THE_USER and result.session.who == "self":
+        text = _guide_reply(result).question
+        own: list[tuple[Question, str]] = [(_FIRST_QUESTION[key], text)] if text else []
+        return [company, *own] if result.urgency == "critical" else own
     if key == "unknown" and result.session.danger_signs:
         return [on_phone]
     text = REPLIES[key][language].question
@@ -536,6 +556,7 @@ _FIRST_QUESTION: dict[ReplyKey, Question] = {
     "severe_allergy": "airway",
     "head_injury": "talking_normally",
     "low_sugar": "can_swallow",
+    "animal_bite": "heavy_bleeding",
 }
 _ASK_ONCE: frozenset[Question] = frozenset({"feeling_safe"}) | questions.OPEN
 

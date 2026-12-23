@@ -7,18 +7,20 @@ from pathlib import Path
 import pytest
 
 from app import core, guide_rules, rules, sources
-from app.replies import LABEL, NOTICE, REPLIES, RIGHTS, RIGHTS_LABEL, UNDER_ONE_QUESTION
+from app.replies import FOR_THE_USER, LABEL, NOTICE, ON_PHONE_QUESTION, REPLIES, RIGHTS, RIGHTS_LABEL, UNDER_ONE_QUESTION
 from tests.test_chat import LANGUAGES, chat, clock, numbers, triage  # noqa: F401
 
 DOC = (Path(__file__).parent.parent / "docs" / "GUIDE_SOURCES.md").read_text(encoding="utf-8")
 GUIDES = [
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
     "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar",
+    "animal_bite",
 ]
 
 
 def shown(body):
-    found = {key for key, reply in REPLIES.items() if reply[body["language"]].text == body["reply"]}
+    all_replies = [*REPLIES.items(), *FOR_THE_USER.items()]
+    found = {key for key, reply in all_replies if reply[body["language"]].text == body["reply"]}
     return found.pop() if len(found) == 1 else str(found)
 
 
@@ -30,7 +32,8 @@ def texts(body):
 
 
 def _section(key):
-    return re.search(rf"^### {key}\b.*?\n(.*?)(?=^### |^## )", DOC, re.S | re.M)[1]
+    title = re.escape(key) if "(you)" in key else rf"{key}\b(?! \(you\))[^\n]*"
+    return re.search(rf"^### {title}\n(.*?)(?=^### |^## )", DOC, re.S | re.M)[1]
 
 
 @pytest.mark.parametrize("key", GUIDES)
@@ -50,14 +53,22 @@ def test_the_sources_are_the_ones_in_the_source_file(key):
 
 def test_every_link_is_the_one_in_the_source_file():
     in_doc = dict(re.findall(r"^- ([SL]\d+) .*?(https://\S+)$", DOC, re.M))
-    assert len(in_doc) == 33
+    assert len(in_doc) == 35
     assert {name: link for name, link in sources.LINKS.items() if name in in_doc} == in_doc
 
 
-def test_animal_bite_waits_for_a_decision():
-    # The file says 10 minutes of washing, WHO says at least 15. See docs/SOURCE_REPORT.md.
-    assert "at least 10 minutes" in _section("animal_bite")
-    assert "animal_bite" not in REPLIES
+@pytest.mark.parametrize("key", FOR_THE_USER)
+def test_the_wording_for_the_user_is_in_the_source_file(key):
+    part, reply = _section(f"{key} (you)"), FOR_THE_USER[key]["english"]
+    assert reply.text == re.search(r"^Reply: (.*)$", part, re.M)[1]
+    assert list(reply.steps) == re.findall(r"^\d\. (.*)$", part, re.M)
+    assert (reply.question or "none") == re.search(r"^Question: (.*)$", part, re.M)[1]
+
+
+def test_a_bite_is_washed_for_at_least_15_minutes():
+    # WHO: at least 15 minutes. The ASHA manual says 10, see conflict C5.
+    for reply in REPLIES["animal_bite"].values():
+        assert "15" in reply.steps[0] and "10" not in " ".join(reply.steps)
 
 
 def test_the_lines_about_rights_are_from_the_source_file():
@@ -172,6 +183,11 @@ MESSAGES = {
         "पापा को डायबिटीज है और उनका शुगर लो हो गया है", "नानी शुगर की मरीज हैं और कांप रही हैं",
         "papa diabetic hain aur unki sugar low ho gayi", "dadi sugar ki mareez hain aur kaanp rahi hain",
     ],
+    "animal_bite": [
+        "a dog bit my son on the leg", "I was scratched by a monkey at the temple",
+        "भाई को कुत्ते ने काट लिया", "बंदर ने मेरे हाथ पर नोच लिया",
+        "mere bete ko kutte ne kaat liya", "billi ne panja maara haath par",
+    ],
 }
 SCRIPT = ["english", "english", "hindi", "hindi", "hinglish", "hinglish"]
 CASES = [(key, language, message) for key, found in MESSAGES.items() for language, message in zip(SCRIPT, found, strict=True)]
@@ -182,6 +198,8 @@ def test_the_right_guide_with_number_and_label(key, language, message):
     body = chat(message)
     assert (shown(body), body["language"]) == (key, language)
     guide = REPLIES[key][language]
+    if body["reply"] != guide.text or not set(guide.steps) <= set(texts(body)):
+        guide = FOR_THE_USER[key][language]  # the user is the patient
     assert set(guide.steps) <= set(texts(body))
     assert body["urgency"] in ("critical", "urgent")
     assert numbers(body)[0] == "112" and "112" in " ".join(texts(body))
@@ -262,6 +280,10 @@ LOOK_ALIKES = {
     "low_sugar": [
         "I want tea with less sugar", "low sugar biscuits ki recipe", "chai mein cheeni kam hai",
         "चाय में चीनी कम है", "my sugar is low and I feel dizzy",
+    ],
+    "animal_bite": [
+        "I had a hot dog, one bite only", "my dog bit my shoe", "kutte ko khana khilaya", "सपने में कुत्ते ने काटा",
+        "let us grab a bite to eat",
     ],
 }
 
@@ -357,6 +379,70 @@ def test_urgency_never_goes_down_after_a_guide(key, language, message):
     first = chat(message)
     later = chat("sab theek hai ab, he is fine now", session_id=first["session_id"])
     assert later["urgency"] == first["urgency"]
+
+
+@pytest.mark.parametrize(
+    "message, urgency",
+    [
+        ("a dog bit my leg", "urgent"), ("a dog bit my cheek", "critical"), ("kutte ne gardan par kaata", "critical"),
+        ("बंदर ने चेहरे पर काट लिया", "critical"), ("a cat scratched my neck", "critical"),
+        ("a dog bit him and it is bleeding heavily", "critical"), ("a dog bit me 3 weeks ago", "urgent"),
+    ],
+)
+def test_animal_bites(message, urgency):
+    body = chat(message)
+    assert (shown(body), body["urgency"]) == ("animal_bite", urgency)
+    assert "rabies" in " ".join(REPLIES["animal_bite"]["english"].steps)
+    if urgency == "critical":
+        assert "112" in texts(body)[0]
+    else:
+        quick = triage(message)
+        assert quick["call_now"] == REPLIES["animal_bite"][body["language"]].steps[3]
+
+
+def test_heavy_bleeding_after_a_bite_is_critical():
+    said = chat("a dog bit him and it is bleeding heavily")
+    assert said["next_question"] == ON_PHONE_QUESTION["english"]
+    first = chat("a dog bit my leg")
+    assert first["next_question"] == REPLIES["animal_bite"]["english"].question
+    body = chat("yes", session_id=first["session_id"])
+    assert shown(body) == "animal_bite" and body["urgency"] == "critical" and "112" in texts(body)[0]
+
+
+@pytest.mark.parametrize("message", ["I burnt my hand 3 weeks ago", "he hit his head 2 weeks ago", "a dog bit me last month"])
+def test_an_old_injury_with_a_guide_is_never_normal(message):
+    assert chat(message)["urgency"] == "urgent"
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("message", ["her lips are swelling after a bee sting", "my lips are swelling after a bee sting"])
+def test_the_injector_comes_first_and_then_112(language, message):
+    body = chat(message, language=language)
+    assert shown(body) == "severe_allergy" and body["urgency"] == "critical"
+    mine = message.startswith("my")
+    guide = (FOR_THE_USER if mine else REPLIES)["severe_allergy"][language].steps
+    assert tuple(texts(body)[:2]) == guide[:2] and "112" in guide[0] and "112" in guide[1]
+
+
+SELF_MESSAGES = {
+    "burn": "I burnt my face with hot oil", "poisoning": "I drank phenyl by mistake", "snakebite": "a snake bit me",
+    "heart_attack": "my chest hurts a lot", "stroke": "my face is drooping", "head_injury": "I hit my head and I am vomiting",
+    "severe_allergy": "my tongue is swelling after eating nuts", "low_sugar": "I am diabetic and I am shaking and sweating",
+}
+
+
+@pytest.mark.parametrize("key", FOR_THE_USER)
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_guide_speaks_to_the_user(key, language):
+    body = chat(SELF_MESSAGES[key], language=language)
+    own = FOR_THE_USER[key][language]
+    assert body["urgency"] == "critical" and body["reply"] == own.text
+    assert [step for step in texts(body) if step in own.steps] == list(own.steps)
+    assert REPLIES["medical_self"][language].steps[1] in texts(body)
+    assert "112" in texts(body)[0]
+    assert body["next_question"] == REPLIES["medical_self"][language].question
+    second = chat("yes", session_id=body["session_id"], language=language)
+    assert second["next_question"] == own.question
 
 
 def test_the_patient_is_told_to_get_help():

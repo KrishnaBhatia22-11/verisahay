@@ -123,8 +123,8 @@ Sources: S1, S20
 
 ### severe_allergy
 Reply: Call 112 now. This can get worse fast.
-1. If they have their own adrenaline injector, help them use it now.
-2. Call 112 and say it may be a severe allergic reaction.
+1. If they have their own adrenaline injector, help them use it at once. Call 112 straight after, or ask someone to call while you help.
+2. Tell 112 it may be a severe allergic reaction.
 3. Help them lie down. If breathing is hard, let them sit up.
 4. If they are not better after 5 minutes and have a second injector, help them use it.
 Question: Is their breathing difficult, or is the tongue or throat swelling?
@@ -132,7 +132,7 @@ Sources: S1, S21
 
 ### head_injury
 Reply: Watch them closely. Some signs need 112 now.
-1. Call 112 if they are drowsy, confused, vomit again and again, have a fit, see double, cannot speak or walk well, or fluid or blood comes from the ear or nose.
+1. Call 112 if they do not wake up or respond, are drowsy, confused, vomit again and again, have a fit, see double, cannot speak or walk well, or fluid or blood comes from the ear or nose.
 2. Do not move them if the neck or back may be hurt, unless there is danger.
 3. Do not take off a helmet.
 4. Stay with them and keep checking that they are awake and breathing.
@@ -141,21 +141,93 @@ Sources: S22, S5
 
 ### animal_bite
 Reply: Wash the bite now, then see a doctor today.
-1. Wash the bite with soap and running water for at least 10 minutes.
+1. Wash the bite or scratch with soap and running water for at least 15 minutes.
 2. Do not put turmeric, chilli, oil or anything else on it.
 3. Go to a hospital or clinic today and ask about the rabies vaccine.
 4. Call 112 if it is bleeding heavily, or the bite is on the face or neck.
 Question: Is it bleeding heavily?
-Source: S5. The last step is our own cautious rule.
+Sources: S26, S27, S5. The last step is our own cautious rule. See conflict C5 on the time.
 
 ### low_sugar (person known to have diabetes)
 Reply: If they are fully awake, give sugar now.
-1. Only if they are fully awake and can swallow: give fruit juice, a normal sweet drink or 3 teaspoons of sugar.
-2. If they are sleepy or not responding, give nothing by mouth and call 112.
+1. Only if they are fully awake and can swallow: give fruit juice, a sweet drink that is not diet or sugar-free, or 3 teaspoons of sugar.
+2. If they are drowsy or not responding, give nothing by mouth and call 112.
 3. Call 112 if they are not better within 15 minutes.
 4. Stay with them.
 Question: Are they fully awake and able to swallow?
 Sources: S23, S1, S7
+
+## 2b. The same guides when the user is the patient
+Only the pronouns change. A step that nobody can do alone asks for someone near. The sources are the same. Asking for someone
+near is our own cautious wording. Choking, seizure, drowning and electric shock need a helper, so the user then gets the general
+112 reply. Animal bite and gas leak use the same words for everyone.
+
+### burn (you)
+Reply: Cool the burn under running water now.
+1. Move away from the heat. For an electrical burn, nobody should touch you until the power is off.
+2. Hold the burn under cool running water for 20 minutes.
+3. Take off clothes and jewellery near the burn, but not anything stuck to the skin.
+4. Do not use ice, creams or toothpaste, and do not burst blisters.
+5. Call 112 if the burn is large or deep, is on the face or private parts, or came from electricity or chemicals.
+Question: Where is the burn, and how big is it?
+
+### poisoning (you)
+Reply: Call 112 now. Do not make yourself vomit.
+1. Call 112 and say what you swallowed, how much and when.
+2. Do not make yourself vomit.
+3. Do not eat or drink anything.
+4. Keep the packet or bottle to show the doctors.
+5. Ask someone near you to help. If you stop responding, they should tell 112 and follow their instructions.
+Question: What did you swallow, and are you fully awake?
+
+### snakebite (you)
+Reply: Keep still and get to a hospital fast.
+1. Move away from the snake. Do not try to catch it.
+2. Call 112, or go to the nearest hospital as fast as you can.
+3. Keep still, and keep the bitten arm or leg from moving.
+4. Take off rings, bangles and tight things near the bite.
+5. Do not tie it tightly, cut it, suck it, use ice or use herbal cures.
+Question: Are you breathing normally?
+
+### heart_attack (you)
+Reply: Call 112 now. This could be a heart attack.
+1. Call 112 and say it may be a heart attack.
+2. Sit or lie in a comfortable position, with your knees bent.
+3. Ask someone near you to help. They should stay with you and keep checking that you are awake and breathing.
+4. Ask 112 before taking any medicine.
+5. If you stop responding, they should tell 112 and follow their CPR instructions.
+Question: none
+
+### stroke (you)
+Reply: Call 112 now. This could be a stroke.
+1. Call 112 if your face droops, one arm is weak or your speech is unclear.
+2. Do not eat or drink.
+3. Get comfortable, and ask someone near you to help and stay with you.
+Question: When did it start?
+
+### severe_allergy (you)
+Reply: Call 112 now. This can get worse fast.
+1. If you have your own adrenaline injector, use it at once. Call 112 straight after, or ask someone to call while you use it.
+2. Tell 112 it may be a severe allergic reaction.
+3. Lie down. If breathing is hard, sit up.
+4. If you are not better after 5 minutes and have a second injector, use it.
+Question: Is your breathing difficult, or is your tongue or throat swelling?
+
+### head_injury (you)
+Reply: Ask someone near you to watch you closely. Some signs need 112 now.
+1. Call 112 if you are drowsy, confused, vomit again and again, have a fit, see double, cannot speak or walk well, or fluid or blood comes from your ear or nose. Ask someone near you to help and call 112 if you do not wake up or respond.
+2. Do not move if your neck or back may be hurt, unless there is danger.
+3. Do not take off your helmet.
+4. Ask someone near you to stay with you and keep checking that you are awake and breathing.
+Question: Are you fully awake and talking normally?
+
+### low_sugar (you)
+Reply: If you are fully awake, have sugar now.
+1. Only if you are fully awake and can swallow: have fruit juice, a sweet drink that is not diet or sugar-free, or 3 teaspoons of sugar.
+2. If you are drowsy, take nothing by mouth and call 112. Ask someone near you to help and call 112 if you do not respond.
+3. Call 112 if you are not better within 15 minutes.
+4. Ask someone near you to stay with you.
+Question: Are you fully awake and able to swallow?
 
 ## 3. "Know your rights" lines
 Show these after the emergency steps, never before them. They are general information, not legal advice.
@@ -192,6 +264,7 @@ Do not show fraud_2027 for fraud before that date. It is an RBI rule for commerc
 - **C2 Tight band for bleeding:** the ASHA manual says never use a tourniquet. RCUK 2025 allows one for limb bleeding that will not stop. We only say press hard and call 112.
 - **C3 Burn cooling:** ASHA says at least 10 minutes, NHS says 20. We use 20, which satisfies both.
 - **C4 Aspirin for chest pain:** RCUK, AHA and St John allow it with limits. A chat app cannot check allergy or bleeding, so we leave it to 112.
+- **C5 Washing a bite:** the ASHA manual says at least 10 minutes, India's rabies programme says up to 15, WHO says at least 15. We use at least 15.
 
 A doctor would settle these with clinical experience. We settle them by choosing the newer or safer source, which is not the same thing.
 
@@ -235,6 +308,8 @@ I found no public set of real Hinglish emergency messages that we may use. That 
 - S23 St John diabetes: https://www.sja.org.uk/first-aid-advice/diabetes/
 - S24 St John severe bleeding: https://www.sja.org.uk/first-aid-advice/severe-bleeding/
 - S25 NHS cuts: https://www.nhs.uk/conditions/cuts-and-grazes/
+- S26 WHO rabies: https://www.who.int/news-room/fact-sheets/detail/rabies
+- S27 India's National Rabies Control Programme, wound washing: https://ncdc.mohfw.gov.in/uploads/pdf/NCDC%20Wound%20Washing%20Infographic.pdf
 - L1 PIB Good Samaritan rules: https://pib.gov.in/PressReleasePage.aspx?PRID=1660551
 - L2 PIB 4 Jan 2026: https://pib.gov.in/PressReleasePage.aspx?PRID=2211227
 - L3 Domestic Violence Act 2005 (sections 12, 17, 18, 19): https://cdn.ncw.gov.in/wp-content/uploads/2022/12/TheProtectionofWomenfromDomesticViolenceAct2005_0.pdf
@@ -247,3 +322,5 @@ I found no public set of real Hinglish emergency messages that we may use. That 
 - D2 https://aclanthology.org/2021.icon-main.14
 - D3 https://arxiv.org/pdf/2502.17899
 - D4 https://arxiv.org/pdf/2401.01596
+
+Pages of the ASHA manual (S5), read on 2026-12-23: helmet p.13, burns p.16, bites p.20, poisoning p.39.

@@ -28,10 +28,12 @@ Each line: what we chose, what we did not choose, and why.
 | Break the code on purpose with our own script | A tool such as mutmut | No new dependency, and we choose the mistakes that matter for safety |
 | A source check by an AI, with a label on every answer | Wait for a doctor and a lawyer | Krishna decided. It is weaker than a review, so the label says it in every language |
 | A guide only when exactly one fits | Show the most likely one | A wrong guide can harm. The general reply always starts with 112 |
-| With a gas leak, 112 is in step 4 | 112 in step 1, as in other critical cases | Using a phone inside a room full of gas is dangerous. First go out. 112 stays the first contact. To be confirmed by Krishna |
-| The user as the patient also gets the guide | Only the general reply | The steps matter more than the word "them". Guides that need a helper, such as choking, are not shown |
+| With a gas leak, 112 is in step 4 | 112 in step 1, as in other critical cases | Using a phone inside a room full of gas is dangerous. First go out. 112 stays the first contact. Krishna agreed |
+| The user as the patient gets the guide with "you" | Only the general reply, or "the person" | The steps matter, and the words must fit. Guides that need a helper, such as choking, are not shown |
 | Poisoning guide only for a child or a clear accident | For every poisoning | An adult may have done it on purpose. Then the general reply also shows 14416 |
 | Low sugar guide only when diabetes is mentioned | For every "low sugar" | Sugar is wrong in many other cases |
 | Rights after the steps, with a label | A new field in the API | The contract stays the same. Emergency steps come first |
 | The 2027 fraud rule only when the date is clear | Show it to everyone from 2027 | It does not apply to older fraud |
-| No animal bite guide yet | Use 10 minutes as in the source file | WHO says 15. Rabies is nearly always deadly |
+| Wash an animal bite for at least 15 minutes | 10 minutes as in the ASHA manual | WHO says 15. Rabies is nearly always deadly |
+| Injector first, 112 in the same step | 112 first | The source says to use it at once. The step also names 112, so nobody waits with the call |
+| An old injury with a guide stays urgent | "Normal", as for other old incidents | A bite can cause rabies weeks later |

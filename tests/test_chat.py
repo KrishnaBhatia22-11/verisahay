@@ -10,6 +10,7 @@ from app import core, guide_rules, sources
 from app.main import app
 from app.replies import (
     CALL_NOW,
+    FOR_THE_USER,
     LOW_MOOD_STEP,
     NOTICE,
     ON_PHONE_QUESTION,
@@ -117,17 +118,18 @@ def without_rights(body, key):
 def uses_guide(body, key):
     """All steps of a first aid guide, in order. Only two known steps may be added in front."""
     language = body["language"]
-    guide = list(REPLIES[key][language].steps)
-    if key == "severe_allergy" and body["urgency"] == "critical":
-        guide[0], guide[1] = guide[1], guide[0]
+    reply = REPLIES[key][language]
+    if key in FOR_THE_USER and FOR_THE_USER[key][language].steps[2] in [step["text"] for step in body["steps"]]:
+        reply = FOR_THE_USER[key][language]  # the user is the patient
+    guide = list(reply.steps)
     steps = [step["text"] for step in body["steps"]]
     added = [step for step in steps if step not in guide]
     known = [REPLIES["medical_emergency"][language].steps[0], REPLIES["medical_self"][language].steps[1]]
     return (
-        body["reply"] == REPLIES[key][language].text
+        body["reply"] == reply.text
         and [step for step in steps if step in guide] == guide
         and set(added) <= set(known)
-        and body["next_question"] in {REPLIES[key][language].question, REPLIES["medical_self"][language].question}
+        and body["next_question"] in {reply.question, REPLIES["medical_self"][language].question}
     )
 
 

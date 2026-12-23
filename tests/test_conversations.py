@@ -8,6 +8,7 @@ from app import core
 from app.replies import (
     BLEEDING_STEP,
     CALL_NOW,
+    FOR_THE_USER,
     LOW_MOOD_STEP,
     ON_PHONE_QUESTION,
     REPLIES,
@@ -66,10 +67,11 @@ def test_the_reply_speaks_to_the_user(message):
      ("मेरे सीने में दर्द है", "heart_attack"), ("a snake bit me", "snakebite")],
 )
 def test_a_guide_for_the_user_also_says_to_get_someone(message, key):
-    # The source has these steps only in words about "them".
     body = chat(message)
     alone = REPLIES["medical_self"][body["language"]]
-    assert has_text(body, key) and body["urgency"] == "critical"
+    assert body["reply"] == FOR_THE_USER[key][body["language"]].text
+    assert not ABOUT_ANOTHER.search(" ".join([body["reply"], *step_texts(body), body["next_question"] or ""]))
+    assert set(FOR_THE_USER[key][body["language"]].steps) <= set(step_texts(body)) and body["urgency"] == "critical"
     assert "112" in step_texts(body)[0] and step_texts(body)[1] == alone.steps[1]
     assert body["next_question"] == alone.question
 

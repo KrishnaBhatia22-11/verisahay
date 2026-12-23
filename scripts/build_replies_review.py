@@ -8,6 +8,7 @@ from pathlib import Path
 from app.replies import (
     BLEEDING_STEP,
     CALL_NOW,
+    FOR_THE_USER,
     LOW_MOOD_STEP,
     NOTICE,
     REPLIES,
@@ -40,12 +41,13 @@ def render() -> str:
         "`docs/GUIDE_SOURCES.md`.",
     ]
     header = ["| Part | Source | English | Hindi | Hinglish |", "| --- | --- | --- | --- | --- |"]
-    for key, by_language in REPLIES.items():
+    for key, by_language in [*REPLIES.items(), *((f"{key} (the user is the patient)", texts) for key, texts in FOR_THE_USER.items())]:
+        guide = key.split(" ")[0]
         replies = [by_language[language] for language in LANGUAGES]
         lines += ["", f"## {key}", "", *header]
         lines.append(_row("Text", ["", *(reply.text for reply in replies)]))
         for number, steps in enumerate(zip(*(r.steps for r in replies), strict=True), start=1):
-            names = ", ".join(STEP_SOURCES[key][number - 1]) if key in STEP_SOURCES else ""
+            names = ", ".join(STEP_SOURCES[guide][number - 1]) if guide in STEP_SOURCES else ""
             lines.append(_row(f"Step {number}", [names, *steps]))
         lines.append(_row("Question", ["", *(reply.question or "none" for reply in replies)]))
     lines += ["", "## Know your rights", "", *HEADER]

@@ -3,7 +3,9 @@
 Read `docs/DECISIONS.md` and `docs/PHASE2_REPORT.md` before planning. Private plans are kept outside this repository.
 Never add them here.
 
-**Current state: Phases 1 and 2 are built.** A mock API with fixed replies. Expert reviews are still open.
+**Current state: Phases 1 and 2 are built.** A mock API with fixed replies.
+There is no doctor or lawyer reviewer. Every step has a source or the mark "own caution" in `app/sources.py`, and the
+check may be at most 180 days old. Never write that an expert has reviewed the steps.
 No AI calls until Krishna approves Phase 3, and no paid use. SQLite is allowed for session labels. No deployment.
 
 Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
@@ -18,7 +20,7 @@ Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
 - Danger rules run on every message and can only raise urgency. Unclear means urgent.
 - Always say that help has NOT been called.
 - In critical cases 112 is in the first step, except violence, where moving to a safe place comes first
-  and 112 is step 2. 112 is always the first contact in a critical case.
+  and 112 is step 2, and a gas leak, where the call is step 4, from outside. 112 is always the first contact in a critical case.
 
 ## Privacy and secrets
 - Never log, store or return a user's message text, including in validation errors.

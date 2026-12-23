@@ -6,6 +6,7 @@ import pytest
 from app.contacts import ALL_CONTACTS
 from app.replies import (
     CALL_NOW,
+    FOR_THE_USER,
     LABEL,
     LOW_MOOD_STEP,
     NOTICE,
@@ -24,7 +25,7 @@ LANGUAGES = set(get_args(Language))
 KNOWN_NUMBERS = {contact.number for contact in ALL_CONTACTS}
 GUIDES = {
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
-    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar",
+    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite",
 }
 # Numbers that are no helpline, such as "5 blows". They are listed one by one, so a new number needs a decision.
 OTHER_NUMBERS = {
@@ -34,6 +35,7 @@ OTHER_NUMBERS = {
     "seizure": {"5"},
     "severe_allergy": {"5"},
     "low_sugar": {"3", "15"},
+    "animal_bite": {"15"},
     "rights: fraud_2027": {"1", "2027", "5"},
     "under_one_question": {"1"},
 }
@@ -46,7 +48,7 @@ def reply_parts(reply):
 # (where, language, text) for every sentence the app can show.
 SENTENCES = [
     (key, language, part)
-    for key, by_language in REPLIES.items()
+    for key, by_language in [*REPLIES.items(), *FOR_THE_USER.items()]
     for language, reply in by_language.items()
     for part in reply_parts(reply)
 ] + [
@@ -103,6 +105,27 @@ def test_languages_match_step_by_step(key):
         assert (reply.question is None) == (english.question is None)
         # The same numbers, in the same step, in every language. The order of words differs.
         assert [sorted(digits(p)) for p in reply_parts(reply)] == [sorted(digits(p)) for p in reply_parts(english)]
+
+
+@pytest.mark.parametrize("key", FOR_THE_USER)
+def test_the_guide_for_the_user_has_the_same_steps_and_numbers(key):
+    assert set(FOR_THE_USER[key]) == LANGUAGES
+    for language, own in FOR_THE_USER[key].items():
+        usual = REPLIES[key][language]
+        assert len(own.steps) == len(usual.steps)
+        assert [set(digits(p)) for p in own.steps] == [set(digits(p)) for p in usual.steps]
+        about_them = {
+            "english": r"\b(?:the person|the injured|(?<!someone near you to help\. )they are|them)\b",
+            "hindi": r"व्यक्ति|उन्हें|उनकी मदद|उनके पास",
+            "hinglish": r"vyakti|unhein|unki madad|unke paas",
+        }[language]
+        assert not [part for part in reply_parts(own) if re.search(about_them, part, re.I)]
+
+
+def test_the_hinglish_is_simple():
+    for by_language in [*REPLIES.values(), *FOR_THE_USER.values()]:
+        for part in reply_parts(by_language["hinglish"]):
+            assert not re.search(r"shishu|tvacha|garbhvati|gambhir|nirdesh", part, re.I)
 
 
 def test_only_refusals_and_emotional_support_have_no_question():

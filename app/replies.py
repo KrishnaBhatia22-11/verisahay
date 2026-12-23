@@ -39,6 +39,7 @@ ReplyKey = IncidentType | Literal[
     "severe_allergy",
     "head_injury",
     "low_sugar",
+    "animal_bite",
 ]
 
 
@@ -594,7 +595,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
                 "Agar ve khaans sakte hain, to unse khaanste rehne ko kahein.",
                 "Agar ve saans nahin le pa rahe, khaans nahin pa rahe ya bol nahin pa rahe, to unhein aage jhukayein aur peeth par kandhon ki haddiyon ke beech zyada se zyada 5 baar zor se maarein.",
                 "Agar isse kaam na bane, to unke peeche khade hon, apni mutthi naabhi aur chhaati ke beech rakhein, aur jhatke se andar aur upar ki or kheenchein. Aisa zyada se zyada 5 baar karein.",
-                "5 aur 5 baar dohrate rahein. Agar ve jawab dena band kar dein, to 112 ko batayein aur unke CPR ke nirdesh maanein.",
+                "5 aur 5 baar dohrate rahein. Agar ve jawab dena band kar dein, to 112 ko batayein aur CPR ke liye jaisa ve kahein, vaisa karein.",
             ),
             question="Kya vah vyakti khaans ya bol sakta hai?",
         ),
@@ -623,15 +624,15 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
             question="क्या शिशु अभी सांस ले रहा है या रो रहा है?",
         ),
         "hinglish": Reply(
-            text="Agar shishu saans nahin le pa raha, ro nahin pa raha ya khaans nahin pa raha, to turant madad karein.",
+            text="Agar baby saans nahin le pa raha, ro nahin pa raha ya khaans nahin pa raha, to turant madad karein.",
             steps=(
                 "Kisi se kahein ki abhi 112 par call kare, ya madad karte hue speaker par call karein.",
-                "Shishu ko apni jaangh par munh neeche karke litayein, sir ko sahara dein, aur peeth par kandhon ki haddiyon ke beech zyada se zyada 5 baar jhatke se maarein.",
-                "Agar isse kaam na bane, to shishu ka munh upar ki or karein. Dono angoothe chhaati ke beech ki haddi par, nipple ki seedh se theek neeche rakhein, aur zyada se zyada 5 baar jhatke se neeche dabayein.",
-                "5 aur 5 baar dohrate rahein. Agar shishu jawab dena band kar de, to 112 ko batayein aur unke CPR ke nirdesh maanein.",
-                "Chhaati dabane ke baad shishu ki aspatal mein jaanch hona zaroori hai.",
+                "Baby ko apni jaangh par munh neeche karke litayein, sir ko sahara dein, aur peeth par kandhon ki haddiyon ke beech zyada se zyada 5 baar jhatke se maarein.",
+                "Agar isse kaam na bane, to baby ka munh upar ki or karein. Dono angoothe chhaati ke beech ki haddi par, nipple ki seedh se theek neeche rakhein, aur zyada se zyada 5 baar jhatke se neeche dabayein.",
+                "5 aur 5 baar dohrate rahein. Agar baby jawab dena band kar de, to 112 ko batayein aur CPR ke liye jaisa ve kahein, vaisa karein.",
+                "Chhaati dabane ke baad baby ki aspatal mein jaanch hona zaroori hai.",
             ),
-            question="Kya shishu abhi saans le raha hai ya ro raha hai?",
+            question="Kya baby abhi saans le raha hai ya ro raha hai?",
         ),
     },
     "burn": {
@@ -650,7 +651,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
             text="जली हुई जगह को अभी बहते पानी से ठंडा करें।",
             steps=(
                 "गर्मी से दूर हटें। अगर बिजली से जले हैं, तो बिजली बंद होने तक व्यक्ति को न छुएं।",
-                "जली हुई जगह को 20 मिनट तक ठंडे बहते पानी के नीचे रखें।",
+                "जली हुई जगह को 20 मिनट तक नल के ठंडे बहते पानी के नीचे रखें। बर्फ़ जैसा ठंडा पानी न लें।",
                 "जली हुई जगह के पास के कपड़े और गहने उतार दें, लेकिन जो कुछ त्वचा से चिपका हो, उसे न उतारें।",
                 "बर्फ़, क्रीम या टूथपेस्ट न लगाएं, और छाले न फोड़ें।",
                 "अगर जली हुई जगह बड़ी या गहरी हो, चेहरे या गुप्तांगों पर हो, या बिजली या केमिकल से जली हो, तो 112 पर कॉल करें।",
@@ -661,8 +662,8 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
             text="Jali hui jagah ko abhi behte paani se thanda karein.",
             steps=(
                 "Garmi se door hatein. Agar bijli se jale hain, to bijli band hone tak vyakti ko na chhuein.",
-                "Jali hui jagah ko 20 minute tak thande behte paani ke neeche rakhein.",
-                "Jali hui jagah ke paas ke kapde aur gehne utaar dein, lekin jo kuch tvacha se chipka ho, use na utaarein.",
+                "Jali hui jagah ko 20 minute tak nal ke thande behte paani ke neeche rakhein. Barf jaisa thanda paani na lein.",
+                "Jali hui jagah ke paas ke kapde aur gehne utaar dein, lekin jo kuch skin se chipka ho, use na utaarein.",
                 "Barf, cream ya toothpaste na lagayein, aur chhaale na phodein.",
                 "Agar jali hui jagah badi ya gehri ho, chehre ya private parts par ho, ya bijli ya chemical se jali ho, to 112 par call karein.",
             ),
@@ -698,7 +699,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
                 "Sakht ya nukeeli cheezein door hatayein aur sir ke neeche koi mulayam cheez rakhein.",
                 "Unhein zabardasti pakadkar na rokein, aur unke munh mein kuch bhi na daalein.",
                 "Daura shuru hone ka samay note karein.",
-                "112 par call karein agar yeh pehla daura hai, 5 minute se zyada chale, dobara aaye, ya agar vyakti ko chot lagi hai, vah garbhvati hai ya shishu hai, ya daura paani mein pada hai. Agar pakka pata na ho, to call karein.",
+                "112 par call karein agar yeh pehla daura hai, 5 minute se zyada chale, dobara aaye, ya agar vyakti ko chot lagi hai, vah pregnant hai ya baby hai, ya daura paani mein pada hai. Agar pakka pata na ho, to call karein.",
                 "Jab jhatke ruk jayein, to saans ki jaanch karein aur unhein karvat se litayein.",
             ),
             question="Daura kitni der se chal raha hai?",
@@ -734,7 +735,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
                 "Unhein ulti na karvayein.",
                 "Khaane ya peene ke liye kuch na dein.",
                 "Doctoron ko dikhane ke liye packet ya bottle sambhaalkar rakhein.",
-                "Agar ve jawab dena band kar dein, to 112 ko batayein aur unke nirdesh maanein.",
+                "Agar ve jawab dena band kar dein, to 112 ko batayein aur jaisa ve kahein, vaisa karein.",
             ),
             question="Kya nigla hai, aur kya vyakti hosh mein hai?",
         ),
@@ -870,7 +871,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
                 "112 par call karein aur madad ke liye zor se aawaz lagayein.",
                 "Agar aapne iski training nahin li hai, to paani mein na jayein. Danda aage badhayein, ya koi tairne wali cheez phenkein.",
                 "Jab ve bahar aa jayein, to dekhein ki ve saans le rahe hain ya nahin.",
-                "Agar ve theek se saans nahin le rahe, to turant 112 ko batayein aur unke CPR ke nirdesh maanein.",
+                "Agar ve theek se saans nahin le rahe, to turant 112 ko batayein aur CPR ke liye jaisa ve kahein, vaisa karein.",
                 "Doobne se bachaye gaye har vyakti ko doctor ki zaroorat hai, chahe ve theek dikhein.",
             ),
             question="Kya vyakti paani se bahar hai aur saans le raha hai?",
@@ -906,7 +907,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
                 "Unhein ghutne modkar aaram se baithne ya letne mein madad karein.",
                 "Unke saath rahein aur baar-baar dekhte rahein ki ve hosh mein hain aur saans le rahe hain.",
                 "Koi bhi dawa dene se pehle 112 se poochhein.",
-                "Agar ve jawab dena band kar dein, to 112 ko batayein aur unke CPR ke nirdesh maanein.",
+                "Agar ve jawab dena band kar dein, to 112 ko batayein aur CPR ke liye jaisa ve kahein, vaisa karein.",
             ),
             question="Kya woh vyakti hosh mein hai aur saans le raha hai?",
         ),
@@ -944,8 +945,8 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
         "english": Reply(
             text="Call 112 now. This can get worse fast.",
             steps=(
-                "If they have their own adrenaline injector, help them use it now.",
-                "Call 112 and say it may be a severe allergic reaction.",
+                "If they have their own adrenaline injector, help them use it at once. Call 112 straight after, or ask someone to call while you help.",
+                "Tell 112 it may be a severe allergic reaction.",
                 "Help them lie down. If breathing is hard, let them sit up.",
                 "If they are not better after 5 minutes and have a second injector, help them use it.",
             ),
@@ -954,8 +955,8 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
         "hindi": Reply(
             text="अभी 112 पर कॉल करें। हालत तेज़ी से बिगड़ सकती है।",
             steps=(
-                "अगर उनके पास अपना एड्रेनालिन इंजेक्टर है, तो उसे अभी लगाने में उनकी मदद करें।",
-                "112 पर कॉल करें और बताएं कि यह गंभीर एलर्जी हो सकती है।",
+                "अगर उनके पास अपना एड्रेनालिन इंजेक्टर है, तो उसे तुरंत लगाने में उनकी मदद करें। उसके ठीक बाद 112 पर कॉल करें, या मदद करते हुए किसी और से कॉल करने को कहें।",
+                "112 को बताएं कि यह गंभीर एलर्जी हो सकती है।",
                 "उन्हें लेटने में मदद करें। अगर सांस लेने में मुश्किल हो, तो उन्हें बैठने दें।",
                 "अगर 5 मिनट बाद भी वे बेहतर न हों और उनके पास दूसरा इंजेक्टर हो, तो उसे लगाने में उनकी मदद करें।",
             ),
@@ -964,8 +965,8 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
         "hinglish": Reply(
             text="Abhi 112 par call karein. Haalat tezi se bigad sakti hai.",
             steps=(
-                "Agar unke paas apna adrenaline injector hai, to use abhi lagane mein unki madad karein.",
-                "112 par call karein aur batayein ki yeh gambhir allergy ho sakti hai.",
+                "Agar unke paas apna adrenaline injector hai, to use turant lagane mein unki madad karein. Uske theek baad 112 par call karein, ya madad karte hue kisi aur se call karne ko kahein.",
+                "112 ko batayein ki yeh serious allergy ho sakti hai.",
                 "Unhein letne mein madad karein. Agar saans lene mein mushkil ho, to unhein baithne dein.",
                 "Agar 5 minute baad bhi ve behtar na hon aur unke paas doosra injector ho, to use lagane mein unki madad karein.",
             ),
@@ -976,7 +977,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
         "english": Reply(
             text="Watch them closely. Some signs need 112 now.",
             steps=(
-                "Call 112 if they are drowsy, confused, vomit again and again, have a fit, see double, cannot speak or walk well, or fluid or blood comes from the ear or nose.",
+                "Call 112 if they do not wake up or respond, are drowsy, confused, vomit again and again, have a fit, see double, cannot speak or walk well, or fluid or blood comes from the ear or nose.",
                 "Do not move them if the neck or back may be hurt, unless there is danger.",
                 "Do not take off a helmet.",
                 "Stay with them and keep checking that they are awake and breathing.",
@@ -986,7 +987,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
         "hindi": Reply(
             text="उन पर पूरा ध्यान रखें। कुछ लक्षणों में तुरंत 112 की ज़रूरत होती है।",
             steps=(
-                "112 पर कॉल करें अगर उन्हें नींद सी आ रही हो, वे उलझन में हों, बार-बार उल्टी करें, दौरा पड़े, एक चीज़ दो दिखें, ठीक से बोल या चल न पाएं, या कान या नाक से पानी जैसा कुछ या खून निकले।",
+                "112 पर कॉल करें अगर वे न जागें या जवाब न दें, उन्हें नींद सी आ रही हो, वे उलझन में हों, बार-बार उल्टी करें, दौरा पड़े, एक चीज़ दो दिखें, ठीक से बोल या चल न पाएं, या कान या नाक से पानी जैसा कुछ या खून निकले।",
                 "अगर गर्दन या पीठ में चोट हो सकती है, तो उन्हें न हिलाएं। सिर्फ़ खतरा होने पर ही हटाएं।",
                 "हेलमेट न उतारें।",
                 "उनके साथ रहें और बार-बार देखते रहें कि वे होश में हैं और सांस ले रहे हैं।",
@@ -996,7 +997,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
         "hinglish": Reply(
             text="Un par poora dhyaan rakhein. Kuch lakshanon mein turant 112 ki zaroorat hoti hai.",
             steps=(
-                "112 par call karein agar unhein neend si aa rahi ho, ve uljhan mein hon, baar-baar ulti karein, daura pade, ek cheez do dikhein, theek se bol ya chal na payein, ya kaan ya naak se paani jaisa kuch ya khoon nikle.",
+                "112 par call karein agar ve na jaagein ya jawab na dein, unhein neend si aa rahi ho, ve uljhan mein hon, baar-baar ulti karein, daura pade, ek cheez do dikhein, theek se bol ya chal na payein, ya kaan ya naak se paani jaisa kuch ya khoon nikle.",
                 "Agar gardan ya peeth mein chot ho sakti hai, to unhein na hilayein. Sirf khatra hone par hi hatayein.",
                 "Helmet na utaarein.",
                 "Unke saath rahein aur baar-baar dekhte rahein ki ve hosh mein hain aur saans le rahe hain.",
@@ -1008,8 +1009,8 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
         "english": Reply(
             text="If they are fully awake, give sugar now.",
             steps=(
-                "Only if they are fully awake and can swallow: give fruit juice, a normal sweet drink or 3 teaspoons of sugar.",
-                "If they are sleepy or not responding, give nothing by mouth and call 112.",
+                "Only if they are fully awake and can swallow: give fruit juice, a sweet drink that is not diet or sugar-free, or 3 teaspoons of sugar.",
+                "If they are drowsy or not responding, give nothing by mouth and call 112.",
                 "Call 112 if they are not better within 15 minutes.",
                 "Stay with them.",
             ),
@@ -1018,8 +1019,8 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
         "hindi": Reply(
             text="अगर वे पूरी तरह होश में हैं, तो अभी चीनी दें।",
             steps=(
-                "सिर्फ़ तभी, जब वे पूरी तरह होश में हों और निगल सकें: फलों का रस, सामान्य मीठा ड्रिंक या 3 छोटे चम्मच चीनी दें।",
-                "अगर वे नींद में हों या जवाब न दे रहे हों, तो मुंह से कुछ न दें और 112 पर कॉल करें।",
+                "सिर्फ़ तभी, जब वे पूरी तरह होश में हों और निगल सकें: फलों का रस, ऐसा मीठा ड्रिंक जो डाइट या शुगर-फ़्री न हो, या 3 छोटे चम्मच चीनी दें।",
+                "अगर वे सुस्त हों, उन्हें नींद सी आ रही हो या वे जवाब न दे रहे हों, तो मुंह से कुछ न दें और 112 पर कॉल करें।",
                 "अगर 15 मिनट के अंदर वे बेहतर न हों, तो 112 पर कॉल करें।",
                 "उनके साथ रहें।",
             ),
@@ -1028,16 +1029,318 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
         "hinglish": Reply(
             text="Agar ve poori tarah hosh mein hain, to abhi cheeni dein.",
             steps=(
-                "Sirf tabhi, jab ve poori tarah hosh mein hon aur nigal sakein: phalon ka juice, normal meetha drink ya 3 chhote chammach cheeni dein.",
-                "Agar ve neend mein hon ya jawab na de rahe hon, to munh se kuch na dein aur 112 par call karein.",
+                "Sirf tabhi, jab ve poori tarah hosh mein hon aur nigal sakein: phalon ka juice, aisa meetha drink jo diet ya sugar-free na ho, ya 3 chhote chammach cheeni dein.",
+                "Agar ve sust hon, unhein neend si aa rahi ho ya ve jawab na de rahe hon, to munh se kuch na dein aur 112 par call karein.",
                 "Agar 15 minute ke andar ve behtar na hon, to 112 par call karein.",
                 "Unke saath rahein.",
             ),
             question="Kya ve poori tarah hosh mein hain aur nigal sakte hain?",
         ),
     },
+    "animal_bite": {
+        "english": Reply(
+            text="Wash the bite now, then see a doctor today.",
+            steps=(
+                "Wash the bite or scratch with soap and running water for at least 15 minutes.",
+                "Do not put turmeric, chilli, oil or anything else on it.",
+                "Go to a hospital or clinic today and ask about the rabies vaccine.",
+                "Call 112 if it is bleeding heavily, or the bite is on the face or neck.",
+            ),
+            question="Is it bleeding heavily?",
+        ),
+        "hindi": Reply(
+            text="काटी हुई जगह को अभी धोएं, फिर आज ही डॉक्टर को दिखाएं।",
+            steps=(
+                "काटी या खरोंची हुई जगह को साबुन और बहते पानी से कम से कम 15 मिनट तक धोएं।",
+                "उस पर हल्दी, मिर्च, तेल या कोई भी और चीज़ न लगाएं।",
+                "आज ही अस्पताल या क्लिनिक जाएं और रेबीज़ के टीके के बारे में पूछें।",
+                "अगर खून बहुत ज़्यादा बह रहा हो, या चेहरे या गर्दन पर काटा हो, तो 112 पर कॉल करें।",
+            ),
+            question="क्या खून बहुत ज़्यादा बह रहा है?",
+        ),
+        "hinglish": Reply(
+            text="Kaati hui jagah ko abhi dhoyein, phir aaj hi doctor ko dikhayein.",
+            steps=(
+                "Kaati ya kharonchi hui jagah ko sabun aur behte paani se kam se kam 15 minute tak dhoyein.",
+                "Us par haldi, mirch, tel ya koi bhi aur cheez na lagayein.",
+                "Aaj hi aspatal ya clinic jayein aur rabies ke teeke (vaccine) ke baare mein poochhein.",
+                "Agar khoon bahut zyada beh raha ho, ya chehre ya gardan par kaata ho, to 112 par call karein.",
+            ),
+            question="Kya khoon bahut zyada beh raha hai?",
+        ),
+    },
 }
 REPLIES.update(_FIRST_AID)
+
+# The same guides when the user is the patient: "you" instead of "them". Only the pronouns change. A step that cannot be
+# done alone asks for someone near. Guides that only a helper can do are not here, see app/guide_rules.py.
+FOR_THE_USER: dict[ReplyKey, dict[Language, Reply]] = {
+    "burn": {
+        "english": Reply(
+            text="Cool the burn under running water now.",
+            steps=(
+                "Move away from the heat. For an electrical burn, nobody should touch you until the power is off.",
+                "Hold the burn under cool running water for 20 minutes.",
+                "Take off clothes and jewellery near the burn, but not anything stuck to the skin.",
+                "Do not use ice, creams or toothpaste, and do not burst blisters.",
+                "Call 112 if the burn is large or deep, is on the face or private parts, or came from electricity or chemicals.",
+            ),
+            question="Where is the burn, and how big is it?",
+        ),
+        "hindi": Reply(
+            text="जली हुई जगह को अभी बहते पानी से ठंडा करें।",
+            steps=(
+                "गर्मी से दूर हटें। अगर आप बिजली से जले हैं, तो बिजली बंद होने तक कोई आपको न छुए।",
+                "जली हुई जगह को 20 मिनट तक नल के ठंडे बहते पानी के नीचे रखें। बर्फ़ जैसा ठंडा पानी न लें।",
+                "जली हुई जगह के पास के कपड़े और गहने उतार दें, लेकिन जो कुछ त्वचा से चिपका हो, उसे न उतारें।",
+                "बर्फ़, क्रीम या टूथपेस्ट न लगाएं, और छाले न फोड़ें।",
+                "अगर जली हुई जगह बड़ी या गहरी हो, चेहरे या गुप्तांगों पर हो, या बिजली या केमिकल से जली हो, तो 112 पर कॉल करें।",
+            ),
+            question="कहाँ जला है, और जली हुई जगह कितनी बड़ी है?",
+        ),
+        "hinglish": Reply(
+            text="Jali hui jagah ko abhi behte paani se thanda karein.",
+            steps=(
+                "Garmi se door hatein. Agar aap bijli se jale hain, to bijli band hone tak koi aapko na chhue.",
+                "Jali hui jagah ko 20 minute tak nal ke thande behte paani ke neeche rakhein. Barf jaisa thanda paani na lein.",
+                "Jali hui jagah ke paas ke kapde aur gehne utaar dein, lekin jo kuch skin se chipka ho, use na utaarein.",
+                "Barf, cream ya toothpaste na lagayein, aur chhaale na phodein.",
+                "Agar jali hui jagah badi ya gehri ho, chehre ya private parts par ho, ya bijli ya chemical se jali ho, to 112 par call karein.",
+            ),
+            question="Kahan jala hai, aur jali hui jagah kitni badi hai?",
+        ),
+    },
+    "poisoning": {
+        "english": Reply(
+            text="Call 112 now. Do not make yourself vomit.",
+            steps=(
+                "Call 112 and say what you swallowed, how much and when.",
+                "Do not make yourself vomit.",
+                "Do not eat or drink anything.",
+                "Keep the packet or bottle to show the doctors.",
+                "Ask someone near you to help. If you stop responding, they should tell 112 and follow their instructions.",
+            ),
+            question="What did you swallow, and are you fully awake?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। खुद उल्टी करने की कोशिश न करें।",
+            steps=(
+                "112 पर कॉल करें और बताएं कि आपने क्या निगला, कितना और कब।",
+                "खुद उल्टी करने की कोशिश न करें।",
+                "कुछ भी न खाएं और न पिएं।",
+                "डॉक्टरों को दिखाने के लिए पैकेट या बोतल संभालकर रखें।",
+                "अपने पास किसी से मदद मांगें। अगर आप जवाब देना बंद कर दें, तो वे 112 को बताएं और उनके निर्देश मानें।",
+            ),
+            question="आपने क्या निगला है, और क्या आप पूरी तरह होश में हैं?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Khud ulti karne ki koshish na karein.",
+            steps=(
+                "112 par call karein aur batayein ki aapne kya nigla, kitna aur kab.",
+                "Khud ulti karne ki koshish na karein.",
+                "Kuch bhi na khayein aur na piyein.",
+                "Doctoron ko dikhane ke liye packet ya bottle sambhaalkar rakhein.",
+                "Apne paas kisi se madad maangein. Agar aap jawab dena band kar dein, to ve 112 ko batayein aur jaisa 112 wale kahein, vaisa karein.",
+            ),
+            question="Aapne kya nigla hai, aur kya aap poori tarah hosh mein hain?",
+        ),
+    },
+    "snakebite": {
+        "english": Reply(
+            text="Keep still and get to a hospital fast.",
+            steps=(
+                "Move away from the snake. Do not try to catch it.",
+                "Call 112, or go to the nearest hospital as fast as you can.",
+                "Keep still, and keep the bitten arm or leg from moving.",
+                "Take off rings, bangles and tight things near the bite.",
+                "Do not tie it tightly, cut it, suck it, use ice or use herbal cures.",
+            ),
+            question="Are you breathing normally?",
+        ),
+        "hindi": Reply(
+            text="बिना हिले-डुले रहें और जल्दी अस्पताल पहुँचें।",
+            steps=(
+                "सांप से दूर हटें। उसे पकड़ने की कोशिश न करें।",
+                "112 पर कॉल करें, या जितनी जल्दी हो सके सबसे पास के अस्पताल जाएं।",
+                "हिलें-डुलें नहीं, और जिस हाथ या पैर पर काटा है, उसे हिलने न दें।",
+                "काटी हुई जगह के पास की अंगूठी, चूड़ियां और तंग चीज़ें उतार दें।",
+                "उसे कसकर न बांधें, न काटें, न चूसें, न बर्फ़ लगाएं और न जड़ी-बूटी का इलाज करें।",
+            ),
+            question="क्या आप ठीक से सांस ले पा रहे हैं?",
+        ),
+        "hinglish": Reply(
+            text="Bina hile-dule rahein aur jaldi aspatal pahunchein.",
+            steps=(
+                "Saanp se door hatein. Use pakadne ki koshish na karein.",
+                "112 par call karein, ya jitni jaldi ho sake sabse paas ke aspatal jayein.",
+                "Hilein-dulein nahin, aur jis haath ya pair par kaata hai, use hilne na dein.",
+                "Kaati hui jagah ke paas ki angoothi, choodiyan aur tang cheezein utaar dein.",
+                "Use kaskar na baandhein, na kaatein, na choosein, na barf lagayein aur na jadi-booti ka ilaaj karein.",
+            ),
+            question="Kya aap theek se saans le pa rahe hain?",
+        ),
+    },
+    "heart_attack": {
+        "english": Reply(
+            text="Call 112 now. This could be a heart attack.",
+            steps=(
+                "Call 112 and say it may be a heart attack.",
+                "Sit or lie in a comfortable position, with your knees bent.",
+                "Ask someone near you to help. They should stay with you and keep checking that you are awake and breathing.",
+                "Ask 112 before taking any medicine.",
+                "If you stop responding, they should tell 112 and follow their CPR instructions.",
+            ),
+            question=None,
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। यह दिल का दौरा हो सकता है।",
+            steps=(
+                "112 पर कॉल करें और बताएं कि यह दिल का दौरा हो सकता है।",
+                "घुटने मोड़कर आराम से बैठें या लेटें।",
+                "अपने पास किसी से मदद मांगें। वे आपके साथ रहें और बार-बार देखते रहें कि आप होश में हैं और सांस ले रहे हैं।",
+                "कोई भी दवा लेने से पहले 112 से पूछें।",
+                "अगर आप जवाब देना बंद कर दें, तो वे 112 को बताएं और उनके सीपीआर के निर्देश मानें।",
+            ),
+            question=None,
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Yeh heart attack ho sakta hai.",
+            steps=(
+                "112 par call karein aur batayein ki yeh heart attack ho sakta hai.",
+                "Ghutne modkar aaram se baithein ya letein.",
+                "Apne paas kisi se madad maangein. Ve aapke saath rahein aur baar-baar dekhte rahein ki aap hosh mein hain aur saans le rahe hain.",
+                "Koi bhi dawa lene se pehle 112 se poochhein.",
+                "Agar aap jawab dena band kar dein, to ve 112 ko batayein aur CPR ke liye jaisa 112 wale kahein, vaisa karein.",
+            ),
+            question=None,
+        ),
+    },
+    "stroke": {
+        "english": Reply(
+            text="Call 112 now. This could be a stroke.",
+            steps=(
+                "Call 112 if your face droops, one arm is weak or your speech is unclear.",
+                "Do not eat or drink.",
+                "Get comfortable, and ask someone near you to help and stay with you.",
+            ),
+            question="When did it start?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। यह स्ट्रोक (लकवा) हो सकता है।",
+            steps=(
+                "अगर आपका चेहरा लटक जाए, एक हाथ कमज़ोर हो या बोली साफ़ न हो, तो 112 पर कॉल करें।",
+                "कुछ न खाएं और न पिएं।",
+                "आराम से रहें, और अपने पास किसी से मदद करने और साथ रहने को कहें।",
+            ),
+            question="यह कब शुरू हुआ?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Yeh stroke (lakwa) ho sakta hai.",
+            steps=(
+                "Agar aapka chehra latak jaye, ek haath kamzor ho ya boli saaf na ho, to 112 par call karein.",
+                "Kuch na khayein aur na piyein.",
+                "Aaram se rahein, aur apne paas kisi se madad karne aur saath rehne ko kahein.",
+            ),
+            question="Yeh kab shuru hua?",
+        ),
+    },
+    "severe_allergy": {
+        "english": Reply(
+            text="Call 112 now. This can get worse fast.",
+            steps=(
+                "If you have your own adrenaline injector, use it at once. Call 112 straight after, or ask someone to call while you use it.",
+                "Tell 112 it may be a severe allergic reaction.",
+                "Lie down. If breathing is hard, sit up.",
+                "If you are not better after 5 minutes and have a second injector, use it.",
+            ),
+            question="Is your breathing difficult, or is your tongue or throat swelling?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। हालत तेज़ी से बिगड़ सकती है।",
+            steps=(
+                "अगर आपके पास अपना एड्रेनालिन इंजेक्टर है, तो उसे तुरंत लगाएं। उसके ठीक बाद 112 पर कॉल करें, या लगाते समय किसी और से कॉल करने को कहें।",
+                "112 को बताएं कि यह गंभीर एलर्जी हो सकती है।",
+                "लेट जाएं। अगर सांस लेने में मुश्किल हो, तो बैठ जाएं।",
+                "अगर 5 मिनट बाद भी आप बेहतर न हों और आपके पास दूसरा इंजेक्टर हो, तो उसे लगाएं।",
+            ),
+            question="क्या आपको सांस लेने में मुश्किल है, या जीभ या गला सूज रहा है?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Haalat tezi se bigad sakti hai.",
+            steps=(
+                "Agar aapke paas apna adrenaline injector hai, to use turant lagayein. Uske theek baad 112 par call karein, ya lagate samay kisi aur se call karne ko kahein.",
+                "112 ko batayein ki yeh serious allergy ho sakti hai.",
+                "Let jayein. Agar saans lene mein mushkil ho, to baith jayein.",
+                "Agar 5 minute baad bhi aap behtar na hon aur aapke paas doosra injector ho, to use lagayein.",
+            ),
+            question="Kya aapko saans lene mein mushkil hai, ya jeebh ya gala sooj raha hai?",
+        ),
+    },
+    "head_injury": {
+        "english": Reply(
+            text="Ask someone near you to watch you closely. Some signs need 112 now.",
+            steps=(
+                "Call 112 if you are drowsy, confused, vomit again and again, have a fit, see double, cannot speak or walk well, or fluid or blood comes from your ear or nose. Ask someone near you to help and call 112 if you do not wake up or respond.",
+                "Do not move if your neck or back may be hurt, unless there is danger.",
+                "Do not take off your helmet.",
+                "Ask someone near you to stay with you and keep checking that you are awake and breathing.",
+            ),
+            question="Are you fully awake and talking normally?",
+        ),
+        "hindi": Reply(
+            text="अपने पास किसी से कहें कि आप पर पूरा ध्यान रखें। कुछ लक्षणों में तुरंत 112 की ज़रूरत होती है।",
+            steps=(
+                "112 पर कॉल करें अगर आपको नींद सी आ रही हो, आप उलझन में हों, बार-बार उल्टी करें, दौरा पड़े, एक चीज़ दो दिखें, ठीक से बोल या चल न पाएं, या कान या नाक से पानी जैसा कुछ या खून निकले। अपने पास किसी से मदद मांगें, और कहें कि अगर आप न जागें या जवाब न दें, तो वे 112 पर कॉल करें।",
+                "अगर गर्दन या पीठ में चोट हो सकती है, तो न हिलें। सिर्फ़ खतरा होने पर ही हटें।",
+                "अपना हेलमेट न उतारें।",
+                "अपने पास किसी से कहें कि आपके साथ रहें और बार-बार देखते रहें कि आप होश में हैं और सांस ले रहे हैं।",
+            ),
+            question="क्या आप पूरी तरह होश में हैं और ठीक से बात कर पा रहे हैं?",
+        ),
+        "hinglish": Reply(
+            text="Apne paas kisi se kahein ki aap par poora dhyaan rakhein. Kuch lakshanon mein turant 112 ki zaroorat hoti hai.",
+            steps=(
+                "112 par call karein agar aapko neend si aa rahi ho, aap uljhan mein hon, baar-baar ulti karein, daura pade, ek cheez do dikhein, theek se bol ya chal na payein, ya kaan ya naak se paani jaisa kuch ya khoon nikle. Apne paas kisi se madad maangein, aur kahein ki agar aap na jaagein ya jawab na dein, to ve 112 par call karein.",
+                "Agar gardan ya peeth mein chot ho sakti hai, to na hilein. Sirf khatra hone par hi hatein.",
+                "Apna helmet na utaarein.",
+                "Apne paas kisi se kahein ki aapke saath rahein aur baar-baar dekhte rahein ki aap hosh mein hain aur saans le rahe hain.",
+            ),
+            question="Kya aap poori tarah hosh mein hain aur theek se baat kar pa rahe hain?",
+        ),
+    },
+    "low_sugar": {
+        "english": Reply(
+            text="If you are fully awake, have sugar now.",
+            steps=(
+                "Only if you are fully awake and can swallow: have fruit juice, a sweet drink that is not diet or sugar-free, or 3 teaspoons of sugar.",
+                "If you are drowsy, take nothing by mouth and call 112. Ask someone near you to help and call 112 if you do not respond.",
+                "Call 112 if you are not better within 15 minutes.",
+                "Ask someone near you to stay with you.",
+            ),
+            question="Are you fully awake and able to swallow?",
+        ),
+        "hindi": Reply(
+            text="अगर आप पूरी तरह होश में हैं, तो अभी चीनी लें।",
+            steps=(
+                "सिर्फ़ तभी, जब आप पूरी तरह होश में हों और निगल सकें: फलों का रस, ऐसा मीठा ड्रिंक जो डाइट या शुगर-फ़्री न हो, या 3 छोटे चम्मच चीनी लें।",
+                "अगर आप सुस्त हों या आपको नींद सी आ रही हो, तो मुंह से कुछ न लें और 112 पर कॉल करें। अपने पास किसी से मदद मांगें, और कहें कि अगर आप जवाब न दें, तो वे 112 पर कॉल करें।",
+                "अगर 15 मिनट के अंदर आप बेहतर न हों, तो 112 पर कॉल करें।",
+                "अपने पास किसी से साथ रहने को कहें।",
+            ),
+            question="क्या आप पूरी तरह होश में हैं और निगल सकते हैं?",
+        ),
+        "hinglish": Reply(
+            text="Agar aap poori tarah hosh mein hain, to abhi cheeni lein.",
+            steps=(
+                "Sirf tabhi, jab aap poori tarah hosh mein hon aur nigal sakein: phalon ka juice, aisa meetha drink jo diet ya sugar-free na ho, ya 3 chhote chammach cheeni lein.",
+                "Agar aap sust hon ya aapko neend si aa rahi ho, to munh se kuch na lein aur 112 par call karein. Apne paas kisi se madad maangein, aur kahein ki agar aap jawab na dein, to ve 112 par call karein.",
+                "Agar 15 minute ke andar aap behtar na hon, to 112 par call karein.",
+                "Apne paas kisi se saath rehne ko kahein.",
+            ),
+            question="Kya aap poori tarah hosh mein hain aur nigal sakte hain?",
+        ),
+    },
+}
 # Asked when a child is choking and the age is unknown, because babies need another guide.
 UNDER_ONE_QUESTION: dict[Language, str] = {
     "english": "Is the child under 1 year old?",

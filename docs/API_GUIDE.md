@@ -435,7 +435,7 @@ console.log(answer);
 | `mode` | `mock` |
 | `danger_signs` | A list, often empty. See below |
 
-`danger_signs` can contain: `amputation or crush`, `being followed`, `bleeding`, `break-in`, `chest pain`, `child abuse`, `childbirth`, `death`, `drowning`, `electric shock`, `fallen electric wire`, `fire`, `gas leak`, `harm to others`, `head injury`, `low blood sugar`, `no heartbeat`, `not breathing`, `not safe`, `overdose`, `poisoning`, `possible self-harm`, `seizure`, `self-harm`, `serious burn`, `serious injury`, `severe allergy`, `shock or collapse`, `snakebite`, `strangling or choking`, `stroke`, `swallowed object`, `trapped or crushed`, `unconscious`, `very ill baby`, `violence now`, `weapon`. New ones can be added, so do not write code that
+`danger_signs` can contain: `amputation or crush`, `being followed`, `bleeding`, `break-in`, `chest pain`, `child abuse`, `childbirth`, `death`, `drowning`, `electric shock`, `fallen electric wire`, `fire`, `gas leak`, `harm to others`, `head injury`, `low blood sugar`, `no heartbeat`, `not breathing`, `not safe`, `overdose`, `poisoning`, `possible self-harm`, `seizure`, `self-harm`, `serious bite`, `serious burn`, `serious injury`, `severe allergy`, `shock or collapse`, `snakebite`, `strangling or choking`, `stroke`, `swallowed object`, `trapped or crushed`, `unconscious`, `very ill baby`, `violence now`, `weapon`. New ones can be added, so do not write code that
 needs an exact list. Use `urgency` for decisions.
 
 Other fields of the chat reply:

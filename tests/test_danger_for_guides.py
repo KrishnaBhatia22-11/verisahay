@@ -8,6 +8,7 @@ from app.text import clean, expand
 from tests.test_chat import chat, clock, numbers  # noqa: F401
 
 SIGNS = {
+    "serious bite": ["the dog bit her cheek", "kutte ne gaal par kaat liya", "बिल्ली ने आंख के पास पंजा मारा"],
     "unconscious": ["dadaji hil bhi nahi rahe", "she stopped answering, she is on the floor", "वो उठ ही नहीं रही"],
     "trapped or crushed": ["bus ke andar log phase hue hain", "the car rolled over, people stuck", "ट्रक में ड्राइवर फंसा है"],
     "serious injury": ["haddi bahar aa gayi hai", "I can see the bone sticking out", "कई लोग घायल हैं", "I hit an old man with my car"],
@@ -23,7 +24,7 @@ SIGNS = {
     "poisoning": ["my toddler drank floor cleaner", "bachche ne lizol pi liya", "बेटी ने डेटॉल पी लिया"],
     "strangling or choking": ["sikka nigal liya, ro nahi raha", "he was eating and cannot speak now", "सिक्का निगल गया, बोल नहीं रहा"],
     "low blood sugar": ["she is diabetic and shaking a lot", "insulin liya tha, ab paseena aa raha hai", "मधुमेह है और चक्कर आ रहे हैं"],
-    "head injury": ["she fell down the stairs and is confused", "chhat se gir gaya, ulti kar raha hai", "कान से खून आ रहा है"],
+    "head injury": ["she fell down the stairs and is confused", "chhat se gir gaya, ulti kar raha hai", "कान से खून आ रहा है", "mera sir phat gaya"],
     "self-harm": ["mere bina sab khush rahenge", "I wrote letters to everyone and gave away my things", "मेरे बिना सब ठीक रहेंगे"],
 }
 
@@ -62,4 +63,16 @@ def test_everyday_messages_are_not_critical(message):
     ],
 )
 def test_new_words_for_an_incident(message, incident):
+    assert chat(message)["incident_type"] == incident
+
+
+@pytest.mark.parametrize(
+    "message, incident",
+    [
+        ("I hit my head on a shelf", "medical_emergency"), ("I slipped and hit my knee", "medical_emergency"),
+        ("he hit my head", "violence"), ("a man hit my face", "violence"), ("I was walking and he hit my head", "violence"),
+        ("my husband hit my head", "domestic_violence"),
+    ],
+)
+def test_hitting_your_own_head_is_no_attack(message, incident):
     assert chat(message)["incident_type"] == incident
