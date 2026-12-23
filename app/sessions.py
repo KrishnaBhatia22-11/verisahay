@@ -8,7 +8,10 @@ from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
 from threading import RLock
+from typing import Literal
 
+from app.people import Who
+from app.questions import Question
 from app.schemas import IncidentType
 
 MAX_SESSIONS = 1000
@@ -22,6 +25,12 @@ class Session:
     discreet: bool = False
     small_cut: bool = False
     stuck: bool = False  # something is stuck in the wound
+    who: Who = "unclear"  # who needs help
+    damage: bool = False  # only a vehicle is damaged, as far as we know
+    support: Literal["", "emotional_support", "emotional_support_other", "sharing"] = ""
+    pending: Question | None = None  # the last question that still has no clear answer
+    asked: frozenset[Question] = frozenset()
+    answered: frozenset[Question] = frozenset()
 
 
 class SessionStore:

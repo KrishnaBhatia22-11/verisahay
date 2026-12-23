@@ -1,18 +1,31 @@
 """Application logic. Must not import FastAPI: an MCP server will reuse this module."""
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from uuid import uuid4
 
-from app import rules
-from app.contacts import ALL_CONTACTS, BY_INCIDENT, CHILD_ABUSE, EMERGENCY, SELF_HARM
+from app import feelings, questions, rules, vehicles
+from app.contacts import (
+    ALL_CONTACTS,
+    BY_INCIDENT,
+    CHILD_ABUSE,
+    EMERGENCY,
+    EMOTIONAL_SUPPORT,
+    SELF_HARM,
+)
+from app.people import Who, who_needs_help
+from app.questions import Answer, Question
 from app.replies import (
     BLEEDING_STEP,
     CALL_NOW,
     NOTICE,
+    ON_PHONE_QUESTION,
+    PRESS_STEP,
     REPLIES,
     REPLIES_WITH_BLEEDING_STEP,
+    ROAD_SELF_STEP,
+    STUCK_QUESTION,
     STUCK_STEP,
     ReplyKey,
 )
@@ -31,6 +44,7 @@ from app.schemas import (
     Urgency,
 )
 from app.sessions import Session, SessionStore
+from app.text import clean
 
 MODE = "mock"
 SCHEMA_VERSION = "1.0"
@@ -76,13 +90,112 @@ def _is_small_cut(request: ChatRequest, before: Session) -> bool:
 
 
 def _incident_type(
-    request: ChatRequest, before: IncidentType, small_cut: bool
+    request: ChatRequest, before: IncidentType, small_cut: bool, damage: bool
 ) -> IncidentType:
     if request.incident_type not in (None, "unknown"):
         return request.incident_type
     # A follow-up can move to a more specific incident, never back: an accident stays an accident.
-    found = "medical_emergency" if small_cut else rules.detect_incident(request.message)
+    if small_cut:
+        found: IncidentType = "medical_emergency"
+    elif damage:
+        found = "road_accident"
+    elif _feeling(request.message):
+        found = "unknown"  # "mental illness" is not a body problem
+    else:
+        found = rules.detect_incident(request.message)
     return max(before, found, key=rules.INCIDENT_RANK.__getitem__)
+
+
+# These signs say nothing about who is hurt.
+_NOT_ABOUT_A_BODY = {"weapon", "fire", "gas leak", "fallen electric wire", "self-harm"}
+NOT_SAFE = "not safe"  # the user said no when asked if they are safe
+_NOT_AWAKE = {"unconscious", "not breathing", "no heartbeat"}
+
+
+def _feeling(message: str) -> str | None:
+    """A feeling, only if the message names no other problem."""
+    text = clean(message)
+    if rules.detect_incident(feelings.without_mind_words(text)) != "unknown":
+        return None
+    return feelings.feeling(text)
+
+
+def _support(message: str, before: Session) -> str:
+    if who := _feeling(message):
+        return "emotional_support_other" if who == "other" else "emotional_support"
+    return "sharing" if feelings.wants_to_share(clean(message)) else before.support
+
+
+def _who(message: str, new_signs: list[str], before: Session) -> Who:
+    signs = [
+        (sign, pattern)
+        for sign in new_signs
+        if sign in rules.ALL_SIGNS and sign not in _NOT_ABOUT_A_BODY
+        for pattern in rules.patterns_for(sign)
+    ]
+    who = who_needs_help(clean(message), signs)
+    tells_more = (
+        signs
+        or before == Session()
+        or rules.detect_incident(message) != "unknown"
+        or vehicles.says_hurt(clean(message))
+    )
+    if tells_more and who != "unclear":
+        return who
+    # "What should I do?" does not mean that the user is hurt, but "my father" is clear.
+    return "other" if before.who == "unclear" and who == "other" else before.who
+
+
+def _answers(message: str, before: Session) -> dict[Question, Answer]:
+    """The clear answers in this message. Anything unclear is left out."""
+    text = clean(message)
+    to_read: set[Question] = {before.pending} if before.pending else set()
+    if before.small_cut:
+        # Without the question before it, only a full sentence such as "nothing is stuck" counts.
+        for question in ("heavy_bleeding", "object_stuck"):
+            if question != before.pending and len(text.split()) > 1:
+                to_read.add(question)
+    if before.damage or vehicles.says_nobody_hurt(text):
+        to_read.add("anyone_hurt")
+    found = {question: questions.read_answer(question, text) for question in to_read}
+    if "feeling_safe" in before.asked and questions.says_not_safe(text):
+        found["feeling_safe"] = "no"  # also after an earlier yes
+    if questions.names_a_time(text) and "cyber_fraud" in (
+        before.incident_type,
+        rules.detect_incident(message),
+    ):
+        found["money_time"] = "yes"
+    return {question: answer for question, answer in found.items() if answer != "unclear"}
+
+
+def _signs_from_answers(answers: dict[Question, Answer]) -> list[str]:
+    signs = []
+    if answers.get("awake") == "no":
+        signs.append("unconscious")
+    if answers.get("heavy_bleeding") == "yes" or answers.get("object_stuck") == "yes":
+        signs.append("bleeding")
+    if any(answers.get(question) == "no" for question in questions.ABOUT_SAFETY):
+        signs.append(NOT_SAFE)
+    return signs
+
+
+def _only_damage(
+    request: ChatRequest, before: Session, signs: Iterable[str], answers: dict[Question, Answer]
+) -> bool:
+    """Only a vehicle is damaged. If it is unclear whether someone is hurt, this is False."""
+    if any(signs) or request.incident_type not in (None, "unknown", "road_accident"):
+        return False
+    if before.incident_type != "unknown" and not before.damage:
+        return False
+    text = clean(request.message)
+    if vehicles.only_damage(text):
+        return True
+    if not before.damage or answers.get("anyone_hurt") == "yes":
+        return False
+    if rules.detect_incident(request.message) != "unknown":
+        return False
+    nobody_hurt = "anyone_hurt" in answers or "anyone_hurt" in before.answered
+    return nobody_hurt or vehicles.is_chatter(text)
 
 
 def _urgency_and_stage(
@@ -110,15 +223,37 @@ def _reply_key(message: str, session: Session) -> ReplyKey:
         return "minor_cut"
     if session.incident_type == "cyber_fraud" and session.danger_signs:
         # The fraud reply starts with the fraud helpline, but bodily danger needs EMERGENCY first.
-        return rules.incident_from_signs(list(session.danger_signs))
-    return session.incident_type
+        key = rules.incident_from_signs(list(session.danger_signs))
+    else:
+        key = session.incident_type
+    if session.damage:
+        return "road_damage"
+    if key == "unknown" and session.danger_signs == (NOT_SAFE,):
+        return "self_harm"
+    if key == "unknown" and not session.danger_signs and session.support:
+        return session.support
+    if key == "medical_emergency":
+        return _MEDICAL_REPLY[session.who]
+    return key
+
+
+_MEDICAL_REPLY: dict[Who, ReplyKey] = {
+    "self": "medical_self",
+    "other": "medical_emergency",
+    "unclear": "medical_unclear",
+}
 
 
 def _assess(request: ChatRequest, before: Session) -> Assessment:
     small_cut = _is_small_cut(request, before)
     new_signs = [] if small_cut else rules.danger_signs(request.message, before.small_cut)
-    signs = dict.fromkeys([*before.danger_signs, *new_signs])
-    incident_type = _incident_type(request, before.incident_type, small_cut)
+    answers = _answers(request.message, before)
+    signs = dict.fromkeys([*before.danger_signs, *new_signs, *_signs_from_answers(answers)])
+    damage = _only_damage(request, before, signs, answers)
+    incident_type = _incident_type(request, before.incident_type, small_cut, damage)
+    answered = before.answered | set(answers)
+    if _NOT_AWAKE & set(new_signs):
+        answered |= {"awake"}  # the user has just told us
     session = Session(
         incident_type=incident_type,
         danger_signs=tuple(signs),
@@ -126,7 +261,15 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
         or incident_type == "domestic_violence"
         or rules.CHILD_ABUSE in signs,
         small_cut=small_cut,
-        stuck=before.stuck or rules.something_stuck(request.message, before.small_cut),
+        stuck=before.stuck
+        or answers.get("object_stuck") == "yes"
+        or rules.something_stuck(request.message, before.small_cut),
+        who=_who(request.message, new_signs, before),
+        damage=damage,
+        support=_support(request.message, before),
+        pending=before.pending,
+        asked=before.asked,
+        answered=answered,
     )
     urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
     if small_cut:
@@ -145,6 +288,8 @@ def _contacts(result: Assessment) -> list[Contact]:
         return SELF_HARM
     if result.reply_key == "child_abuse":
         return CHILD_ABUSE
+    if result.reply_key == result.session.support:
+        return EMOTIONAL_SUPPORT
     incident_type = result.session.incident_type
     refused = result.reply_key in ("refusal", "refusal_harm")
     if refused and incident_type != "domestic_violence":
@@ -161,12 +306,77 @@ def _contacts(result: Assessment) -> list[Contact]:
 
 def _steps(result: Assessment) -> list[Step]:
     texts = list(REPLIES[result.reply_key][result.language].steps)
+    if result.reply_key == "road_accident" and result.session.who == "self":
+        texts[3] = ROAD_SELF_STEP[result.language]  # "the injured person" is the user
+    if result.session.stuck and result.reply_key in PRESS_STEP:
+        texts[PRESS_STEP[result.reply_key]] = STUCK_STEP[result.language]
     bleeding = "bleeding" in result.session.danger_signs
     if bleeding and result.reply_key not in REPLIES_WITH_BLEEDING_STEP:
         call_step = next(i for i, text in enumerate(texts) if EMERGENCY.number in text)
         step = STUCK_STEP if result.session.stuck else BLEEDING_STEP
         texts.insert(call_step + 1, step[result.language])
     return [Step(order=order, text=text) for order, text in enumerate(texts, start=1)]
+
+
+def _reply_text(result: Assessment) -> str:
+    road_and_stuck = result.reply_key == "road_accident" and result.session.stuck
+    # The road text says "firm pressure". The unknown text says "I am not sure what happened", which
+    # is wrong when we know of a danger such as a fire or a gas leak.
+    if road_and_stuck or (result.reply_key == "unknown" and result.session.danger_signs):
+        return CALL_NOW["default"][result.language]
+    return REPLIES[result.reply_key][result.language].text
+
+
+def _questions(result: Assessment) -> list[tuple[Question, str]]:
+    """The questions of this reply, in order."""
+    key, language = result.reply_key, result.language
+    on_phone: tuple[Question, str] = ("on_phone", ON_PHONE_QUESTION[language])
+    if key == "road_accident" and result.session.who == "self":
+        return [("company", str(REPLIES["medical_self"][language].question))]
+    if key == "unknown" and result.session.danger_signs:
+        return [on_phone]
+    text = REPLIES[key][language].question
+    if text is None:
+        return []
+    found: list[tuple[Question, str]] = [(_FIRST_QUESTION[key], text)]
+    if key in ("road_accident", "medical_emergency"):
+        found.append(on_phone)
+    if key == "minor_cut":
+        found.append(("object_stuck", STUCK_QUESTION[language]))
+    return found
+
+
+_FIRST_QUESTION: dict[ReplyKey, Question] = {
+    "road_accident": "awake",
+    "medical_emergency": "awake",
+    "medical_self": "company",
+    "medical_unclear": "on_phone",
+    "self_harm": "company",
+    "violence": "safe_place",
+    "domestic_violence": "safe_to_chat",
+    "child_abuse": "child_safe",
+    "cyber_fraud": "money_time",
+    "unknown": "what_happened",
+    "minor_cut": "heavy_bleeding",
+    "road_damage": "anyone_hurt",
+    "sharing": "feeling_safe",
+}
+_ASK_ONCE: frozenset[Question] = frozenset({"feeling_safe"})
+
+
+def _next_question(result: Assessment) -> tuple[Question, str] | None:
+    """The first question without a clear answer."""
+    session = result.session
+    skip = session.answered | (session.asked & _ASK_ONCE)
+    return next((item for item in _questions(result) if item[0] not in skip), None)
+
+
+def _with_question(session: Session, question: Question | None) -> Session:
+    if question:
+        return replace(session, pending=question, asked=session.asked | {question})
+    # Nothing new is asked. An open safety question can still be answered later.
+    open_question = session.pending if session.pending not in session.answered else None
+    return replace(session, pending=open_question)
 
 
 def triage(request: ChatRequest) -> TriageResponse:
@@ -200,8 +410,10 @@ def chat(request: ChatRequest, fallback: bool = False) -> ChatResponse:
         # An unknown or expired ID still gets help, under a new ID.
         session_id = request.session_id if before and request.session_id else uuid4().hex
         result = _assess(request, before or Session())
-        SESSIONS.save(session_id, result.session)
-    reply = REPLIES[result.reply_key][result.language]
+        question = _next_question(result)
+        SESSIONS.save(
+            session_id, _with_question(result.session, question[0] if question else None)
+        )
     return ChatResponse(
         session_id=session_id,
         mode=MODE,
@@ -210,10 +422,10 @@ def chat(request: ChatRequest, fallback: bool = False) -> ChatResponse:
         user_role="unknown",  # the mock does not work out who is writing
         urgency=result.urgency,
         stage=result.stage,
-        reply=reply.text,
+        reply=_reply_text(result),
         steps=_steps(result),
         contacts=_contacts(result),
-        next_question=reply.question,
+        next_question=question[1] if question else None,
         sources=[],  # no reviewed guide exists yet, so none is claimed
         discreet_mode=result.session.discreet,
         fallback_used=fallback,

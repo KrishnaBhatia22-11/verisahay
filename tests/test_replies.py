@@ -4,7 +4,7 @@ from typing import get_args
 import pytest
 
 from app.contacts import ALL_CONTACTS
-from app.replies import CALL_NOW, NOTICE, REPLIES, STUCK_STEP
+from app.replies import CALL_NOW, NOTICE, REPLIES, ROAD_SELF_STEP, STUCK_QUESTION, STUCK_STEP
 from app.schemas import IncidentType, Language
 from scripts.build_replies_review import OUTPUT, render
 
@@ -24,7 +24,13 @@ SENTENCES = [
     for part in reply_parts(reply)
 ] + [
     (name, language, text)
-    for name, shared in {**CALL_NOW, "notice": NOTICE}.items()
+    for name, shared in {
+        **CALL_NOW,
+        "notice": NOTICE,
+        "stuck": STUCK_STEP,
+        "road_self": ROAD_SELF_STEP,
+        "stuck_question": STUCK_QUESTION,
+    }.items()
     for language, text in shared.items()
 ]
 
@@ -41,6 +47,12 @@ def test_every_incident_type_and_special_reply_exists():
         "refusal_harm",
         "child_abuse",
         "minor_cut",
+        "medical_self",
+        "medical_unclear",
+        "road_damage",
+        "emotional_support",
+        "emotional_support_other",
+        "sharing",
     }
 
 
@@ -60,9 +72,14 @@ def test_languages_match_step_by_step(key):
         assert [digits(p) for p in reply_parts(reply)] == [digits(p) for p in reply_parts(english)]
 
 
-def test_only_the_refusals_have_no_question():
+def test_only_refusals_and_emotional_support_have_no_question():
     no_question = {key for key in REPLIES if REPLIES[key]["english"].question is None}
-    assert no_question == {"refusal", "refusal_harm"}
+    assert no_question == {
+        "refusal",
+        "refusal_harm",
+        "emotional_support",
+        "emotional_support_other",
+    }
 
 
 @pytest.mark.parametrize("where, language, text", SENTENCES)
@@ -82,7 +99,10 @@ def test_every_number_exists_in_contacts(where, language, text):
 
 @pytest.mark.parametrize("language", sorted(LANGUAGES))
 def test_shared_sentences_mention_the_right_numbers(language):
-    assert set(CALL_NOW) == {"default", "cyber_fraud", "domestic_violence", "minor_cut"}
+    reused = {"road_damage", "emotional_support", "emotional_support_other", "sharing"}
+    assert set(CALL_NOW) == {"default", "cyber_fraud", "domestic_violence", "minor_cut"} | reused
+    for key in reused:
+        assert digits(CALL_NOW[key][language]) == ["112"]
     assert digits(CALL_NOW["default"][language]) == ["112"]
     assert digits(CALL_NOW["cyber_fraud"][language]) == ["1930", "112"]
     assert digits(CALL_NOW["domestic_violence"][language]) == ["112"]

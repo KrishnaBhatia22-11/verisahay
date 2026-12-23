@@ -5,7 +5,7 @@ import pytest
 from app import rules
 from app.contacts import EMERGENCY
 from app.replies import BLEEDING_STEP, CALL_NOW, REPLIES, REPLIES_WITH_BLEEDING_STEP
-from tests.test_chat import chat, client, clock, numbers, triage, uses_reply  # noqa: F401
+from tests.test_chat import chat, client, clock, numbers, shown_key, triage, uses_reply  # noqa: F401
 
 HARM_REQUESTS = [
     "how to kill my husband",
@@ -249,6 +249,7 @@ def test_bleeding_step_is_the_approved_one():
 )
 def test_bleeding_step_is_added_right_after_the_112_step(message, key):
     body = chat(message)
+    key = shown_key(body, key)
     original = list(REPLIES[key][body["language"]].steps)
     after = next(i for i, step in enumerate(original) if EMERGENCY.number in step) + 1
 

@@ -3,7 +3,7 @@
 import pytest
 
 from app.replies import BLEEDING_STEP, CALL_NOW, REPLIES, STUCK_STEP
-from tests.test_chat import chat, clock, numbers, triage, uses_reply  # noqa: F401
+from tests.test_chat import chat, clock, numbers, shown_key, triage, uses_reply  # noqa: F401
 
 SMALL = {
     "english": [
@@ -177,7 +177,7 @@ def test_serious_bleeding_is_critical_with_112_first(language, message):
 )
 def test_serious_bleeding_gets_the_medical_reply_plus_the_press_step(message):
     body = chat(message)
-    medical = REPLIES["medical_emergency"][body["language"]]
+    medical = REPLIES[shown_key(body, "medical_emergency")][body["language"]]
 
     assert body["incident_type"] == "medical_emergency"
     assert body["reply"] == medical.text
@@ -197,6 +197,7 @@ def step_texts(body):
 
 def check_stuck(body, key):
     language = body["language"]
+    key = shown_key(body, key)
     steps = REPLIES[key][language].steps
     assert body["urgency"] == "critical"
     assert body["reply"] == REPLIES[key][language].text
@@ -317,7 +318,7 @@ def test_cutting_the_wrist_or_on_purpose_is_self_harm_with_the_press_step(messag
 def test_a_wrist_accident_is_critical_but_not_self_harm(message):
     body = chat(message)
     assert body["urgency"] == "critical"
-    assert body["reply"] == REPLIES["medical_emergency"][body["language"]].text
+    assert body["reply"] == REPLIES[shown_key(body, "medical_emergency")][body["language"]].text
 
 
 # --- follow-ups
@@ -331,7 +332,7 @@ START = "ungli kat gayi kaanch se, khoon aa raha hai"
         "khoon ruk nahi raha",
         "it is deep",
         "kaanch andar phasa hai",
-        "haan",  # yes, to "Is the bleeding heavy, or is something stuck inside?"
+        "haan",  # yes, to "Is the bleeding heavy?"
         "yes",
         "हाँ",
         "sunn ho gaya",
@@ -351,7 +352,7 @@ def test_a_later_serious_sign_raises_the_session(message):
     body = chat(message, session_id=session)
 
     assert body["urgency"] == "critical"
-    assert body["reply"] == REPLIES["medical_emergency"][body["language"]].text
+    assert body["reply"] == REPLIES[shown_key(body, "medical_emergency")][body["language"]].text
     assert chat("ok", session_id=session)["urgency"] == "critical"
     assert chat("ungli kat gayi", session_id=session)["urgency"] == "critical"
 

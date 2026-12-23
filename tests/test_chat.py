@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from app import core
 from app.main import app
-from app.replies import CALL_NOW, NOTICE, REPLIES
+from app.replies import CALL_NOW, NOTICE, ON_PHONE_QUESTION, REPLIES, STUCK_QUESTION
 from app.schemas import ChatResponse, IncidentType, Language, TriageResponse
 from app.sessions import SessionStore
 
@@ -62,13 +62,34 @@ def numbers(body):
     return [contact["number"] for contact in body["contacts"]]
 
 
+MEDICAL = ("medical_emergency", "medical_self", "medical_unclear")
+
+
+def shown_key(body, key):
+    """The medical reply has three wordings. Which one is right is checked in test_conversations.py."""
+    if key != "medical_emergency":
+        return key
+    return next((k for k in MEDICAL if body["reply"] == REPLIES[k][body["language"]].text), key)
+
+
+def questions_of(key, language):
+    """All questions of a reply. Which one comes when is checked in test_conversations.py."""
+    later = {
+        "road_accident": {ON_PHONE_QUESTION[language]},
+        "medical_emergency": {ON_PHONE_QUESTION[language]},
+        "minor_cut": {STUCK_QUESTION[language], None},
+    }
+    return {REPLIES[key][language].question} | later.get(key, set())
+
+
 def uses_reply(body, key):
+    key = shown_key(body, key)
     reply = REPLIES[key][body["language"]]
     return (
         body["reply"] == reply.text
         and [step["text"] for step in body["steps"]] == list(reply.steps)
         and [step["order"] for step in body["steps"]] == list(range(1, len(reply.steps) + 1))
-        and body["next_question"] == reply.question
+        and body["next_question"] in questions_of(key, body["language"])
     )
 
 
