@@ -261,6 +261,11 @@ def _choking(text: str) -> Hint:
     return "choking"
 
 
+def from_later_signs(signs: Iterable[str]) -> frozenset[Hint]:
+    """The guide for a sign that two messages show together, such as "a snake" and "it bit me"."""
+    return frozenset(_BY_SIGN[sign] for sign in signs if sign in ("snakebite", "electric shock"))
+
+
 # "She is 3 years old" is about the patient. "My baby is crying" may be about somebody else.
 _IS_SMALL = words(
     r"(?:he|she|hes|shes|it)(?: is)?~2 (?:[1-9]|one|two|three|four|five|six) (?:years?|yrs?|months?)|(?:he|she) is (?:a |my |only a |just a )?(?:baby|toddler|small child)",
