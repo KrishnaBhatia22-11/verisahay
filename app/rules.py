@@ -3,12 +3,13 @@
 STARTER LIST: a clinician must review the danger signs before any real use.
 The rules lean towards false alarms: a denied danger ("no blood") still counts as danger.
 
-Matching and the pattern shorthand are explained in app/text.py. app/more_danger.py adds more
-danger signs to the ones here.
+Matching and the pattern shorthand are explained in app/text.py. app/more_danger.py and
+app/danger_by_meaning.py add more danger signs to the ones here.
 """
 
 import re
 
+from app.danger_by_meaning import BODY_PAIN, BY_MEANING, UNBEARABLE
 from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
 from app.text import clean as _clean
@@ -201,11 +202,11 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
 }
 
 
-ALL_SIGNS = list(dict.fromkeys([*DANGER_SIGNS, *MORE_DANGER]))
+ALL_SIGNS = list(dict.fromkeys([*DANGER_SIGNS, *MORE_DANGER, *BY_MEANING]))
 
 
 def patterns_for(sign: str) -> list[re.Pattern[str]]:
-    return [group[sign] for group in (DANGER_SIGNS, MORE_DANGER) if sign in group]
+    return [group[sign] for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING) if sign in group]
 
 
 def _listed_signs(text: str) -> list[str]:
@@ -218,6 +219,13 @@ def _listed_signs(text: str) -> list[str]:
     return found
 
 
+def _cannot_bear_it(text: str) -> bool:
+    """A victim or a person in pain can say this too, and then keeps the reply for that."""
+    if not UNBEARABLE.search(text) or BODY_PAIN.search(text) or _listed_signs(text):
+        return False
+    return not any(pattern.search(text) for pattern in _INCIDENTS.values())
+
+
 def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
     text = _without_household_blade(_clean(message))
     found = _listed_signs(text)
@@ -226,7 +234,7 @@ def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
         on_purpose or _serious_cut(text, in_small_cut_session) or _stuck_in_body(text)
     ):
         found.append("bleeding")
-    if "self-harm" not in found and on_purpose:
+    if "self-harm" not in found and (on_purpose or _cannot_bear_it(text)):
         found.append("self-harm")
     harm, rest = _split_harm(text)
     if harm:
@@ -332,6 +340,8 @@ MEDICAL_SIGNS = {
     "seizure",
     "no heartbeat",
     "childbirth",
+    "swallowed object",
+    "trapped or crushed",
     "severe allergy",
 }
 

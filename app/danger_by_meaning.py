@@ -1,0 +1,101 @@
+"""Danger and self-harm rules built from groups of words with one meaning. Must not import FastAPI.
+
+A list of whole phrases misses most new messages. So each rule here combines two ideas, such as "a way
+to die" near "I want" or "I am thinking". The rules only add to app/rules.py and app/more_danger.py.
+STARTER LIST: a clinician must review it before any real use.
+"""
+
+from app.text import words
+
+# --- ideas used in several rules
+
+_PILLS = r"(?:pills?|tablets?|medicines?|capsules?|goli\S*|dawai?\S*|गोलि\S*|गोली|दवा\S*)"
+_HEAVY_VEHICLE = r"(?:train|metro|truck|bus|car|gaa?di|ट्रेन|मेट्रो|ट्रक|गाड़ी|रेल)"
+_HIGH_OR_WATER = (
+    r"(?:nadi|nahar|river|sea|samundar|pul|bridge|chh?at|roof|terrace|building|balcony|kue?n|khidki|patri"
+    r"|नदी|नहर|समुद्र|पुल|छत|इमारत|बिल्डिंग|बालकनी|कुएं|खिड़की|पटरी)"
+)
+_IN = r"(?:mein|me|mai|से|में|se)"
+_GOD = r"(?:god|bhagwa+n|allah|ishwar|upar ?wal[ae]|uparwal[ae]|भगवान|अल्लाह|ईश्वर|ऊपर ?वाल[ाे])"
+_NOT_EN = r"(?:not|dont|cant|cannot|wont|isnt|doesnt|unable to|couldnt)"
+_LIMB = r"(?:arms?|legs?|hands?|side)"
+_KE_LIMB = r"(?:ha+th|pair|baa?ju|taa?ng|हाथ|पैर|बाजू|टांग)"
+_WATER_PLACE = (
+    r"(?:ta+nki|tank|balti|bucket|tub|hauz|na+l[ae]|gutter|manhole|borewell|gadd?h[ae]|septic tank"
+    r"|टंकी|बाल्टी|टब|हौज|नाल[ाे]|गटर|बोरवेल|गड्ढ[ाे])"
+)
+_HEAVY_THING = (
+    r"(?:roof|ceiling|wall|building|tree|pole|beam|slab|chh?at|deewa+r|ped|malb[ae]|makaa?n"
+    r"|छत|दीवार|पेड़|मलब[ाे]|मकान|खंभ[ाे]|इमारत)"
+)
+
+# "I cannot bear it any more". It counts as self-harm only if the message names nothing else.
+UNBEARABLE = words(r"(?:ab|aur|अब|और)~3 (?:bardaa?sh?t|saha|jhela|बर्दाश्त|सहा|सहन|झेला) <no>")
+BODY_PAIN = words(r"dard|pain|garmi|thand|khujli|shor|दर्द|गर्मी|ठंड|खुजली|शोर")
+
+BY_MEANING = {
+    "self-harm": words(
+        # Being gone, or seeing no future for oneself
+        r"(?:if|when|once|after) (?:im|i)~1 (?:wasnt|werent|not|no longer)~1 (?:around|here|alive|there)",
+        r"i~2 (?:dont|cant|cannot|wont|do not) (?:see|picture|imagine|be)~4 (?:alive|a future|future|here next|around next)",
+        r"(?:mer[ae]|मेर[ाे]) (?:jaa?ne|chale jaa?ne|na hone|<no> hone|जाने|न होने) (?:ke baad|se|पर|से|के बाद)~5"
+        r" (?:theek|thik|khush|sukoon|shanti|aaraa?m|ठीक|खुश|सुकून|शांति|आराम)",
+        r"(?:jaa?ne|जाने) (?:ke baad|के बाद)~2 (?:sab|सब)~2 (?:theek|thik|ठीक)",
+        # Collecting something to use later
+        rf"(?:sav(?:e|ed|ing)(?: up)?|collect\S*|stock\S*|hoard\S*|hid(?:e|ing)|jama kar\S*|इकट्ठ\S*|जमा कर\S*)~4 {_PILLS}",
+        rf"{_PILLS}~3 (?:jama|ikatth?\S*|chh?upa\S*|जमा|इकट्ठ\S*)",
+        # Saying goodbye for ever, or giving one's things away
+        r"last time~3 (?:talk\S*|see\S*|hear\S*|speak\S*|text\S*|messag\S*)|(?:never|not) (?:see|hear from) me again",
+        r"(?:alvida|goodbye|good bye|अलविदा|akhri|aa?khiri|आखिरी)~3 (?:message|msg|letter|chitth?i|khat|note|baar|likh\S*|keh\S*|bol\S*"
+        r"|मैसेज|चिट्ठी|खत|बार|लिख\S*|कह\S*|बोल\S*)",
+        r"(?:gave|giv(?:e|en|ing)) away~1 (?:all|everything)|(?:she|he|friend|sister|brother)~3 (?:gave|giv(?:en|ing)) away~2 (?:things|stuff|belongings)|apni~2 ch(?:ee|i)z\S*~2 (?:baa?nt|de d)\S*",
+        r"(?:अपनी|अपना)~2 (?:चीज\S*|सामान)~2 (?:बांट|दे द)\S*",
+        # Going in front of a vehicle or jumping
+        rf"{_HEAVY_VEHICLE} (?:ke|के) (?:aage|sa+mne|neeche|niche|आगे|सामने|नीचे)~2"
+        r" (?:(?:aa|let|so|kood|gir|आ|लेट|सो|कूद|गिर) ?(?:jaa?(?:u|un|oo|oon|na|ne|unga|ungi|oonga|oongi)|जाऊ\S*|जाना|जाने)|kood\S*|कूद\S*)",
+        rf"(?:in front of|under) (?:a |the )?(?:moving )?{_HEAVY_VEHICLE}~3 (?:myself|end|die)|(?:throw|walk|step|jump)\S*~3 in front of",
+        rf"{_HIGH_OR_WATER} {_IN}~2 (?:kood|chh?ala+ng|कूद|छलांग)\S*",
+        # Not waking up any more
+        r"(?:aa?nkh\S*|neend|आंख\S*|नींद)~3 (?:na|ना|न) (?:khul|toot|खुल|टूट)\S*",
+        r"(?:subah|kal|सुबह|कल)~3 (?:na|ना|न|hi na) (?:uthu\S*|utho+n|dekhu\S*|ho|aaye|उठूं|देखूं|हो|आए)",
+        r"(?:hope|wish|pray)\S*~4 (?:dont|never|not) wake",
+        # Not able to go on living, or to bear it
+        r"(?:jiya|jeeya|ji|जिया) <no>~1 (?:ja|जा)\S*|<no>~1 (?:jiya|jeeya|जिया) (?:ja|जा)\S*",
+        # Asking God to end it
+        rf"{_GOD}~4 (?:utha|bula|le ja|उठा|बुला|ले जा)\S*(?: (?:le|lo|लो|ले))?|god~3 take me|take me~2 god",
+        # Something sharp in one's own hand, or an urge that is hard to stop
+        r"(?:blade|razor|cha+k+[uo]|knife|ब्लेड|चाकू)~5 (?:baith[ai]|khud ko|apne|बैठ[ाी]|खुद को|अपने)",
+        r"(?:cant|cannot|hard to) (?:stop|control) myself|khud ko (?:rok|control|sambhal) <no>|खुद को (?:रोक|संभाल) <no>",
+    ),
+    "stroke": words(
+        rf"(?:{_NOT_EN}|suddenly)~2 (?:lift|move|raise|feel|use)~3 {_LIMB}",
+        rf"{_LIMB}~3 (?:gone weak|went weak|is weak|went numb|numb|dropped|wont move|not moving)",
+        r"(?:words?|speech|speaking|talking|sentences?)~4 (?:jumbl\S*|garbl\S*|mixed up|muddled|unclear|not clear|no sense|slur\S*)",
+        r"(?:he|she|his|her|dad|mom|mum|father|mother|papa|mummy)~4 (?:not making|makes no|no) sense|(?:bolne|baat karne|बोलने) (?:mein|me|main|में)~1 (?:dikkat|takle+f|दिक्कत|तकलीफ)",
+        rf"(?:ek|एक)~2 {_KE_LIMB}~2 <no>|{_KE_LIMB}~1 <no> (?:utha?|hil|chal|उठ|हिल|चल)\S*|{_KE_LIMB}~1 (?:utha?|hil|उठ\S*|हिल) <no>",
+    ),
+    "swallowed object": words(
+        r"swallow\S*~4 (?:batter\S*|coin|magnet\S*|button|pin|needle|nail|glass|toy|key|ring|beads?|cell|screw|marble)",
+        r"(?:batter\S*|coin|sikk[ae]|magnet|button|pin|sui|keel|chaa?bi|kanch\S*|moti|cell|सिक्क[ाे]|बैटरी|बटन|पिन|सुई|कील|चाबी|कंच\S*)"
+        r"~3 (?:nig[ae]?l|gatak|निगल|गटक)\S*",
+    ),
+    "severe allergy": words(
+        r"(?:lips?|tongue|face|throat|eyes?)~4 (?:huge|puff\S*|swell\S*|swollen|balloon\S*|blew up|closing up|bigger)",
+        r"(?:honth|jeebh|zubaa?n|chehra|gala|aa?nkh\S*|होंठ|जीभ|चेहरा|गला)~3 (?:phool|fool|mot[aei]|फूल|मोट[ाेी])\S*",
+    ),
+    "trapped or crushed": words(
+        r"(?:under|beneath|buried in)~3 (?:rubble|debris|wreckage|concrete|bricks|collapsed)",
+        rf"{_HEAVY_THING}~2 (?:fell|fallen|collapsed|came down) (?:on|over)|crushed(?! (?:garlic|ice|pepper|it) )",
+        rf"{_HEAVY_THING}~3 (?:gir|dha?h|गिर|ढह)\S*~3 (?:par|upar|dab|neeche|पर|ऊपर|दब|नीचे)\S*",
+        rf"(?:malb[ae]|मलब[ाे]|{_HEAVY_THING}|{_HEAVY_VEHICLE})~2 (?:neeche|niche|mein|नीचे|में)~2 (?:dab|phan?s|fan?s|दब|फंस|फस)\S*",
+    ),
+    "unconscious": words(
+        r"(?:not|wont|isnt|doesnt|cant)~2 (?:open\S*|get|getting)~2 (?:eyes?|up)|eyes?~3 (?:not|wont|arent)~1 open\S*",
+        r"(?:aa?nkh\S*|आंख\S*)~2 <no>~1 (?:khol|khul|खोल|खुल)\S*|(?:aa?nkh\S*|आंख\S*)~1 (?:khol|khul|खोल|खुल) <no>",
+        r"(?:utha|jaga|uthaa|hila|उठा|जगा|हिला)\S*~3 (?:bhi|भी)~4 <no>|(?:jawa+b|जवाब) <no>~1 (?:de|दे)\S*",
+    ),
+    "drowning": words(
+        rf"(?:fell|fallen|slipped|falls)~2 (?:in|into|inside)~3 {_WATER_PLACE}",
+        rf"{_WATER_PLACE} (?:mein|me|mai|main|में)~2 (?:gir|doo?b|phan?s|fan?s|गिर|डूब|फंस|फस)\S*",
+    ),
+}

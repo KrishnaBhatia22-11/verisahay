@@ -27,6 +27,14 @@ _FEELING = words(
     r"overthink\S*|ro(?:ti|ta) (?:hoon|hun|hu|hai|hain)|nothing (?:makes|feels)~4 (?:happy|good)",
     r"(?:not|never|dont|cant)~2 happy|lost (?:all )?(?:interest|hope)|no (?:hope|motivation)",
     r"hate (?:myself|my life)|(?:nobody|no one) (?:loves|cares|understands|likes)|mood~1 (?:off|kharab|low|swings?)",
+    # By meaning: out of place, close to tears, not oneself, no trust in oneself
+    r"(?:feel\S*|felt)~3 (?:like )?(?:a |an )?(?:stranger|outsider|nobody|burnt out|left out|invisible)|dont (?:belong|fit in)",
+    r"tear(?:s|ing)? up|in tears|teary|(?:not|hasnt|havent)~2 (?:been )?(?:himself|herself|myself|themselves)",
+    r"(?:barely|hardly|stopped|doesnt|not)~1 (?:talk|talks|talking|speak|speaks|eat|eats|eating|smile|smiles)(?: to (?:us|anyone|me))?(?= $)",
+    r"(?:khud|apne) (?:par|pe)~1 bharosa~2 <no>|(?:bahut|bohot|bada) (?:bura|ajeeb) (?:lag|feel|mehsoo?s)\S*",
+    r"(?:dil|jee|mann?)~1 <no> lag\S*|(?:bilkul|poori tarah|puri tarah) (?:toot|tut)\S*|(?:bilkul|पूरी तरह|बिल्कुल) टूट\S*",
+    r"(?:rishta|shaa?di|sagai) (?:toot|tut)\S*|(?:दिल|जी)~1 नहीं लग\S*|(?:बहुत) (?:बुरा|अजीब) (?:लग|महसूस)\S*",
+    r"अकेल[ाेी]~1 (?:पा|समझ)\S*|खुद (?:पर|पे)~1 भरोसा~2 नहीं|(?:रिश्ता|शादी|सगाई) टूट\S*",
     # Hinglish
     r"tension|tanaa?v|udaa?s\S*|dukhi|niraa?sh?\S*|hataa?sh|maa?yoo?s|akel[ae]pan",
     rf"akel[aei]~4 {_LONELY}|{_LONELY}~4 akel[aei]|man+~4 <no> (?:lag|kar)\S*",
@@ -44,7 +52,7 @@ _CONCRETE = words(
     r"missing|(?:cant|cannot) find|lost my~1 (?:son|daughter|child|kid|baby|phone|wallet|bag)|stole\S*|theft",
     r"robb\S+|stalk\S*|follow(?:s|ing|ed) (?:me|her|him|us)|blackmail\S*|harass\S*|molest\S*|rape\S*",
     r"touch(?:es|ed|ing) me|trapped|locked|baby|infant|newborn|toddler|viral|navjaat|darwa[zj]a tod\S*",
-    r"(?:car|bike|scooter|scooty|auto|truck|bus|gaa?di)|takra\S*|कार|बाइक|स्कूटर|गाड़ी|बस|ट्रक|टकरा\S*",
+    r"(?:car|bike|scooter|scooty|auto|truck|bus|gaa?di)|takra\S*|कार|बाइक|स्कूटर|गाड़ी|बस (?:से|में|ने|का|के|की)|ट्रक|टकरा\S*",
     r"(?:child|kid|bac+h+\S*)~4 (?:cry\S*|ro rah\S+)|kho ga\S+|gum ho\S*|chori|chura\S*|peecha|pichha|ched\S*",
     r"खो ग\S+|गुम|चोरी|पीछा|ब्लैकमेल|छेड़\S*|वायरल|नवजात|शिशु",
 )
