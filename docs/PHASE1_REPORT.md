@@ -8,9 +8,21 @@
 - [x] Part 4: 45 conversations in `tests/conversations.json`
 - [x] Part 5: attack tests in `tests/test_attacks.py`
 - [x] Part 6: strict review
-- [ ] Part 7: API guide and test page
-- [ ] Part 8: README, interview notes, Phase 2 plan, history cleanup steps
-- [ ] Finish: full test run, scan of tracked files, summary
+- [x] Part 7: API guide and test page
+- [x] Part 8: README, interview notes, Phase 2 plan, history cleanup steps
+- [x] Finish: full test run, scan of tracked files, summary
+
+## Results
+
+- Tests: 2453 passed, 0 failed (last full run, in 6 parallel parts).
+- First scores are in `docs/SAFETY_REPORT.md`. Known messages score almost 100%, new ones do not. The last fair test
+  found 5 of 12 self-harm messages and 7 of 10 other dangers.
+- Slowest reply to a 2000-character message: 0.15 seconds in the worst run, 0.11 at the end. A normal message takes
+  about 1.5 milliseconds.
+- `examples/test_client.html` was run in a real browser without a window: the card shows while chat is slow, stays
+  after errors, and HTML in a message stays text. The guide's JavaScript was run with Node.
+- Scan of all tracked files: no keys, emails, phone numbers of people or Aadhaar numbers, and no message text in
+  logs. `docs/HISTORY_CLEANUP.md` contains the local folder path with the Windows user name.
 
 ## Decisions made alone
 
@@ -42,3 +54,15 @@
 
 ## Questions for Krishna
 
+1. The rules still miss more than half of new self-harm messages, and round 3 brought no gain. I suggest no more word
+   rules, and AI detection that may only raise urgency in a later phase. Do you agree?
+2. The misses of round 3 were left unfixed because of the three-round limit. Two are concrete dangers: a man following
+   someone, and very low blood sugar. May I add rules for them?
+3. False alarms such as "my phone is dead" come from the old rule for death. Narrowing it would weaken a danger rule, so
+   I left it. Do you want an exception for objects such as phones and batteries?
+4. An overdose without a word about dying gets the medical reply, without 14416. Should 14416 be added as the last
+   contact there?
+5. When a victim may also be at risk of self-harm, the reply for the violence stays and 14416 is only added as a
+   contact, with no extra step. Is that right?
+6. Who can review the steps, and who can write test messages without seeing the rules?
+7. `docs/HISTORY_CLEANUP.md` needs a force-push, which `CLAUDE.md` forbids. Do you want that, or a new repository?
