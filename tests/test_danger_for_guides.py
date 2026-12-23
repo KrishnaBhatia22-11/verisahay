@@ -9,6 +9,7 @@ from tests.test_chat import chat, clock, numbers  # noqa: F401
 
 SIGNS = {
     "serious bite": ["the dog bit her cheek", "kutte ne gaal par kaat liya", "बिल्ली ने आंख के पास पंजा मारा"],
+    "shock or collapse": ["the dog bit him last week, now he has fever", "kutte ne kaata tha, ab bukhar hai", "कुत्ते ने काटा था, अब पानी से डर लगता है"],
     "unconscious": ["dadaji hil bhi nahi rahe", "she stopped answering, she is on the floor", "वो उठ ही नहीं रही"],
     "trapped or crushed": ["bus ke andar log phase hue hain", "the car rolled over, people stuck", "ट्रक में ड्राइवर फंसा है"],
     "serious injury": ["haddi bahar aa gayi hai", "I can see the bone sticking out", "कई लोग घायल हैं", "I hit an old man with my car"],

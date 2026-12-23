@@ -174,9 +174,10 @@ _NUMB_MOUTH = r"(?:mouth|face|lips?|tongue)~3 numb"
 _NO_SPEECH = r"(?:cant|cannot|can not|unable to|not able to)~1 (?:speak|talk)"
 
 TWO_PARTS = {
+    "death": words(r"(?:koi|कोई) (?:marr|mar|मर) <raha>"),
     "swallowed object": words(r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
     "unconscious": words(r"vomit\S*~2 (?:while|in (?:his|her)) (?:asleep|sleep|sleeping)|(?:asleep|sleeping)~2 vomit\S*", r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
-    "not breathing": words(r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
+    "not breathing": words(r"(?:saa?ns\S*|सांस\S*)~3 (?:dh(?:ee|i)mi|धीमी|उखड़\S*)", r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
     "electric shock": words(
         r"(?:fingers?|hand|pin|spoon|nail|wire|fork)~2 (?:in|into|inside)~1 (?:electric )?(?:socket|plug ?point|switch ?board)|electric fence",
         r"electric(?:al)? burns?|(?:burn(?:t|ed|s)?|jal\S*)~5 (?:live wire|electric\S* wire|current)|(?:live|electric\S*) wire~5 burn(?:t|ed|s)?|burn(?:t|ed|s)?~5 from~1 wire",
@@ -193,6 +194,8 @@ TWO_PARTS = {
         r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
     ),
     "serious injury": words(
+        r"train~1 (?:accident|crash\S*|derail\S*)|derailed",
+        r"(?:bus|truck|car|gaa?di|auto|train|tractor|jeep|बस|ट्रक|गाड़ी|ऑटो|ट्रेन|ट्रैक्टर)~2 (?:palat\S*|पलट\S*)",
         r"(?:see+d?h?iyo\S*|seedhi\S*|chh?at|stairs|roof|balcony|सीढ़ि\S*|छत) (?:se|से)~2 (?:dhakk\S*|dhakel\S*|धक्क\S*|धकेल\S*)|(?:pushed|threw) (?:me|him|her)~2 (?:stairs|roof|balcony|window)",
         r"(?:train|ट्रेन|रेल) (?:se|ke neeche|से|के नीचे)~2 (?:koi|aa?dmi|aurat|ladk[aei]|bac+h+\S*|कोई|आदमी|औरत|लड़क[ाेी]|बच्च\S*)~1 (?:kat|कट) <gone>",
         r"(?:koi|aa?dmi|aurat|ladk[aei]|कोई|आदमी|औरत|लड़क[ाेी]) (?:train|ट्रेन|रेल) (?:se|ke neeche|से|के नीचे) (?:kat|कट) <gone>",
@@ -239,6 +242,8 @@ TWO_PARTS = {
         r"suddenly~4 talking (?:nonsense|gibberish)|talking (?:nonsense|gibberish)~2 suddenly",
     ),
     "break-in": words(
+        r"(?:chor|daku|चोर|डाकू)~2 (?:ghar|kamre|घर|कमरे) (?:mein|me|main|में)|(?:ghar|kamre|घर|कमरे) (?:mein|me|main|में)~2 (?:chor|daku|चोर|डाकू)",
+        r"(?:someones?|somebody|he|hes|they|theyre|people)~2 breaking (?:down )?(?:the|my|our) (?:door|window|lock)|(?:darwa[zj]a|दरवाजा)~2 (?:tod|तोड़) <raha>",
         r"(?:thief|thieves|burglar|robber|intruder|chor|चोर)~3 (?:in|inside)~1 (?:my|our|the) (?:house|home|kitchen|room|flat|garden|building)",
         r"(?:footsteps|someone walking|somebody walking)~2 (?:in|inside) (?:my|our|the) (?:house|home|flat|room)",
         r"(?:banging|bangs|pounding) on~2 (?:room|window|gate|house)",
@@ -314,6 +319,7 @@ TWO_PARTS = {
     ),
     "head injury": words(rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
     "violence now": words(
+        r"(?:im|i am|she is|shes) (?:being|getting) raped|raping (?:me|her|him)|(?:rape|रेप|बलात्कार)~1 ho <raha>|(?:रेप|बलात्कार)~1 हो <raha>",
         _both(_SHUT_IN, _HIT_ME, 5),
         r"(?:i am|im|we are|i) (?:hiding|hid|hidden)~3 (?:from (?:him|her|them|my)|under|in the|behind)",
         r"(?:hiding|hidden|chh?[iu]pi|chh?[iu]pa|छिपी|छिपा|छुपी|छुपा)~7 (?:looking for me|searching for me|dh(?:oo|u|o)n+d\S*|ढूंढ\S*)",
@@ -324,6 +330,8 @@ TWO_PARTS = {
         rf"{_DRIVER}~3 (?:wrong|galat|doosr[ei]|dusr[ei]|गलत|दूसर[ेी])~3 (?:le ja|le jaa|ले जा)\S*",
     ),
     "trapped or crushed": words(
+        r"(?:building|imarat|makaa?n|chh?at|deewa+r|pul|बिल्डिंग|इमारत|मकान|छत|दीवार|पुल) (?:gir|dhah|गिर|ढह) (?:gay\S*|ga[iy]\S*|padi|pada|गई|गयी|गया|पड़\S*)",
+        r"(?:lift|लिफ्ट) (?:mein|me|main|में)~2 (?:ph?an?s|fa+n?s|फंस|फस)\S*",
         r"(?:stuck|trapped|fell|fallen|lying) on~2 (?:train|rail\S*)~1 tracks?",
         r"(?:lift|elevator)~2 stuck~5 (?:people|inside|no air|children|kids|us)|(?:people|children|kids|we are|i am|im) (?:stuck|trapped) (?:in|inside)~2 (?:lift|elevator)",
         _both(_DISASTER, _IT_HITS_US, 5),

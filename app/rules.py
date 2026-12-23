@@ -415,6 +415,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"ma+r ?pee?t|ma+r <raha>|hamla|humla|pee?t (?:<raha>|diya|rahe)|pitai|dhamki|loot\S*",
         r"(?:some(?:one|body)|he|she|they|usne|kisi ne)~4 (?:rope|noose|phanda|rassi)~4 (?:my|mere|mujhe)|mere~2 (?:rassi|phanda)",
         r"strangl\S*|throttl\S*|chok(?:ed|ing|es) (?:me|him|her)|kill (?:me|us)|blackmail\S*|ब्लैकमेल\S*",
+        r"(?:mujhe|hame|hum(?:ein|hein)|मुझे|हमें)~2 (?:kamre|ghar|bathroom|room|कमरे|घर|बाथरूम|रूम) (?:mein|me|main|में)~2 (?:band|lock|बंद|लॉक) (?:kar|kiya|कर|किया)",
         r"(?:push|shov|drag|grabb?)(?:es|ed|ing|ged|ging) (?:me|her|him|us)(?! (?:to (?:study|work|try|do)) )",
         r"(?:he|she|uncle|boss|teacher|cousin|neighbou?r|stranger|(?:father|brother) in law|sasur|jeth|devar)~1 touch(?:es|ing|ed) (?:me|her)(?! (?:deeply|emotionally) )",
         r"(?:he|she|they)(?: (?:has|have|had))? (?:lock(?:s|ed) (?:me|her|us)|burn(?:s|t|ed) (?:me|her|us|(?:my|her) (?:hand|arm|face|leg|back|skin|body)))",

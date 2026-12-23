@@ -51,10 +51,14 @@ _NOT_ON_FACE = words(rf"not (?:on|in|near)(?: (?:the|his|her|my))? {_FACE_OR_NEC
 _ON_FACE_OR_NECK = words(rf"{_NO_BEFORE}{_FACE_OR_NECK}(?! (?:par|pe|ko|mein|पर|को|में)? ?<no> )")
 
 
-_RABIES = words(
-    r"(?:scared|afraid|fear|terrified|cant drink|cannot drink|cant swallow|unable to (?:drink|swallow))~3 (?:water|air|wind|fan)|(?:cant|cannot|unable to) (?:drink|swallow)",
-    r"(?:paa?ni|hawa|pankh\S*|पानी|हवा|पंख\S*)~2 (?:dar|darr|darta|darti|डर\S*)|(?:paa?ni|पानी)~2 (?:pee|pi|nigal|पी|निगल)~2 <no>",
+_FEAR_OF_WATER = (
+    r"(?:(?:scared|afraid|fear|terrified|cant drink|cannot drink|cant swallow|unable to (?:drink|swallow))~3 (?:water|air|wind|fan)|(?:cant|cannot|unable to) (?:drink|swallow)"
+    r"|(?:paa?ni|hawa|pankh\S*|पानी|हवा|पंख\S*)~2 (?:dar|darr|darta|darti|डर\S*)|(?:paa?ni|पानी)~2 (?:pee|pi|nigal|पी|निगल)~2 <no>)"
 )
+_RABIES = words(_FEAR_OF_WATER)
+# S26: rabies starts with fever and with pain or tingling at the bite. By then washing is too late.
+_FEVER_OR_TINGLING = r"(?:fever|bukh?aa?r|tingl\S*|prickling|jhanjhana\S*|बुखार|झनझना\S*)"
+_ILL_AFTER_A_BITE = words(_FEAR_OF_WATER, _FEVER_OR_TINGLING)
 _SUGAR_IS_LOW = words(rf"{_NO_BEFORE}{_LOW_SUGAR_SIGN}{_NO_AFTER}")
 _WAS_A_SNAKE = words(r"snakes?|saa?[nm]p|cobra|viper|krait|सांप|नाग")
 _HEAD_HURTS = words(r"head\S*|sir|sar|सिर")
@@ -78,6 +82,8 @@ def signs_after(hints: frozenset[str], text: str, incident_type: str = "unknown"
         signs.append("serious bite")
     if "animal_bite" in hints and _RABIES.search(text):
         signs.append("serious bite")  # S26: fear of water or moving air, after a bite
+    if "animal_bite" in hints and _ILL_AFTER_A_BITE.search(text):
+        signs.append("shock or collapse")  # so the washing guide gives way to the general reply
     if "animal_bite" in hints and _WAS_A_SNAKE.search(text):
         signs.append("snakebite")
     if "diabetes" in hints and _SUGAR_IS_LOW.search(text):
@@ -90,6 +96,9 @@ def signs_after(hints: frozenset[str], text: str, incident_type: str = "unknown"
 
 
 FOR_GUIDES = {
+    "shock or collapse": words(
+        rf"{_ANIMAL}~4 {_BIT}~9 (?:{_FEAR_OF_WATER}|{_FEVER_OR_TINGLING})",
+    ),
     "serious bite": words(
         rf"{_ANIMAL}~4 {_BIT}~6 {_FACE_OR_NECK}|{_ANIMAL}~4 {_FACE_OR_NECK}~4 {_BIT}|{_FACE_OR_NECK}~6 {_BIT}~4 {_ANIMAL}|{_BIT}~4 {_FACE_OR_NECK}~6 {_ANIMAL}",
     ),
