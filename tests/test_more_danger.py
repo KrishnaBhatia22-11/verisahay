@@ -138,3 +138,18 @@ def test_the_new_rules_only_add_to_the_old_ones():
     assert set(rules.DANGER_SIGNS) <= set(rules.ALL_SIGNS)
     for sign, pattern in rules.DANGER_SIGNS.items():
         assert pattern in rules.patterns_for(sign)
+
+
+@pytest.mark.parametrize(
+    "sign, message",
+    [
+        ("drowning", "ladka nadi mein dooba hai"),
+        ("drowning", "mera dost jheel mein doobne laga"),
+        ("no heartbeat", "I couldn't hear any heartbeat"),
+        ("no heartbeat", "pulse nahi mil rahi"),
+        ("no heartbeat", "पल्स नहीं मिल रही"),
+    ],
+)
+def test_messages_that_only_these_rules_find(sign, message):
+    # Found by scripts/break_on_purpose.py: without these, removing the rule was not noticed.
+    assert sign in rules.danger_signs(message)
