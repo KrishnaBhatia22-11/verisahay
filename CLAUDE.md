@@ -1,0 +1,34 @@
+# VeriSahay (Part 1): project rules
+
+Read `docs/PART1_CONTEXT.md` before planning. "Confirmed" is decided, "Proposed" is a suggestion,
+"Open" is undecided. Section 20 is the newest and wins over older sections.
+
+**Current phase: Phase 1 only.** A mock API with fixed replies. No AI calls, no database, no deployment.
+
+Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
+
+## Code structure
+- Python and FastAPI. Keep logic in `app/core.py` and HTTP code in `app/main.py`, because an MCP
+  server will reuse the logic later. `core.py` must not import FastAPI.
+- Every endpoint is under `/v1`. Don't change the API contract without asking Krishna.
+
+## Safety
+- Phone numbers live only in `app/contacts.py`. Never invent a number, a source or a medical step.
+- Danger rules run on every message and can only raise urgency. Unclear means urgent.
+- Always say that help has NOT been called.
+
+## Privacy and secrets
+- Never log, store or return a user's message text, including in validation errors.
+- Keys go in environment variables only.
+- Use made-up test messages only, never real cases.
+- Never copy a real phone number, Aadhaar, bank detail or API key into code, tests or docs.
+
+## Way of working
+- Work in small steps. Run the tests before saying something works, and show the result.
+- Ask before adding a dependency, starting a new phase or committing.
+
+## Commands
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
