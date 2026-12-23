@@ -39,13 +39,14 @@ flowchart LR
 | `app/rules.py`, `more_danger.py`, `danger_by_meaning.py`, `danger_for_guides.py`, `danger_two_parts.py` | Danger and incident rules |
 | `app/guide_rules.py` | Chooses a first aid guide. If two fit or it is unclear, the general 112 reply is shown |
 | `app/people.py`, `feelings.py`, `vehicles.py`, `questions.py` | Who needs help, feelings, car damage, answers |
-| `app/text.py`, `app/spelling.py` | Clean a message, build the word patterns, and read unusual Hinglish spellings |
+| `app/text.py`, `app/spelling.py` | Clean a message, build the word patterns, read unusual Hinglish spellings and typing mistakes in English danger words |
 | `app/schemas.py` | The shape of every request and answer |
 | `app/replies.py`, `app/contacts.py` | Fixed texts and helplines |
 | `app/sessions.py`, `app/store.py` | Session labels in memory, or in a SQLite file with memory as the fallback |
 | `app/limits.py`, `app/settings.py` | Limits for size and requests, settings |
 | `app/sources.py` | Source of every step, contact and line about rights, and the date of the check |
 | `app/privacy.py` | Hides personal numbers. Not used yet, because no text leaves the server |
+| `web/` | The [chat page](docs/WEB_PAGE.md): plain HTML, CSS and JavaScript |
 
 ## Run it
 

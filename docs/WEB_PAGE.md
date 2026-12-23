@@ -26,7 +26,8 @@ Nothing. No cookie, no storage, no message in the address. The chat is only in t
 ## What it cannot do
 - It cannot delete the history of the browser. A person who checks the phone can still see that the page was opened. The page says this in a chat about violence at home.
 - It cannot hide anything from a program that watches the phone.
-- The names of the helplines are only in English, because the API has them only in English.
+- The API has the names of the helplines only in English. The page has its own Hindi names. A new helpline appears in English until a name is added in `web/texts.js`. A test reminds you.
+- It works at `http://localhost:5173`, not at `http://127.0.0.1:5173`, because the API allows only the first address. See `ALLOWED_ORIGINS`.
 
 ## How it was tested
 `tests/test_web_page.py` checks the files: all texts in 3 languages, 112, the policy, no storage, no outside files, labels.

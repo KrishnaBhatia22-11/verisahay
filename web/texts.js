@@ -38,6 +38,7 @@ const TEXTS = {
     offline: "There is no internet connection. Calling 112 does not need the internet.",
     too_many: "Too many messages. Please wait a little. If anyone is in danger, call 112 now.",
     empty: "Please write what happened first.",
+    too_long: "This message is too long. Please use at most 2000 characters. If anyone is in danger, call 112 now.",
   },
   hindi: {
     call: "आपात स्थिति: 112 पर कॉल करें",
@@ -74,6 +75,7 @@ const TEXTS = {
     offline: "इंटरनेट नहीं है। 112 पर कॉल करने के लिए इंटरनेट की ज़रूरत नहीं है।",
     too_many: "बहुत सारे संदेश आ गए। थोड़ा रुकें। अगर कोई खतरे में है, तो अभी 112 पर कॉल करें।",
     empty: "पहले लिखिए कि क्या हुआ।",
+    too_long: "यह संदेश बहुत लंबा है। कृपया 2000 अक्षरों तक लिखें। अगर कोई खतरे में है, तो अभी 112 पर कॉल करें।",
   },
   hinglish: {
     call: "Emergency: 112 par call karein",
@@ -110,6 +112,28 @@ const TEXTS = {
     offline: "Internet nahin hai. 112 par call karne ke liye internet ki zaroorat nahin hai.",
     too_many: "Bahut saare message aa gaye. Thoda rukein. Agar koi khatre mein hai, to abhi 112 par call karein.",
     empty: "Pehle likhiye ki kya hua.",
+    too_long: "Yeh message bahut lamba hai. Kripya 2000 aksharon tak likhein. Agar koi khatre mein hai, to abhi 112 par call karein.",
+  },
+};
+// The API has the names of the helplines only in English. A name that is not here is shown as it comes.
+const HELPLINES = {
+  english: {
+    "Tele-MANAS": "Tele-MANAS, for mental health",
+  },
+  hindi: {
+    "Emergency": "आपातकालीन सेवा",
+    "National Ambulance Service": "राष्ट्रीय एम्बुलेंस सेवा",
+    "Women's helpline": "महिला हेल्पलाइन",
+    "NCW women's helpline": "राष्ट्रीय महिला आयोग की हेल्पलाइन",
+    "Child helpline": "बच्चों के लिए हेल्पलाइन",
+    "Cyber fraud helpline": "साइबर धोखाधड़ी हेल्पलाइन",
+    "National highway helpline": "राष्ट्रीय राजमार्ग हेल्पलाइन",
+    "Tele-MANAS": "टेली-मानस, मानसिक स्वास्थ्य के लिए",
+    "NALSA legal aid": "नालसा, मुफ़्त कानूनी सहायता",
+    "LPG leak helpline": "एलपीजी गैस लीक हेल्पलाइन",
+  },
+  hinglish: {
+    "Tele-MANAS": "Tele-MANAS, mental health ke liye",
   },
 };
 const LANG = { english: "en", hindi: "hi", hinglish: "hi-Latn" };

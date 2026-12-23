@@ -10,10 +10,11 @@ from app import core
 from app.contacts import ALL_CONTACTS, EMERGENCY
 from app.main import DEFAULT_ORIGINS
 from app.replies import NOTICE, RIGHTS_LABEL
+from app.schemas import MAX_MESSAGE_LENGTH
 
 WEB = Path(__file__).parent.parent / "web"
 HTML, SCRIPT, TEXTS, STYLE = ((WEB / name).read_text(encoding="utf-8") for name in ("index.html", "app.js", "texts.js", "style.css"))
-PARTS = dict(re.findall(r"^  (english|hindi|hinglish): \{\n(.*?)^  \},$", TEXTS, re.S | re.M))
+PARTS = dict(re.findall(r"^  (english|hindi|hinglish): \{\n(.*?)^  \},$", TEXTS.split("const HELPLINES")[0], re.S | re.M))
 WORDS = {name: dict(re.findall(r'^    (\w+): "(.*)",$', part, re.M)) for name, part in PARTS.items()}
 
 
@@ -48,7 +49,7 @@ def test_the_html_starts_with_the_english_texts():
 
 def test_112_is_the_only_number_and_works_without_the_api():
     assert EMERGENCY in ALL_CONTACTS and EMERGENCY.number == "112"
-    assert set(re.findall(r"\d{3,}", TEXTS)) == {EMERGENCY.number}
+    assert set(re.findall(r"\d{3,}", TEXTS)) == {EMERGENCY.number, str(MAX_MESSAGE_LENGTH)}
     assert set(re.findall(r"tel:(\d+)", HTML)) == {EMERGENCY.number}
     first_link = tags("a")[0]
     assert first_link["href"] == "tel:112" and "call-112" in first_link["class"]
@@ -72,6 +73,21 @@ def test_a_phone_number_never_breaks_into_two_lines():
     # At 320 px the page once showed "10 / 2" for the ambulance.
     rule = re.search(r"^\.contact strong \{([^}]*)\}", STYLE, re.M)[1]
     assert "white-space: nowrap" in rule and "flex: none" in rule
+
+
+def test_every_helpline_has_a_name_in_hindi():
+    part = re.search(r"^const HELPLINES = \{\n(.*?)^\};$", TEXTS, re.S | re.M)[1]
+    names = dict(re.findall(r'^    "(.+?)": "(.+)",$', part.split("hindi: {")[1].split("  },")[0], re.M))
+    assert set(names) == {contact.name for contact in ALL_CONTACTS}
+    assert all(re.search("[\u0900-\u097f]", name) for name in names.values())
+    # "Tele-MANAS" alone tells nobody what it is for.
+    assert part.count('"Tele-MANAS": "') == 3
+
+
+def test_a_long_message_is_never_cut_in_silence():
+    assert "maxlength" not in next(iter(tags("textarea")))
+    assert f"MOST_LETTERS = {MAX_MESSAGE_LENGTH};" in SCRIPT
+    assert all("2000" in words["too_long"] and "112" in words["too_long"] for words in WORDS.values())
 
 
 def test_nothing_is_saved_and_nothing_can_run_as_code():

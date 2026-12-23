@@ -4,6 +4,7 @@
 // Every text goes in with textContent, so nothing typed or received can run as code.
 
 const API = document.querySelector('meta[name="api"]').content;
+const MOST_LETTERS = 2000; // the limit of the API
 const SLOW_MS = 4000;
 const TIMEOUT_MS = 20000;
 const HIDE_TO = "https://www.google.com/";
@@ -103,6 +104,11 @@ function showSteps(item, answer) {
   };
 }
 
+function addName(link, contact, name) {
+  const own = HELPLINES[name][contact.name];
+  add(link, "span", own || contact.name).lang = own ? LANG[name] : "en";
+}
+
 function showContacts(item, answer) {
   add(item, "h4", TEXTS[answer.language].helplines);
   const list = add(item, "ul", "", "contacts");
@@ -110,7 +116,7 @@ function showContacts(item, answer) {
     const link = add(add(list, "li"), "a", "", contact.number === "112" ? "contact call-112" : "contact");
     if (/^\d+$/.test(contact.number)) link.href = `tel:${contact.number}`;
     add(link, "strong", contact.number);
-    add(link, "span", contact.name).lang = "en";
+    addName(link, contact, answer.language);
   }
 }
 
@@ -151,7 +157,7 @@ function showCard(item, answer) {
   const link = add(item, "a", "", "contact call-112");
   link.href = `tel:${answer.emergency_card.number}`;
   add(link, "strong", answer.emergency_card.number);
-  add(link, "span", answer.emergency_card.name).lang = "en";
+  addName(link, answer.emergency_card, answer.language);
 }
 
 // ---------- talking to the API
@@ -292,6 +298,11 @@ byId("form").addEventListener("submit", (event) => {
   const message = box.value.trim();
   if (!message) {
     say("empty");
+    box.focus();
+    return;
+  }
+  if ([...message].length > MOST_LETTERS) {
+    say("too_long"); // the text stays in the box. Cutting it could hide a danger at the end
     box.focus();
     return;
   }
