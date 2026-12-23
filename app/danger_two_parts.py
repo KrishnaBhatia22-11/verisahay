@@ -87,8 +87,8 @@ _BAD_SIGHT = (
 _HIT_ME = r"(?:maa?r(?:t|a|e|i|ne|ta|te|ti)?\S*|pee?t\S*|beat\S*|hit\S*|मार\S*|पीट\S*)"
 _SHUT_IN = r"(?:(?:kamr\S*|ghar) (?:mein|me|mai) (?:band|bandh)|(?:कमर\S*|घर) में बंद|lock\S* (?:me|her|us)~2 (?:in|inside|up|room))"
 _VEHICLE = r"(?:car|bus|truck|auto|rickshaw|tempo|van|jeep|tractor|lorry|gaa?di|बस|ट्रक|ऑटो|रिक्शा|टेंपो|जीप|ट्रैक्टर|गाड़ी|कार)"
-_OVERTURNED = r"(?:overturn\S*|toppled|flipped|rolled over|palat\S*|palt\S*|ulat\S*|पलट\S*|उलट\S*)"
-_UNDER_IT = r"(?:pinned|trapped|under (?:it|the \S+)|stuck|crushed|dab\S*|dub\S*|ph?an?s\S*|fa+n?s\S*|दब\S*|फंस\S*|फस\S*)"
+_OVERTURNED = r"(?:overturn\S*|toppled|flipped|upside down|rolled over|palat\S*|palt\S*|ulat\S*|पलट\S*|उलट\S*)"
+_UNDER_IT = r"(?:(?:people|someone|somebody|passengers?|family|kids?|children|log) (?:are |is )?(?:inside|andar)|pinned|trapped|under (?:it|the \S+)|stuck|crushed|dab\S*|dub\S*|ph?an?s\S*|fa+n?s\S*|दब\S*|फंस\S*|फस\S*)"
 
 FOOD_IN_THROAT = rf"{_both(_FOOD, _STUCK, 4)}~9 {_THROAT}|{_THROAT}~9 {_both(_FOOD, _STUCK, 4)}"
 
@@ -136,23 +136,61 @@ THING_FELL = (
 # An emergency too, but not a stroke of the brain: the stroke guide would be wrong. The name of the sign is one that the API already has.
 HEAT_STROKE = r"(?:heat|sun) ?strokes?|loo lag\S*|लू लग\S*|हीट ?स्ट्रोक|सन ?स्ट्रोक"
 
+_WIRE = r"(?:wires?|cable|taa?r|तार)"
+_TOUCHED = r"(?:touch\S*|held|grabbed|chh?u\S*|pakd\S*|छु\S*|छू\S*|पकड़\S*)"
+_STUCK_TO_IT = r"(?:stuck|chipa?k\S*|चिपक\S*)"
+_CURRENT = r"(?:current|electric\S*|करंट|बिजली)"
+# Without a height: only when nothing playful follows, as in "jump on the trampoline".
+_JUMPS = r"(?:im|i|hes|he|shes|she|they|friend|brother|sister|son|daughter|husband|wife|man|woman|boy|girl|someone|somebody)~3 (?:going to|gonna|will|wants to|want to|about to|ready to) jump(?= (?:$|off |now |please |pls |plz |help |someone |what ))"
+_CAR = r"(?:car|gaa?di|van|कार|गाड़ी)"
+_IN_CAR = rf"(?:{_CHILD_WORD}|bab(?:y|ies)|toddler|infant|kids?|शिशु)"
+_LOCKED = r"(?:locked(?! (?:the|my|our) (?:car|van))|trapped|stuck|band|lock|बंद|लॉक)"
+
+_NUMB_MOUTH = r"(?:mouth|face|lips?|tongue)~3 numb"
+_NO_SPEECH = r"(?:cant|cannot|can not|unable to|not able to)~1 (?:speak|talk)"
+
 TWO_PARTS = {
-    "shock or collapse": words(HEAT_STROKE),
+    "electric shock": words(
+        rf"{_TOUCHED}~3 {_WIRE}~5 {_STUCK_TO_IT}|{_WIRE}~3 {_TOUCHED}~5 {_STUCK_TO_IT}",
+        rf"stuck to~4 {_CURRENT}|{_CURRENT}~5 stuck to",
+    ),
+    "shock or collapse": words(
+        HEAT_STROKE,
+        # Not "electric shock": that guide is about a wire that is still live.
+        r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
+    ),
     "serious injury": words(
         rf"(?:fell|fallen|falls|slipped)~1 (?:from|off)~3 {_HEIGHT}",
         rf"{_HEIGHT_HI}~1 (?:se|से)~3 {_FALLS_HI}|{_FALLS_HI}~2 {_HEIGHT_HI}~1 (?:se|से)",
     ),
-    "weapon": words(_both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
+    "weapon": words(
+        r"(?:someone|somebody|he|she|they|man|men|boys?|stranger) (?:has |have )?(?:threw|thrown|sprayed)~3 (?:in|into|on|at) (?:my|his|her) (?:eyes?|face)~4 (?:burn\S*|sting\S*)",
+        _both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
     "serious burn": words(_both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
-    "childbirth": words(_both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3)),
+    "childbirth": words(
+        r"(?:having|has|getting|got)~1 contractions|contractions~2 (?:every|started|minutes?|apart|close)",
+        _both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3),
+    ),
+    "fallen electric wire": words(
+        r"(?:bijli|electric\S*|current|power|बिजली)~2 (?:khamb[ae]|khambh[ae]|pole|खंभ[ाे]|खंब[ाे])~2 (?:gir|fell|fallen|down|toot|गिर|टूट)\S*"
+    ),
+    "amputation or crush": words(
+        r"(?:hand|fingers?|arm|haa?th|ungli\S*|हाथ|उंगली)~3 (?:in|into|inside|mein|me|में)~1 (?:mixer|grinder|machine|fan|blender|chaff cutter)"
+        r"|(?:mixer|grinder|machine|मिक्सर|मशीन) (?:mein|me|में)~2 (?:hand|haa?th|ungli\S*|हाथ|उंगली)",
+    ),
     "overdose": words(
         rf"{_TOOK}~2 (?:{_MANY}|{_WHOLE_PACK})~3 {_PILLS}|{_TOOK}~2 {_WHOLE_PACK}",
         rf"(?:{_MANY}~2 {_PILLS}|{_WHOLE_PACK}(?: \S+)?|{_PILLS}~2 {_WHOLE_PACK})~2 {_ATE_IT}|{_WHOLE_PACK} {_ATE_IT}",
     ),
     "very ill baby": words(_both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
-    "seizure": words(_both(_BODY, _JERKS, 3)),
+    "seizure": words(_both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
+    "stroke": words(_both(_NUMB_MOUTH, _NO_SPEECH, 6)),
+    "break-in": words(
+        r"(?:someone|somebody|they|he|men|man|people|strangers?)~4 (?:break|breaking|kicking|smashing)~1 (?:the|my|our) (?:front |main )?door"
+    ),
     "strangling or choking": words(
         FOOD_IN_THROAT,
+        r"bone in~2 throat",
         rf"{_HOLDS}~2 {_THROAT}|{_THROAT}~1 {_HOLDS}",
     ),
     "chest pain": words(
@@ -177,14 +215,25 @@ TWO_PARTS = {
     ),
     "self-harm": words(
         _both(_HIGH_PLACE, _WILL_JUMP, 9),
+        _JUMPS,
+        r"(?:feel like|thinking (?:of|about)|want to|going to) (?:ending|end) (?:it|it all|everything)(?= (?:$|all |now |today |tonight |please ))",
+        r"(?:nobody|no one|noone|no body)~1 (?:will|would|ll) (?:even )?miss me",
+        r"(?:phand[ae]|fand[ae]|फंद[ाे])~2 (?:latak|latk|लटक)\S*",
         _both(_both(_FUEL, _POURED, 4), _ON_MYSELF, 5),
         rf"{_FUEL}~2 {_ON_MYSELF}~2 {_POURED}",
         r"(?:nas|naa?s|vein|नस) (?:kaa?t|काट) (?:l[iey]|diya|di|ली|लूं)\S*",
     ),
-    "low blood sugar": words(_both(DIABETES, _ODD, 9)),
+    "low blood sugar": words(
+        _both(DIABETES, _ODD, 9),
+        # Not "overdose": that guide says no food.
+        r"(?:too much|extra|double)~2 insulin|(?:insulin|इंसुलिन)~1 (?:zyada|jyada|double|ज्यादा)|(?:zyada|jyada|double|ज्यादा) (?:insulin|इंसुलिन)",
+    ),
     "head injury": words(rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
     "violence now": words(_both(_SHUT_IN, _HIT_ME, 5)),
-    "trapped or crushed": words(_both(_OVERTURNED, _UNDER_IT, 9)),
+    "trapped or crushed": words(
+        _both(_OVERTURNED, _UNDER_IT, 9),
+        rf"{_IN_CAR}~3 {_LOCKED}~3 {_CAR}|{_IN_CAR}~3 {_CAR}~3 {_LOCKED}|{_LOCKED}~3 {_IN_CAR}~3 {_CAR}",
+    ),
 }
 # A vehicle on its side is an accident, also when nobody says so.
 OVERTURNED = rf"{_VEHICLE}~4 {_OVERTURNED}|{_OVERTURNED}~3 {_VEHICLE}"

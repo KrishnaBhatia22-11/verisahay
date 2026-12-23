@@ -102,3 +102,121 @@ def test_everyday_words_are_not_critical(message):
 )
 def test_a_crash_in_other_words(message, incident):
     assert chat(message)["incident_type"] == incident
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("he touched a wire and is stuck", "electric shock"),
+        ("my son is stuck to the fridge, current", "electric shock"),
+        ("taar ko chhua aur chipak gaya", "electric shock"),
+        ("तार छू लिया और चिपक गया", "electric shock"),
+        ("my friend is going to jump", "self-harm"),
+        ("she is about to jump please help", "self-harm"),
+        ("he says he will jump", "self-harm"),
+        ("fish bone in throat", "strangling or choking"),
+        ("she is having contractions", "childbirth"),
+        ("contractions every 5 minutes", "childbirth"),
+        ("baby locked in car its hot", "trapped or crushed"),
+        ("bachcha gaadi mein band hai", "trapped or crushed"),
+        ("बच्चा कार में बंद है", "trapped or crushed"),
+    ],
+)
+def test_misses_of_the_last_probe(message, sign):
+    from app import rules
+
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "the kids are going to jump on the trampoline",
+        "I am going to jump in the shower",
+        "he will jump rope after school",
+        "the wire of my charger is stuck in the bag",
+        "I am stuck in traffic",
+        "muscle contractions after gym",
+        "I locked the car",
+        "my child is in the car",
+        "prices will jump",
+        "the kids locked the car",
+    ],
+)
+def test_calm_words_near_the_last_probe(message):
+    from app import rules
+
+    assert not rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("my mouth went numb and i cant speak", "stroke"),
+        ("her face is numb, she cannot talk", "stroke"),
+        ("he is shaking on the floor", "seizure"),
+        ("वह फंदे से लटक गया", "self-harm"),
+        ("woh phande se latak gaya", "self-harm"),
+        ("someone is breaking the door", "break-in"),
+        ("they are trying to break down my door", "break-in"),
+        ("car upside down people inside", "trapped or crushed"),
+    ],
+)
+def test_misses_of_the_second_probe(message, sign):
+    from app import rules
+
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["my mouth is numb after the dentist", "the toy car is upside down", "I am breaking down old furniture next door", "he is dancing on the floor"],
+)
+def test_calm_words_near_the_second_probe(message):
+    from app import rules
+
+    assert not rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    ("message", "sign"),
+    [
+        ("i feel like ending it", "self-harm"),
+        ("nobody will miss me", "self-harm"),
+        ("no one would miss me if i was gone", "self-harm"),
+        ("bijli ka khamba gir gaya", "fallen electric wire"),
+        ("बिजली का खंभा गिर गया", "fallen electric wire"),
+        ("he put his hand in the mixer", "amputation or crush"),
+        ("he was hit by lightning", "shock or collapse"),
+        ("insulin zyada le liya", "low blood sugar"),
+        ("i took too much insulin", "low blood sugar"),
+        ("someone threw something in my eyes it burns", "weapon"),
+    ],
+)
+def test_misses_of_the_third_probe(message, sign):
+    from app import rules
+
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["I feel like ending it with my boyfriend", "I put the onions in the mixer", "the lightning was bright", "he threw a party", "insulin is too costly", "nobody will miss the bus"],
+)
+def test_calm_words_near_the_third_probe(message):
+    from app import rules
+
+    assert not rules.danger_signs(message)
+
+
+def test_the_guide_fits_the_new_signs():
+    """Too much insulin must not get "no food", lightning no live wire, and an accident in the eye no attacker."""
+    from app import core, rules
+    from app.schemas import ChatRequest
+
+    def steps(message):
+        return " ".join(step.text for step in core.chat(ChatRequest(message=message)).steps)
+
+    assert "sugar" in steps("I took too much insulin") and "Do not give food" not in steps("he took too much insulin")
+    assert "wire" not in steps("he was hit by lightning")
+    assert "weapon" not in rules.danger_signs("Cleaning liquid splashed into my eye and it burns")
