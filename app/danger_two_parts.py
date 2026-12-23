@@ -330,6 +330,7 @@ TWO_PARTS = {
         rf"{_DRIVER}~3 (?:wrong|galat|doosr[ei]|dusr[ei]|गलत|दूसर[ेी])~3 (?:le ja|le jaa|ले जा)\S*",
     ),
     "trapped or crushed": words(
+        r"(?:accident|crash\S*|car|bus|truck)~5 (?:trapped|stuck) (?:inside|in it)|(?:gaa?di|car|bus|truck) (?:mein|me)~1 (?:ph?an?s|fa+n?s)\S*",
         r"(?:building|imarat|makaa?n|chh?at|deewa+r|pul|बिल्डिंग|इमारत|मकान|छत|दीवार|पुल) (?:gir|dhah|गिर|ढह) (?:gay\S*|ga[iy]\S*|padi|pada|गई|गयी|गया|पड़\S*)",
         r"(?:lift|लिफ्ट) (?:mein|me|main|में)~2 (?:ph?an?s|fa+n?s|फंस|फस)\S*",
         r"(?:stuck|trapped|fell|fallen|lying) on~2 (?:train|rail\S*)~1 tracks?",
