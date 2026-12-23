@@ -554,6 +554,13 @@ STUCK_STEP: dict[Language, str] = {
     "hindi": "अगर घाव में कुछ फंसा है, तो उसे बाहर न निकालें। उसके ऊपर नहीं, बल्कि उसके दोनों तरफ़ ज़ोर से दबाएं।",
     "hinglish": "Agar ghaav mein kuch phansa hai, to use bahar na nikalein. Uske upar nahin, balki uske dono taraf zor se dabayein.",
 }
+# The last step of the "unknown" reply, because the rules miss many signs of self-harm. It is left out
+# when a danger such as a fire was found.
+LOW_MOOD_STEP: dict[Language, str] = {
+    "english": "If you are feeling very low or having thoughts of hurting yourself, call Tele-MANAS on 14416.",
+    "hindi": "अगर आपका मन बहुत परेशान है या खुद को चोट पहुँचाने के ख्याल आ रहे हैं, तो टेली-मानस को 14416 पर कॉल करें।",
+    "hinglish": "Agar aapka mann bahut pareshan hai ya khud ko chot pahunchane ke khayal aa rahe hain, to Tele-MANAS ko 14416 par call karein.",
+}
 # The position of the "press firmly" step that STUCK_STEP replaces.
 PRESS_STEP: dict[ReplyKey, int] = {"road_accident": 2, "violence": 2}
 ROAD_SELF_STEP: dict[Language, str] = {

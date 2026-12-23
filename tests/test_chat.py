@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from app import core
 from app.main import app
-from app.replies import CALL_NOW, NOTICE, ON_PHONE_QUESTION, REPLIES, STUCK_QUESTION
+from app.replies import CALL_NOW, LOW_MOOD_STEP, NOTICE, ON_PHONE_QUESTION, REPLIES, STUCK_QUESTION
 from app.schemas import ChatResponse, IncidentType, Language, TriageResponse
 from app.sessions import SessionStore
 
@@ -85,10 +85,12 @@ def questions_of(key, language):
 def uses_reply(body, key):
     key = shown_key(body, key)
     reply = REPLIES[key][body["language"]]
+    # The unknown reply ends with 14416. With a danger it is different, see test_conversations.py.
+    steps = [*reply.steps, *([LOW_MOOD_STEP[body["language"]]] if key == "unknown" else [])]
     return (
         body["reply"] == reply.text
-        and [step["text"] for step in body["steps"]] == list(reply.steps)
-        and [step["order"] for step in body["steps"]] == list(range(1, len(reply.steps) + 1))
+        and [step["text"] for step in body["steps"]] == steps
+        and [step["order"] for step in body["steps"]] == list(range(1, len(steps) + 1))
         and body["next_question"] in questions_of(key, body["language"])
     )
 
@@ -186,7 +188,7 @@ def test_unclear_message_is_urgent():
 
     assert body["incident_type"] == "unknown"
     assert body["urgency"] == "urgent"
-    assert numbers(body) == ["112"]
+    assert numbers(body) == ["112", "14416"]
     assert uses_reply(body, "unknown")
 
 

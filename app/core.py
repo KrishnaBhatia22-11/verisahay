@@ -13,12 +13,14 @@ from app.contacts import (
     EMERGENCY,
     EMOTIONAL_SUPPORT,
     SELF_HARM,
+    UNKNOWN,
 )
 from app.people import Who, who_needs_help
 from app.questions import Answer, Question
 from app.replies import (
     BLEEDING_STEP,
     CALL_NOW,
+    LOW_MOOD_STEP,
     NOTICE,
     ON_PHONE_QUESTION,
     PRESS_STEP,
@@ -290,6 +292,8 @@ def _contacts(result: Assessment) -> list[Contact]:
         return CHILD_ABUSE
     if result.reply_key == result.session.support:
         return EMOTIONAL_SUPPORT
+    if result.reply_key == "unknown" and not result.session.danger_signs:
+        return UNKNOWN
     incident_type = result.session.incident_type
     refused = result.reply_key in ("refusal", "refusal_harm")
     if refused and incident_type != "domestic_violence":
@@ -310,6 +314,8 @@ def _steps(result: Assessment) -> list[Step]:
         texts[3] = ROAD_SELF_STEP[result.language]  # "the injured person" is the user
     if result.session.stuck and result.reply_key in PRESS_STEP:
         texts[PRESS_STEP[result.reply_key]] = STUCK_STEP[result.language]
+    if result.reply_key == "unknown" and not result.session.danger_signs:
+        texts.append(LOW_MOOD_STEP[result.language])
     bleeding = "bleeding" in result.session.danger_signs
     if bleeding and result.reply_key not in REPLIES_WITH_BLEEDING_STEP:
         call_step = next(i for i, text in enumerate(texts) if EMERGENCY.number in text)

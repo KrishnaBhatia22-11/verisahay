@@ -4,7 +4,7 @@ from typing import get_args
 import pytest
 
 from app.contacts import ALL_CONTACTS
-from app.replies import CALL_NOW, NOTICE, REPLIES, ROAD_SELF_STEP, STUCK_QUESTION, STUCK_STEP
+from app.replies import CALL_NOW, LOW_MOOD_STEP, NOTICE, REPLIES, ROAD_SELF_STEP, STUCK_QUESTION, STUCK_STEP
 from app.schemas import IncidentType, Language
 from scripts.build_replies_review import OUTPUT, render
 
@@ -27,6 +27,7 @@ SENTENCES = [
     for name, shared in {
         **CALL_NOW,
         "notice": NOTICE,
+        "low_mood": LOW_MOOD_STEP,
         "stuck": STUCK_STEP,
         "road_self": ROAD_SELF_STEP,
         "stuck_question": STUCK_QUESTION,

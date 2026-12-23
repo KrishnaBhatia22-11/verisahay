@@ -8,6 +8,7 @@ from pathlib import Path
 from app.replies import (
     BLEEDING_STEP,
     CALL_NOW,
+    LOW_MOOD_STEP,
     NOTICE,
     REPLIES,
     ROAD_SELF_STEP,
@@ -48,6 +49,8 @@ def render() -> str:
     lines.append(_row("Used instead when something is stuck in the wound", stuck))
     road_self = [ROAD_SELF_STEP[language] for language in LANGUAGES]
     lines.append(_row("Step 4 of road_accident when the user is hurt", road_self))
+    low_mood = [LOW_MOOD_STEP[language] for language in LANGUAGES]
+    lines.append(_row("Last step of unknown when no danger was found", low_mood))
     question = [STUCK_QUESTION[language] for language in LANGUAGES]
     lines.append(_row("Second question of minor_cut", question))
     lines.append(_row("notice", [NOTICE[language] for language in LANGUAGES]))

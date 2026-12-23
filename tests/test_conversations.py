@@ -8,6 +8,7 @@ from app import core
 from app.replies import (
     BLEEDING_STEP,
     CALL_NOW,
+    LOW_MOOD_STEP,
     ON_PHONE_QUESTION,
     REPLIES,
     ROAD_SELF_STEP,
@@ -411,3 +412,29 @@ def test_the_user_is_hurt_after_vehicle_damage():
     body = follow_up("My car has a dent", "no", "now my neck hurts")
     assert has_text(body, "road_accident")
     assert step_texts(body)[3] == ROAD_SELF_STEP["english"]
+
+
+# --- the "unknown" reply also shows 14416
+
+
+@pytest.mark.parametrize("message, language", [("asdf qwer", "english"), ("madad karo", "hinglish"), ("मदद करो", "hindi")])
+def test_unknown_reply_ends_with_tele_manas(message, language):
+    body = chat(message)
+    assert body["language"] == language
+    assert numbers(body) == ["112", "14416"]
+    texts = step_texts(body)
+    assert "112" in texts[0] and "14416" in texts[-1]
+    assert texts == [*REPLIES["unknown"][language].steps, LOW_MOOD_STEP[language]]
+
+
+@pytest.mark.parametrize(
+    "message", ["my house is on fire", "there is a gas leak", "bijli ka taar gir gaya hai", "घर में आग लगी है"]
+)
+def test_no_tele_manas_when_a_danger_was_found(message):
+    body = chat(message)
+    assert numbers(body) == ["112"]
+    assert not any("14416" in text for text in step_texts(body))
+
+
+def test_no_tele_manas_after_a_danger_in_the_session():
+    assert numbers(follow_up("asdf qwer", "there is a gas leak", "asdf qwer")) == ["112"]

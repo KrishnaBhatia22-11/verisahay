@@ -57,4 +57,6 @@ BY_INCIDENT: dict[IncidentType, list[Contact]] = {
 }
 SELF_HARM: list[Contact] = [EMERGENCY, MENTAL_HEALTH]
 CHILD_ABUSE: list[Contact] = [EMERGENCY, CHILD]
+# For the "unknown" reply when no danger was found.
+UNKNOWN: list[Contact] = [EMERGENCY, MENTAL_HEALTH]
 EMOTIONAL_SUPPORT: list[Contact] = [MENTAL_HEALTH, EMERGENCY]
