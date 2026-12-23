@@ -177,7 +177,7 @@ TWO_PARTS = {
     "bleeding": words(r"(?:garbh|गर्भ)~1 (?:gir|गिर) (?:<gone>|gay\S*|गय\S*)|(?:having|had) a miscarriage"),
     "death": words(r"(?:koi|कोई) (?:marr|mar|मर) <raha>"),
     "swallowed object": words(r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
-    "unconscious": words(r"vomit\S*~2 (?:while|in (?:his|her)) (?:asleep|sleep|sleeping)|(?:asleep|sleeping)~2 vomit\S*", r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
+    "unconscious": words(r"(?:fell|fallen|collapsed)~8 (?:cant|cannot|can not|unable to|not able to|not) (?:get up|getting up|stand up)", r"vomit\S*~2 (?:while|in (?:his|her)) (?:asleep|sleep|sleeping)|(?:asleep|sleeping)~2 vomit\S*", r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
     "not breathing": words(
         r"(?:oxygen|ऑक्सीजन)(?: (?:cylinder|tank|supply|machine|concentrator|सिलेंडर))?~2 (?:empty|finish\S*|over|ran out|running out|stopped|not working|khatam|khatm|band|खत्म|ख़त्म|बंद)|(?:out of|no) oxygen",
         r"(?:power|electricity|light|bijli)~2 (?:cut|gone|out|off|chali|nahi)~6 (?:oxygen|ventilator)",
@@ -202,6 +202,7 @@ TWO_PARTS = {
         r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
     ),
     "serious injury": words(
+        r"(?:haa?th|baa?ju|हाथ|बाजू)~2 (?:sunn?|सुन्न)",
         r"(?:saa?nd|bail|bhains|gaay|सांड|बैल|भैंस|गाय) (?:ne|ने)~3 (?:maa?r\S*|seeng|मार\S*|सींग)|gored by",
         r"(?:accident|crash|fell|hit|kick\S*|punch\S*)~9 (?:belly|stomach|abdomen|tummy)~2 (?:hard|swollen|rigid)",
         r"(?:fell|fallen|fall|accident|gir (?:<gone>|ga\S*)|गिर\S*)~8 (?:legs?|arms?|hands?|feet|foot|pair|haa?th|पैर|हाथ)~2 (?:numb|sunn?|सुन्न)",
@@ -236,6 +237,7 @@ TWO_PARTS = {
         r"|(?:mixer|grinder|machine|मिक्सर|मशीन) (?:mein|me|में)~2 (?:hand|haa?th|ungli\S*|हाथ|उंगली)",
     ),
     "overdose": words(
+        r"(?:took|taken|swallowed|ate|eaten|has had)~1 (?:so |too )?(?:many|a lot of|lots of|all (?:the|her|his|my)|several|a handful of|\d\d)~2 (?:pills|tablets|capsules|medicines?|goli\S*)",
         r"i (?:have |just )?(?:took|taken|swallowed) (?:the |some |all the )?(?:pills|tablets)~5 (?:stomach|vomit\S*|throwing up|pain|hurts)",
         rf"(?:{_STRONG_DRINK}|drunk)~5 (?:sleeping )(?:pills|tablets)|(?:sleeping )(?:pills|tablets)~5 {_STRONG_DRINK}",
         r"i (?:have |just )?(?:took|taken|swallowed) (?:the |some |all the |a lot of |lots of |many )?(?:pills|tablets)~3 (?:regret|scared|sorry|dizzy|sleepy|help|what do i)",
@@ -245,10 +247,12 @@ TWO_PARTS = {
         rf"(?:{_MANY}~2 {_PILLS}|{_WHOLE_PACK}(?: \S+)?|{_PILLS}~2 {_WHOLE_PACK})~2 {_ATE_IT}|{_WHOLE_PACK} {_ATE_IT}",
     ),
     "very ill baby": words(
+        r"(?:baby|newborn|infant)~3 (?:sleepy|drowsy|weak|floppy|limp)~6 (?:doesnt|does not|not|wont|isnt|refus\S*)~1 (?:drink\S*|feed\S*|eat\S*|suck\S*|milk)",
         r"baby~2 (?:stopped|not|isnt)~1 (?:kicking|moving)~4 (?:belly|womb|stomach|tummy)|baby~1 stopped kicking",
         _both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
     "seizure": words(r"(?:he|she|son|daughter|baby|child|father|mother|friend) (?:is|was) foaming", r"(?<=^ )(?:fits?|fit aa gaya)(?= $)", _both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
     "stroke": words(
+        r"(?:haa?th|baa?ju|हाथ|बाजू)~2 (?:sunn?|सुन्न)",
         _both(_NUMB_MOUTH, _NO_SPEECH, 6),
         r"(?:suddenly|achaa?nak|अचानक)~3 (?:cant|cannot|can not|dikhna|dikhai|दिखना|दिखाई) (?:see|band|<no>|बंद)|(?:cant|cannot|can not) see~4 suddenly",
         r"worst headache|headache~3 worst (?:of|in)",
@@ -315,6 +319,7 @@ TWO_PARTS = {
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
     ),
     "self-harm": words(
+        r"(?:he|she|they|son|daughter|brother|sister|friend|husband|wife|mother|father|someone)~1 (?:is |was |found )hang(?:ing|ed)(?! (?:out|up|on|around|with|in|the|clothes|pictures?) )",
         _both(_HIGH_PLACE, _WILL_JUMP, 9),
         _JUMPS,
         r"nothing matters~1 (?:any ?more|now|to me)|feel~2 nothing matters",
