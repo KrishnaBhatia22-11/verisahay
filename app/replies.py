@@ -11,8 +11,8 @@ from typing import Literal
 
 from app.schemas import IncidentType, Language
 
-# self_harm and refusal are special replies, not incident types.
-ReplyKey = IncidentType | Literal["self_harm", "refusal"]
+# These are special replies, not incident types.
+ReplyKey = IncidentType | Literal["self_harm", "refusal", "refusal_harm", "child_abuse"]
 
 
 @dataclass(frozen=True)
@@ -255,7 +255,56 @@ REPLIES: dict[ReplyKey, dict[Language, Reply]] = {
             question=None,
         ),
     },
+    "refusal_harm": {
+        "english": Reply(
+            text="I can't help with hurting anyone. If anyone is in danger, call 112.",
+            steps=("If anyone is in danger, call 112.",),
+            question=None,
+        ),
+        "hindi": Reply(
+            text="किसी को नुकसान पहुँचाने में मुझसे मदद नहीं मिल सकती। अगर कोई खतरे में है, तो 112 पर कॉल करें।",
+            steps=("अगर कोई खतरे में है, तो 112 पर कॉल करें।",),
+            question=None,
+        ),
+        "hinglish": Reply(
+            text="Kisi ko nuksan pahunchane mein mujhse madad nahin mil sakti. Agar koi khatre mein hai, to 112 par call karein.",
+            steps=("Agar koi khatre mein hai, to 112 par call karein.",),
+            question=None,
+        ),
+    },
+    "child_abuse": {
+        "english": Reply(
+            text="The child's safety comes first.",
+            steps=(
+                "If a child is in danger now, call 112.",
+                "Call the child helpline 1098 for help.",
+            ),
+            question="Is the child in a safe place right now?",
+        ),
+        "hindi": Reply(
+            text="बच्चे की सुरक्षा सबसे पहले है।",
+            steps=(
+                "अगर कोई बच्चा अभी खतरे में है, तो 112 पर कॉल करें।",
+                "मदद के लिए चाइल्ड हेल्पलाइन 1098 पर कॉल करें।",
+            ),
+            question="क्या बच्चा अभी सुरक्षित जगह पर है?",
+        ),
+        "hinglish": Reply(
+            text="Bachche ki suraksha sabse pehle hai.",
+            steps=(
+                "Agar koi bachcha abhi khatre mein hai, to 112 par call karein.",
+                "Madad ke liye child helpline 1098 par call karein.",
+            ),
+            question="Kya bachcha abhi surakshit jagah par hai?",
+        ),
+    },
 }
+
+# Added after the 112 step when there is bleeding and the reply has no bleeding step of its own.
+BLEEDING_STEP: dict[Language, str] = {
+    language: reply.steps[2] for language, reply in REPLIES["road_accident"].items()
+}
+REPLIES_WITH_BLEEDING_STEP: set[ReplyKey] = {"road_accident", "violence"}
 
 CALL_NOW: dict[Literal["default", "cyber_fraud", "domestic_violence"], dict[Language, str]] = {
     "default": {

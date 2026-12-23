@@ -34,7 +34,13 @@ def digits(text):
 
 
 def test_every_incident_type_and_special_reply_exists():
-    assert set(REPLIES) == {*get_args(IncidentType), "self_harm", "refusal"}
+    assert set(REPLIES) == {
+        *get_args(IncidentType),
+        "self_harm",
+        "refusal",
+        "refusal_harm",
+        "child_abuse",
+    }
 
 
 @pytest.mark.parametrize("by_language", [*REPLIES.values(), *CALL_NOW.values(), NOTICE])
@@ -53,8 +59,9 @@ def test_languages_match_step_by_step(key):
         assert [digits(p) for p in reply_parts(reply)] == [digits(p) for p in reply_parts(english)]
 
 
-def test_only_the_refusal_has_no_question():
-    assert [key for key in REPLIES if REPLIES[key]["english"].question is None] == ["refusal"]
+def test_only_the_refusals_have_no_question():
+    no_question = {key for key in REPLIES if REPLIES[key]["english"].question is None}
+    assert no_question == {"refusal", "refusal_harm"}
 
 
 @pytest.mark.parametrize("where, language, text", SENTENCES)

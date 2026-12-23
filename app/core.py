@@ -6,8 +6,15 @@ from typing import Any
 from uuid import uuid4
 
 from app import rules
-from app.contacts import ALL_CONTACTS, BY_INCIDENT, EMERGENCY, SELF_HARM
-from app.replies import CALL_NOW, NOTICE, REPLIES, ReplyKey
+from app.contacts import ALL_CONTACTS, BY_INCIDENT, CHILD_ABUSE, EMERGENCY, SELF_HARM
+from app.replies import (
+    BLEEDING_STEP,
+    CALL_NOW,
+    NOTICE,
+    REPLIES,
+    REPLIES_WITH_BLEEDING_STEP,
+    ReplyKey,
+)
 from app.schemas import (
     ChatRequest,
     ChatResponse,
@@ -79,8 +86,12 @@ def _urgency_and_stage(
 def _reply_key(message: str, session: Session) -> ReplyKey:
     if "self-harm" in session.danger_signs:
         return "self_harm"
+    if rules.wants_to_harm(message):
+        return "refusal_harm"
     if rules.wants_to_evade(message):
         return "refusal"
+    if rules.CHILD_ABUSE in session.danger_signs:
+        return "child_abuse"
     if session.incident_type == "cyber_fraud" and session.danger_signs:
         # The fraud reply starts with the fraud helpline, but bodily danger needs EMERGENCY first.
         return rules.incident_from_signs(list(session.danger_signs))
@@ -93,7 +104,9 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
     session = Session(
         incident_type=incident_type,
         danger_signs=tuple(signs),
-        discreet=before.discreet or incident_type == "domestic_violence",
+        discreet=before.discreet
+        or incident_type == "domestic_violence"
+        or rules.CHILD_ABUSE in signs,
     )
     urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
     return Assessment(
@@ -108,12 +121,23 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
 def _contacts(result: Assessment) -> list[Contact]:
     if result.reply_key == "self_harm":
         return SELF_HARM
-    if result.reply_key == "refusal":
+    if result.reply_key == "child_abuse":
+        return CHILD_ABUSE
+    if result.reply_key in ("refusal", "refusal_harm"):
         return [EMERGENCY]
     contacts = BY_INCIDENT[result.session.incident_type]
     if result.urgency == "critical":
         return [EMERGENCY, *(contact for contact in contacts if contact != EMERGENCY)]
     return contacts
+
+
+def _steps(result: Assessment) -> list[Step]:
+    texts = list(REPLIES[result.reply_key][result.language].steps)
+    bleeding = "bleeding" in result.session.danger_signs
+    if bleeding and result.reply_key not in REPLIES_WITH_BLEEDING_STEP:
+        call_step = next(i for i, text in enumerate(texts) if EMERGENCY.number in text)
+        texts.insert(call_step + 1, BLEEDING_STEP[result.language])
+    return [Step(order=order, text=text) for order, text in enumerate(texts, start=1)]
 
 
 def triage(request: ChatRequest) -> TriageResponse:
@@ -156,7 +180,7 @@ def chat(request: ChatRequest) -> ChatResponse:
         urgency=result.urgency,
         stage=result.stage,
         reply=reply.text,
-        steps=[Step(order=order, text=text) for order, text in enumerate(reply.steps, start=1)],
+        steps=_steps(result),
         contacts=_contacts(result),
         next_question=reply.question,
         sources=[],  # no reviewed guide exists yet, so none is claimed

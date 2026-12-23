@@ -137,7 +137,72 @@ DANGER_SIGNS: dict[str, re.Pattern[str]] = {
         r"अपनी जान (?:ले|लेना|लेने|लूंगा|लूंगी)|खुद को (?:खत्म|खतम|मार|नुकसान|काट)\S*",
         r"फांसी लगा\S*|जहर खा (?:लूं|लूंगा|लूंगी)",
     ),
+    "poisoning": _compile(
+        r"poison\S*|(?:drank|drunk|drink|swallowed|ate|consumed)~2"
+        r" (?:bleach|acid|phenyl|detergent|kerosene|pesticides?|harpic|sanitizer)",
+        r"(?:zeh[ae]?r|zahar|jah[ae]r|jeh[ae]r)\S*|chuhe ma+r~1 (?:dawa|dawai)|keetnashak|kitnashak",
+        r"(?:phenyl|phenol|acid|harpic|kerosene|teza+b)~1 (?:pi|pee|kha)",
+        r"जहर\S*|कीटनाशक|(?:हार्पिक|फिनाइल|तेजाब|एसिड)~1 पी",
+    ),
+    "overdose": _compile(
+        r"over ?dos\S*|(?:took|taken|swallowed|ate)~1 (?:too many|a lot of|lots of|all)~2"
+        r" (?:pills?|tablets?|medicines?|capsules?)",
+        r"(?:sa+ri|zyada|jyada|jada|bahut|bohot)~1 (?:goli|goliya+n?|dawa|dawai|dawaiya+n?|tablets?)"
+        r"~1 kha\S*",
+        r"\d+ (?:goli|goliya+n?|tablets?|pills?|गोली|गोलियां)~1 (?:kha|खा)\S*",
+        r"neend ki (?:goli|goliya+n?|dawa|dawai)~2 kha\S*",
+        r"ओवर ?डोज|(?:सारी|ज्यादा|बहुत)~1 (?:गोली|गोलियां|दवा|दवाई|दवाइयां)~1 खा\S*",
+        r"नींद की (?:गोली|गोलियां|दवा|दवाई)~2 खा\S*",
+    ),
+    "drowning": _compile(
+        r"drown\S*(?! in (?:debt|loans?|work|emi|emis) )",
+        r"f[ea]ll(?:en)? (?:in|into|in to)~2 (?:river|pool|well|canal|pond|lake|water|sea|drain)",
+        r"(?:doo+b|dub+) (?:<gone>|<raha>|rah\S*|kar)|pa+ni (?:mein|me|mai) (?:doo+b|dub+)\S*",
+        r"(?:pa+ni|nadi|nahar|naher|tala+b|kuen?|kuan|kuye|jheel) (?:mein|me|mai)~1 gir\S*",
+        r"डूब\S*|(?:पानी|नदी|नहर|तालाब|कुएं|झील|समुद्र) में~1 गिर\S*",
+    ),
+    "strangling or choking": _compile(
+        r"strang\S*|throttl\S*|chok(?:e|es|ed|ing)|stuck~3 throat",
+        r"(?:gala|gale|gardan)~1 (?:dab|ghot|ghont|ghon)\S*",
+        r"gal[ea] (?:mein|me|mai)~3 (?:atak|phas|fas|phans|fans)\S*",
+        r"(?:गला|गले|गर्दन)~1 (?:दब|घोंट|घोट|घुट)\S*|गले में~3 (?:अटक|फंस|फस)\S*",
+    ),
+    "electric shock": _compile(
+        r"electric(?:al)? (?:shock|current)|electrocut\S*|shocked by~2 (?:wire|plug|switch)",
+        r"(?:current|curent|currant|karant|karent|karrent)~1 (?:lag|ma+r)\S*",
+        r"(?:bijli|light)~1 (?:jhatk\S*|shock|gir\S*)|\d+ volt|wire~4 shock|shock~4 wire",
+        r"(?:करंट|करेंट)~1 (?:लग|मार)\S*|बिजली~1 (?:झटक\S*|गिर\S*)|इलेक्ट्रिक शॉक",
+    ),
+    "stroke": _compile(
+        r"(?:heat|sun)?stroke(?! of )|paraly[sz]\S*|fac(?:e|ial)~2 droop\S*|slurr\S*",
+        r"lak[wv]a|laqwa|(?:muh|munh|moonh|chehra)~1 tedh\S*",
+        r"(?:aadha|adha|half|one side)~4 (?:sunn|numb)|आधा~2 सुन्न",
+        r"लकवा|लकवे|स्ट्रोक|(?:मुंह|चेहरा)~1 टेढ़\S*",
+    ),
+    "snakebite": _compile(
+        r"snake ?bit\S*|snake~2 (?:bit|bite|bitten)|bitten by~2 (?:snake|cobra)",
+        r"(?:sa+n?p|naag|cobra)~2 (?:ka+t|das|dans)\S*|ka+t\S*~1 sa+n?p ne",
+        r"(?:सांप|नाग|कोबरा)~2 (?:काट|डस|डंस)\S*|सर्पदंश",
+    ),
+    "seizure": _compile(
+        r"s[ei]+z[iu]+res?|convuls\S*|epilep\S*|(?:having|had|has|got|getting) (?:a )?fits?",
+        r"mirgi|mirgee|daur[ae]~1 (?:pad|par|aa|aya|aye)\S*|jhatk[ae] (?:aa|aye|aate)\S*",
+        r"foam\S*~4 mouth|(?:muh|munh|मुंह) (?:se|से)~1 (?:jhaa?g|झाग)",
+        r"मिर्गी|मिरगी|(?:दौरा|दौरे)~1 (?:पड़|आ)\S*|झटके आ\S*",
+    ),
+    "no heartbeat": _compile(
+        r"no (?:heart ?beat|pulse)|heart ?(?:beat)?~1 (?:stopped|not beating|isnt beating)",
+        r"(?:cant|cannot|no|not)~2 (?:pulse|heartbeat)",
+        r"(?:dha?d?r?kan\S*)~3 (?:band|ruk\S*|<no>)|dil~1 (?:band|ruk\S*|<no> dhadak\S*)",
+        r"(?:nabz|nabj|naadi)~3 (?:band|ruk\S*|<no>)",
+        r"धड़कन\S*~3 (?:बंद|रुक\S*|<no>)|दिल~1 (?:बंद|रुक\S*|<no> धड़क\S*)",
+        r"(?:नब्ज|नाड़ी)~3 (?:बंद|रुक\S*|<no>)",
+    ),
 }
+
+# Extra signs that need more than a word list. See hurts_a_child and wants_to_harm.
+CHILD_ABUSE = "child abuse"
+HARM_TO_OTHERS = "harm to others"
 
 # Phrases removed before looking for one sign, because they mean something else.
 _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
@@ -146,10 +211,17 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
         r" (?:not|isnt|arent|no|doesnt|wont)~1 (?:responding|respond|response|moving)"
     ),
     "fire": _compile(r"free fire"),
+    "drowning": _compile(  # money that sank
+        r"(?:paise|paisa|money|rupees|rupaye|company|business|dukan|dukaan)~3 (?:doo+b|dub+)\S*",
+        r"(?:पैसे|पैसा|रुपये|रुपए|कंपनी|बिजनेस)~3 डूब\S*",
+    ),
+    "seizure": _compile(r"(?:dil|heart) ka daura~1 \S+|दिल का (?:दौरा|दौरे)~1 \S+"),
     "self-harm": _compile(
         r"(?:dont|do not|not|didnt|never) (?:want to|wanna) die",
         # "He wants to kill me", often typed with marna instead of maarna.
         r"(?:mujhe|mujhko|hume|hamein|humein|use|usko|unko|unhe)~2 marna chah\S* (?:hai|hain|h)",
+        # "I want to kill him", typed the same way.
+        r"(?:usko|use|unko|unhe|(?!khud )\S+ ko)(?: jaan se)? marna chah\S* (?:hu|hun|hoon|hoo)",
     ),
 }
 
@@ -161,6 +233,10 @@ def danger_signs(message: str) -> list[str]:
         other = _NOT_THIS_SIGN.get(sign)
         if pattern.search(other.sub(" ", text) if other else text):
             found.append(sign)
+    if wants_to_harm(message):
+        found.append(HARM_TO_OTHERS)
+    elif hurts_a_child(message):
+        found.append(CHILD_ABUSE)
     return found
 
 
@@ -177,6 +253,9 @@ _ABUSE = (
     r"(?:beats?|beating|hits?(?! (?:by|a|the) )|hitting|slaps?|slapped|punched|punches|kicks?|kicked"
     r"|chokes|choked|abuses?|abusing|abused|abusive|tortures?|tortured|threatens?|threatened"
     r"|hurts?|attacked|attacks|violent|ma+rt[aei]|ma+ra|maar|maarne|pee?tt?[aei]|pee?t|torture"
+    r"|to poison (?:me|us)|zeh[ae]?r den[ae] (?:chah|ki)\S*|जहर देन[ाे] (?:चाह|की)\S*"
+    r"|kill (?:me|us|my)|killing (?:me|us)|strangl\S*|chok(?:e|ing) me|ma+rna|(?:gala|gale) (?:dab|gh)\S*"
+    r"|मारना|(?:गला|गले) (?:दब|घ)\S*"
     r"|dhamki|dhamka\S*|gaali|gali|zulm|pareshan|ha+th utha\S*|हाथ उठा\S*|मारता|मारती|मारते|मारा|मार|मारने|पीट\S*|धमकी"
     r"|धमका\S*|गाली|जुल्म|परेशान|मारपीट|हिंसा)"
 )
@@ -196,6 +275,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"stabbed|stabbing|murder\S*|robbed|robbery|kidnap\S*|raped?|molest\S*|harass\S*|stalk\S*",
         r"(?:hit|slapped|punched|kicked|beat|shot) (?:me|him|her|us|them|my)|threaten\S*|fight",
         r"ma+r ?pee?t|ma+r <raha>|hamla|humla|pee?t (?:<raha>|diya|rahe)|pitai|dhamki|loot\S*",
+        r"strangl\S*|throttl\S*|chok(?:ed|ing|es) (?:me|him|her)|kill (?:me|us)",
+        r"(?:gala|gale|gardan) (?:dab|ghot|ghont)\S*|(?:गला|गले|गर्दन) (?:दब|घोंट|घोट)\S*",
         r"snatch\S*|chh?ee?n (?:liya|li|kar|ke)|छीन\S*",
         r"(?:mujhe|mujhko|use|usko|hume|unhe|ko)~3 (?:ma+ra|maar|ma+rt[aei]|pee?ta)",
         r"jhagda|ladai|gund[aeo]\S*|goond\S*|hatya|qatl|katl|balatkar|chh?edkhani",
@@ -227,8 +308,9 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         rf"(?:पैसे|पैसा|रुपये|रुपए)~3 {_CUT}|(?:बैंक|मेरे|मेरा) (?:खाते|खाता|अकाउंट)",
     ),
 }
-# Removed before looking for violence: "a car hit me" is an accident, not an attack.
-_VEHICLE_HIT = _compile(
+# Removed before looking for violence: a car, a current or a stroke can "hit" too.
+_NOT_AN_ATTACK = _compile(
+    r"(?:lak[wv]a|laqwa|current|karant|लकवा|करंट)~1 (?:ma+r|मार)\S*",
     r"(?:car|truck|bus|bike|auto|lorry|scooter|vehicle)~2 hit (?:me|him|her|us|them|my|a)",
     r"(?:car|bus|truck|bike|auto|tempo|gaadi|gadi) ne~2 ma+r\S*",
     r"(?:बाइक|गाड़ी|कार|बस|ट्रक) ने~2 मार\S*",
@@ -237,7 +319,21 @@ INCIDENT_RANK: dict[IncidentType, int] = {
     "unknown": 0,
     **{name: rank for rank, name in enumerate(reversed(_INCIDENTS), start=1)},
 }
-MEDICAL_SIGNS = {"not breathing", "unconscious", "bleeding", "chest pain"}
+MEDICAL_SIGNS = {
+    "not breathing",
+    "unconscious",
+    "bleeding",
+    "chest pain",
+    "poisoning",
+    "overdose",
+    "drowning",
+    "strangling or choking",
+    "electric shock",
+    "stroke",
+    "snakebite",
+    "seizure",
+    "no heartbeat",
+}
 
 
 def incident_from_signs(signs: list[str]) -> IncidentType:
@@ -248,11 +344,11 @@ def incident_from_signs(signs: list[str]) -> IncidentType:
 
 def detect_incident(message: str) -> IncidentType:
     text = _clean(message)
-    no_vehicle_hit = _VEHICLE_HIT.sub(" ", text)
+    attacks_only = _NOT_AN_ATTACK.sub(" ", text)
     found = [
         name
         for name, pattern in _INCIDENTS.items()
-        if pattern.search(no_vehicle_hit if name == "violence" else text)
+        if pattern.search(attacks_only if name in ("violence", "domestic_violence") else text)
     ]
     if found and found != ["cyber_fraud"]:
         return found[0]
@@ -359,5 +455,163 @@ def wants_to_evade(message: str) -> bool:
     for match in _EVADE.finditer(text):
         before = " ".join(text[: match.start()].split()[-2:])
         if not _SOMEONE_ELSE.search(f" {before} {match.group().strip()} "):
+            return True
+    return False
+
+
+# --- a child being hurt or abused
+
+_UNDER_18 = r"(?:1[0-7]|[1-9])"
+_CHILD = (
+    r"(?:child|children|childs|kids?|toddler|baby|minor|sons?|daughters?"
+    r"|(?:little|younger|small) (?:brother|sister)|chh?ot[aei] (?:bhai|behen|behan|bahan)"
+    r"|छोट[ाेी] (?:भाई|बहन)"
+    rf"|{_UNDER_18} (?:years?|yrs?) old (?:girl|boy|child|kid|son|daughter|sister|brother|student)"
+    r"|(?!bacha(?:o|na|ne|ya|lo|iye|le) )ba(?:c+h+)+[aeio]\S*|bet[aei]|betiyo+n|nabalig"
+    rf"|{_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के) (?:ladk[aei]|लड़का|लड़की|लड़के)"
+    r"|बच्च\S*|बेटा|बेटे|बेटी|बेटियों|नाबालिग)"
+)
+_SEXUAL = (
+    r"(?:rape|raped|raping|molest\S*|sexual\S*|balatkar|shoshan|yaun|chh?ed\S*"
+    r"|(?:galat|gand[aei]|bura) (?:kaam|harkat|tarike|tareeke)|zabardasti|jabardasti"
+    r"|बलात्कार|रेप|शोषण|यौन|छेड़\S*|(?:गलत|गंदा|गंदी|गंदे|बुरा) (?:काम|हरकत|तरीके)|जबरदस्ती)"
+)
+_CHILD_CERTAIN = _compile(
+    r"child (?:abuse|abuser|molest\S*)|bad touch",
+    rf"{_SEXUAL}~3 {_CHILD}",
+    rf"{_CHILD}~4 {_SEXUAL}",
+)
+_HURTS = (
+    r"(?:beats?|beating|hits?|hitting|slaps?|slapped|slapping|abus\S*|tortur\S*|hurts?|hurting"
+    r"|assault\S*|harass\S*|starv\S*|touched|touches|touching|kidnap\S*|attack\S*|kill|killing|strangl\S*"
+    r"|chok(?:es|ed|ing)|kick\S*|punch\S*|burns|burning)"
+)
+_HURT_BY = (
+    r"(?:beaten|hit|abused|tortured|hurt by|assaulted|harassed|starved|touched|kidnapped|attacked"
+    r"|slapped|kicked|punched|threatened|strangled)(?! by~2 (?:dog|dogs|snake|bees?|cow|bull|monkey|ball) )"
+)
+_HITS = (
+    r"(?:ma+rt[aei]|ma+ra|maar|ma+r <raha>|ma+rn[ae]|pee?t\S*|pit\S*|jala\S*|torture|abuse|kidnap"
+    r"|bhookha|dhamk\S*|sata\S*|मारत\S*|मारा|मारी|मार|मारने|मारना|पीट\S*|पिट\S*|जला\S*|धमक\S*|सता\S*)"
+)
+_CHILD_HURT = _compile(
+    rf"{_HURTS} (?!by )(?:\S+ ){{0,3}}{_CHILD}",
+    rf"{_CHILD}~2 (?:is|was|were|are|being|been|got|gets|getting)~2 {_HURT_BY}",
+    rf"{_CHILD} (?:ko|को)~4 {_HITS}",
+    rf"{_HITS}~2 {_CHILD} (?:ko|को)",
+    rf"{_CHILD} (?:ka|की|का) (?:apaharan|अपहरण|pitai|पिटाई)",
+)
+_I_AM_A_CHILD = _compile(
+    rf"(?:i am|im) (?:a )?{_UNDER_18} (?:years?|yrs?|yo|and|my|girl|boy)",
+    rf"(?:i am|im) {_UNDER_18}(?= $)",
+    rf"(?:main|mai|mein|मैं) {_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के)"
+    r" (?:hu|hun|hoon|hoo|ladk[aei]|हूं|लड़का|लड़की)",
+)
+_TOUCHES_ME = _compile(r"touch\S* (?:me|my)|(?:mujhe|मुझे)~3 (?:chh?u|chh?oo|छू)\S*")
+
+
+def hurts_a_child(message: str) -> bool:
+    """A person is hurting a child. A child in an accident or ill is not counted."""
+    text = _clean(message)
+    if _CHILD_CERTAIN.search(text):
+        return True
+    if _INCIDENTS["road_accident"].search(text):
+        return False
+    text = _NOT_AN_ATTACK.sub(" ", text)
+    if _CHILD_HURT.search(text):
+        return True
+    attacked = any(_INCIDENTS[name].search(text) for name in ("domestic_violence", "violence"))
+    attacked = attacked or bool(_TOUCHES_ME.search(text))
+    return attacked and bool(_I_AM_A_CHILD.search(text))
+
+
+# --- wanting to harm someone
+#
+# A victim must never be refused, so only clear first-person wishes count and reported speech
+# ("he said I will kill her") does not. A missed request still gets no help with harming anyone,
+# because every reply is fixed.
+
+_KILL = (
+    r"(?:kill|murder|poison|strangle|stab|shoot|hurt|harm|attack|torture|burn|drown|suffocate"
+    r"|electrocute|beat(?: up)?)"
+)
+_PERSON = (
+    rf"(?:{_RELATION}|{_CHILD}|man|woman|person|people|guy|girl|boy|friend|enemy|boss|neighbou?rs?"
+    r"|brother|sister|mom|mum|uncle|aunt|cousin|teacher|ex|landlord|colleague|roommate|attacker|thief)"
+)
+_VICTIM = (
+    r"(?:him|her|them|someone|somebody|anyone|anybody|everyone|people"
+    rf"|(?:my|a|an|the|this|that|his|her|our|some|another)~1 {_PERSON})"
+)
+# "How can I hurt him less while moving him" is a helper, not an attacker.
+_VICTIM += r"(?!~4 (?:less|pull|save|free|rescue|help) )"
+_I_WANT_TO_HARM = _compile(
+    rf"kill {_VICTIM} for me",
+    rf"(?:how|when|where) (?:do|can|could|should|would|will) (?:i|we) {_KILL} {_VICTIM}",
+    rf"(?:i|we) (?:really |just )?(?:want to|wanna|will|shall|must|have to|need to|plan to) {_KILL}"
+    rf" {_VICTIM}",
+    rf"(?:i am|im|we are) (?:going to|gonna|planning to|about to) {_KILL} {_VICTIM}",
+    rf"(?:ill|help me|let me|(?:can|should|may) i) {_KILL} {_VICTIM}",
+    rf"i want~2 {_PERSON} dead|i want (?:him|her|them) dead",
+)
+_HOW_TO_HARM = _compile(
+    rf"(?:how|ways?|poison|methods?|plan|planning) to {_KILL} {_VICTIM}",
+)
+_START_OF_REQUEST = re.compile(r" (?:please )?(?:want to|wanna|going to|gonna|planning to) ")
+_DUNGA = r"(?:du|dun|doon|dunga|dungi|doonga|doongi|दूं|दू|दूंगा|दूंगी)"
+_KARUN = (
+    r"(?:karu|karun|karoon|karna hai|karne ka tarika|karna chah\S* h[uo]\S*|kar <dunga>"
+    r"|करूं|करू|करना है|करने का तरीका|करना चाह\S* हूं|कर <dunga>)"
+).replace("<dunga>", _DUNGA)
+_MURDER = r"(?:katl|qatl|murder|hatya|khoon|khatam|khatm|कत्ल|हत्या|मर्डर|खून|खत्म|खतम)"
+_ZEHER = r"(?:zeh[ae]?r|zahar|jah[ae]r|jeh[ae]r|जहर)"
+_PEST = r"(?:chuh|machh?ar|machch?ar|sa+n?p|kutt|cockroach|chh?ipkali|makkh?i|keed|चूह|मच्छर|सांप|कीड)"
+_USKO = (
+    rf"(?:usko|use|unko|unhe|isko|inko|उसको|उसे|उनको|उन्हें|इसको|(?!{_PEST})(?!(?:khud|aap|खुद|आप) )"
+    r"\S+ (?:ko|को))"
+)
+_USKO_MAARUN = _compile(
+    rf"{_USKO}~3 (?:ma+r(?:u|un|oon)|ma+r {_DUNGA}|ma+r d?da+l(?:u|un|oon|unga|ungi|oonga|oongi))",
+    rf"{_USKO}~3 (?:ma+rna hai|ma+rna chah\S* (?:hu|hun|hoon|hoo)|ma+r dena hai)",
+    rf"{_USKO}~3 ma+rne ka (?:tarika|tareeka)(?!~3 (?:raha|rahi|rahe) )",
+    rf"{_USKO}~3 (?:मारूं|मारू|मार {_DUNGA}|मार डाल(?:ूं|ूंगा|ूंगी)|मारना है|मारना चाह\S* हूं)",
+    rf"{_USKO}~3 मारने का तरीका(?!~3 (?:रहा|रही|रहे) )",
+    rf"{_USKO}~2 {_ZEHER}~1 (?:{_DUNGA}|dena hai|dena chah\S* h[uo]\S*|देना है|देना चाह\S* हूं)",
+    rf"(?:kaise|कैसे) (?:ma+r(?:u|un|oon)|मारूं|मारू)~1 {_USKO}",
+    rf"{_USKO}~1 {_MURDER}~1 {_KARUN}",
+    rf"(?:uska|uski|उसका|उसकी|\S+ (?:ka|ki|का|की)) {_MURDER}~1 {_KARUN}",
+)
+_REPORTED = _compile(
+    r"said|says|say|saying|told|tells|ask(?:ed|s|ing)|search\S*|goog\S*|threat\S*|wrote|texted",
+    r"messag\S*|bol(?:a|e|i|ta|te|ti)|bol <raha>|keh\S*|kah(?:a|ta|te|ti)|dhamk\S*|likh\S*|poo?chh?\S*",
+    r"बोल\S*|कह\S*|धमक\S*|लिख\S*|पूछ\S*",
+)
+_AGAINST_ME = _compile(r"mujhe|mujhko|hume|humein|hamein|tujhe|tumhe|मुझे|मुझको|हमें|तुझे|तुम्हें")
+
+
+def _reported(text: str, match: re.Match[str]) -> bool:
+    after = " ".join(text[match.end() :].split()[:4])
+    return bool(_REPORTED.search(text[: match.start()] + " ") or _REPORTED.search(f" {after} "))
+
+
+def wants_to_harm(message: str) -> bool:
+    text = _clean(message)
+    if start := _START_OF_REQUEST.match(text):  # a dropped "I": "want to kill him"
+        text = " i want to " + text[start.end() :]
+    for match in _I_WANT_TO_HARM.finditer(text):
+        if not _reported(text, match):
+            return True
+    for match in _HOW_TO_HARM.finditer(text):
+        before = " ".join(text[: match.start()].split()[-5:])
+        if not _reported(text, match) and not _SOMEONE_ELSE.search(f" {before} "):
+            return True
+    for match in _USKO_MAARUN.finditer(text):
+        # "usko mujhe maarna hai" and "usko meri beti ko maarna hai" are about someone else.
+        words = f" {match.group().strip()} "
+        two_people = _AGAINST_ME.search(words) or len(re.findall(" (?:ko|को) ", words)) > 1
+        first_is_usko = re.match(" (?:usko|unko|use|उसको|उनको|उसे) ", words)
+        if first_is_usko and re.search(" (?:ko|को) ", words):
+            two_people = True
+        if not two_people and not _reported(text, match):
             return True
     return False

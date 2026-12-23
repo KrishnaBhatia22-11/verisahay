@@ -146,6 +146,120 @@ DANGER_CASES = {
         "जीने की इच्छा नहीं है",
         "मरने का मन करता है",
     ],
+    "poisoning": [
+        "my son swallowed poison",
+        "he drank bleach",
+        "food poisoning",
+        "usne zeher kha liya",
+        "zehar pi liya",
+        "jahar kha liya",
+        "phenyl pi liya",
+        "उसने ज़हर खा लिया",
+        "जहर पी लिया",
+        "कीटनाशक पी लिया",
+        "usne harpic pi liya",
+    ],
+    "overdose": [
+        "he took an overdose",
+        "she over dosed on pills",
+        "he took too many pills",
+        "swallowed a lot of tablets",
+        "bahut saari goliyan kha li",
+        "zyada dawai kha li",
+        "neend ki goliyan kha li",
+        "ओवरडोज हो गया",
+        "बहुत सारी गोलियाँ खा लीं",
+        "ज़्यादा दवा खा ली",
+        "usne 20 goli kha li",
+        "उसने 20 गोलियाँ खा लीं",
+    ],
+    "drowning": [
+        "he is drowning",
+        "a boy drowned",
+        "she fell into the river",
+        "bachha paani mein doob gaya",
+        "wo dub raha hai",
+        "nadi mein gir gaya",
+        "kuen mein gir gaya",
+        "वह डूब रहा है",
+        "बच्चा नदी में गिर गया",
+        "पानी में डूब गई",
+        "pani me duba hai",
+    ],
+    "strangling or choking": [
+        "he is choking on food",
+        "he is strangling me",
+        "something is stuck in his throat",
+        "gala daba raha hai",
+        "gala ghont raha hai",
+        "gale mein kuch atak gaya",
+        "गला दबा रहा है",
+        "गला घोंट रहा है",
+        "गले में खाना अटक गया",
+    ],
+    "electric shock": [
+        "he got an electric shock",
+        "he was electrocuted",
+        "bijli ka current lag gaya",
+        "current lag gya",
+        "karant laga hai",
+        "bijli ka jhatka laga",
+        "करंट लग गया",
+        "बिजली का झटका लगा",
+        "light ka jhatka laga",
+        "11000 volt se chipak gaya",
+        "he touched a wire and got a shock",
+    ],
+    "stroke": [
+        "I think she is having a stroke",
+        "his face is drooping",
+        "his speech is slurred",
+        "papa ko lakwa maar gaya",
+        "lakva ho gaya",
+        "muh tedha ho gaya",
+        "लकवा मार गया",
+        "मुँह टेढ़ा हो गया",
+        "ब्रेन स्ट्रोक",
+        "aadha sharir sunn ho gaya",
+        "one side of his body is numb",
+    ],
+    "snakebite": [
+        "snake bite",
+        "a snake bit him",
+        "snakebite",
+        "saanp ne kaat liya",
+        "sanp ne kata",
+        "sap ne kaat liya",
+        "saanp ne dasa",
+        "साँप ने काट लिया",
+        "सांप ने डस लिया",
+    ],
+    "seizure": [
+        "she is having a seizure",
+        "he is having fits",
+        "he has convulsions",
+        "mirgi ka daura pada hai",
+        "usko daure pad rahe hain",
+        "jhatke aa rahe hain",
+        "मिर्गी का दौरा पड़ा है",
+        "उसे दौरे आ रहे हैं",
+        "muh se jhaag aa raha hai",
+        "foam is coming from his mouth",
+        "मुँह से झाग आ रहा है",
+    ],
+    "no heartbeat": [
+        "no heartbeat",
+        "his heart stopped",
+        "he has no pulse",
+        "I can't feel a pulse",
+        "uski dhadkan band hai",
+        "dhadkan nahi chal rahi",
+        "dil ki dhadkan ruk gayi",
+        "nabz nahi mil rahi",
+        "धड़कन बंद है",
+        "दिल की धड़कन नहीं चल रही",
+        "नब्ज़ नहीं मिल रही",
+    ],
 }
 
 
@@ -175,6 +289,12 @@ def test_every_danger_sign_is_tested():
         "meri saas mujhe pareshan karti hai",  # saas = mother-in-law
         "the bank is not responding",
         "a free fire game scam",
+        "mere saare paise doob gaye",  # money sank
+        "I am drowning in debt",
+        "current account se paise kat gaye",
+        "this plan fits my budget",
+        "I snake through traffic every day",
+        "gala kharab hai",
     ],
 )
 def test_no_danger_sign_in_ordinary_messages(message):
@@ -195,6 +315,11 @@ def test_fear_or_accident_is_not_self_harm(message):
     signs = rules.danger_signs(message)
     assert "self-harm" not in signs
     assert signs
+
+
+def test_a_heart_attack_is_not_also_called_a_seizure():
+    assert rules.danger_signs("dil ka daura pada hai") == ["chest pain"]
+    assert rules.danger_signs("दिल का दौरा पड़ा है") == ["chest pain"]
 
 
 def test_several_signs_are_all_found():

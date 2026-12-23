@@ -130,6 +130,28 @@ def test_call_now_depends_on_the_incident(incident, language):
     assert body["call_now"] == CALL_NOW[key][language]
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        "he drank poison",
+        "he took an overdose",
+        "bachha paani mein doob gaya",
+        "gale mein khana atak gaya",
+        "bijli ka current lag gaya",
+        "papa ko lakwa maar gaya",
+        "साँप ने काट लिया",
+        "mirgi ka daura pada hai",
+        "uski dhadkan band hai",
+    ],
+)
+def test_new_danger_signs_get_the_medical_reply(message):
+    body = chat(message)
+
+    assert body["incident_type"] == "medical_emergency"
+    assert body["urgency"] == "critical"
+    assert uses_reply(body, "medical_emergency")
+
+
 def test_requested_language_and_incident_win():
     body = chat("help me", language="hindi", incident_type="violence")
 

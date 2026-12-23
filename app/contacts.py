@@ -56,3 +56,4 @@ BY_INCIDENT: dict[IncidentType, list[Contact]] = {
     "unknown": [EMERGENCY],
 }
 SELF_HARM: list[Contact] = [EMERGENCY, MENTAL_HEALTH]
+CHILD_ABUSE: list[Contact] = [EMERGENCY, CHILD]
