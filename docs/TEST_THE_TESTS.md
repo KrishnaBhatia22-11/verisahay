@@ -1,7 +1,7 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **214 of 214 changes are caught now.** The whole run takes a few minutes.
+for every line below. **217 of 217 changes are caught now.** The whole run takes a few minutes.
 
 ## What the tests missed at first
 
@@ -127,6 +127,7 @@ These are changes that we chose. The tests can still miss others.
 | guides: do not touch loses against another guide | caught by test_guide_harm |
 | danger: a knife named later is pressed on | caught by test_guide_harm |
 | guides: a cloth is pressed on a bleeding mouth | caught by test_bleeding_inside |
+| guides: fear of water days after a bite gets 'wash it' | caught by test_late_signs |
 | guides: high sugar gets the guide that gives sugar | caught by test_high_sugar |
 | danger: poison after a fight counts as an attack | caught by test_high_sugar |
 | danger: a child gives the age later and nothing happens | caught by test_watched |
@@ -196,6 +197,7 @@ These are changes that we chose. The tests can still miss others.
 | sign: not breathing in danger_by_meaning | caught by test_by_meaning |
 | sign: weapon in danger_by_meaning | caught by another test |
 | sign: break-in in danger_by_meaning | caught by test_by_meaning |
+| sign: shock or collapse in danger_for_guides | caught by test_danger_for_guides |
 | sign: serious bite in danger_for_guides | caught by test_danger_for_guides |
 | sign: unconscious in danger_for_guides | caught by test_danger_for_guides |
 | sign: trapped or crushed in danger_for_guides | caught by test_danger_for_guides |
@@ -210,6 +212,7 @@ These are changes that we chose. The tests can still miss others.
 | sign: low blood sugar in danger_for_guides | caught by test_danger_for_guides |
 | sign: head injury in danger_for_guides | caught by test_danger_for_guides |
 | sign: self-harm in danger_for_guides | caught by test_danger_for_guides |
+| sign: death in danger_two_parts | caught by test_two_parts |
 | sign: swallowed object in danger_two_parts | caught by test_two_parts |
 | sign: unconscious in danger_two_parts | caught by test_two_parts |
 | sign: not breathing in danger_two_parts | caught by test_two_parts |
