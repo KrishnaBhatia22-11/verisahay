@@ -28,6 +28,8 @@ Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
 ## Way of working
 - Work in small steps. Run the tests before saying something works, and show the result.
 - Ask before adding a dependency, starting a new phase or committing.
+- No Co-Authored-By, Generated-with or session lines in commits or PRs. One clear commit per approved
+  step. Push only after I approve. Never force-push. Never make the repo public without asking.
 
 ## Commands
 ```powershell
