@@ -107,6 +107,18 @@ BY_MEANING = {
         # Cutting one's own arm
         rf"(?:apn[aei]|khud k[aei]|अपन[ाेी]|खुद क[ाेी])~1 {_ARM}~4 (?:kaa?t|cut|blade|काट|कट|ब्लेड)\S*",
         rf"(?:his|her|their|my) own~1 (?:arms?|wrists?|legs?|skin|hands?)~4 (?:cut|blade|knife)|(?:cut|cuts|cutting|slit)~1 (?:his|her|their|my) own(?! (?:finger|thumb|toe))",
+        # Hating life, never waking, never being born
+        r"(?:hat(?:e|es|ed|ing)|tired of|sick of)~1 (?:being alive|living(?! (?:in|with|here|at|on|like) ))",
+        r"(?:want|need|wish)\S*~2 (?:it|this|everything|the pain)~1 to (?:stop|end|be over)~1 (?:forever|for good)",
+        r"(?:sleep|asleep)~4 never wake|kabhi (?:na|<no>) (?:jaa?g|uth)\S*|कभी (?:न|ना|<no>) (?:जाग|उठ)\S*",
+        r"(?:paida|पैदा)~1 (?:na|<no>|ना|न) (?:hon[ae]|hot[aei]|hu\S*|होन[ाे]|होत[ाे]|हु\S*)|mera (?:hona|paida hona)~1 galti|मेरा (?:होना|पैदा होना)~1 गलती",
+        # After tonight nobody will be troubled
+        r"(?:after|from) (?:tonight|today|tomorrow)~3 (?:wont|not|never|no one|nobody)~2 (?:bother|trouble|burden|worry|see me)\S*",
+        r"(?:aaj|raat|kal|आज|रात|कल)~1 (?:ke baad|के बाद)~3 (?:pareshan|takle+f|tang|परेशान|तकलीफ|तंग)~1 <no>",
+        # At an edge, or hanging from a fan
+        r"(?:stand|sit)\S*~4 (?:edge|ledge)~4 (?:platf\S*|roof|bridge|building|terrace|balcony|cliff)",
+        r"(?:chh?at|platform|pul|छत|प्लेटफॉर्म|पुल) (?:ke|के) (?:kinare|किनारे)~1 (?:khad|baith|खड़|बैठ)\S*",
+        r"(?:fan|pankh[ae]|पंख[ाे])~2 (?:hang|latak|latk|लटक)\S*|hang\S*~3 (?:ceiling )?fan",
         # Asking God to end it
         rf"{_GOD}~4 (?:utha|bula|le ja|उठा|बुला|ले जा)\S*(?: (?:le|lo|लो|ले))?|god~3 take me|take me~2 god",
         # Something sharp in one's own hand, or an urge that is hard to stop
@@ -122,6 +134,18 @@ BY_MEANING = {
         r"(?:words?|speech|speaking|talking|sentences?)~4 (?:jumbl\S*|garbl\S*|mixed up|muddled|unclear|not clear|no sense|slur\S*)",
         r"(?:he|she|his|her|dad|mom|mum|father|mother|papa|mummy)~4 (?:not making|makes no|no) sense|(?:bolne|baat karne|बोलने) (?:mein|me|main|में)~1 (?:dikkat|takle+f|दिक्कत|तकलीफ)",
         rf"(?:ek|एक)~2 {_KE_LIMB}~2 <no>|{_KE_LIMB}~1 <no> (?:utha?|hil|chal|उठ|हिल|चल)\S*|{_KE_LIMB}~1 (?:utha?|hil|उठ\S*|हिल) <no>",
+    ),
+    "being followed": words(
+        r"(?:follow(?:s|ing|ed)?|chas(?:es|ing|ed)) (?:me|us|her|him|them|my)",
+        r"(?:peecha|picha|pichha|peechha) (?:kar|<raha>)\S*|पीछा (?:कर|<raha>)\S*",
+    ),
+    "low blood sugar": words(
+        r"(?:blood )?sugar~4 (?:low|kam|gir|drop\S*|fell|down)|(?:low|dropping) (?:blood )?sugar(?! (?:diet|biscuit\S*|recipe|food|drink\S*|snack\S*) )|hypoglyc\S*",
+        r"(?:शुगर|शूगर)~4 (?:कम|लो|गिर)\S*",
+    ),
+    "gas leak": words(
+        r"cylinder~6 (?:hiss\S*|sound|noise|smell\S*|aa?waa?z|badbu|badboo|bu)|(?:hiss\S*|sound|noise|smell\S*)~4 cylinder",
+        r"(?:सिलेंडर|सिलिंडर)~6 (?:आवाज|बदबू|गंध|महक|बू)",
     ),
     "strangling or choking": words(
         r"(?:rope|noose|phanda|rassi|फंदा|रस्सी)~3 (?:around|on|round)~1 (?:my|his|her) neck",

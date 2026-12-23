@@ -194,6 +194,9 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
         r"(?:पैसे|पैसा|रुपये|रुपए|कंपनी|बिजनेस)~3 डूब\S*",
     ),
     "seizure": _compile(r"(?:dil|heart) ka daura~1 \S+|दिल का (?:दौरा|दौरे)~1 \S+"),
+    "being followed": _compile(
+        r"follow\S* (?:me|us|her|him|them|my)~2 (?:on|insta\S*|facebook|twitter|youtube|online)"
+    ),
     "self-harm": _compile(
         r"(?:dont|do not|not|didnt|never) (?:want to|wanna) die",
         # "He wants to kill me", often typed with marna instead of maarna.
@@ -235,9 +238,32 @@ def _is_only_possible_self_harm(text: str) -> bool:
     return any(_INCIDENTS[name].search(text) for name in _MORE_THAN_LOW_MOOD)
 
 
+# "My phone is dead". It counts as an object only if every word of the message is in this list, so a
+# person, another danger or any unknown word keeps the message critical.
+_OBJECT_THAT_DIED = _compile(
+    r"(?:phone|mobile|laptop|computer|tablet|battery|car|bike|scooter|charger|फोन|मोबाइल|लैपटॉप|बैटरी|कार)"
+)
+_OBJECT_WORDS = frozenset(
+    _fold(
+        """
+        phone mobile laptop computer tablet battery car bike scooter charger my our the a is was has have its
+        just now again completely totally suddenly dead died die dying mera meri mere hamara hamari ka ki ke
+        ho mar gaya gayi gyi gya gai rahi raha hai h phir se abhi achanak
+        फोन मोबाइल लैपटॉप बैटरी कार मेरा मेरी मेरे हमारा हमारी का की के मर गया गई गयी रही रहा है फिर से अभी अचानक
+        """
+    ).split()
+)
+
+
+def _object_died(text: str) -> bool:
+    return bool(_OBJECT_THAT_DIED.search(text)) and _OBJECT_WORDS.issuperset(text.split())
+
+
 def _listed_signs(text: str) -> list[str]:
     found = []
     for sign in ALL_SIGNS:
+        if sign == "death" and _object_died(text):
+            continue
         other = _NOT_THIS_SIGN.get(sign)
         rest = other.sub(" ", text) if other else text
         if any(pattern.search(rest) for pattern in patterns_for(sign)):
@@ -390,6 +416,7 @@ MEDICAL_SIGNS = {
     "swallowed object",
     "trapped or crushed",
     "head injury",
+    "low blood sugar",
     "amputation or crush",
     "shock or collapse",
     "very ill baby",
@@ -399,7 +426,7 @@ MEDICAL_SIGNS = {
 
 
 def incident_from_signs(signs: list[str]) -> IncidentType:
-    if "weapon" in signs or "break-in" in signs:
+    if {"weapon", "break-in", "being followed"} & set(signs):
         return "violence"
     return "medical_emergency" if MEDICAL_SIGNS & set(signs) else "unknown"
 

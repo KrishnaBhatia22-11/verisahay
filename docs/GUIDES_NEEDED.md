@@ -18,6 +18,8 @@ Each guide needs an official source and a review by an expert before it is used.
 | Body part cut off or caught in a machine | `amputation or crush` | Call 112, the medical steps | Doctor |
 | Shock or collapse | `shock or collapse` | Call 112, the medical steps | Doctor |
 | Very ill baby | `very ill baby` | Call 112, the medical steps | Doctor for children |
+| Very low blood sugar | `low blood sugar` | Call 112, the medical steps | Doctor |
+| Being followed | `being followed` | The violence steps | Police |
 | Someone breaking in | `break-in` | The violence steps | Police |
 
 The medical steps are not reviewed either. See `docs/REPLIES_REVIEW.md` for all fixed replies.

@@ -211,3 +211,14 @@ What this means:
 
 `danger_signs`: `swallowed object`, `trapped or crushed`, `head injury`, `serious burn`, `amputation or crush`,
 `shock or collapse`, `very ill baby`, `break-in`. They use existing replies. No new medical step was written.
+
+## Last Phase 1 fixes (after all scoring)
+
+Krishna approved these fixes. **All first scores above stay unchanged.** There will be no more rounds of word rules.
+
+- The 7 self-harm messages and 3 dangers that round 3 missed are now found. This is not a new score, because the
+  rules were written with these messages open.
+- "My phone is dead" is no longer critical. It counts as an object only if every word of the message is on a short
+  list. A person, another danger or an unknown word keeps it critical.
+- Any overdose shows 112 first and 14416 last.
+- New `danger_signs`: `being followed`, `low blood sugar`.

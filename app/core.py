@@ -110,7 +110,7 @@ def _incident_type(
 
 
 # These signs say nothing about who is hurt.
-_NOT_ABOUT_A_BODY = {"weapon", "break-in", "fire", "gas leak", "fallen electric wire", "self-harm"}
+_NOT_ABOUT_A_BODY = {"weapon", "break-in", "being followed", "fire", "gas leak", "fallen electric wire", "self-harm"}
 NOT_SAFE = "not safe"  # the user said no when asked if they are safe
 _NOT_AWAKE = {"unconscious", "not breathing", "no heartbeat"}
 
@@ -286,7 +286,18 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
     )
 
 
+# These also show Tele-MANAS, as the last contact.
+_MAY_NEED_COUNSELLOR = {"overdose", rules.POSSIBLE_SELF_HARM}
+
+
 def _contacts(result: Assessment) -> list[Contact]:
+    contacts = _main_contacts(result)
+    if _MAY_NEED_COUNSELLOR & set(result.session.danger_signs) and MENTAL_HEALTH not in contacts:
+        return [*contacts, MENTAL_HEALTH]
+    return contacts
+
+
+def _main_contacts(result: Assessment) -> list[Contact]:
     if result.reply_key == "self_harm":
         return SELF_HARM
     if result.reply_key == "child_abuse":
@@ -304,8 +315,6 @@ def _contacts(result: Assessment) -> list[Contact]:
         if incident_type != "violence":
             return [EMERGENCY]
     contacts = BY_INCIDENT[incident_type]
-    if rules.POSSIBLE_SELF_HARM in result.session.danger_signs:
-        contacts = [*contacts, MENTAL_HEALTH]
     if result.urgency == "critical":
         return [EMERGENCY, *(contact for contact in contacts if contact != EMERGENCY)]
     return contacts

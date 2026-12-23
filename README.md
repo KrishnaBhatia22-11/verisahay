@@ -53,7 +53,7 @@ Then open `http://127.0.0.1:8000/docs`. For the frontend, read [docs/API_GUIDE.m
 
 ## Test results (23 December 2026)
 
-- Automated tests: **2453 passed, 0 failed**. They show that the code does what we expect. They do not show
+- Automated tests: **2525 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
 
@@ -73,5 +73,5 @@ The sets differ, so a better score may partly mean easier messages. Every miss i
   reason the "unknown" reply also shows 112 and Tele-MANAS (14416).
 - The same author (an AI assistant) wrote the rules and the test messages, so the scores are not independent.
 - No doctor, lawyer or language expert has reviewed the steps. Nobody has test-called the helplines.
-- There are many false alarms, such as "my phone is dead". That is on purpose: a missed danger is worse.
+- There are many false alarms, such as "this exam is killing me". That is on purpose: a missed danger is worse.
 - Only national helplines. Sessions are lost on restart. There is no login and no rate limit.
