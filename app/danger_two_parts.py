@@ -177,7 +177,10 @@ TWO_PARTS = {
     "death": words(r"(?:koi|कोई) (?:marr|mar|मर) <raha>"),
     "swallowed object": words(r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
     "unconscious": words(r"vomit\S*~2 (?:while|in (?:his|her)) (?:asleep|sleep|sleeping)|(?:asleep|sleeping)~2 vomit\S*", r"(?:he|she|man|woman|boy|girl|someone|person|friend|father|mother|brother|sister)~2 lying (?:on|in)~2 (?:ground|floor|road|street|bathroom)"),
-    "not breathing": words(r"(?:saa?ns\S*|सांस\S*)~3 (?:dh(?:ee|i)mi|धीमी|उखड़\S*)", r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
+    "not breathing": words(
+        r"(?:oxygen|ऑक्सीजन)(?: (?:cylinder|tank|supply|machine|concentrator|सिलेंडर))?~2 (?:empty|finish\S*|over|ran out|running out|stopped|not working|khatam|khatm|band|खत्म|ख़त्म|बंद)|(?:out of|no) oxygen",
+        r"(?:power|electricity|light|bijli)~2 (?:cut|gone|out|off|chali|nahi)~6 (?:oxygen|ventilator)",
+        r"(?:saa?ns\S*|सांस\S*)~3 (?:dh(?:ee|i)mi|धीमी|उखड़\S*)", r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
     "electric shock": words(
         r"(?:fingers?|hand|pin|spoon|nail|wire|fork)~2 (?:in|into|inside)~1 (?:electric )?(?:socket|plug ?point|switch ?board)|electric fence",
         r"electric(?:al)? burns?|(?:burn(?:t|ed|s)?|jal\S*)~5 (?:live wire|electric\S* wire|current)|(?:live|electric\S*) wire~5 burn(?:t|ed|s)?|burn(?:t|ed|s)?~5 from~1 wire",
@@ -187,6 +190,9 @@ TWO_PARTS = {
     ),
     "shock or collapse": words(
         HEAT_STROKE,
+        # In India "attack aaya" is said for a heart attack or a fit. An attacker comes with "hamla" or "attack kiya".
+        r"(?:ko|mujhe|को|मुझे) (?:(?!heart|dil|asthma|panic|हार्ट|दिल)\S+ )?(?:attack|अटैक) (?:aa?ya|aa? <gone>|aa? <raha>|aayi|आया|आ <gone>|आ <raha>)",
+        r"(?:missed|skipped|no|without)~2 dialysis|dialysis~3 (?:missed|skipped|miss)",
         r"stiff neck~6 (?:confus\S*|drowsy|sleepy|rash|cant wake)|(?:confus\S*|drowsy|sleepy|rash)~6 stiff neck",
         r"skin~2 (?:grey|gray|pale|clammy)~2 cold|skin~2 cold~2 (?:grey|gray|pale|clammy)",
         _both(HIGH_SUGAR, _VERY_UNWELL, 9),
@@ -194,6 +200,7 @@ TWO_PARTS = {
         r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
     ),
     "serious injury": words(
+        r"(?:saa?nd|bail|bhains|gaay|सांड|बैल|भैंस|गाय) (?:ne|ने)~3 (?:maa?r\S*|seeng|मार\S*|सींग)|gored by",
         r"(?:accident|crash|fell|hit|kick\S*|punch\S*)~9 (?:belly|stomach|abdomen|tummy)~2 (?:hard|swollen|rigid)",
         r"(?:fell|fallen|fall|accident|gir (?:<gone>|ga\S*)|गिर\S*)~8 (?:legs?|arms?|hands?|feet|foot|pair|haa?th|पैर|हाथ)~2 (?:numb|sunn?|सुन्न)",
         r"train~1 (?:accident|crash\S*|derail\S*)|derailed",
@@ -210,6 +217,7 @@ TWO_PARTS = {
         _both(_both(_FUEL, _POURED, 3), _ON_ME_OR_THEM, 4), rf"{_FUEL}~2 {_ON_ME_OR_THEM}~2 {_POURED}"),
     "serious burn": words(r"(?:burn(?:t|ed|s)?|scald\S*)~4 (?:private parts?|genitals?|groin)|(?:private parts?|genitals?|groin)~3 burn(?:t|ed)", _both(_HOT_LIQUID, _FACE_OR_GROIN, 5)),
     "childbirth": words(
+        r"baby~2 (?:kicking|moving) (?:less|very little)|baby~2 (?:not|stopped|isnt)~1 (?:kicking|moving)~4 (?:belly|womb|stomach|pregnan\S*)",
         r"umbilical cord|(?:ba(?:c+h+)+[ae]|baby|बच्चा) (?:paida|पैदा) (?:hone|ho|होने|हो) (?:wal[ai]|<raha>|वाला)|(?:having|has|getting|got)~1 contractions|contractions~2 (?:every|started|minutes?|apart|close)",
         _both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3),
     ),
@@ -264,6 +272,10 @@ TWO_PARTS = {
         rf"{_CHEST}~8 {_SWEATS}|{_SWEATS}~8 {_CHEST}",
     ),
     "fire": words(
+        # A burst in the hand is "fire", so that a burned hand keeps the burn guide.
+        r"(?:cracker|firecracker|bomb|rocket|battery|phone|patakh\S*|पटाख\S*|बम)~5 (?:burst|explod\S*|blast\S*|went off|phat|ph?ut|फट)~4 (?:hands?|face|eyes?|haa?th|chehr\S*|हाथ|चेहर\S*|आंख)",
+        r"(?:patakh\S*|bomb|battery|phone|पटाख\S*|बम)~2 (?:haa?th|chehr\S*|aa?nkh|हाथ|चेहर\S*|आंख)~2 (?:phat|ph?ut|फट)",
+        r"(?:stove|cooker|cylinder|boiler|geyser|gas|chulha|चूल्हा|कुकर|सिलेंडर)~2 (?:explod\S*|blast\S*|burst\S*|phat|ph?ut|फट)",
         r"(?:chok\S*|cough\S*|suffocat\S*)~2 (?:smoke|fumes)|(?:smoke|fumes)~4 (?:chok\S*|suffocat\S*)",
         rf"{_TOXIC} (?:gas|fumes|गैस)|carbon monoxide|(?:petrol|diesel|fuel)~2 leak\S*|leak\S*~2 (?:petrol|diesel|fuel)",
         r"short circuit~5 (?:sparks?\S*|chingaa?ri\S*|चिंगार\S*)|शॉर्ट सर्किट~5 चिंगार\S*"),
