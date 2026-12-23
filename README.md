@@ -71,6 +71,7 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | `scripts.score_test_set` | Scores a test set, for example `tests/data/bob_test_set_A.csv` |
 | `scripts.score_public_crisis_data` | Scores self-harm detection on public data (CC BY-NC 4.0). Keeps no text |
 | `scripts.measure` | Response time and memory |
+| `scripts.compare_methods` | Compares ways of answering on the same messages. Only the rules are connected so far |
 | `scripts.score_messages` | Scores an older set, for example `tests/new_messages.json` |
 | `scripts.build_replies_review` | Writes [all fixed replies](docs/REPLIES_REVIEW.md) into one file for a reader |
 
