@@ -5,7 +5,7 @@ reviewed, and the rules still miss many messages.**
 
 ## Files brought from the basic project
 
-"Before" is commit 991424d. "After" is commit 7864242. The rules were written with these files open, so
+"Before" is commit e7c07a9. "After" is commit caf7675. The rules were written with these files open, so
 "after" only shows that known messages work. It is **not** a fair test of new messages.
 
 | File | Before | After |
@@ -21,10 +21,10 @@ chest pain.
 
 ## First score on the 40 new messages
 
-File: `tests/new_messages.json`, committed before any rule was changed, scored once at commit 7864242.
+File: `tests/new_messages.json`, committed before any rule was changed, scored once at commit caf7675.
 This score is never replaced by a later one.
 
-| Group | Old rules (991424d) | **First score (7864242)** |
+| Group | Old rules (e7c07a9) | **First score (caf7675)** |
 | --- | --- | --- |
 | Self-harm (12) | 0 right, 12 missed | **0 right, 11 missed, 1 critical but with the wrong reply** |
 | Other danger (10) | 2 right, 8 missed | **4 right, 6 missed** |
@@ -107,12 +107,12 @@ the rules, so these are still not independent scores.
 
 | Round | Rules | Self-harm right (of 12) | Danger right (of 10) | Feelings right (of 8) | False alarms (of 10 harmless) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | before (e25eef0) | 1 | 2 | 4 | 7 |
-| 1 | **first score (ea22319)** | **3** | **3** | **4** | **7** |
-| 2 | before (ea22319) | 1 | 3 | 2 | 5 |
-| 2 | **first score (d525dae)** | **4** | **4** | **2** | **5** |
-| 3 | before (d525dae) | 5 | 7 | 4 | 3 |
-| 3 | **first score (935589d)** | **5** | **7** | **4** | **3** |
+| 1 | before (8a388a4) | 1 | 2 | 4 | 7 |
+| 1 | **first score (d82eed6)** | **3** | **3** | **4** | **7** |
+| 2 | before (d82eed6) | 1 | 3 | 2 | 5 |
+| 2 | **first score (2b947fc)** | **4** | **4** | **2** | **5** |
+| 3 | before (2b947fc) | 5 | 7 | 4 | 3 |
+| 3 | **first score (c7c8f8f)** | **5** | **7** | **4** | **3** |
 
 What this means:
 
