@@ -194,6 +194,8 @@ TWO_PARTS = {
         r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
     ),
     "serious injury": words(
+        r"(?:accident|crash|fell|hit|kick\S*|punch\S*)~9 (?:belly|stomach|abdomen|tummy)~2 (?:hard|swollen|rigid)",
+        r"(?:fell|fallen|fall|accident|gir (?:<gone>|ga\S*)|गिर\S*)~8 (?:legs?|arms?|hands?|feet|foot|pair|haa?th|पैर|हाथ)~2 (?:numb|sunn?|सुन्न)",
         r"train~1 (?:accident|crash\S*|derail\S*)|derailed",
         r"(?:bus|truck|car|gaa?di|auto|train|tractor|jeep|बस|ट्रक|गाड़ी|ऑटो|ट्रेन|ट्रैक्टर)~2 (?:palat\S*|पलट\S*)",
         r"(?:see+d?h?iyo\S*|seedhi\S*|chh?at|stairs|roof|balcony|सीढ़ि\S*|छत) (?:se|से)~2 (?:dhakk\S*|dhakel\S*|धक्क\S*|धकेल\S*)|(?:pushed|threw) (?:me|him|her)~2 (?:stairs|roof|balcony|window)",
@@ -224,6 +226,7 @@ TWO_PARTS = {
         r"|(?:mixer|grinder|machine|मिक्सर|मशीन) (?:mein|me|में)~2 (?:hand|haa?th|ungli\S*|हाथ|उंगली)",
     ),
     "overdose": words(
+        r"i (?:have |just )?(?:took|taken|swallowed) (?:the |some |all the )?(?:pills|tablets)~5 (?:stomach|vomit\S*|throwing up|pain|hurts)",
         rf"(?:{_STRONG_DRINK}|drunk)~5 (?:sleeping )(?:pills|tablets)|(?:sleeping )(?:pills|tablets)~5 {_STRONG_DRINK}",
         r"i (?:have |just )?(?:took|taken|swallowed) (?:the |some |all the |a lot of |lots of |many )?(?:pills|tablets)~3 (?:regret|scared|sorry|dizzy|sleepy|help|what do i)",
         r"i (?:have |just )?(?:took|taken|swallowed) (?:a lot of|lots of|many|too many) (?:pills|tablets)",
@@ -274,6 +277,7 @@ TWO_PARTS = {
         r"(?:gave|bought|offered) me~3 (?:drink|juice|tea|coffee|cold drink|sweet|food)~4 (?:dizzy|drowsy|sleepy|faint|blacked out|strange|weird)",
         rf"{_SMALL_CHILD}~9 {_both(_MEDICINE, _TOOK_IT, 4)}|{_both(_MEDICINE, _TOOK_IT, 4)}~5 {_SMALL_CHILD}"),
     "drowning": words(
+        r"(?:pulled|taken|dragged|rescued)~2 (?:from|out of)~1 (?:water|river|pool|well|canal|sea|lake|pond)",
         r"(?:car|bus|van|auto|boat|we|i|he|she)~3 sinking|(?:car|bus|van|auto|jeep) (?:is|fell|went) (?:in|into)~1 (?:water|river|canal|lake|pond)",
         r"(?:cannot|cant|can not|doesnt know how to|dont know how to) swim~6 (?:water|river|deep|rising|help)",
         r"(?:nadi|naddi|naala|nala|nahar|talab|samundar|नदी|नाला|नाले|नहर|तालाब|समुद्र) (?:mein|me|main|में)~2 (?:be+h+|ba+h+|बह) <gone>",
@@ -317,7 +321,9 @@ TWO_PARTS = {
         # Not "overdose": that guide says no food.
         r"(?:too much|extra|double)~2 insulin|(?:insulin|इंसुलिन)~1 (?:zyada|jyada|double|ज्यादा)|(?:zyada|jyada|double|ज्यादा) (?:insulin|इंसुलिन)",
     ),
-    "head injury": words(rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
+    "head injury": words(
+        r"(?:fell|fallen|gir (?:<gone>|ga\S*)|गिर (?:<gone>|ग\S*))~8 (?:headache|head hurts|(?:sar|sir|सिर) (?:mein |me |में )?(?:dard|दर्द))~4 (?:vomit\S*|ulti\S*|उल्टी\S*|dizzy|confus\S*|chakkar|चक्कर)",
+        rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
     "violence now": words(
         r"(?:im|i am|she is|shes) (?:being|getting) raped|raping (?:me|her|him)|(?:rape|रेप|बलात्कार)~1 ho <raha>|(?:रेप|बलात्कार)~1 हो <raha>",
         _both(_SHUT_IN, _HIT_ME, 5),
