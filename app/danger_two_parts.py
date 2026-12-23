@@ -133,7 +133,11 @@ THING_FELL = (
     r"|फोन|मोबाइल|गमल\S*|कपड़\S*|गेंद|पत्त\S*|आम|पतंग|बैग)~5 (?:fell|fallen|gir|गिर)"
 )
 
+# An emergency too, but not a stroke of the brain: the stroke guide would be wrong. The name of the sign is one that the API already has.
+HEAT_STROKE = r"(?:heat|sun) ?strokes?|loo lag\S*|लू लग\S*|हीट ?स्ट्रोक|सन ?स्ट्रोक"
+
 TWO_PARTS = {
+    "shock or collapse": words(HEAT_STROKE),
     "serious injury": words(
         rf"(?:fell|fallen|falls|slipped)~1 (?:from|off)~3 {_HEIGHT}",
         rf"{_HEIGHT_HI}~1 (?:se|से)~3 {_FALLS_HI}|{_FALLS_HI}~2 {_HEIGHT_HI}~1 (?:se|से)",

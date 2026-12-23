@@ -20,3 +20,6 @@ def test_nothing_is_defined_twice(file):
         if isinstance(node, ast.Dict):
             assert not repeated([key.value for key in node.keys if isinstance(key, ast.Constant)]), node.lineno
     assert not repeated([node.name for node in tree.body if isinstance(node, ast.FunctionDef | ast.ClassDef)])
+    # A second "_NAME = ..." further down replaces the first one for every function above it.
+    targets = [target for node in tree.body if isinstance(node, ast.Assign) for target in node.targets]
+    assert not repeated([target.id for target in targets if isinstance(target, ast.Name) and target.id.isupper()])
