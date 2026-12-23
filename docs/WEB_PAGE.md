@@ -34,7 +34,7 @@ Nothing. No cookie, no storage, no message in the address. The chat is only in t
 
 The page itself was tested in Chrome without a window, on Windows:
 - 6 screens: 320 × 568, 390 × 844, 768 × 1024, 1366 × 768 and two phones sideways, in 3 languages: 326 states of the page. Each was checked for cut or split text, contrast of at least 4.5 to 1, text of at least 16 px, buttons of at least 44 px and 112 on the screen. Also with text at 200 %, with the keyboard only and with the names that a screen reader gets.
-- 66 checks with no internet, a slow or hanging API, errors, strange answers, typed HTML, "Hide this page", Back and reload.
+- 70 checks with no internet, a slow or hanging API, errors, strange answers, typed HTML, "Hide this page", Back and reload.
 
 This found real faults, for example a helpline number that broke into two lines ("10 / 2"). They are fixed.
 
