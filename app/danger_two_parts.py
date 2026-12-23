@@ -147,8 +147,20 @@ _IN_CAR = rf"(?:{_CHILD_WORD}|bab(?:y|ies)|toddler|infant|kids?|शिशु)"
 _LOCKED = r"(?:locked(?! (?:the|my|our) (?:car|van))|trapped|stuck|band|lock|बंद|लॉक)"
 
 # Disasters. The API has no name of its own for them: people may be trapped, or must get out as in a fire.
+# High sugar is the opposite of low sugar: the guide that gives sugar would do harm (see HIGH_SUGAR in guide_rules).
+HIGH_SUGAR = (
+    r"(?:(?:sugar|glucose|शुगर)~4 [2-9]\d\d|[2-9]\d\d~1 (?:sugar|glucose)|(?:high|raised|uncontrolled) (?:blood )?(?:sugar|glucose)"
+    r"|(?:sugar|glucose|शुगर)~3 (?:high|badh\S*|badi|shoot\S*|हाई|बढ\S*)|(?:sugar|शुगर)~1 (?:zyada|jyada|ज्यादा)|hyperglyc\S*"
+    # "Took insulin but did not eat" is low sugar, so "not" must stand next to taking the insulin.
+    r"|(?:forgot|missed|skipped|ran out of)~3 insulin|(?:no|without) insulin"
+    r"|(?:insulin|इंसुलिन) (?:(?:lena|lagana|लेना|लगाना) )?(?:bhool\S*|miss\S*|भूल\S*|<no>~1 (?:li\S*|le|lag\S*|ली|लिय\S*|ले|लग\S*)))"
+)
+_VERY_UNWELL = (
+    r"(?:confus\S*|drowsy|sleepy|vomit\S*|throwing up|ulti|breath\S* fast|stomach pain|dizz\S*|chakkar|behk\S*|bahk\S*|sust|behos\S*"
+    r"|उल्टी|चक्कर|बहक\S*|सुस्त|बेहोश\S*)"
+)
 _DISASTER = (
-    r"(?:earth ?quake|bh?ukamp|land ?slide|flood\S*|baa?dh|stampede|bhagdad|भूकंप|भूस्खलन|बाढ|भगदड)"
+    r"(?:earth ?quake|bh?ukamp|land ?slide|flood\S*|baa+dh|stampede|bhagdad|भूकंप|भूस्खलन|बाढ|भगदड)"
 )
 _IT_HITS_US = (
     r"(?:stuck|trapped|people|roof|house|home|building|road|temple|station|water|entering|now|help|hurt|shaking|happening|here|we|us"
@@ -170,6 +182,7 @@ TWO_PARTS = {
     "shock or collapse": words(
         HEAT_STROKE,
         r"skin~2 (?:grey|gray|pale|clammy)~2 cold|skin~2 cold~2 (?:grey|gray|pale|clammy)",
+        _both(HIGH_SUGAR, _VERY_UNWELL, 9),
         # Not "electric shock": that guide is about a wire that is still live.
         r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
     ),
@@ -196,7 +209,7 @@ TWO_PARTS = {
         r"|(?:mixer|grinder|machine|मिक्सर|मशीन) (?:mein|me|में)~2 (?:hand|haa?th|ungli\S*|हाथ|उंगली)",
     ),
     "overdose": words(
-        r"(?:friend|she|he|sister|brother|mother|father|mom|dad|son|daughter|wife|husband) (?:has |have |just )?(?:took|taken) (?:some |many |lots of |a lot of )?(?:pills|tablets)(?= (?:$|and |now |please |help ))",
+        r"(?:friend|she|he|sister|brother|mother|father|mom|dad|son|daughter|wife|husband) (?:has |have |just )?(?:took|taken) (?:some |many |lots of |a lot of )?(?:pills|tablets)(?= (?:$|and |now |please |help |after |because ))",
         rf"{_TOOK}~2 (?:{_MANY}|{_WHOLE_PACK})~3 {_PILLS}|{_TOOK}~2 {_WHOLE_PACK}",
         rf"(?:{_MANY}~2 {_PILLS}|{_WHOLE_PACK}(?: \S+)?|{_PILLS}~2 {_WHOLE_PACK})~2 {_ATE_IT}|{_WHOLE_PACK} {_ATE_IT}",
     ),
@@ -255,6 +268,7 @@ TWO_PARTS = {
     "self-harm": words(
         _both(_HIGH_PLACE, _WILL_JUMP, 9),
         _JUMPS,
+        r"(?:hanged|hung|hanging) (?:herself|himself|myself|themsel\S*)",
         r"(?:standing|lying|sitting|sleeping|walking) (?:on|in the middle of)~2 (?:rail\S*|train)~1 tracks?",
         r"(?:bardaa?sht|bardaasht|sah[ai]?|बर्दाश्त|सहा) <no>~4 (?:mar|मर) (?:jaa?\S*|जा\S*)",
         r"(?:my|this is my) (?:last|final) (?:message|goodbye|words)|(?:aakhri|akhri|aakhiri|आखिरी) (?:message|msg|baat|बात|मैसेज) (?:hai|है)",
@@ -267,6 +281,7 @@ TWO_PARTS = {
     ),
     "low blood sugar": words(
         _both(DIABETES, _ODD, 9),
+        r"sugar(?: level)?(?: (?:is|hai|only|at|was|just|down|to))* [2-6]\d(?! (?:rs|rupees|rupaye|kg|kilo\S*|g|gm|grams?|percent|years?|saal|people|log) )",
         # Not "overdose": that guide says no food.
         r"(?:too much|extra|double)~2 insulin|(?:insulin|इंसुलिन)~1 (?:zyada|jyada|double|ज्यादा)|(?:zyada|jyada|double|ज्यादा) (?:insulin|इंसुलिन)",
     ),

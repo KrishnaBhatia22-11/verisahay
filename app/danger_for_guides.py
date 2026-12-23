@@ -12,7 +12,7 @@ DIABETES = (
     r"|(?:ko|mujhe|unhe|unko|usko|को|मुझे|उन्हें) (?:bhi )?(?:sugar|शुगर) (?:hai|hain|h|reh\S*|है|हैं|रह\S*))"
 )
 _LOW_SUGAR_SIGN = (
-    r"(?:confus\S*|shak(?:ing|y|es)|trembl\S*|sweat\S*|dizz\S*|faint\S*|drowsy|sleepy|not making sense|behk\S*|bahk\S*|kaa?[nm]p\S*"
+    r"(?:confus\S*|shak(?:ing|y|es?)|trembl\S*|sweat\S*|dizz\S*|faint\S*|drowsy|sleepy|not making sense|behk\S*|bahk\S*|kaa?[nm]p\S*"
     r"|pas(?:i|ee?)na|chakkar|behos\S*|sust|ulti seedhi|बहक\S*|कांप\S*|पसीना|चक्कर|बेहोश\S*|सुस्त|उल्टी सीधी)"
 )
 _VEHICLE = r"(?:car|bus|truck|bike|auto|van|train|gaa?di|scooty|scooter|lorry|कार|बस|ट्रक|गाड़ी|ट्रेन|ऑटो)"

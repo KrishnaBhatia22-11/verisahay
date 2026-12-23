@@ -493,6 +493,14 @@ _NOT_AN_ATTACK = _compile(
     r"(?:car|bus|truck|bike|auto|tempo|gaadi|gadi) ne~2 ma+r\S*",
     r"(?:बाइक|गाड़ी|कार|बस|ट्रक) ने~2 मार\S*",
 )
+# "She took poison after a fight": the fight is over, and the poison needs the medical steps.
+_AFTER_A_FIGHT = _compile(
+    r"(?:after|because of|following)~3 (?:fight|fighting|argument|quarrel)|(?:jhagd[aei]|ladai|झगड[ाेी]|लड़ाई) (?:ke|ki|के|की) (?:baad|wajah se|बाद|वजह से)"
+)
+_HARMED_SELF = _compile(
+    r"(?:took|taken|drank|ate|swallowed)~3 (?:poison|pills|tablets|phenyl|acid|bleach)|overdos\S*|hanged|hung (?:herself|himself)"
+    r"|(?:zehar|zeher|jeher|phenyl|goliya\S*|जहर|फिनाइल|गोलिय\S*)~1 (?:kha|pi|खा|पी)"
+)
 # "I cut my wrist by accident" was no road accident. With a vehicle in the message it stays one.
 _WITHOUT_A_VEHICLE = _compile("by~1 accident")
 _ANY_VEHICLE = _compile(r"cars?|bikes?|scooters?|scooty|activa|autos?|motorcycles?|trucks?|bus|buses|lorry|vans?|jeep|tractor|cycle|vehicles?|train|road|traffic|driv\S*|rid(?:e|ing)")
@@ -546,6 +554,8 @@ def detect_incident(message: str) -> IncidentType:
 def _incident_in(text: str) -> IncidentType:
     _, text = _split_harm(_without_household_blade(without_hit_vehicle(text)))
     attacks_only = _NOT_AN_ATTACK.sub(" ", text)
+    if _HARMED_SELF.search(text):
+        attacks_only = _AFTER_A_FIGHT.sub(" ", attacks_only)
     on_the_road = text if _ANY_VEHICLE.search(text) else _WITHOUT_A_VEHICLE.sub(" ", text)
     texts = {"violence": attacks_only, "domestic_violence": attacks_only, "road_accident": on_the_road}
     found = [name for name, pattern in _INCIDENTS.items() if pattern.search(texts.get(name, text))]
