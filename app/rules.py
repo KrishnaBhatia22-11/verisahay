@@ -14,9 +14,9 @@ from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
 from app.text import clean as _clean
 from app.text import expand
-from app.vehicles import without_hit_vehicle
 from app.text import fold as _fold
 from app.text import words as _compile
+from app.vehicles import without_hit_vehicle
 
 
 # --- danger signs
@@ -178,6 +178,7 @@ DANGER_SIGNS: dict[str, re.Pattern[str]] = {
     ),
 }
 
+_STRANGLING = "strangling or choking"
 # Extra signs that need more than a word list. See _hurts_a_child and _split_harm.
 CHILD_ABUSE = "child abuse"
 HARM_TO_OTHERS = "harm to others"
@@ -217,6 +218,10 @@ def patterns_for(sign: str) -> list[re.Pattern[str]]:
 # A rule by meaning can also match a victim: "a dog jumped in front of my bike". The message stays
 # critical, but the reply for the attack or the accident is kept and Tele-MANAS is added.
 POSSIBLE_SELF_HARM = "possible self-harm"
+# "strang..." finds strangling in any spelling, but also "strange" and "stranger". Such a message stays
+# critical, but it is not about a body, so the reply for a fraud or an attack is kept.
+STRANGE_WORD = "unclear danger"
+_STRANGE = _compile(r"strange(?:r|rs|ly|st)?")
 _MORE_THAN_LOW_MOOD: tuple[IncidentType, ...] = ("domestic_violence", "violence", "road_accident")
 # "jaunga", "kha lungi", "जाऊंगी": the user says what they will do.
 _BY_MISTAKE = _compile(r"galti se|by mistake|accidentally|by accident|गलती से")
@@ -292,6 +297,8 @@ def _signs_in(text: str, in_small_cut_session: bool) -> list[str]:
     found = _listed_signs(text)
     if "self-harm" in found and _is_only_possible_self_harm(text):
         found[found.index("self-harm")] = POSSIBLE_SELF_HARM
+    if _STRANGLING in found and _STRANGLING not in _listed_signs(_STRANGE.sub(" ", text)):
+        found[found.index(_STRANGLING)] = STRANGE_WORD
     on_purpose = _cut_on_purpose(text)
     if "bleeding" not in found and (
         on_purpose or _serious_cut(text, in_small_cut_session) or _stuck_in_body(text)
@@ -326,7 +333,21 @@ _ABUSE = (
     r"|dhamki|dhamka\S*|gaali|gali|zulm|pareshan|ha+th utha\S*|हाथ उठा\S*|मारता|मारती|मारते|मारा|मार|मारने|पीट\S*|धमकी"
     r"|धमका\S*|गाली|जुल्म|परेशान|मारपीट|हिंसा)"
 )
+# Force, being locked in or thrown out, and no food. "Me" or "her" is needed: "my father pushed the car".
+_CONTROL = (
+    r"(?:(?:lock|push|shov|drag|grab|forc|burn|throw)(?:s|es|ed|ing|t|n)? (?:me|her|us)|threw (?:me|her|us)|kick\S* (?:me|her|us) out"
+    r"|(?:not|doesnt|never|wont|dont)~1 (?:give|let|allow)\S* (?:me|her|us)~1 (?:food|eat|money|out|leave|go|call)"
+    r"|forces? himself|(?:zabardasti|jabardasti|जबरदस्ती)~1 (?:kar|कर)\S*|dhakk?[ae] (?:diya|de|deta|dete|maa?r)\S*"
+    r"|kamr[ae] (?:mein|me|mai) band|ghar se (?:nikaa?l|baa?har)\S*|kh?aa?na <no>~1 d(?:e|i|iya)\S*"
+    r"|कमर[ाे] में बंद|घर से (?:निकाल|बाहर)\S*|खाना नहीं~1 दे\S*|धक्का (?:दिया|दे|मार)\S*)"
+)
 _CUT = r"(?:kat|kaat|cut|nikal|nikl|gayab|chor|ud|uda|कट|काट|निकल|गायब|उड़)\S*"
+
+_ONLINE = "(?:online|ऑनलाइन)"
+_PAYING = (
+    r"(?:pa(?:y|id|ying|yment|yments)|money|bank\S*|order\S*|shopping|loans?|sell\S*|s[oe]ld|buy\S*|bought|refund|rupees|rs|trading|invest\S*"
+    r"|bett?ing|game|job|cheat\S*|theft|paise|paisa|rupaye|kharid\S*|bech\S*|पैसे|पैसा|रुपये|रुपए|ऑर्डर|शॉपिंग|लोन|बैंक|खरीद\S*|बेच\S*)"
+)
 
 _WHO_FELL = (
     r"(?:he|she|i|mom|mum|mummy|maa|grand\S+|son|daughter|child|baby|kid|brother|sister|friend|uncle|aunt\S*|woh|wo|main"
@@ -338,7 +359,8 @@ _WHO_FELL = (
 # a later message can move the session up this list, never down.
 _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
     "domestic_violence": _compile(
-        rf"{_DOER}~4 {_ABUSE}",
+        rf"{_DOER}~4 (?:{_ABUSE}|{_CONTROL})",
+        rf"in ?laws~8 {_ABUSE}",
         rf"(?:beaten|hit|slapped|abused|attacked|punched|kicked|threatened)~1 by~2 {_RELATION}",
         rf"(?:ma+rt[aei]|मारता|मारती|मारते)~2 {_DOER}",
         r"domestic (?:violence|abuse)|ghar\S* hinsa|dowry|dahej|घरेलू हिंसा|दहेज",
@@ -349,7 +371,9 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:hits?|slaps?|slapped|punched|kicks?|kicked|beats?|shot) (?:me|him|her|us|them|my)|thr(?:ea|e)t(?:en|n)\S*|fight",
         r"ma+r ?pee?t|ma+r <raha>|hamla|humla|pee?t (?:<raha>|diya|rahe)|pitai|dhamki|loot\S*",
         r"(?:some(?:one|body)|he|she|they|usne|kisi ne)~4 (?:rope|noose|phanda|rassi)~4 (?:my|mere|mujhe)|mere~2 (?:rassi|phanda)",
-        r"strangl\S*|throttl\S*|chok(?:ed|ing|es) (?:me|him|her)|kill (?:me|us)",
+        r"strangl\S*|throttl\S*|chok(?:ed|ing|es) (?:me|him|her)|kill (?:me|us)|blackmail\S*|ब्लैकमेल\S*",
+        r"(?:push|shov|drag|grabb?)(?:es|ed|ing|ged|ging) (?:me|her|him|us)(?! (?:to (?:study|work|try|do)) )",
+        r"(?:touching|touched|groped|groping) (?:me|her)(?! (?:deeply|emotionally) )|forced (?:me|her|himself)",
         r"(?:gala|gale|gardan) (?:dab|ghot|ghont)\S*|(?:गला|गले|गर्दन) (?:दब|घोंट|घोट)\S*",
         r"snatch\S*|chh?ee?n (?:liya|li|kar|ke)|छीन\S*",
         r"(?:mujhe|mujhko|use|usko|hume|unhe|ko)~3 (?:ma+ra|maar|ma+rt[aei]|pee?ta)",
@@ -382,8 +406,9 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"otp|upi|kyc|fraud\S*|scam\S*|phishing|hacked|hacker|cyber\S*|qr code|lottery|debited",
         rf"(?:paise|paisa|money|rupees|rupaye|amount|rs)~3"
         rf" (?:deducted|gone|stolen|debited|withdrawn|left|{_CUT})",
-        r"lost(?: my)? money|(?:bank|my|mere|mera) account|online|(?:credit|debit) card|atm|thagi|dhokha\S*|farzi|farji",
-        r"ओटीपी|यूपीआई|केवाईसी|फ्रॉड|स्कैम|साइबर|ठगी|ठग|धोखाधड़ी|धोखा|हैक|लॉटरी|ऑनलाइन",
+        r"lost(?: my)? money|(?:bank|my|mere|mera) account|(?:credit|debit) card|atm|thagi|dhokha\S*|farzi|farji",
+        r"ओटीपी|यूपीआई|केवाईसी|फ्रॉड|स्कैम|साइबर|ठगी|ठग|धोखाधड़ी|धोखा|हैक|लॉटरी",
+        rf"{_ONLINE}~5 {_PAYING}|{_PAYING}~5 {_ONLINE}",
         rf"(?:पैसे|पैसा|रुपये|रुपए)~3 {_CUT}|(?:बैंक|मेरे|मेरा) (?:खाते|खाता|अकाउंट)",
     ),
 }
@@ -448,7 +473,7 @@ def _incident_in(text: str) -> IncidentType:
     if found and found != ["cyber_fraud"]:
         return found[0]
     # With no other incident named, bodily danger matters more than fraud.
-    signs = _listed_signs(text)
+    signs = _listed_signs(_STRANGE.sub(" ", text))
     if _serious_cut(text) or _stuck_in_body(text):
         signs.append("bleeding")
     from_signs = incident_from_signs(signs)
@@ -605,7 +630,11 @@ _I_AM_A_CHILD = _compile(
     rf"(?:main|mai|mein|मैं) {_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के)"
     r" (?:hu|hun|hoon|hoo|ladk[aei]|हूं|लड़का|लड़की)",
 )
-_TOUCHES_ME = _compile(r"touch\S* (?:me|my)|(?:mujhe|मुझे)~3 (?:chh?u|chh?oo|छू)\S*")
+_TOUCHES_ME = _compile(
+    r"(?:bad|dirty|wrong|weird) (?:things?|stuff) (?:to|with) (?:me|my)",
+    r"(?:galat|gand[aei]|bura) (?:kaam|harkat\S*|cheez\S*|baat\S*)|(?:गलत|गंद[ाेी]|बुर[ाेी]) (?:काम|हरकत\S*|चीज\S*|बात\S*)",
+    r"touch\S* (?:me|my)|(?:mujhe|मुझे)~3 (?:chh?u|chh?oo|छू)\S*",
+)
 
 
 def _hurts_a_child(text: str) -> bool:

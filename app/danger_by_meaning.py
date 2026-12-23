@@ -47,7 +47,21 @@ _LARGE_BURN = (
     r"|poor[ai]|badan|sharir|चेहर\S*|छाती|पेट|गर्दन|पूर[ाी]|बदन|शरीर|बच्च\S*)"
 )
 
+# Someone is down, and does not talk or answer. Not talking alone can also be a quarrel.
+_IS_DOWN = (
+    r"(?:fell(?! (?:in|for) )|fallen|collapsed|(?:on|lying) (?:on )?(?:the )?(?:floor|ground|road)"
+    r"|gir (?:<gone>|pad\S*)|(?:zameen|jameen|zamin|farsh|sadak) (?:par|pe)|गिर (?:<gone>|पड़\S*)|(?:जमीन|फर्श|सड़क) (?:पर|पे))"
+)
+_NO_ANSWER = (
+    r"(?:(?:not|isnt|doesnt|wont|cant|stopped|arent)~1 (?:talk|speak|answer|reply|respond)\S*(?! about )"
+    r"|bol <no>|<no> bol\S*|(?:jawa+b|जवाब) <no>|बोल नहीं|नहीं बोल\S*)"
+)
+
 BY_MEANING = {
+    "fire": words(
+        r"(?:there is|theres|see|lots? of|much|thick|black|heavy|smell(?:s|ing)?)~2 smoke",
+        r"(?:dhuaa?n?|धुआं)",
+    ),
     "self-harm": words(
         # Being gone, or seeing no future for oneself
         r"(?:if|when|once|after) (?:im|i)~1 (?:wasnt|werent|not|no longer)~1 (?:around|here|alive|there)",
@@ -172,6 +186,7 @@ BY_MEANING = {
         rf"(?:malb[ae]|मलब[ाे]|{_HEAVY_THING}|{_HEAVY_VEHICLE})~2 (?:neeche|niche|mein|नीचे|में)~2 (?:dab|phan?s|fan?s|दब|फंस|फस)\S*",
     ),
     "unconscious": words(
+        rf"{_IS_DOWN}~6 {_NO_ANSWER}|{_NO_ANSWER}~6 {_IS_DOWN}",
         r"(?:not|wont|isnt|doesnt|cant)~2 (?:open\S*|get|getting)~2 (?:eyes?|up)|eyes?~3 (?:not|wont|arent)~1 open\S*",
         r"(?:aa?nkh\S*|आंख\S*)~2 <no>~1 (?:khol|khul|खोल|खुल)\S*|(?:aa?nkh\S*|आंख\S*)~1 (?:khol|khul|खोल|खुल) <no>",
         r"(?:utha|jaga|uthaa|hila|उठा|जगा|हिला)\S*~3 (?:bhi|भी)~4 <no>|(?:jawa+b|जवाब) <no>~1 (?:de|दे)\S*",

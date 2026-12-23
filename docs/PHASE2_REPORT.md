@@ -14,7 +14,7 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - [x] Part 7: random conversations: 20,000 played, 0 problems
 - [x] Part 8: fair testing by real people (guide, template, `python -m scripts.human_messages`), tested with fake rows only
 - [x] Part 9: measure and clean (`python -m scripts.measure`)
-- [ ] Part 10: second full review
+- [x] Part 10: second full review: 101 new cases read by hand, changed code broken again on purpose
 - [ ] Part 11: documents
 - [ ] Finish: full tests, scan, push the branch
 
