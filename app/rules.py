@@ -422,6 +422,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:mujhe|मुझे)~1 (?:gala?t|गलत) (?:tar?ee?ke|tarah|jagah|तरीके|तरह|जगह)~2 (?:chh?u\S*|छु\S*|छू\S*|touch\S*)",
         r"(?:has|have|got|sharing|posted|leaked)~1 my (?:private|nude|intimate|naked) (?:pictures?|pics?|photos?|videos?)",
         r"(?:mujhe|usko|use|मुझे|उसे|उसको)~2 (?:chh?ed|छेड़) (?:<raha>|\S*t[aei]|diya|दिया|ते|ता)",
+        r"(?:mujhe|मुझे)~2 (?:touch|टच) (?:kar|कर)\S*",
         r"dhamka\S*|thapp?ad|dhakk[aei]|धमका\S*|थप्पड़|धक्क[ाे]",
         r"हमल\S*|मारपीट|मार पीट|मार <raha>|पिटाई|पीट\S*|झगड़ा|लड़ाई|गुंड\S*|हत्या|कत्ल|मर्डर|लूट\S*",
         r"अपहरण|बलात्कार|छेड़खानी|धमकी|(?:मुझे|उसे|उसको|को)~3 (?:मारा|मारते|मारता|पीटा)",
@@ -453,6 +454,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:something|some insect|insect|kisi cheez|kuch|किसी चीज|कुछ)~2 (?:bit|bitten|stung|kaa?t\S*|काट\S*)~1 (?:me|him|her|us|liya|li|लिया)",
         r"snakes?(?! (?:and ladders?|through) )|cobra|naag|saa?mp",
         r"pulled~2 (?:from|out of)~1 (?:water|river|pool|well|canal)|burn(?:t|ed|s)?~2 (?:throat|mouth)|bitten by",
+        r"(?:stomach|tummy|belly|pet|पेट)~2 (?:hurts?|pain\S*|ache\S*|dard|दर्द)|periods?~5 (?:stop\S*|weeks|heavy|bleed\S*)|eyes?~2 yellow|yellow eyes",
+        r"(?:kaan|naa?k|कान|नाक) (?:mein|me|main|में)~2 (?:keed\S*|moti|beej|pathar|कीड़\S*|मोती|बीज)|(?:bead|insect|seed|stone|button|bug)~2 in~1 (?:nose|ear)",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
         r"(?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|neck|back|toe) is~2 broken",
@@ -725,6 +728,7 @@ _SEXUAL = (
     r"|बलात्कार|रेप|शोषण|यौन|छेड़\S*|(?:गलत|गंदा|गंदी|गंदे|बुरा) (?:काम|हरकत|तरीके)|जबरदस्ती)"
 )
 _CHILD_CERTAIN = _compile(
+    rf"(?:has |have |he |she )?(?:locked|locks|locking)(?: up)? (?:the |my |our |his |her )?{_CHILD}(?! (?:seat|room|door|bag|cycle|cupboard) )",
     rf"{_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के) (?:bhai|behen|bahan|bhat\S*|bhaa?nj\S*|bac+h+\S*|भाई|बहन|भतीज\S*|भांज\S*|बच्च\S*)~4 {_SEXUAL}",
     r"child (?:abuse|abuser|molest\S*)|bad touch",
     rf"{_CHILD} (?:ko|को)~3 (?:rassi|zanjeer|zanjir|chain|रस्सी|जंजीर)~2 (?:baa?ndh\S*|बांध\S*)|(?:tied|chained)(?: up)? (?:his|her|their|the|a) {_CHILD}",

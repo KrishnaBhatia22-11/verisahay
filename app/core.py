@@ -302,7 +302,7 @@ _MEDICAL_REPLY: dict[Who, ReplyKey] = {
 
 
 # A gas leak or a fallen wire may have hurt nobody. Diabetes alone is no emergency.
-_NOT_ONLY_MEDICAL: frozenset[guide_rules.Hint] = frozenset({"gas_leak", "electric_shock", "diabetes"})
+_NOT_ONLY_MEDICAL: frozenset[guide_rules.Hint] = frozenset({"gas_leak", "electric_shock", "diabetes", "bleeds_inside"})
 _NEW_FRAUD_RULE = date(2027, 1, 1)
 
 
@@ -373,7 +373,7 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
     )
     urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
     # A guide may still matter later: a bite can cause rabies weeks after it happened.
-    if small_cut or (urgency == "normal" and (hints - {"diabetes"} or rules.says_strange(request.message))):
+    if small_cut or (urgency == "normal" and (hints - {"diabetes", "bleeds_inside"} or rules.says_strange(request.message))):
         urgency = "urgent"  # even when it is old
     reply_key = _reply_key(request.message, session)
     return Assessment(
@@ -445,7 +445,7 @@ def _steps(result: Assessment) -> list[Step]:
         texts[PRESS_STEP[result.reply_key]] = STUCK_STEP[result.language]
     if result.reply_key == "unknown" and not result.session.danger_signs:
         texts.append(LOW_MOOD_STEP[result.language])
-    bleeding = "bleeding" in result.session.danger_signs
+    bleeding = "bleeding" in result.session.danger_signs and "bleeds_inside" not in result.session.hints
     if bleeding and result.reply_key not in REPLIES_WITH_BLEEDING_STEP:
         call_step = next(i for i, text in enumerate(texts) if EMERGENCY.number in text)
         step = STUCK_STEP if result.session.stuck else BLEEDING_STEP

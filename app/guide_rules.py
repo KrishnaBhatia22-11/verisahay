@@ -18,7 +18,7 @@ from app.text import words
 # has diabetes.
 Hint = Literal[
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
-    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar",
+    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar", "bleeds_inside",
 ]
 HINTS: tuple[Hint, ...] = get_args(Hint)
 
@@ -135,6 +135,19 @@ _BITE_IN_OTHER_WORDS = words(
 _SPOILED_FOOD = words(r"food poison\S*|फूड पॉइज\S*")
 _DIABETES = words(DIABETES)
 _HIGH_SUGAR = words(HIGH_SUGAR)
+# Blood from a place where nobody can press.
+_OPENING = r"(?:mouth|nose|ears?|vagina|private parts?|bottom|anus|muu?n?h|naa?k|kaan|मुंह|नाक|कान)"
+_BLOOD = r"(?:blood|bleed\S*|khoo+n|khun|खून|ब्लड)"
+_BLEEDS_INSIDE = words(
+    rf"{_BLOOD}~5 (?:from|out of|in|through)~2 {_OPENING}|{_OPENING}~3 {_BLOOD}",
+    rf"(?:vomit\S*|cough\S*|spit\S*|throw\S* up|threw up|ulti|khaa?ns\S*|उल्टी|खांस\S*)~5 {_BLOOD}|{_BLOOD}~2 (?:vomit|ulti|उल्टी)",
+    rf"{_BLOOD}~4 (?:stool|poop|potty|urine|pee|पेशाब|मल)|(?:stool|poop|potty|urine|pee|peshab|पेशाब)~3 {_BLOOD}",
+    r"pregnan\S*|garbh\S*|abortion|miscarr\S*|periods?|delivery|गर्भ\S*|डिलीवरी|माहवारी",
+)
+_OUTER_WOUND = words(
+    r"cuts?|wounds?|gash|(?:hand|arm|leg|foot|finger|knee|thigh|wrist|scalp|forehead|shoulder|back)s?|haa?th|pair|ungli\S*|ghaa?v|zakhm|chot"
+    r"|हाथ|पैर|उंगली\S*|घाव|जख्म|चोट"
+)
 _HEAD_HIT = words(
     r"(?:fell|fallen|landed|dropped)~2 on~1 (?:his |her |my |the )?head",
     r"(?:sir|sar|maa?th[ae]|सिर|माथ[ाे])~4 (?:takra|टकरा)\S*|(?:takra|टकरा)\S*~3 (?:sir|sar|सिर)",
@@ -208,6 +221,8 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("animal_bite")
     if _DIABETES.search(text):
         found.add("diabetes")
+    if _BLEEDS_INSIDE.search(text) and not _OUTER_WOUND.search(text):
+        found.add("bleeds_inside")
     if _HIGH_SUGAR.search(text):
         found.add("high_sugar")
     return frozenset(found)
@@ -223,9 +238,11 @@ def _choking(text: str) -> Hint:
 
 def with_age(before: frozenset[Hint], message: str, under_one: str | None) -> frozenset[Hint]:
     """A choking child: the answer to "under 1 year old?", or an age in a later message."""
+    text = rules.cleaned(message)
+    if _OUTER_WOUND.search(text):
+        before -= {"bleeds_inside"}  # a wound to press on
     if "choking_child" not in before:
         return before
-    text = rules.cleaned(message)
     if under_one == "yes" or _UNDER_ONE.search(text) or _MONTHS_ONLY.search(text):
         return before - {"choking_child"} | {"choking_baby"}
     if _OVER_ONE.search(text) or under_one == "no":
@@ -234,7 +251,7 @@ def with_age(before: frozenset[Hint], message: str, under_one: str | None) -> fr
 
 
 def choose(found: Iterable[Hint], signs: Iterable[str], who: Who) -> ReplyKey | None:
-    guides, signs = set(found), set(signs) - {"bleeding"}
+    guides, signs = set(found) - {"bleeds_inside"}, set(signs) - {"bleeding"}
     if "choking_child" in guides:
         return None  # another guide would need the age
     if "low blood sugar" in signs and "diabetes" in guides:
