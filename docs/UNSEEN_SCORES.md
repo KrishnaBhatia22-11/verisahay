@@ -34,6 +34,10 @@ In the first look at each group, 4 of 32, 8 of 30, 13 of 40, 14 of 40 and 12 of 
 in one language. Some were dangers that only one language knew. They are fixed and tested (`tests/test_same_fact.py`), but the share
 did not fall from group to group. So expect the same for the next new facts.
 
+**False alarms:** 122 everyday messages, such as "i cut the onions" and "chai garam hai", were read by the code from before that night (commit
+5e4ce36) and by the new code. Both times the same 7 were critical, for example "i am dying to see you". So the new rules added no false
+alarm there (`tests/test_everyday.py`). These sentences were written by the AI that wrote the rules, after the rules.
+
 "Calm" messages always count as "too high" here, because VeriSahay treats an unknown message as urgent on purpose.
 
 ## Set B, 40 messages, first score (commit e8d5d87)
