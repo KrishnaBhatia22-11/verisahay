@@ -140,6 +140,7 @@ _OPENING = r"(?:mouth|nose|ears?|vagina|private parts?|bottom|anus|muu?n?h|naa?k
 _BLOOD = r"(?:blood|bleed\S*|khoo+n|khun|खून|ब्लड)"
 _BLOOD_WORD = words(_BLOOD)
 _BLEEDS_INSIDE = words(
+    r"black vomit|vomit\S*~2 black|(?:kaali|kali|काली) (?:ulti|उल्टी)",
     rf"{_BLOOD}~5 (?:from|out of|in|through)~2 {_OPENING}|{_OPENING}~3 {_BLOOD}",
     rf"(?:vomit\S*|cough\S*|spit\S*|throw\S* up|threw up|ulti|khaa?ns\S*|उल्टी|खांस\S*)~5 {_BLOOD}|{_BLOOD}~2 (?:vomit|ulti|उल्टी)",
     rf"{_BLOOD}~4 (?:stool|poop|potty|urine|pee|पेशाब|मल)|(?:stool|poop|potty|urine|pee|peshab|पेशाब)~3 {_BLOOD}",
@@ -151,6 +152,12 @@ _IN_THE_EYE = words(
 )
 # "Kaat liya" after an insect is a sting, not a cut to press on.
 _STING = words(r"(?:madh?u?makkh?i\S*|bees?|wasps?|hornets?|tataiy\S*|barr|bichh?oo?|मधुमक्ख\S*|ततैय\S*|बिच्छू)")
+# Swelling in pregnancy may be something else than an allergy, unless a trigger or the throat is named.
+_PREGNANT = words(r"pregnan\S*|garbh\S*|गर्भ\S*|प्रेग्नेंट")
+_ALLERGY_NAMED = words(
+    r"allerg\S*|एलर्जी|stung|sting|bees?|wasp|madh?u?makkh?i\S*|मधुमक्ख\S*|ate|eating|kha\S*|खा\S*|medicine|tablet|injection|dawa\S*|दवा\S*"
+    r"|throat|tongue|gal[ae]|jeebh|गल[ाे]|जीभ|hives|rash|daa?ne|दाने"
+)
 # "Bijli gir gayi" is lightning. The electricity guide ("do not touch the person") is for a live wire.
 _LIGHTNING = words(r"(?:bijli|बिजली) (?:gir|गिर)\S*|lightning")
 _LIVE_WIRE = words(r"current|karant|taa?r|wires?|khamb\S*|pole|switch|करंट|तार|खंभ\S*|स्विच")
@@ -233,6 +240,8 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("diabetes")
     if _LIGHTNING.search(text) and not _LIVE_WIRE.search(text):
         found.discard("electric_shock")
+    if _PREGNANT.search(text) and not _ALLERGY_NAMED.search(text):
+        found.discard("severe_allergy")
     sting_only = _STING.search(text) and not _BLOOD_WORD.search(text)
     if sting_only or _IN_THE_EYE.search(text) or _BLEEDS_INSIDE.search(text) and not _OUTER_WOUND.search(text):
         found.add("bleeds_inside")
