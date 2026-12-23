@@ -219,3 +219,12 @@ def test_a_wild_animal_is_no_attacker(message):
 @pytest.mark.parametrize("message", ["us suar ne mujhe maara", "उस सूअर ने मुझे मारा", "that animal of a husband beats me"])
 def test_an_insult_stays_an_attacker(message):
     assert rules.detect_incident(message) in ("violence", "domestic_violence")
+
+
+@pytest.mark.parametrize("message", ["an iron rod went through his leg", "lohe ki rod uske pair ke aar paar ho gayi", "लोहे की रॉड उसके पैर के आर पार हो गई"])
+def test_nobody_presses_on_a_rod_through_the_leg(message):
+    from app.replies import BLEEDING_STEP, REPLIES, STUCK_STEP
+
+    steps = {step.text for step in core.chat(ChatRequest(message=message)).steps}
+    pressing = {*BLEEDING_STEP.values(), *(reply.steps[2] for reply in REPLIES["violence"].values())}
+    assert steps & set(STUCK_STEP.values()) and not steps & pressing
