@@ -49,7 +49,7 @@ CHANGES = [
     Change("urgency: a session forgets its danger", "app/core.py", "dict.fromkeys([*before.danger_signs, *new_signs,", "dict.fromkeys([*new_signs,", "test_chat"),
     Change("urgency: old abuse at home becomes normal", "app/core.py", 'incident_type not in ("unknown", "domestic_violence")', 'incident_type not in ("unknown",)', "test_chat"),
     Change("urgency: no to a safety question is ignored", "app/core.py", "        signs.append(NOT_SAFE)", "        pass", "test_conversations"),
-    Change("urgency: no to awake and breathing is ignored", "app/core.py", '        signs.append("unconscious")', "        pass", "test_conversations"),
+    Change("urgency: no to awake and breathing is ignored", "app/core.py", '    if answers.get("awake") == "no":', "    if False:", "test_conversations"),
     Change("urgency: heavy bleeding answer is ignored", "app/core.py", 'if answers.get("heavy_bleeding") == "yes" or answers.get("object_stuck") == "yes":', 'if answers.get("object_stuck") == "yes":', "test_conversations"),
     # replies and contacts
     Change("contacts: 112 is not first when critical", "app/core.py", "        return [EMERGENCY, *(contact for contact in contacts if contact != EMERGENCY)]", "        return contacts", "test_chat"),
@@ -111,7 +111,7 @@ CHANGES = [
     Change("errors: a too long message gets no 112", "app/core.py", 'error["type"] == "string_too_long" and', "False and", "test_errors"),
     Change("review: fraud by a stranger is medical", "app/rules.py", '    signs = _listed_signs(_STRANGE.sub(" ", text))', "    signs = _listed_signs(text)", "test_second_review"),
     Change("review: control at home is not abuse", "app/rules.py", '(?:{_ABUSE}|{_CONTROL})",', '(?:{_ABUSE})",', "test_second_review"),
-    Change("review: in-laws only close to the word", "app/rules.py", '        rf"in ?laws~8 {_ABUSE}",\n', "", "test_second_review"),
+    Change("review: in-laws only close to the word", "app/rules.py", 'rf"in ?laws~8 {_ABUSE}|(?:sas', 'rf"(?:sas', "test_second_review"),
     Change("review: online payment is not fraud", "app/rules.py", '        rf"{_ONLINE}~5 {_PAYING}|{_PAYING}~5 {_ONLINE}",\n', "", "test_second_review"),
     Change("review: a child in simple words", "app/rules.py", '    r"(?:bad|dirty|wrong|weird) (?:things?|stuff) (?:to|with) (?:me|my)",\n', "", "test_second_review"),
     Change("review: blackmail is not violence", "app/rules.py", r"|blackmail\S*|ब्लैकमेल\S*", "", "test_second_review"),

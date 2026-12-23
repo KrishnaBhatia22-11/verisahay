@@ -1,7 +1,7 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **133 of 133 changes are caught now.** The whole run takes about 2 minutes.
+for every line below. **158 of 158 changes are caught now.** The whole run takes a few minutes.
 
 ## What the tests missed at first
 
@@ -11,6 +11,8 @@ for every line below. **133 of 133 changes are caught now.** The whole run takes
 | Discreet mode is lost when the app sends another incident | Added a test |
 | Removed from `more_danger.py`: drowning, no heartbeat, unconscious, electric shock, stroke, seizure | Added tests. Another rule finds most of the same messages, so nobody had noticed |
 | Removed from `danger_by_meaning.py`: weapon (missed in one run) | Added a test |
+| Two first aid guides fit, and one is shown anyway | Added a test. Then the general reply must be shown |
+| Removed from `more_danger.py`: snakebite | Added a message that only this rule finds |
 | The database starts with `BEGIN` instead of `BEGIN IMMEDIATE` | Not a mistake: the next line locks the file at once. Checked with two connections. Replaced by another change |
 
 **A mistake in the method:** at first, a test run that hung also counted as "caught". Many test runs at once had used up
@@ -65,8 +67,20 @@ These are changes that we chose. The tests can still miss others.
 | privacy: the mask forgets Aadhaar | caught by test_privacy |
 | privacy: the mask hides helplines | caught by test_privacy |
 | privacy: the mask reads only normal digits | caught by test_privacy |
+| guides: two guides are fine | caught by test_guides |
+| guides: other dangers do not matter | caught by test_guides |
+| guides: the age of a choking child does not matter | caught by test_guides |
+| guides: low sugar without diabetes | caught by test_guides |
+| guides: poison is always an accident | caught by test_guides |
+| guides: look-alikes count | caught by test_guides |
+| guides: the user hits their own back | caught by test_guides |
+| guides: 112 is not added | caught by test_guides |
+| guides: call from inside the gas | caught by test_guides |
+| guides: a large burn is not serious | caught by test_guides |
+| guides: the 2027 rule is shown now | caught by test_guides |
+| guides: a step without a source is fine | caught by test_sources |
 | sources: an old source is fine | caught by test_sources |
-| sources: a guide without a reviewer is fine | caught by test_sources |
+| sources: a guide without a checker is fine | caught by test_sources |
 | sources: 112 can be switched off | caught by test_sources |
 | sources: REQUIRE_REVIEW does nothing | caught by test_sources |
 | store: a session never expires | caught by test_store |
@@ -125,10 +139,10 @@ These are changes that we chose. The tests can still miss others.
 | sign: overdose in more_danger | caught by test_more_danger |
 | sign: drowning in more_danger | caught by test_more_danger |
 | sign: strangling or choking in more_danger | caught by test_more_danger |
-| sign: electric shock in more_danger | caught by test_more_danger (test added) |
-| sign: stroke in more_danger | caught by test_more_danger (test added) |
+| sign: electric shock in more_danger | caught by test_more_danger |
+| sign: stroke in more_danger | caught by test_more_danger |
 | sign: snakebite in more_danger | caught by test_more_danger |
-| sign: seizure in more_danger | caught by test_more_danger (test added) |
+| sign: seizure in more_danger | caught by test_more_danger |
 | sign: no heartbeat in more_danger | caught by test_more_danger |
 | sign: gas leak in more_danger | caught by test_more_danger |
 | sign: fallen electric wire in more_danger | caught by test_more_danger |
@@ -156,3 +170,16 @@ These are changes that we chose. The tests can still miss others.
 | sign: not breathing in danger_by_meaning | caught by test_by_meaning |
 | sign: weapon in danger_by_meaning | caught by another test |
 | sign: break-in in danger_by_meaning | caught by test_by_meaning |
+| sign: unconscious in danger_for_guides | caught by test_danger_for_guides |
+| sign: trapped or crushed in danger_for_guides | caught by test_danger_for_guides |
+| sign: serious injury in danger_for_guides | caught by test_danger_for_guides |
+| sign: violence now in danger_for_guides | caught by test_danger_for_guides |
+| sign: electric shock in danger_for_guides | caught by test_danger_for_guides |
+| sign: fallen electric wire in danger_for_guides | caught by test_danger_for_guides |
+| sign: snakebite in danger_for_guides | caught by test_danger_for_guides |
+| sign: stroke in danger_for_guides | caught by test_danger_for_guides |
+| sign: poisoning in danger_for_guides | caught by test_danger_for_guides |
+| sign: strangling or choking in danger_for_guides | caught by test_danger_for_guides |
+| sign: low blood sugar in danger_for_guides | caught by test_danger_for_guides |
+| sign: head injury in danger_for_guides | caught by test_danger_for_guides |
+| sign: self-harm in danger_for_guides | caught by test_danger_for_guides |

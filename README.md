@@ -1,11 +1,13 @@
 # VeriSahay, Part 1: Incident Agent (mock)
 
 An API that gives fixed first steps and official Indian helplines when someone reports an incident: a road
-accident, a medical emergency, violence, domestic violence or cyber fraud. It understands some English, Hindi
+accident, a medical emergency, violence, domestic violence or cyber fraud. It has 14 first aid guides, for example for
+burns, choking and gas leaks. It understands some English, Hindi
 and Hinglish.
 
 > **In a real emergency in India, call 112.** This is a mock for development, not for real emergencies. Replies are
-> fixed, there is no AI yet, and the steps are **not medically reviewed**. The app never calls anyone.
+> fixed, there is no AI yet, and the steps are
+> **written from published sources and not reviewed by a doctor or lawyer**. The app never calls anyone.
 
 This is my own project, and it is still in development. The basic version is finished:
 [verisahay-basic](https://github.com/KrishnaBhatia22-11/verisahay-basic).
@@ -36,12 +38,13 @@ flowchart LR
 | --- | --- |
 | `app/main.py`, `app/middleware.py` | HTTP, errors, trace IDs, the one log line |
 | `app/core.py` | The logic. Does not know HTTP, so that an MCP server can use it later |
-| `app/rules.py`, `more_danger.py`, `danger_by_meaning.py` | Danger and incident rules |
+| `app/rules.py`, `more_danger.py`, `danger_by_meaning.py`, `danger_for_guides.py` | Danger and incident rules |
+| `app/guide_rules.py` | Chooses a first aid guide. If two fit or it is unclear, the general 112 reply is shown |
 | `app/people.py`, `feelings.py`, `vehicles.py`, `questions.py` | Who needs help, feelings, car damage, answers |
 | `app/replies.py`, `app/contacts.py` | Fixed texts and helplines |
 | `app/sessions.py`, `app/store.py` | Session labels in memory, or in a SQLite file with memory as the fallback |
 | `app/limits.py`, `app/settings.py` | Limits for size and requests, settings |
-| `app/sources.py` | Source, reviewer and date of every contact and guide |
+| `app/sources.py` | Source of every step, contact and line about rights, and the date of the check |
 | `app/privacy.py` | Hides personal numbers. Not used yet, because no text leaves the server |
 
 ## Run it
@@ -61,20 +64,22 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 
 | Script | What it does |
 | --- | --- |
-| `scripts.check_sources` | Lists contacts and guides that are old or not reviewed |
-| `scripts.break_on_purpose` | Breaks a copy of the code in 133 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
+| `scripts.check_sources` | Lists old or incomplete source checks, and steps without a source |
+| `scripts.break_on_purpose` | Breaks a copy of the code in 158 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
 | `scripts.random_conversations` | Plays 20,000 random conversations |
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |
+| `scripts.score_test_set` | Scores a test set, for example `tests/data/bob_test_set_A.csv` |
+| `scripts.score_public_crisis_data` | Scores self-harm detection on public data (CC BY-NC 4.0). Keeps no text |
 | `scripts.measure` | Response time and memory |
 
 More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [plan for Phase 3](docs/PHASE3_PLAN.md),
-[Phase 2 report](docs/PHASE2_REPORT.md).
+[sources and scores](docs/SOURCE_REPORT.md), [Phase 2 report](docs/PHASE2_REPORT.md).
 
 ## Test results (23 December 2026)
 
-- Automated tests: **3200 passed, 0 failed**. They show that the code does what we expect. They do not show
+- Automated tests: **4340 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
-- The tests were tested too: 133 deliberate mistakes in the code were all noticed, after missing tests were added.
+- The tests were tested too: 158 deliberate mistakes in the code were all noticed, after missing tests were added.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
 
 | Set | Self-harm found with the right reply | Other dangers found | False alarms on harmless messages |
@@ -84,6 +89,15 @@ More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [pla
 | Round 2 | 4 of 12 | 4 of 10 | 5 of 10 |
 | Round 3 | 5 of 12 | 7 of 10 | 3 of 10 |
 
+Test set A, 80 made-up messages in three languages:
+
+| | Urgency right | Too low | Too high | Right guide |
+| --- | --- | --- | --- | --- |
+| **First score**, before any change | 43 of 80 | 21 | 16 | 26 of 80 |
+| After tuning on the same messages, so not a fair score | 64 of 80 | 0 | 16 | 75 of 80 |
+
+Public data labelled by human experts, English, self-harm only: **27 of 49 conversations found**, 7 false alarms in 141.
+
 The sets differ, so a better score may partly mean easier messages. Every miss is listed in
 [docs/SAFETY_REPORT.md](docs/SAFETY_REPORT.md).
 
@@ -92,6 +106,6 @@ The sets differ, so a better score may partly mean easier messages. Every miss i
 - **Word rules miss many real messages**, more than half of the self-harm messages in the last set. For this
   reason the "unknown" reply also shows 112 and Tele-MANAS (14416).
 - The same author (an AI assistant) wrote the rules and the test messages, so the scores are not independent.
-- No doctor, lawyer or language expert has reviewed the steps. Nobody has test-called the helplines.
+- No doctor, lawyer or language expert has reviewed the steps. An AI compared them with published sources. Nobody has test-called the helplines.
 - There are many false alarms, such as "this exam is killing me". That is on purpose: a missed danger is worse.
 - Only national helplines. There is no login. Sessions are lost on restart, unless `SESSION_DB` is set.

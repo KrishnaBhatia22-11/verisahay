@@ -81,6 +81,7 @@ OTHER_DANGER = [
     ("overdose", "dawa zyada kha li"),
     ("strangling or choking", "he grabbed my throat"),
     ("snakebite", "saanp ne mere bete ko kaat liya"),
+    ("snakebite", "the snake in our garden suddenly bit her"),
 ]
 
 
