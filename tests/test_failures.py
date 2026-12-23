@@ -29,6 +29,12 @@ FUNCTIONS = [
     and name not in ("error_for_status", "_error")
 ]
 quiet = TestClient(main.app, raise_server_exceptions=False)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def open_quiet_client():
+    with quiet:  # see tests/conftest.py
+        yield
 MESSAGES = [
     f"my father has chest pain {SECRET}", f"I cut my finger {SECRET}", f"I feel lonely {SECRET}",
     f"my husband beats me {SECRET}", f"someone hit my parked car {SECRET}", f"I want to kill my neighbour {SECRET}",

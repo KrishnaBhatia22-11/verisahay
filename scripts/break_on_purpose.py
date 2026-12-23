@@ -3,6 +3,7 @@
 The project itself is never changed. Run from the project folder:
     python -m scripts.break_on_purpose            all changes, a few minutes
     python -m scripts.break_on_purpose privacy    only changes with this word in the name
+    python -m scripts.break_on_purpose "a|b"      or with one of these words
 """
 
 import shutil
@@ -18,7 +19,7 @@ from app import rules
 
 ROOT = Path(__file__).parent.parent
 COPIES = 5  # copies that are tested at the same time
-LONGEST_RUN = 60  # seconds. A change can also make the tests hang, and that counts as noticed
+LONGEST_RUN = 150  # seconds. A change can also make the tests hang. That is shown as "TOO SLOW", not as caught
 
 
 class Change(NamedTuple):
@@ -87,7 +88,7 @@ CHANGES = [
     Change("store: changes are never written", "app/store.py", 'self._open().execute("COMMIT")', 'self._open().execute("ROLLBACK")', "test_store"),
     Change("store: memory sessions never expire", "app/sessions.py", "LIFETIME = 3600", "LIFETIME = 360000", "test_chat"),
     Change("limits: no limit for requests", "app/limits.py", "        return 0 if allowed else", "        return 0 if True else", "test_limits"),
-    Change("limits: any body size", "app/limits.py", "        if size > most:", "        if False:", "test_limits"),
+    Change("limits: any body size", "app/limits.py", "        if len(body) > most:", "        if False:", "test_limits"),
     Change("limits: contacts are limited too", "app/limits.py", 'scope["method"] in ("GET", "HEAD")', 'scope["method"] == "HEAD"', "test_limits"),
     Change("limits: trust a forged address", "app/limits.py", '        address = scope["client"][0] if scope.get("client") else "unknown"', '        address = Headers(scope=scope).get("x-forwarded-for") or scope["client"][0]', "test_limits"),
     # changed after the second review
@@ -130,14 +131,15 @@ def _copy_project(target: Path) -> None:
         shutil.copy(ROOT / file, target / file)
 
 
-def _tests_fail(folder: Path, *files: str) -> bool:
+def _tests_fail(folder: Path, *files: str) -> bool | None:
+    """None if the tests did not finish."""
     command = [sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *files]
     running = subprocess.Popen(command, cwd=folder, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         return running.wait(LONGEST_RUN) != 0
     except subprocess.TimeoutExpired:
         _stop(running)
-        return True
+        return None
 
 
 def _stop(running: subprocess.Popen[bytes]) -> None:
@@ -159,16 +161,18 @@ def _try(change: Change, folders: "Queue[Path]") -> tuple[Change, str]:
             return change, "NOT APPLIED"
         broken = source.replace(change.old, change.new) if change.old else f"{source}\nimport re\n{change.new}"
         file.write_bytes(broken.encode())
-        if _tests_fail(folder, f"tests/{change.first}.py"):
+        failed = _tests_fail(folder, f"tests/{change.first}.py")
+        if failed:
             return change, f"caught by {change.first}"
-        return change, "caught by another test" if _tests_fail(folder, "tests") else "NOT CAUGHT"
+        failed = _tests_fail(folder, "tests") if failed is False else None
+        return change, {True: "caught by another test", False: "NOT CAUGHT", None: "TOO SLOW"}[failed]
     finally:
         file.write_bytes(before)
         folders.put(folder)
 
 
 def main(word: str) -> int:
-    changes = [change for change in CHANGES if word in change.name]
+    changes = [change for change in CHANGES if any(part in change.name for part in word.split("|"))]
     with tempfile.TemporaryDirectory() as temporary:
         folders: Queue[Path] = Queue()
         for number in range(COPIES):

@@ -1,0 +1,27 @@
+# Decisions
+
+Each line: what we chose, what we did not choose, and why.
+
+| Decision | Rejected option | Why |
+| --- | --- | --- |
+| Rules can only raise urgency | Lower it again when the user says "all fine" | A person may be forced to write that, or be wrong. Cost: a session stays critical for up to 60 minutes |
+| Unclear counts as urgent | Ask first, then decide | Questions cost time in an emergency |
+| Stop writing word rules after three rounds | A fourth round | Round 3 brought no gain on new messages |
+| Fixed replies | Text written by an AI | Every sentence can be reviewed, and nothing can be invented |
+| Phone numbers in one file | Numbers inside the replies only | One place to check, with source and date |
+| Logic without FastAPI | Everything in the HTTP file | An MCP server can use the same logic later |
+| Store labels, never text | Store the chat to improve the app | A leak of such texts could put a victim in danger |
+| Memory by default, SQLite if wanted | A database by default, or PostgreSQL now | No setup, no file on disk that must be protected. SQLite is part of Python |
+| Work from memory while the database fails | Return an error | Help must not depend on a database |
+| Never delete a damaged database file | Make a new one automatically | A person should decide about lost data |
+| Store a hash of the session ID | Store the ID | Someone with the file cannot continue a session |
+| A wrong setting uses a safe value and is logged by name | Stop at the start, or log the value | The app must run, and the value could be a key |
+| An unclear `REQUIRE_REVIEW` counts as on | Counts as off | On is the strict choice |
+| An old contact stays visible | Hide it | A number that is probably right is better than none. 112 can never be hidden |
+| Contacts without a request limit | One limit for everything | A limited user must still find a helpline |
+| Limit by connection address | Trust `X-Forwarded-For` | Anyone can write that header |
+| 10,000 sessions | 1,000 | With 1,000, one client could push out the sessions of others in 9 minutes |
+| "Stranger" stays critical, but as `unclear danger` | Remove the false match | No danger rule may get weaker without Krishna. Now the reply fits, and fraud shows 1930 |
+| Hide too many numbers in the mask | Only hide exact formats | A hidden amount is a small loss, a leaked phone number is not |
+| A test set is scored once and then kept | Improve the rules and score again | A second score on known messages looks better than the truth |
+| Break the code on purpose with our own script | A tool such as mutmut | No new dependency, and we choose the mistakes that matter for safety |

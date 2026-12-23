@@ -21,6 +21,23 @@ py -3.12 -m venv .venv
   `.\.venv\Scripts\python.exe -m http.server 5173 --bind localhost --directory examples` and open
   `http://localhost:5173/test_client.html`. Opening the file directly does not work, because the browser blocks it.
 
+## Settings
+
+Environment variables, all optional. A wrong value never stops the app: the default is used, and the log shows the name
+of the setting.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `ALLOWED_ORIGINS` | the two local addresses above | Web pages that may call the API |
+| `REQUIRE_REVIEW` | `0` | `1` shows only guides with an expert review. Today none has one, so every incident gets the 112 reply |
+| `SESSION_DB` | empty | Path of a SQLite file for the session labels. Empty: memory only, lost on restart |
+| `MAX_SESSIONS` | `10000` | When it is full, the oldest session goes |
+| `MAX_BODY_BYTES` | `32768` | Larger requests get 413 |
+| `MAX_STATE_LENGTH` | `100` | Characters in `state` |
+| `REQUESTS_PER_MINUTE` | `120` | For each client address. One message is two requests, triage and chat |
+
+Behind a proxy, start uvicorn with `--forwarded-allow-ips` and the address of the proxy. Otherwise all users count as one.
+
 ## The most important rule
 
 **The 112 card must show at once. It never waits for `/v1/chat`.**
@@ -416,7 +433,7 @@ Other fields of the chat reply:
 
 - The first chat reply gives a `session_id`. Send it with every later message, to chat and to triage.
 - **Always use the ID from the newest chat reply.** An unknown or expired ID still gets help, under a new ID.
-- A session ends 60 minutes after its last message, or when the server restarts. At most 1000 are kept.
+- A session ends 60 minutes after its last message, or when the server restarts without `SESSION_DB`. At most 10,000 are kept (`MAX_SESSIONS`).
 - The server keeps labels only, such as "road accident" and "bleeding". It never keeps the message.
 - Once a session is critical, it stays critical.
 - Triage never creates a session. For the first message, send `session_id: null` to both.
@@ -442,9 +459,13 @@ Every error has the same shape. The user's text is never repeated in it.
 | 400 | `bad_request` | The body could not be read |
 | 404 | `not_found` | Wrong address |
 | 405 | `method_not_allowed` | For example GET instead of POST |
+| 413 | `too_large` | The body has more than 32,768 bytes. The longest message always fits |
 | 422 | `invalid_request` | A field is missing or wrong. The message names the field |
-| 429 | `rate_limited` | Wait for the number of seconds in the `Retry-After` header |
+| 429 | `rate_limited` | More than 120 requests in a minute. Wait for the number of seconds in the `Retry-After` header |
 | 500 | `server_error` | Something broke. Keep the 112 card |
+
+The messages for 413, 429 and 500 also say to call 112 in an emergency. `GET /v1/contacts` has no limit, so you can always
+load the helplines. `state` may have up to 100 characters.
 
 Every reply has an `X-Trace-Id` header. Give this ID when you report a problem, never the user's message.
 
