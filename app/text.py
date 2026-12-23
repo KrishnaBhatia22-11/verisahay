@@ -37,3 +37,32 @@ def words(*patterns: str) -> re.Pattern[str]:
     joined = joined.replace("<no>", _NO).replace("<raha>", _RAHA).replace("<gone>", _GONE)
     joined = re.sub(r"~(\d)", r"(?: \\S+){0,\1}", joined)
     return re.compile(rf" (?:{fold(joined)})(?= )")
+
+
+# Chat spelling drops the vowels inside a word: krta = karta, ghr = ghar, mn = mann.
+_OFTEN_SHORTENED = """
+marna marne marta marti mar maar mann man karna karne karta karti karte karke kar karu karun ghar khatam
+nahi nahin raha rahi rahe gaya gayi gaye kuch khud khoon dard behosh zindagi jindagi zinda bahut sab
+mujhe mujhse tumhe usko uska uski mera meri mere pati patni bachcha bacche bachche bete beti behen bhai
+dost lagta lagti lagte rehta rehti rehna hota hoti hain hun hoon hu par pe chahta chahti sakta sakti
+jana jata jati girna gir gira giri pada padi pata band sans saans haath hath pair sir pet kamra kam
+problem please because about people someone really want
+""".split()
+_SHORT = {"h": "hai", "hn": "hain", "m": "main", "mai": "main", "k": "ke", "yr": "yaar", "u": "you", "ur": "your"}
+
+
+def _without_inner_vowels(word: str) -> str:
+    inner = re.sub("[aeiou]", "", word[1:-1])
+    short = word[0] + inner + word[-1]
+    return re.sub(r"([a-z])\1", r"\1", short)
+
+
+for _word in reversed(_OFTEN_SHORTENED):  # the first word in the list wins
+    _short = _without_inner_vowels(_word)
+    if _short not in (_word, "bhi"):  # "bhi" is a word of its own: "also"
+        _SHORT[_short] = _word
+
+
+def expand(text: str) -> str:
+    """Write shortened chat words in full. text must be cleaned."""
+    return f" {' '.join(_SHORT.get(word, word) for word in text.split())} "

@@ -35,6 +35,9 @@ _FEELING = words(
     r"(?:dil|jee|mann?)~1 <no> lag\S*|(?:bilkul|poori tarah|puri tarah) (?:toot|tut)\S*|(?:bilkul|पूरी तरह|बिल्कुल) टूट\S*",
     r"(?:rishta|shaa?di|sagai) (?:toot|tut)\S*|(?:दिल|जी)~1 नहीं लग\S*|(?:बहुत) (?:बुरा|अजीब) (?:लग|महसूस)\S*",
     r"अकेल[ाेी]~1 (?:पा|समझ)\S*|खुद (?:पर|पे)~1 भरोसा~2 नहीं|(?:रिश्ता|शादी|सगाई) टूट\S*",
+    r"(?:not|never) good enough|good for nothing|(?:looks?|seems?|sounds?|been)~2 (?:low|down|sad|upset|withdrawn)",
+    r"(?:not|hasnt|havent|wont|doesnt)~1 (?:come|coming|leave|leaving|left)~2 (?:his|her|my|their) room",
+    r"break ?up~2 (?:hua|ho|hui|ke baad)|ब्रेकअप",
     # Hinglish
     r"tension|tanaa?v|udaa?s\S*|dukhi|niraa?sh?\S*|hataa?sh|maa?yoo?s|akel[ae]pan",
     rf"akel[aei]~4 {_LONELY}|{_LONELY}~4 akel[aei]|man+~4 <no> (?:lag|kar)\S*",

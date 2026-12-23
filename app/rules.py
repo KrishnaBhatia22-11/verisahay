@@ -13,6 +13,7 @@ from app.danger_by_meaning import BODY_PAIN, BY_MEANING, UNBEARABLE
 from app.more_danger import MORE_DANGER
 from app.schemas import IncidentType, Language
 from app.text import clean as _clean
+from app.text import expand
 from app.text import fold as _fold
 from app.text import words as _compile
 
@@ -227,7 +228,16 @@ def _cannot_bear_it(text: str) -> bool:
 
 
 def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
-    text = _without_household_blade(_clean(message))
+    text = _clean(message)
+    found = _signs_in(text, in_small_cut_session)
+    if (full := expand(text)) != text:
+        # Chat spelling, such as "mrna" for "marna". It can only add signs.
+        found += [sign for sign in _signs_in(full, in_small_cut_session) if sign not in found]
+    return found
+
+
+def _signs_in(text: str, in_small_cut_session: bool) -> list[str]:
+    text = _without_household_blade(text)
     found = _listed_signs(text)
     on_purpose = _cut_on_purpose(text)
     if "bleeding" not in found and (
@@ -342,18 +352,26 @@ MEDICAL_SIGNS = {
     "childbirth",
     "swallowed object",
     "trapped or crushed",
+    "head injury",
+    "serious burn",
     "severe allergy",
 }
 
 
 def incident_from_signs(signs: list[str]) -> IncidentType:
-    if "weapon" in signs:
+    if "weapon" in signs or "break-in" in signs:
         return "violence"
     return "medical_emergency" if MEDICAL_SIGNS & set(signs) else "unknown"
 
 
 def detect_incident(message: str) -> IncidentType:
-    _, text = _split_harm(_without_household_blade(_clean(message)))
+    text = _clean(message)
+    found = _incident_in(text)
+    return found if found != "unknown" else _incident_in(expand(text))
+
+
+def _incident_in(text: str) -> IncidentType:
+    _, text = _split_harm(_without_household_blade(text))
     attacks_only = _NOT_AN_ATTACK.sub(" ", text)
     found = [
         name

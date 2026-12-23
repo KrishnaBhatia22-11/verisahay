@@ -46,7 +46,7 @@ from app.schemas import (
     Urgency,
 )
 from app.sessions import Session, SessionStore
-from app.text import clean
+from app.text import clean, expand
 
 MODE = "mock"
 SCHEMA_VERSION = "1.0"
@@ -109,14 +109,14 @@ def _incident_type(
 
 
 # These signs say nothing about who is hurt.
-_NOT_ABOUT_A_BODY = {"weapon", "fire", "gas leak", "fallen electric wire", "self-harm"}
+_NOT_ABOUT_A_BODY = {"weapon", "break-in", "fire", "gas leak", "fallen electric wire", "self-harm"}
 NOT_SAFE = "not safe"  # the user said no when asked if they are safe
 _NOT_AWAKE = {"unconscious", "not breathing", "no heartbeat"}
 
 
 def _feeling(message: str) -> str | None:
     """A feeling, only if the message names no other problem."""
-    text = clean(message)
+    text = expand(clean(message))
     if rules.detect_incident(feelings.without_mind_words(text)) != "unknown":
         return None
     return feelings.feeling(text)
@@ -125,7 +125,7 @@ def _feeling(message: str) -> str | None:
 def _support(message: str, before: Session) -> str:
     if who := _feeling(message):
         return "emotional_support_other" if who == "other" else "emotional_support"
-    return "sharing" if feelings.wants_to_share(clean(message)) else before.support
+    return "sharing" if feelings.wants_to_share(expand(clean(message))) else before.support
 
 
 def _who(message: str, new_signs: list[str], before: Session) -> Who:

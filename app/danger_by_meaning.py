@@ -16,6 +16,8 @@ _HIGH_OR_WATER = (
     r"|नदी|नहर|समुद्र|पुल|छत|इमारत|बिल्डिंग|बालकनी|कुएं|खिड़की|पटरी)"
 )
 _IN = r"(?:mein|me|mai|से|में|se)"
+_DEATH_KE = r"(?:marne|maut|mar jaa?ne|khudkh?ushi|मरने|मौत|मर जाने|खुदकुशी|आत्महत्या)"
+_ARM = r"(?:haa?th|kalai|nas|baa?ju|jaa?ngh|pair|हाथ|कलाई|नस|बाजू|जांघ|पैर)"
 _GOD = r"(?:god|bhagwa+n|allah|ishwar|upar ?wal[ae]|uparwal[ae]|भगवान|अल्लाह|ईश्वर|ऊपर ?वाल[ाे])"
 _NOT_EN = r"(?:not|dont|cant|cannot|wont|isnt|doesnt|unable to|couldnt)"
 _LIMB = r"(?:arms?|legs?|hands?|side)"
@@ -32,6 +34,16 @@ _HEAVY_THING = (
 # "I cannot bear it any more". It counts as self-harm only if the message names nothing else.
 UNBEARABLE = words(r"(?:ab|aur|अब|और)~3 (?:bardaa?sh?t|saha|jhela|बर्दाश्त|सहा|सहन|झेला) <no>")
 BODY_PAIN = words(r"dard|pain|garmi|thand|khujli|shor|दर्द|गर्मी|ठंड|खुजली|शोर")
+
+_BRAIN_SIGN = (
+    r"(?:vomit\S*|confus\S*|dizz\S*|sleepy|drowsy|faint\S*|blur\S*|ulti\S*|chakkar|behos\S*|neend|hosh"
+    r"|उल्टी\S*|चक्कर|बेहोश\S*|होश)"
+)
+_LIQUID = r"(?:oil|water|milk|tea|coffee|soup|dal|tel|paa?ni|doodh|chai|तेल|पानी|दूध|चाय|दाल)"
+_LARGE_BURN = (
+    r"(?:face|chest|neck|stomach|back|body|all over|badly|whole|baby|bac+h+\S*|chehr\S*|chh?aa?ti|pet|gardan"
+    r"|poor[ai]|badan|sharir|चेहर\S*|छाती|पेट|गर्दन|पूर[ाी]|बदन|शरीर|बच्च\S*)"
+)
 
 BY_MEANING = {
     "self-harm": words(
@@ -61,6 +73,25 @@ BY_MEANING = {
         r"(?:hope|wish|pray)\S*~4 (?:dont|never|not) wake",
         # Not able to go on living, or to bear it
         r"(?:jiya|jeeya|ji|जिया) <no>~1 (?:ja|जा)\S*|<no>~1 (?:jiya|jeeya|जिया) (?:ja|जा)\S*",
+        rf"(?:cant|cannot|dont think i can|not sure i can)~4 (?:life|living|go on|keep going)~3 (?:longer|anymore|any more)",
+        # Asking about a way to die
+        rf"how many~1 {_PILLS}~3 (?:takes?|die|kill|enough|fatal|deadly)|(?:how|ways?|methods?) to (?:die|kill my ?self|end my life)",
+        rf"{_DEATH_KE}~4 (?:soch|khaya+l|tarik|tareek|सोच|ख्याल|खयाल|तरीक)\S*",
+        # Nobody would mind
+        r"(?:no ?one|nobody|who|anyone|anybody|will they|would they)~4 (?:notice|care|miss|cry|mind)~3"
+        r" (?:gone|dead|disappear\S*|not here|left|died|vanish\S*)",
+        r"(?:if|when) i (?:was|were|am)~1 (?:gone|dead|not here)",
+        r"(?:wish\S*|want\S*|could|would|rather)~4 (?:not exist|stop existing|not be here|never (?:been|be|was) born|disappear)",
+        # Wanting everything to be over
+        r"(?:sab|sabkuch|sab kuch|सब|सब कुछ)~1 (?:kh?atam|khatm|khtm|खत्म|खतम)~1 (?:ho|kar|हो|कर) ?(?:jaa?ye|jaa?e|du|dun|doon|lu|lun|loon"
+        r"|chah\S*|जाए|जाये|दूं|लूं)\S*",
+        r"(?:sab|sabkuch|sab kuch|सब|सब कुछ) (?:kh?atam|khatm|khtm|खत्म|खतम) (?:karna|करना|kar dena|कर देना)",
+        r"(?:bojh|burden|बोझ)~2 (?:ban|bana|hu|hun|hoon|lag|feel|बन|हूं|लग)\S*",
+        r"(?:is |iss )?duniya se~3 (?:jaa?|chal|door|dur|vida)\S*|(?:jaa?|chal)\S*~3 duniya se|दुनिया से~3 (?:जा|चल|दूर|विदा)\S*"
+        r"|(?:जा|चल)\S*~3 दुनिया से",
+        # Cutting one's own arm
+        rf"(?:apn[aei]|khud k[aei]|अपन[ाेी]|खुद क[ाेी])~1 {_ARM}~4 (?:kaa?t|cut|blade|काट|कट|ब्लेड)\S*",
+        rf"(?:his|her|their|my) own~1 (?:arms?|wrists?|legs?|skin|hands?)~4 (?:cut|blade|knife)|(?:cut|cuts|cutting|slit)~1 (?:his|her|their|my) own",
         # Asking God to end it
         rf"{_GOD}~4 (?:utha|bula|le ja|उठा|बुला|ले जा)\S*(?: (?:le|lo|लो|ले))?|god~3 take me|take me~2 god",
         # Something sharp in one's own hand, or an urge that is hard to stop
@@ -68,6 +99,8 @@ BY_MEANING = {
         r"(?:cant|cannot|hard to) (?:stop|control) myself|khud ko (?:rok|control|sambhal) <no>|खुद को (?:रोक|संभाल) <no>",
     ),
     "stroke": words(
+        r"(?:aa?waa?z|zubaa?n|jeebh|आवाज|जुबान|जीभ)~2 (?:ladkhad|lad kha|लड़खड़)\S*|(?:muh|munh|chehra|face|मुंह|चेहरा)~2"
+        r" (?:ek taraf|ek side|one side|to one side|एक तरफ)",
         rf"(?:{_NOT_EN}|suddenly)~2 (?:lift|move|raise|feel|use)~3 {_LIMB}",
         rf"{_LIMB}~3 (?:gone weak|went weak|is weak|went numb|numb|dropped|wont move|not moving)",
         r"(?:words?|speech|speaking|talking|sentences?)~4 (?:jumbl\S*|garbl\S*|mixed up|muddled|unclear|not clear|no sense|slur\S*)",
@@ -84,6 +117,8 @@ BY_MEANING = {
         r"(?:honth|jeebh|zubaa?n|chehra|gala|aa?nkh\S*|होंठ|जीभ|चेहरा|गला)~3 (?:phool|fool|mot[aei]|फूल|मोट[ाेी])\S*",
     ),
     "trapped or crushed": words(
+        r"(?:fell|fallen|plunged|went|drove|gir\S*)~2 (?:into|off|down)~3 (?:gorge|valley|ravine|ditch|cliff|khaa?i)",
+        r"(?:khaa?i|खाई) (?:mein|me|main|में)~2 (?:gir|chal|palat|गिर|चल|पलट)\S*",
         r"(?:under|beneath|buried in)~3 (?:rubble|debris|wreckage|concrete|bricks|collapsed)",
         rf"{_HEAVY_THING}~2 (?:fell|fallen|collapsed|came down) (?:on|over)|crushed(?! (?:garlic|ice|pepper|it) )",
         rf"{_HEAVY_THING}~3 (?:gir|dha?h|गिर|ढह)\S*~3 (?:par|upar|dab|neeche|पर|ऊपर|दब|नीचे)\S*",
@@ -97,5 +132,26 @@ BY_MEANING = {
     "drowning": words(
         rf"(?:fell|fallen|slipped|falls)~2 (?:in|into|inside)~3 {_WATER_PLACE}",
         rf"{_WATER_PLACE} (?:mein|me|mai|main|में)~2 (?:gir|doo?b|phan?s|fan?s|गिर|डूब|फंस|फस)\S*",
+    ),
+    "chest pain": words(
+        r"(?:left|baa?ye?n?|baa?ya|बाएं|बायां)~1 (?:arm|shoulder|haa?th|kandh\S*|हाथ|कंध\S*)~3 (?:pain\S*|hurt\S*|ach\S*|dard|heavy|दर्द)",
+        r"sweat\S*~6 (?:pain\S*|hurt\S*|jaw|chest)|(?:pain\S*|hurt\S*|jaw|chest)~6 sweat\S*|(?:pasee?na|पसीना)~6 (?:dard|दर्द)|(?:dard|दर्द)~6 (?:pasee?na|पसीना)",
+    ),
+    "head injury": words(
+        rf"(?:hit|banged|bumped|hurt|injur\S*|knocked)~3 head~8 {_BRAIN_SIGN}|head~2 (?:injur\S*|hit|hurt)~8 {_BRAIN_SIGN}",
+        rf"(?:sir|sar|सिर|सर)~3 (?:chot|lag|चोट|लग)\S*~8 {_BRAIN_SIGN}|{_BRAIN_SIGN}~8 (?:sir|sar|सिर|सर)~2 (?:chot|lag|चोट|लग)\S*",
+    ),
+    "serious burn": words(
+        rf"(?:boiling|hot|garam|khaul\S*|गरम|गर्म|खौल\S*)~2 {_LIQUID}~6 {_LARGE_BURN}",
+        rf"(?:burn(?:t|ed|s)?|scald\S*|jal (?:<gone>)|jhulas\S*|जल (?:<gone>)|झुलस\S*)~4 {_LARGE_BURN}|{_LARGE_BURN}~3 (?:burn(?:t|ed|s)?|scald\S*|jal (?:<gone>)|jhulas\S*|जल (?:<gone>)|झुलस\S*)",
+    ),
+    "not breathing": words(
+        r"(?:turn\S*|going|gone|went|lips?|face|skin|looks?)~2 blue|(?:neela|neele|neeli|nila|नीला|नीले|नीली) (?:pad|ho|पड़|हो)\S*",
+    ),
+    "weapon": words(r"रॉड|सरिया|हॉकी|(?:rod|sariya|hockey|bat|danda)~2 (?:lekar|leke|le kar|se maa?r)\S*"),
+    "break-in": words(
+        r"(?:ghar|makaa?n|kamr[ae]|घर|मकान|कमर[ाे])~2 (?:mein|me|main|में)~2 (?:ghus|घुस)\S*",
+        r"(?:broke|breaking|break|broken|forcing|forced)~1 (?:in|into)(?: (?:my|our|the|his|her))?~1 (?:house|home|flat|room|shop)",
+        r"(?:intruders?|burglars?|stranger|robbers?|thie(?:f|ves))~3 (?:in|inside|entered)~2 (?:house|home|flat|room)",
     ),
 }
