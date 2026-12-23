@@ -64,6 +64,20 @@ _WAS_A_SNAKE = words(r"snakes?|saa?[nm]p|cobra|viper|krait|सांप|ना�
 _HEAD_HURTS = words(r"head\S*|sir|sar|सिर")
 
 
+# After an accident, or while somebody is ill.
+_WORSE_AFTER_AN_ACCIDENT = words(
+    rf"{_NO_BEFORE}(?:sleepy|drowsy|vomit\S*|confus\S*|pale|behk\S*|bahk\S*|neend|ulti\S*|बहक\S*|नींद|उल्टी\S*|सुस्त){_NO_AFTER}",
+    r"(?:stomach|belly|tummy|pet|पेट)~2 (?:swollen|swelling|hard|phool\S*|sooj\S*|फूल\S*|सूज\S*)",
+)
+_WORSE_WHILE_ILL = words(
+    r"(?:he|she|it|baby)~2 (?:floppy|limp|very sleepy|drowsy)|sleepy~2 vomit\S*|(?:eyes|aa?nkh\S*|आंख\S*)~2 (?:sunken|dhans\S*|धंस\S*)",
+    r"(?:not|stopped|wont|refus\S*)~1 (?:drink\S*|feed\S*|suck\S*|breastfeed\S*)|(?:doodh|दूध)~2 (?:nahi|<no>)~1 (?:pi|pee|पी)\S*",
+    r"(?:see|seeing) (?:spots|stars|flashes)|(?:behk|bahk)\S* (?:baat\S*)|बहकी बात\S*",
+)
+SNAKE_NEAR = words(r"snakes?|saa?[nm]p|cobra|viper|krait|naag|सांप|नाग|कोबरा")
+_IT_BIT = words(r"(?:it|he|she|usne|उसने)~1 (?:bit|bite|bites|kaa?t|daa?s|काट|डस)\S*|(?:bit|bitten) (?:me|him|her|us|my)|(?:kaa?t|daa?s|काट|डस) (?:liya|gaya|लिया|गया)")
+
+
 # After "I feel sad", a means, a high place or a farewell letter is a sign of self-harm.
 _MEANS = (
     r"(?:pills?|tablets?|goli\S*|goliy\S*|rope|rassi|noose|phanda|blade|razor|knife|chaku|poison|zeher|gun|pistol|गोलि\S*|गोली|रस्सी|फंदा|ब्लेड|चाकू|जहर)"
@@ -100,6 +114,12 @@ def signs_after(hints: frozenset[str], text: str, incident_type: str = "unknown"
         signs.append("snakebite")
     if "diabetes" in hints and _SUGAR_IS_LOW.search(text):
         signs.append("low blood sugar")
+    if "snake_near" in hints and _IT_BIT.search(text):
+        signs.append("snakebite")
+    if incident_type == "road_accident" and _WORSE_AFTER_AN_ACCIDENT.search(text):
+        signs.append("shock or collapse")
+    if incident_type == "medical_emergency" and _WORSE_WHILE_ILL.search(text):
+        signs.append("shock or collapse")
     if incident_type in ("violence", "domestic_violence") and _ATTACKER_IS_NEAR.search(text):
         signs.append("violence now")
     if incident_type == "road_accident" and _HEAD_HURTS.search(text) and _AFTER_A_HEAD_INJURY.search(text):
