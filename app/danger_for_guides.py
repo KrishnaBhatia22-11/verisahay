@@ -66,13 +66,18 @@ _HEAD_HURTS = words(r"head\S*|sir|sar|सिर")
 
 # After an accident, or while somebody is ill.
 _WORSE_AFTER_AN_ACCIDENT = words(
-    rf"{_NO_BEFORE}(?:sleepy|drowsy|vomit\S*|confus\S*|pale|behk\S*|bahk\S*|neend|ulti\S*|बहक\S*|नींद|उल्टी\S*|सुस्त){_NO_AFTER}",
+    rf"{_NO_BEFORE}(?:sleepy|drowsy|vomit\S*|confus\S*|pale|behk\S*|bahk\S*|neend|ulti\S*|बहक\S*|नींद|उल्टी\S*|सुस्त|dizzy|chakkar|चक्कर){_NO_AFTER}",
     r"(?:stomach|belly|tummy|pet|पेट)~2 (?:swollen|swelling|hard|phool\S*|sooj\S*|फूल\S*|सूज\S*)",
 )
 _WORSE_WHILE_ILL = words(
     r"(?:he|she|it|baby)~2 (?:floppy|limp|very sleepy|drowsy)|sleepy~2 vomit\S*|(?:eyes|aa?nkh\S*|आंख\S*)~2 (?:sunken|dhans\S*|धंस\S*)",
+    r"stiff neck|neck~2 stiff|(?:gardan|गर्दन)~2 (?:akad\S*|jakad\S*|अकड़\S*|जकड़\S*)|(?:gardan|गर्दन)~1 <no>~1 (?:mud|hil|मुड़|हिल)\S*",
     r"(?:not|stopped|wont|refus\S*)~1 (?:drink\S*|feed\S*|suck\S*|breastfeed\S*)|(?:doodh|दूध)~2 (?:nahi|<no>)~1 (?:pi|pee|पी)\S*",
     r"(?:see|seeing) (?:spots|stars|flashes)|(?:behk|bahk)\S* (?:baat\S*)|बहकी बात\S*",
+)
+# After a burn: the power may still be on.
+_FROM_ELECTRICITY = words(
+    r"(?:electric\S*|electrocut\S*|wires?|socket|current|karant|bijli|taa?r|switch|बिजली|करंट|तार|स्विच)(?!~2 (?:bill|office|gone|cut|बिल) )"
 )
 SNAKE_NEAR = words(r"snakes?|saa?[nm]p|cobra|viper|krait|naag|सांप|नाग|कोबरा")
 _IT_BIT = words(r"(?:it|he|she|usne|उसने)~1 (?:bit|bite|bites|kaa?t|daa?s|काट|डस)\S*|(?:bit|bitten) (?:me|him|her|us|my)|(?:kaa?t|daa?s|काट|डस) (?:liya|gaya|लिया|गया)")
@@ -94,7 +99,7 @@ MEANS_AFTER_SADNESS = words(
 _ATTACKER_IS_NEAR = words(
     r"(?:he|she|they|hes|shes|theyre|husband|wife|boyfriend)(?: (?:is|are|has|have|just|now|already|almost|my))*"
     r" (?:coming|here|back|home|outside|inside|downstairs|upstairs|knocking|at~1 door|(?:come|came|coming) (?:back|home|in))",
-    r"(?:woh|wo|voh|vo|pati|biwi|sasur|saas|वह|वो|पति|सास|ससुर)~2 (?:(?:aa|आ) (?:<raha>|<gone>)|(?:ghar|yahin|yahan|bahar|andar|घर|यहीं|यहां|बाहर|अंदर)~1 (?:hai|hain|khad[aei]|है|हैं|खड़[ाेी]))",
+    r"(?:woh|wo|voh|vo|pati|biwi|sasur|saas|वह|वो|पति|सास|ससुर)~2 (?:(?:aa|आ) (?:<raha>|<gone>)|(?:ghar|yahin|yahan|bahar|andar|darwaz[ae] (?:par|pe)|घर|दरवाज[ाे] (?:पर|पे)|यहीं|यहां|बाहर|अंदर)~1 (?:hai|hain|khad[aei]|है|हैं|खड़[ाेी]))",
     r"(?:i|im)(?: (?:am|have to|need to|must|had to))? (?:hide|hiding|hid)|(?:main|mai|मैं)~3 (?:chh?[iu]p\S*|छिप\S*|छुप\S*)",
 )
 
@@ -114,6 +119,8 @@ def signs_after(hints: frozenset[str], text: str, incident_type: str = "unknown"
         signs.append("snakebite")
     if "diabetes" in hints and _SUGAR_IS_LOW.search(text):
         signs.append("low blood sugar")
+    if "burn" in hints and _FROM_ELECTRICITY.search(text):
+        signs.append("electric shock")
     if "snake_near" in hints and _IT_BIT.search(text):
         signs.append("snakebite")
     if incident_type == "road_accident" and _WORSE_AFTER_AN_ACCIDENT.search(text):

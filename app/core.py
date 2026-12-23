@@ -228,6 +228,7 @@ def _signs_from_answers(answers: dict[Question, Answer]) -> list[str]:
 
 def _new_hints(message: str, before: Session, answers: dict[Question, Answer]) -> frozenset[guide_rules.Hint]:
     found = guide_rules.with_age(before.hints, message, answers.get("under_one")) | guide_rules.hints(message)
+    found |= guide_rules.from_later_signs(danger_for_guides.signs_after(before.hints, clean(message)))
     if guide_rules.poison_by_accident(before.danger_signs, message):
         found |= {"poisoning"}  # "she drank phenyl", and later "by mistake"
     return found

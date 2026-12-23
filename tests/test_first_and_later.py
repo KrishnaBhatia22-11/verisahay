@@ -96,3 +96,45 @@ def test_the_second_message_makes_it_critical(messages, sign):
 )
 def test_the_second_message_alone_is_not(messages):
     assert not talk(*messages)[1].danger_signs
+
+
+@pytest.mark.parametrize(
+    "messages",
+    [
+        ["my hand is burned", "it was from electricity", "the current is still on"],
+        ["हाथ जल गया", "बिजली से", "करंट अभी चालू है"],
+        ["haath jal gaya", "current se"],
+    ],
+)
+def test_a_burn_from_electricity_gets_do_not_touch(messages):
+    """The burn guide says "cool it under water". With the power still on, that could kill."""
+    answer, session = talk(*messages)
+    # The user themself gets the general reply, because "do not touch the person" is for helpers.
+    assert core._guide(session) == (None if session.who == "self" else "electric_shock")
+    assert answer.urgency == "critical" and "112" in answer.steps[0].text
+
+
+@pytest.mark.parametrize("messages", [["snake in my house", "it bit my father"], ["saanp dekha", "papa ko kaat liya"], ["घर में साँप है", "उसने पापा को काट लिया"]])
+def test_a_bite_after_a_snake_gets_the_snakebite_guide(messages):
+    assert core._guide(talk(*messages)[1]) == "snakebite"
+
+
+@pytest.mark.parametrize(
+    ("messages", "sign"),
+    [
+        (["एक्सीडेंट हो गया", "सब ठीक हैं", "एक को चक्कर आ रहे हैं"], "shock or collapse"),
+        (["पति ने मारा", "हाँ", "वो दरवाज़े पर है"], "violence now"),
+        (["pati ne maara", "woh darwaze par khada hai"], "violence now"),
+        (["बेटे ने कुछ निगल लिया", "बैटरी"], "swallowed object"),
+        (["bukhar hai", "gardan nahi mud rahi"], "shock or collapse"),
+        (["dost bahut pareshan hai", "woh chhat par khada hai"], "self-harm"),
+    ],
+)
+def test_the_second_message_in_hindi(messages, sign):
+    answer, session = talk(*messages)
+    assert sign in session.danger_signs and answer.urgency == "critical"
+
+
+@pytest.mark.parametrize("messages", [["my hand is burned", "i paid the electricity bill"], ["darwaze par khada hu"], ["bukhar hai", "gardan theek hai"]])
+def test_the_second_message_in_hindi_alone_is_not(messages):
+    assert not {"electric shock", "violence now", "shock or collapse"} & set(talk(*messages)[1].danger_signs)

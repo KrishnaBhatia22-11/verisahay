@@ -149,6 +149,7 @@ CHANGES += [
     Change("guides: poison 'by mistake' in a later message", "app/core.py", "if guide_rules.poison_by_accident(before.danger_signs, message):", "if False:", "test_first_and_later"),
     Change("danger: 'it bit me' after a snake is ignored", "app/danger_for_guides.py", 'if "snake_near" in hints and', "if False and", "test_first_and_later"),
     Change("danger: getting worse after an accident is ignored", "app/danger_for_guides.py", 'if incident_type == "road_accident" and _WORSE', "if False and _WORSE", "test_first_and_later"),
+    Change("guides: a burn from electricity is cooled with water", "app/danger_for_guides.py", 'if "burn" in hints and _FROM', "if False and _FROM", "test_first_and_later"),
     Change("guides: high sugar gets the guide that gives sugar", "app/guide_rules.py", 'if "high_sugar" in guides:', "if False:", "test_high_sugar"),
     Change("danger: poison after a fight counts as an attack", "app/rules.py", "if _HARMED_SELF.search(text):", "if False:", "test_high_sugar"),
     Change("danger: a child gives the age later and nothing happens", "app/core.py", 'if before.incident_type in ("violence", "domestic_violence") and rules', "if False and rules", "test_watched"),
