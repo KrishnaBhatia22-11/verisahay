@@ -10,3 +10,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Session database
+*.db
+*.db-*

@@ -1,8 +1,11 @@
 """HTTP layer. Logic belongs in app/core.py."""
 
 import asyncio
+import logging
 import os
 import re
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
@@ -11,7 +14,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import core
+from app import core, settings
+from app.limits import Limits, RateLimiter
 from app.middleware import (
     TRACE_HEADER,
     CrashGuard,
@@ -26,12 +30,16 @@ from app.schemas import (
     ContactsResponse,
     ErrorResponse,
     IncidentType,
+    StateName,
     TriageResponse,
 )
 
 DEFAULT_ORIGINS = ["http://localhost:3000", "http://localhost:5173"]
 SLOW_SECONDS = 5
 RETRY_AFTER_SECONDS = 5
+PURGE_SECONDS = 60
+LIMITER = RateLimiter()
+logger = logging.getLogger("verisahay")
 
 
 def allowed_origins(setting: str | None) -> list[str]:
@@ -42,6 +50,14 @@ def allowed_origins(setting: str | None) -> list[str]:
     if not all(re.fullmatch(r"https?://[A-Za-z0-9.-]+(:\d+)?", origin) for origin in origins):
         raise ValueError("ALLOWED_ORIGINS must list full origins, such as https://a.example")
     return origins
+
+
+def origins_or_default(setting: str | None) -> tuple[list[str], list[str]]:
+    """The origins, and the name of the setting if it was wrong. Then only local pages may call the API."""
+    try:
+        return allowed_origins(setting), []
+    except ValueError:
+        return DEFAULT_ORIGINS, ["ALLOWED_ORIGINS"]
 
 
 async def handle_invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -59,14 +75,34 @@ def add_error_handlers(target: FastAPI) -> None:
     target.add_exception_handler(StarletteHTTPException, handle_http_error)
 
 
+async def _delete_expired_sessions() -> None:
+    while True:
+        await asyncio.sleep(PURGE_SECONDS)
+        try:
+            await asyncio.to_thread(core.SESSIONS.purge)
+        except Exception as error:
+            logger.error("store=failed action=purge error=%s", type(error).__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    for name in [*settings.WRONG, *WRONG_ORIGINS]:
+        logger.warning("setting=%s is wrong, a safe value is used", name)
+    task = asyncio.create_task(_delete_expired_sessions())
+    yield
+    task.cancel()
+
+
 configure_logging()
-app = FastAPI(title="VeriSahay Incident Agent", version=core.SCHEMA_VERSION)
+ORIGINS, WRONG_ORIGINS = origins_or_default(os.environ.get("ALLOWED_ORIGINS"))
+app = FastAPI(title="VeriSahay Incident Agent", version=core.SCHEMA_VERSION, lifespan=lifespan)
 add_error_handlers(app)
-# The last one added is the outermost: TraceAndLog > CORSMiddleware > CrashGuard > routes.
+# The last one added is the outermost: TraceAndLog > CORSMiddleware > CrashGuard > Limits > routes.
+app.add_middleware(Limits, limiter=LIMITER)
 app.add_middleware(CrashGuard)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=allowed_origins(os.environ.get("ALLOWED_ORIGINS")),
+    allow_origins=ORIGINS,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type", TRACE_HEADER, "X-Mock-Scenario"],
     expose_headers=[TRACE_HEADER, "Retry-After"],
@@ -74,6 +110,7 @@ app.add_middleware(
 app.add_middleware(TraceAndLog)
 
 ERRORS = {422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}}
+LIMITED = {413: {"model": ErrorResponse}, 429: {"model": ErrorResponse}, **ERRORS}
 
 
 async def mock_scenario(
@@ -100,24 +137,24 @@ def get_health() -> dict[str, str]:
 
 @app.get("/v1/contacts", responses=ERRORS)
 def get_contacts(
-    state: str | None = None,
+    state: StateName | None = None,
     incident_type: Annotated[IncidentType | None, Query(alias="type")] = None,
 ) -> ContactsResponse:
     return core.find_contacts(state, incident_type)
 
 
-@app.post("/v1/triage", responses=ERRORS)
+@app.post("/v1/triage", responses=LIMITED)
 def post_triage(request: ChatRequest) -> TriageResponse:
     return core.triage(request)
 
 
-@app.post("/v1/chat", responses={**ERRORS, 429: {"model": ErrorResponse}})
+@app.post("/v1/chat", responses=LIMITED)
 def post_chat(
     request: ChatRequest, scenario: Annotated[str | None, Depends(mock_scenario)]
 ) -> ChatResponse:
     return core.chat(request, fallback=scenario == "fallback")
 
 
-@app.delete("/v1/sessions/{session_id}", status_code=204, responses=ERRORS)
+@app.delete("/v1/sessions/{session_id}", status_code=204, responses=LIMITED)
 def delete_session(session_id: str) -> None:
     core.delete_session(session_id)

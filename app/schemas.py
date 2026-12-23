@@ -1,9 +1,11 @@
 """Request and response models for API contract 1.0. Must not import FastAPI."""
 
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app import settings
 
 Language = Literal["english", "hindi", "hinglish"]
 IncidentType = Literal[
@@ -17,6 +19,8 @@ IncidentType = Literal[
 Urgency = Literal["critical", "urgent", "normal"]
 UserRole = Literal["victim", "witness", "family", "unknown"]
 Stage = Literal["right_now", "next_24_hours", "next_weeks"]
+MAX_MESSAGE_LENGTH = 2000
+StateName = Annotated[str, Field(max_length=settings.CURRENT.max_state_length)]
 
 
 class Model(BaseModel):
@@ -39,9 +43,9 @@ class Step(Model):
 
 class ChatRequest(Model):
     session_id: str | None = None
-    message: str = Field(min_length=1, max_length=2000, repr=False)
+    message: str = Field(min_length=1, max_length=MAX_MESSAGE_LENGTH, repr=False)
     language: Language | None = None
-    state: str | None = None
+    state: StateName | None = None
     incident_type: IncidentType | None = None
 
     @field_validator("message")

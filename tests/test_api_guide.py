@@ -2,12 +2,13 @@
 
 import json
 import re
+from dataclasses import fields
 from pathlib import Path
 from typing import get_args
 
 import pytest
 
-from app import core, rules
+from app import core, rules, settings
 from app.schemas import IncidentType, Language, Stage, Urgency, UserRole
 from tests.test_chat import client, clock  # noqa: F401
 
@@ -65,6 +66,13 @@ def test_every_allowed_value_is_listed():
     values = {value for kind in (IncidentType, Language, Stage, Urgency, UserRole) for value in get_args(kind)}
     signs = {*rules.ALL_SIGNS, rules.HARM_TO_OTHERS, rules.CHILD_ABUSE, rules.POSSIBLE_SELF_HARM, core.NOT_SAFE}
     assert not {value for value in values | signs if f"`{value}`" not in GUIDE}
+
+
+def test_every_setting_and_error_is_listed():
+    for field in fields(settings.Settings):
+        assert f"`{field.name.upper()}`" in GUIDE
+    for status in (400, 404, 405, 413, 429, 500):
+        assert f"| {status} | `{core.error_for_status(status, 'x').error.code}`" in GUIDE
 
 
 def test_every_endpoint_is_listed():

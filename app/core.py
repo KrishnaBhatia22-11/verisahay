@@ -1,11 +1,13 @@
 """Application logic. Must not import FastAPI: an MCP server will reuse this module."""
 
-from collections.abc import Iterable, Mapping
+import logging
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
+from datetime import date
 from typing import Any
 from uuid import uuid4
 
-from app import feelings, questions, rules, vehicles
+from app import feelings, questions, rules, settings, sources, vehicles
 from app.contacts import (
     ALL_CONTACTS,
     BY_INCIDENT,
@@ -33,6 +35,7 @@ from app.replies import (
     ReplyKey,
 )
 from app.schemas import (
+    MAX_MESSAGE_LENGTH,
     ChatRequest,
     ChatResponse,
     Contact,
@@ -46,13 +49,36 @@ from app.schemas import (
     TriageResponse,
     Urgency,
 )
-from app.sessions import Session, SessionStore
+from app.sessions import Session
+from app.store import open_store
 from app.text import clean, expand
 
 MODE = "mock"
 SCHEMA_VERSION = "1.0"
 SUPPORTED_STATES = {"haryana": "Haryana"}
-SESSIONS = SessionStore()
+SETTINGS = settings.CURRENT
+SESSIONS = open_store(SETTINGS.session_db, SETTINGS.max_sessions)
+logger = logging.getLogger("verisahay")
+
+
+def _load(session_id: str | None) -> Session | None:
+    """The session, or None. A store that fails must never stop the help."""
+    try:
+        return SESSIONS.get(session_id)
+    except Exception as error:
+        logger.error("store=failed action=get error=%s", type(error).__name__)
+        return None
+
+
+def _save(session_id: str, session: Session) -> None:
+    try:
+        SESSIONS.save(session_id, session)
+    except Exception as error:
+        logger.error("store=failed action=save error=%s", type(error).__name__)
+
+
+def _today() -> date:
+    return date.today()
 
 
 def health() -> dict[str, str]:
@@ -69,7 +95,9 @@ def find_contacts(
         state=supported or state,
         state_supported=supported is not None,
         incident_type=incident_type,
-        contacts=ALL_CONTACTS if incident_type is None else BY_INCIDENT[incident_type],
+        contacts=sources.usable(
+            ALL_CONTACTS if incident_type is None else BY_INCIDENT[incident_type]
+        ),
     )
 
 
@@ -80,6 +108,8 @@ class Assessment:
     stage: Stage
     reply_key: ReplyKey
     session: Session  # the labels to keep
+    # Set when the guide has no review and REQUIRE_REVIEW is on. The emergency reply is shown instead.
+    only_emergency_reply: bool = False
 
 
 def _is_small_cut(request: ChatRequest, before: Session) -> bool:
@@ -275,14 +305,17 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
         answered=answered,
     )
     urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
-    if small_cut:
+    if small_cut or (urgency == "normal" and rules.says_strange(request.message)):
         urgency = "urgent"  # even when it is old
+    reply_key = _reply_key(request.message, session)
     return Assessment(
         language=request.language or rules.detect_language(request.message),
         urgency=urgency,
         stage=stage,
-        reply_key=_reply_key(request.message, session),
+        reply_key=reply_key,
         session=session,
+        only_emergency_reply=SETTINGS.require_review
+        and not sources.is_reviewed(reply_key, _today()),
     )
 
 
@@ -293,8 +326,8 @@ _MAY_NEED_COUNSELLOR = {"overdose", rules.POSSIBLE_SELF_HARM}
 def _contacts(result: Assessment) -> list[Contact]:
     contacts = _main_contacts(result)
     if _MAY_NEED_COUNSELLOR & set(result.session.danger_signs) and MENTAL_HEALTH not in contacts:
-        return [*contacts, MENTAL_HEALTH]
-    return contacts
+        contacts = [*contacts, MENTAL_HEALTH]
+    return sources.usable(contacts)
 
 
 def _main_contacts(result: Assessment) -> list[Contact]:
@@ -320,7 +353,21 @@ def _main_contacts(result: Assessment) -> list[Contact]:
     return contacts
 
 
+_ABOUT_FEELINGS: frozenset[ReplyKey] = frozenset(
+    {"self_harm", "emotional_support", "emotional_support_other", "sharing"}
+)
+
+
+def _emergency_steps(result: Assessment) -> list[str]:
+    texts = list(REPLIES["unknown"][result.language].steps)
+    if result.reply_key in _ABOUT_FEELINGS:
+        texts.append(LOW_MOOD_STEP[result.language])
+    return texts
+
+
 def _steps(result: Assessment) -> list[Step]:
+    if result.only_emergency_reply:
+        return _numbered(_emergency_steps(result))
     texts = list(REPLIES[result.reply_key][result.language].steps)
     if result.reply_key == "road_accident" and result.session.who == "self":
         texts[3] = ROAD_SELF_STEP[result.language]  # "the injured person" is the user
@@ -333,10 +380,26 @@ def _steps(result: Assessment) -> list[Step]:
         call_step = next(i for i, text in enumerate(texts) if EMERGENCY.number in text)
         step = STUCK_STEP if result.session.stuck else BLEEDING_STEP
         texts.insert(call_step + 1, step[result.language])
+    return _numbered(texts)
+
+
+def _numbered(texts: list[str]) -> list[Step]:
     return [Step(order=order, text=text) for order, text in enumerate(texts, start=1)]
 
 
+def _call_now(result: Assessment) -> str:
+    """Critical fraud and the special replies use the default sentence."""
+    return CALL_NOW.get(_call_now_key(result, result.reply_key), CALL_NOW["default"])[result.language]
+
+
+def _call_now_key(result: Assessment, otherwise: str) -> str:
+    """Abuse at home always keeps its own sentence, because calling right now may not be safe."""
+    return "domestic_violence" if result.session.incident_type == "domestic_violence" else otherwise
+
+
 def _reply_text(result: Assessment) -> str:
+    if result.only_emergency_reply:
+        return CALL_NOW[_call_now_key(result, "default")][result.language]
     road_and_stuck = result.reply_key == "road_accident" and result.session.stuck
     # The road text says "firm pressure". The unknown text says "I am not sure what happened", which
     # is wrong when we know of a danger such as a fire or a gas leak.
@@ -349,6 +412,8 @@ def _questions(result: Assessment) -> list[tuple[Question, str]]:
     """The questions of this reply, in order."""
     key, language = result.reply_key, result.language
     on_phone: tuple[Question, str] = ("on_phone", ON_PHONE_QUESTION[language])
+    if result.only_emergency_reply:
+        return [on_phone]
     if key == "road_accident" and result.session.who == "self":
         return [("company", str(REPLIES["medical_self"][language].question))]
     if key == "unknown" and result.session.danger_signs:
@@ -403,25 +468,18 @@ def triage(request: ChatRequest) -> TriageResponse:
     The same message also goes to chat. If chat was faster, its next question is already open, and this
     message is no answer to that one. So answers can raise the urgency here, but are not saved.
     """
-    with SESSIONS.lock:
-        before = SESSIONS.get(request.session_id)
+    with SESSIONS.transaction():
+        before = _load(request.session_id)
         result = _assess(request, before or Session())
         if before and request.session_id:
-            SESSIONS.save(
-                request.session_id, replace(result.session, answered=before.answered)
-            )
-    # Critical fraud and the special replies use the default sentence. Abuse at home always keeps
-    # its own, because calling right now may not be safe.
-    at_home = result.session.incident_type == "domestic_violence"
-    key = "domestic_violence" if at_home else result.reply_key
-    call_now = CALL_NOW.get(key, CALL_NOW["default"])
+            _save(request.session_id, replace(result.session, answered=before.answered))
     return TriageResponse(
         mode=MODE,
         language=result.language,
         urgency=result.urgency,
         danger_signs=list(result.session.danger_signs),
         emergency_card=EMERGENCY,
-        call_now=call_now[result.language],
+        call_now=_call_now(result),
         notice=NOTICE[result.language],
     )
 
@@ -429,15 +487,13 @@ def triage(request: ChatRequest) -> TriageResponse:
 def chat(request: ChatRequest, fallback: bool = False) -> ChatResponse:
     """fallback marks the reply as the fixed steps used when the AI fails. In the mock they are
     always the same steps."""
-    with SESSIONS.lock:
-        before = SESSIONS.get(request.session_id)
+    with SESSIONS.transaction():
+        before = _load(request.session_id)
         # An unknown or expired ID still gets help, under a new ID.
         session_id = request.session_id if before and request.session_id else uuid4().hex
         result = _assess(request, before or Session())
         question = _next_question(result)
-        SESSIONS.save(
-            session_id, _with_question(result.session, question[0] if question else None)
-        )
+        _save(session_id, _with_question(result.session, question[0] if question else None))
     return ChatResponse(
         session_id=session_id,
         mode=MODE,
@@ -474,21 +530,27 @@ def _error(code: str, message: str, trace_id: str) -> ErrorResponse:
     return ErrorResponse(error=ErrorDetail(code=code, message=message, trace_id=trace_id))
 
 
+_IN_EMERGENCY = f"If this is an emergency, call {EMERGENCY.number}."
+
+
 def error_for_status(status: int, trace_id: str) -> ErrorResponse:
     """A fixed message for each status, so nothing the user typed can appear in it."""
     if status >= 500:
-        emergency = f"If this is an emergency, call {EMERGENCY.number}."
-        return _error("server_error", f"Something went wrong. {emergency}", trace_id)
+        return _error("server_error", f"Something went wrong. {_IN_EMERGENCY}", trace_id)
     code, message = {
         400: ("bad_request", "The request could not be read."),
         404: ("not_found", "This address does not exist."),
         405: ("method_not_allowed", "This method is not allowed here."),
-        429: ("rate_limited", "Too many requests. Please wait and try again."),
+        413: ("too_large", f"The request is too large. {_IN_EMERGENCY}"),
+        429: ("rate_limited", f"Too many requests. Please wait and try again. {_IN_EMERGENCY}"),
     }.get(status, ("request_failed", "The request could not be completed."))
     return _error(code, message, trace_id)
 
 
-def invalid_request(errors: Iterable[Mapping[str, Any]], trace_id: str) -> ErrorResponse:
+def invalid_request(errors: Sequence[Mapping[str, Any]], trace_id: str) -> ErrorResponse:
     """Build the error reply from field names only, never from the submitted values."""
     fields = dict.fromkeys(_field_name(error) for error in errors)
-    return _error("invalid_request", "Missing or invalid: " + ", ".join(fields), trace_id)
+    text = "Missing or invalid: " + ", ".join(fields)
+    if any(error["type"] == "string_too_long" and _field_name(error) == "message" for error in errors):
+        text += f". The message is too long, the limit is {MAX_MESSAGE_LENGTH} characters. {_IN_EMERGENCY}"
+    return _error("invalid_request", text, trace_id)

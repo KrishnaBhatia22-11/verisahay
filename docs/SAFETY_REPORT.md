@@ -222,3 +222,43 @@ Krishna approved these fixes. **All first scores above stay unchanged.** There w
   list. A person, another danger or an unknown word keeps it critical.
 - Any overdose shows 112 first and 14416 last.
 - New `danger_signs`: `being followed`, `low blood sugar`.
+
+## Phase 2
+
+No new scored set was made, because the same author would have written it again. All first scores above are unchanged.
+What was done instead:
+
+- **Random conversations:** 40,000 in total, 0 broken rules (urgency never drops, 112 first when critical, no answered
+  question again, no message text in logs). This does not show that new messages are understood.
+- **Second review:** 101 new made-up messages and conversations, read by hand. No crash, and 112 or 1930 came first
+  except for feelings (14416 first). Some answers were wrong. These were fixed by meaning, and tested with other sentences:
+
+| Mistake | Before | Now |
+| --- | --- | --- |
+| "a stranger ..." was read as strangling | Medical reply, no 1930 for fraud | Urgent with the reply and helplines that fit. Critical only with another danger |
+| "online" alone was read as fraud | A child who was asked for photos was told to call the bank | Fraud only together with money, buying, a job and similar |
+| Locked in, forced, thrown out or given no food by the family | "Unknown" reply | Reply for abuse at home, 181, discreet mode |
+| Pushed, grabbed, touched, blackmailed | "Unknown" reply | Violence reply, 181 |
+| A child says "he does bad things to me" with their age | "Unknown" reply | Child reply, 1098 |
+| Smoke. Someone lies on the floor and does not talk | Urgent | Critical |
+
+**Still missed in these 101.** These are only "urgent" with 112 as the first contact, although they may be critical. They
+were not fixed, because more word rules were stopped on purpose:
+
+- I hid in the bathroom, he is trying to open the door
+- my baby brother ate something from under the sink
+- my friend told me she took something and now she is very sleepy
+- dadi ko subah se kuch yaad nahi aa raha aur ajeeb baat kar rahi hai (possible stroke)
+- dadaji ne galat dawai le li
+- my grandfather slipped and cannot stand up
+- a man is lying on the road and people are just watching
+- someone fell from the train
+- my wife is 8 months pregnant and has very bad pain
+- meri behen ko uske pati ne jala diya
+- bee stung me and my face is getting big
+- kisi ne drink mein kuch mila diya mujhe chakkar aa raha hai
+- my child has fever, then: she is shaking a lot
+- the driver is drunk and driving very fast, I am in the cab
+
+A fact from an earlier message is not joined with a new one: "my uncle did it" and later "I am 14" is not seen as a
+child. The server does not keep the text, so this needs more labels or Layer 1.

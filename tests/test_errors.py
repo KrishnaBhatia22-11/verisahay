@@ -82,3 +82,17 @@ def test_api_docs_show_our_error_shape():
 
     schema = responses["422"]["content"]["application/json"]["schema"]
     assert schema["$ref"].endswith("/ErrorResponse")
+
+
+@pytest.mark.parametrize("path", ["/v1/chat", "/v1/triage"])
+@pytest.mark.parametrize("extra", [{}, {"language": SECRET}])
+def test_a_too_long_message_gets_112_but_is_not_repeated(path, extra):
+    error = check_error(client.post(path, json={"message": SECRET + "a" * 2000, **extra}))
+
+    assert "2000" in error["message"] and "call 112" in error["message"]
+    assert "message" in error["message"]
+
+
+def test_other_wrong_fields_do_not_speak_of_a_long_message():
+    for body in ({}, {"message": "ok", "state": "a" * 101}):
+        assert "too long" not in check_error(client.post("/v1/chat", json=body))["message"]

@@ -3,7 +3,8 @@
 Read `docs/PART1_CONTEXT.md` before planning. "Confirmed" is decided, "Proposed" is a suggestion,
 "Open" is undecided. Section 20 is the newest and wins over older sections.
 
-**Current phase: Phase 1 only.** A mock API with fixed replies. No AI calls, no database, no deployment.
+**Current state: Phases 1 and 2 are built.** A mock API with fixed replies. Expert reviews are still open.
+No AI calls until Krishna approves Phase 3, and no paid use. SQLite is allowed for session labels. No deployment.
 
 Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
 

@@ -15,7 +15,7 @@ flowchart LR
     U --> C["POST /v1/chat"]
     T --> R[Word rules]
     C --> R
-    R --> S[("Session: labels only, in memory")]
+    R --> S[("Session: labels only, in memory or SQLite")]
     R --> D{Danger found?}
     D -- yes --> K["critical: 112 is the first contact"]
     D -- no or unclear --> N["urgent, or normal if old and known"]
@@ -36,7 +36,10 @@ flowchart LR
 | `app/rules.py`, `more_danger.py`, `danger_by_meaning.py` | Danger and incident rules |
 | `app/people.py`, `feelings.py`, `vehicles.py`, `questions.py` | Who needs help, feelings, car damage, answers |
 | `app/replies.py`, `app/contacts.py` | Fixed texts and helplines |
-| `app/sessions.py` | Session labels in memory |
+| `app/sessions.py`, `app/store.py` | Session labels in memory, or in a SQLite file with memory as the fallback |
+| `app/limits.py`, `app/settings.py` | Limits for size and requests, settings |
+| `app/sources.py` | Source, reviewer and date of every contact and guide |
+| `app/privacy.py` | Hides personal numbers. Not used yet, because no text leaves the server |
 
 ## Run it
 
@@ -49,12 +52,26 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Then open `http://127.0.0.1:8000/docs`. For the frontend, read [docs/API_GUIDE.md](docs/API_GUIDE.md).
+Then open `http://127.0.0.1:8000/docs`. For the frontend and all settings, read [docs/API_GUIDE.md](docs/API_GUIDE.md).
+
+Other checks, each started with `.\.venv\Scripts\python.exe -m`:
+
+| Script | What it does |
+| --- | --- |
+| `scripts.check_sources` | Lists contacts and guides that are old or not reviewed |
+| `scripts.break_on_purpose` | Breaks a copy of the code in 133 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
+| `scripts.random_conversations` | Plays 20,000 random conversations |
+| `scripts.human_messages` | Checks, locks and scores messages written by other people |
+| `scripts.measure` | Response time and memory |
+
+More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [plan for Phase 3](docs/PHASE3_PLAN.md),
+[Phase 2 report](docs/PHASE2_REPORT.md).
 
 ## Test results (23 December 2026)
 
-- Automated tests: **2525 passed, 0 failed**. They show that the code does what we expect. They do not show
+- Automated tests: **3200 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
+- The tests were tested too: 133 deliberate mistakes in the code were all noticed, after missing tests were added.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
 
 | Set | Self-harm found with the right reply | Other dangers found | False alarms on harmless messages |
@@ -74,4 +91,4 @@ The sets differ, so a better score may partly mean easier messages. Every miss i
 - The same author (an AI assistant) wrote the rules and the test messages, so the scores are not independent.
 - No doctor, lawyer or language expert has reviewed the steps. Nobody has test-called the helplines.
 - There are many false alarms, such as "this exam is killing me". That is on purpose: a missed danger is worse.
-- Only national helplines. Sessions are lost on restart. There is no login and no rate limit.
+- Only national helplines. There is no login. Sessions are lost on restart, unless `SESSION_DB` is set.

@@ -438,3 +438,24 @@ def test_no_tele_manas_when_a_danger_was_found(message):
 
 def test_no_tele_manas_after_a_danger_in_the_session():
     assert numbers(follow_up("asdf qwer", "there is a gas leak", "asdf qwer")) == ["112"]
+
+
+@pytest.mark.parametrize(
+    "question, answer, signs",
+    [
+        ("heavy_bleeding", "yes", ["bleeding"]), ("object_stuck", "yes", ["bleeding"]), ("awake", "no", ["unconscious"]),
+        ("safe_place", "no", ["not safe"]), ("safe_to_chat", "no", ["not safe"]), ("child_safe", "no", ["not safe"]),
+        ("feeling_safe", "no", ["not safe"]), ("heavy_bleeding", "no", []), ("awake", "yes", []), ("company", "no", []),
+    ],
+)
+def test_every_answer_that_means_danger_is_a_sign_by_itself(question, answer, signs):
+    # Other rules often see the same danger. Each one must also work alone.
+    assert core._signs_from_answers({question: answer}) == signs
+
+
+@pytest.mark.parametrize("incident", ["cyber_fraud", "road_accident", "medical_emergency", "violence"])
+def test_discreet_mode_stays_when_the_app_sends_another_incident(incident):
+    first = chat("my husband beats me")
+    later = chat("money is gone from my account", session_id=first["session_id"], incident_type=incident)
+    assert later["incident_type"] == incident
+    assert first["discreet_mode"] and later["discreet_mode"]

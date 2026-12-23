@@ -1,0 +1,194 @@
+"""Test the tests: break a temporary copy of the project in one place at a time. A test must fail each time.
+
+The project itself is never changed. Run from the project folder:
+    python -m scripts.break_on_purpose            all changes, a few minutes
+    python -m scripts.break_on_purpose privacy    only changes with this word in the name
+    python -m scripts.break_on_purpose "a|b"      or with one of these words
+"""
+
+import shutil
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from queue import Queue
+from typing import NamedTuple
+
+from app import rules
+
+ROOT = Path(__file__).parent.parent
+COPIES = 5  # copies that are tested at the same time
+LONGEST_RUN = 150  # seconds. A change can also make the tests hang. That is shown as "TOO SLOW", not as caught
+
+
+class Change(NamedTuple):
+    name: str
+    file: str
+    old: str
+    new: str
+    first: str  # the test file that should notice it. If it does not, all tests run
+
+
+CHANGES = [
+    # danger rules
+    Change("danger: remove a sign (chest pain)", "app/rules.py", '    "chest pain": _compile(', '    "chest pain": _compile(r"zzzz") and _compile(r"zzzz") or _compile(', "test_rules"),
+    Change("danger: ignore more_danger.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING) if", "for group in (DANGER_SIGNS, BY_MEANING) if", "test_more_danger"),
+    Change("danger: ignore danger_by_meaning.py", "app/rules.py", "for group in (DANGER_SIGNS, MORE_DANGER, BY_MEANING) if", "for group in (DANGER_SIGNS, MORE_DANGER) if", "test_by_meaning"),
+    Change("danger: do not read chat spelling", "app/rules.py", "if (full := expand(text)) != text:", "if (full := text) != text:", "test_by_meaning"),
+    Change("danger: every message about an object is calm", "app/rules.py", "_OBJECT_WORDS.issuperset(text.split())", "True", "test_phase1_last_fixes"),
+    Change("danger: a cut is never serious", "app/rules.py", "    if _SERIOUS_CUT.search(rest):\n        return True", "    if _SERIOUS_CUT.search(rest):\n        return False", "test_small_cuts"),
+    Change("danger: forget child abuse", "app/rules.py", "    if _hurts_a_child(rest):", "    if False:", "test_harm_and_child"),
+    Change("danger: forget the wish to harm others", "app/rules.py", "    if harm:\n        found.append(HARM_TO_OTHERS)", "    if False:\n        found.append(HARM_TO_OTHERS)", "test_harm_and_child"),
+    Change("danger: victims get the self-harm reply", "app/rules.py", '    if "self-harm" in found and _is_only_possible_self_harm(text):', "    if False:", "test_by_meaning"),
+    Change("text: invisible characters split words", "app/text.py", 'if unicodedata.category(sign) != "Cf"', "if True", "test_attacks"),
+    Change("text: an emoji is no sign any more", "app/text.py", '("emoji " if emoji else "")', '""', "test_small_cuts"),
+    # urgency
+    Change("urgency: critical becomes urgent", "app/core.py", '        return "critical", "right_now"', '        return "urgent", "right_now"', "test_chat"),
+    Change("urgency: unclear becomes normal", "app/core.py", '("normal" if old_and_known else "urgent")', '("normal" if old_and_known or incident_type == "unknown" else "urgent")', "test_chat"),
+    Change("urgency: a session forgets its danger", "app/core.py", "dict.fromkeys([*before.danger_signs, *new_signs,", "dict.fromkeys([*new_signs,", "test_chat"),
+    Change("urgency: old abuse at home becomes normal", "app/core.py", 'incident_type not in ("unknown", "domestic_violence")', 'incident_type not in ("unknown",)', "test_chat"),
+    Change("urgency: no to a safety question is ignored", "app/core.py", "        signs.append(NOT_SAFE)", "        pass", "test_conversations"),
+    Change("urgency: no to awake and breathing is ignored", "app/core.py", '        signs.append("unconscious")', "        pass", "test_conversations"),
+    Change("urgency: heavy bleeding answer is ignored", "app/core.py", 'if answers.get("heavy_bleeding") == "yes" or answers.get("object_stuck") == "yes":', 'if answers.get("object_stuck") == "yes":', "test_conversations"),
+    # replies and contacts
+    Change("contacts: 112 is not first when critical", "app/core.py", "        return [EMERGENCY, *(contact for contact in contacts if contact != EMERGENCY)]", "        return contacts", "test_chat"),
+    Change("contacts: swap 1930 and 112 for fraud", "app/contacts.py", '"cyber_fraud": [CYBER_FRAUD, EMERGENCY]', '"cyber_fraud": [EMERGENCY, CYBER_FRAUD]', "test_contacts"),
+    Change("contacts: a wrong digit", "app/contacts.py", '_contact("14416"', '_contact("14417"', "test_contacts"),
+    Change("contacts: no 14416 for an overdose", "app/core.py", '_MAY_NEED_COUNSELLOR = {"overdose", ', "_MAY_NEED_COUNSELLOR = {", "test_phase1_last_fixes"),
+    Change("contacts: no 14416 in the unknown reply", "app/contacts.py", "UNKNOWN: list[Contact] = [EMERGENCY, MENTAL_HEALTH]", "UNKNOWN: list[Contact] = [EMERGENCY]", "test_conversations"),
+    Change("contacts: child abuse without 1098", "app/contacts.py", "CHILD_ABUSE: list[Contact] = [EMERGENCY, CHILD]", "CHILD_ABUSE: list[Contact] = [EMERGENCY]", "test_harm_and_child"),
+    Change("reply: always speaks to the user", "app/core.py", '    "other": "medical_emergency",', '    "other": "medical_self",', "test_conversations"),
+    Change("reply: press on a stuck object", "app/core.py", "    if result.session.stuck and result.reply_key in PRESS_STEP:", "    if False:", "test_conversations"),
+    Change("reply: no refusal for hiding evidence", "app/core.py", '        return "refusal"\n', '        return "unknown"\n', "test_chat"),
+    Change("reply: self-harm is not first", "app/core.py", '    if "self-harm" in session.danger_signs:\n        return "self_harm"', '    if False:\n        return "self_harm"', "test_chat"),
+    Change("reply: discreet mode is lost", "app/core.py", "        discreet=before.discreet\n        or", "        discreet=False\n        or", "test_chat"),
+    Change("question: ask again after an answer", "app/core.py", "    skip = session.answered | (session.asked & _ASK_ONCE)", "    skip = session.asked & _ASK_ONCE", "test_long_conversations"),
+    Change("question: ask again if the user feels safe", "app/core.py", "    skip = session.answered | (session.asked & _ASK_ONCE)", "    skip = session.answered", "test_conversations"),
+    Change("question: a late triage saves answers", "app/core.py", "replace(result.session, answered=before.answered)", "result.session", "test_long_conversations"),
+    # privacy
+    Change("privacy: log the message", "app/core.py", "    small_cut = _is_small_cut(request, before)\n", "    logger.warning(request.message)\n    small_cut = _is_small_cut(request, before)\n", "test_http"),
+    Change("privacy: log the address in the request line", "app/middleware.py", '"trace_id=%s method=%s route=%s status=%s ms=%d",\n                trace_id,', '"trace_id=%s method=%s route=%s status=%s ms=%d",\n                f"{trace_id} {scope.get(\'client\')} {scope[\'path\']}",', "test_http"),
+    Change("privacy: crash log with the error text", "app/middleware.py", "trace_id_of(scope), type(exc).__name__, _where(exc)", "trace_id_of(scope), repr(exc), _where(exc)", "test_http"),
+    Change("privacy: validation error repeats the input", "app/core.py", '    if error["type"] == "extra_forbidden":\n        return "unknown field"', '    if error["type"] == "extra_forbidden":\n        return str(error["loc"])', "test_errors"),
+    Change("privacy: store the session ID itself", "app/store.py", 'return hashlib.sha256(session_id.encode("utf-8", "surrogatepass")).hexdigest()', "return session_id", "test_store"),
+    Change("privacy: deleted rows stay in the file", "app/store.py", "PRAGMA secure_delete = ON", "PRAGMA secure_delete = OFF", "test_store"),
+    Change("privacy: the mask does nothing", "app/privacy.py", "    plain, places = _read(message)\n", "    return message\n    plain, places = _read(message)\n", "test_privacy"),
+    Change("privacy: the mask forgets Aadhaar", "app/privacy.py", '(_AADHAAR, "AADHAAR"), ', "", "test_privacy"),
+    Change("privacy: the mask hides helplines", "app/privacy.py", "if _digits(parts) in HELPLINES or all(", "if False and all(", "test_privacy"),
+    Change("privacy: the mask reads only normal digits", "app/privacy.py", "        return str(unicodedata.digit(sign))", "        return sign", "test_privacy"),
+    # sources, store and limits
+    Change("sources: an old source is fine", "app/sources.py", "<= MAX_AGE_DAYS[self.kind]", "<= 10_000", "test_sources"),
+    Change("sources: a guide without a reviewer is fine", "app/sources.py", "bool(self.approved_by.strip() and self.source)", "bool(self.source)", "test_sources"),
+    Change("sources: 112 can be switched off", "app/sources.py", "if contact == EMERGENCY or contact.number", "if contact.number", "test_sources"),
+    Change("sources: REQUIRE_REVIEW does nothing", "app/core.py", "        only_emergency_reply=SETTINGS.require_review\n        and", "        only_emergency_reply=False\n        and", "test_sources"),
+    Change("store: a session never expires", "app/store.py", "(now - LIFETIME,)", "(0,)", "test_store"),
+    Change("store: a database error stops the help", "app/store.py", "        except FILE_ERRORS as error:", "        except ZeroDivisionError as error:", "test_store"),
+    Change("store: DELETE does not delete the row", "app/store.py", 'self._open().execute("DELETE FROM sessions WHERE key = ?", (key,))', "pass", "test_store"),
+    Change("store: changes are never written", "app/store.py", 'self._open().execute("COMMIT")', 'self._open().execute("ROLLBACK")', "test_store"),
+    Change("store: memory sessions never expire", "app/sessions.py", "LIFETIME = 3600", "LIFETIME = 360000", "test_chat"),
+    Change("limits: no limit for requests", "app/limits.py", "        return 0 if allowed else", "        return 0 if True else", "test_limits"),
+    Change("limits: any body size", "app/limits.py", "        if len(body) > most:", "        if False:", "test_limits"),
+    Change("limits: contacts are limited too", "app/limits.py", 'scope["method"] in ("GET", "HEAD")', 'scope["method"] == "HEAD"', "test_limits"),
+    Change("limits: trust a forged address", "app/limits.py", '        address = scope["client"][0] if scope.get("client") else "unknown"', '        address = Headers(scope=scope).get("x-forwarded-for") or scope["client"][0]', "test_limits"),
+    # changed after the second review
+    Change("review: a stranger is strangling", "app/rules.py", "    if _STRANGLING in found and _STRANGLING not in", "    if False and _STRANGLING not in", "test_second_review"),
+    Change("review: a stranger stays strangling", "app/rules.py", "        found.remove(_STRANGLING)", "        pass", "test_second_review"),
+    Change("review: an old stranger case is normal", "app/core.py", 'urgency == "normal" and rules.says_strange(request.message)', "False", "test_second_review"),
+    Change("errors: a too long message gets no 112", "app/core.py", 'error["type"] == "string_too_long" and', "False and", "test_errors"),
+    Change("review: fraud by a stranger is medical", "app/rules.py", '    signs = _listed_signs(_STRANGE.sub(" ", text))', "    signs = _listed_signs(text)", "test_second_review"),
+    Change("review: control at home is not abuse", "app/rules.py", '(?:{_ABUSE}|{_CONTROL})",', '(?:{_ABUSE})",', "test_second_review"),
+    Change("review: in-laws only close to the word", "app/rules.py", '        rf"in ?laws~8 {_ABUSE}",\n', "", "test_second_review"),
+    Change("review: online payment is not fraud", "app/rules.py", '        rf"{_ONLINE}~5 {_PAYING}|{_PAYING}~5 {_ONLINE}",\n', "", "test_second_review"),
+    Change("review: a child in simple words", "app/rules.py", '    r"(?:bad|dirty|wrong|weird) (?:things?|stuff) (?:to|with) (?:me|my)",\n', "", "test_second_review"),
+    Change("review: blackmail is not violence", "app/rules.py", r"|blackmail\S*|ब्लैकमेल\S*", "", "test_second_review"),
+    Change("review: pushing is not violence", "app/rules.py", "(?:push|shov|drag|grabb?)(?:es|ed|ing|ged|ging) (?:me", "(?:zzzz)(?:es|ed|ing|ged|ging) (?:me", "test_second_review"),
+    Change("review: touching is not violence", "app/rules.py", "(?:touching|touched|groped|groping) (?:me|her)", "(?:groped|groping) (?:me|her)", "test_second_review"),
+    Change("review: down and no answer", "app/danger_by_meaning.py", '        rf"{_IS_DOWN}~6 {_NO_ANSWER}|{_NO_ANSWER}~6 {_IS_DOWN}",\n', "", "test_second_review"),
+    Change("review: a row with an unknown support", "app/store.py", '    "support": get_args(Support),\n', "", "test_store"),
+    Change("review: a row with a wrong yes or no", "app/store.py", "if not all(isinstance(values[name], bool) for name in _YES_OR_NO):", "if False:", "test_store"),
+    Change("review: only the last piece of a body", "app/limits.py", '"body": bytes(body)', '"body": message["body"]', "test_limits"),
+    Change("review: abuse at home gets the normal call sentence", "app/core.py", 'return "domestic_violence" if result.session.incident_type == "domestic_violence" else otherwise', "return otherwise", "test_chat"),
+    Change("errors: 500 without 112", "app/core.py", 'f"Something went wrong. {_IN_EMERGENCY}"', '"Something went wrong."', "test_failures"),
+    Change("errors: 429 without 112", "app/core.py", 'f"Too many requests. Please wait and try again. {_IN_EMERGENCY}"', '"Too many requests. Please wait and try again."', "test_limits"),
+]
+
+# Also remove every danger sign once, from each file that has rules for it. Nothing is replaced (old is
+# empty): a line at the end of the file makes the rule match nothing.
+CHANGES += [
+    Change(f"sign: {sign} in {file}", f"app/{file}.py", "", f'\n{name}["{sign}"] = re.compile("(?!)")\n', first)
+    for file, name, signs, first in (
+        ("rules", "DANGER_SIGNS", rules.DANGER_SIGNS, "test_rules"),
+        ("more_danger", "MORE_DANGER", rules.MORE_DANGER, "test_more_danger"),
+        ("danger_by_meaning", "BY_MEANING", rules.BY_MEANING, "test_by_meaning"),
+    )
+    for sign in signs
+]
+
+
+def _copy_project(target: Path) -> None:
+    for folder in ("app", "tests", "scripts", "docs", "examples"):
+        shutil.copytree(ROOT / folder, target / folder, ignore=shutil.ignore_patterns("__pycache__"))
+    for file in (".gitignore", "README.md"):
+        shutil.copy(ROOT / file, target / file)
+
+
+def _tests_fail(folder: Path, *files: str) -> bool | None:
+    """None if the tests did not finish."""
+    command = [sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *files]
+    running = subprocess.Popen(command, cwd=folder, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        return running.wait(LONGEST_RUN) != 0
+    except subprocess.TimeoutExpired:
+        _stop(running)
+        return None
+
+
+def _stop(running: subprocess.Popen[bytes]) -> None:
+    """Stop the tests and every process they started."""
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(running.pid)], capture_output=True)
+    running.kill()
+    running.wait()
+
+
+def _try(change: Change, folders: "Queue[Path]") -> tuple[Change, str]:
+    folder = folders.get()
+    print(change.name, file=sys.stderr, flush=True)
+    file = folder / change.file
+    before = file.read_bytes()
+    try:
+        source = before.decode().replace("\r\n", "\n")
+        if change.old and source.count(change.old) != 1:
+            return change, "NOT APPLIED"
+        broken = source.replace(change.old, change.new) if change.old else f"{source}\nimport re\n{change.new}"
+        file.write_bytes(broken.encode())
+        failed = _tests_fail(folder, f"tests/{change.first}.py")
+        if failed:
+            return change, f"caught by {change.first}"
+        failed = _tests_fail(folder, "tests") if failed is False else None
+        return change, {True: "caught by another test", False: "NOT CAUGHT", None: "TOO SLOW"}[failed]
+    finally:
+        file.write_bytes(before)
+        folders.put(folder)
+
+
+def main(word: str) -> int:
+    changes = [change for change in CHANGES if any(part in change.name for part in word.split("|"))]
+    with tempfile.TemporaryDirectory() as temporary:
+        folders: Queue[Path] = Queue()
+        for number in range(COPIES):
+            _copy_project(Path(temporary) / str(number))
+            folders.put(Path(temporary) / str(number))
+        with ThreadPoolExecutor(COPIES) as pool:
+            results = list(pool.map(lambda change: _try(change, folders), changes))
+    print("| Change | Result |\n| --- | --- |")
+    for change, result in results:
+        print(f"| {change.name} | {result} |")
+    missed = [change.name for change, result in results if not result.startswith("caught")]
+    print(f"\n{len(results) - len(missed)} of {len(results)} changes were caught.")
+    return 1 if missed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else ""))
