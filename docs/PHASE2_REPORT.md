@@ -23,3 +23,5 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 ## New allowed values
 
 ## Questions for Krishna
+
+- `CLAUDE.md` still says "Phase 1 only" and "no database". I did not change your rules file. Should the line say Phase 2?

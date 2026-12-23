@@ -3,7 +3,7 @@
 Read `docs/PART1_CONTEXT.md` before planning. "Confirmed" is decided, "Proposed" is a suggestion,
 "Open" is undecided. Section 20 is the newest and wins over older sections.
 
-**Current phase: Phase 2, on the branch `phase-2`.** Fixed replies. No AI calls, no deployment.
+**Current phase: Phase 1 only.** A mock API with fixed replies. No AI calls, no database, no deployment.
 
 Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
 
