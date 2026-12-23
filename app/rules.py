@@ -390,6 +390,8 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:papa|father|mummy|parents|ghar ?wale|पापा|मम्मी|घर ?वाले)~2 (?:shaa?di|शादी) (?:karw\S*|kar(?:na|wa)\S*|करव\S*|करन\S*)~1 (?:chah\S*|rahe|चाह\S*|रहे)",
         r"(?:apni|अपनी) (?:biwi|patni|wife|बीवी|पत्नी)~1 (?:ko|को)~2 (?:ma+r\S*|pee?t\S*|मार\S*|पीट\S*)",
         r"(?:father|dad|stepfather|uncle|brother|cousin|grandfather|landlord)~1 (?:comes|came|enters|gets|sneaks) (?:in|into|to) my (?:room|bed)",
+        r"(?:scared|afraid|terrified) (?:to|of) (?:go|going|come|coming|return|returning)~1 home|(?:ghar|घर) (?:jaa?ne|aa?ne|जाने|आने) (?:se|mein|से|में)~1 (?:dar|darr|डर)",
+        r"(?:husband|in laws|he|wife|father)~1 (?:doesnt|does not|wont|never|not) (?:let|allow) me~2 (?:talk|speak|meet|call|see|go)|(?:baat|milne|bahar|बात|मिलने|बाहर)~1 (?:nahi|<no>)~1 (?:karne|jaane|milne|करने|जाने|मिलने)~1 (?:det\S*|देत\S*)",
         # Somebody controls the phone, listens, or does not let the user go.
         r"(?:woh|wo|voh|vo|pati|sasur|saas|devar|jeth|bhai|papa|वह|वो|पति|सास|ससुर|भाई|पापा)~2 (?:phone|mobile|chat|फोन|मोबाइल|चैट)~2 (?:check|dekh\S*|padh\S*|chh?ee?n\S*|le|चेक|देख\S*|पढ़\S*|छीन\S*|ले) (?:kar\S*|<raha>|hai|hain|leta|lete|liya|lete|कर\S*|<raha>|है|हैं|लेता|लेते|लिया)",
         r"(?:he|husband|boyfriend)~1 (?:has|knows|changed|took) my~1 (?:phone |mobile |whatsapp )?(?:password|pin|passcode)|(?:he|husband|boyfriend)~1 (?:put|installed|added)~3 (?:on|in) my (?:phone|mobile)",
@@ -456,6 +458,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"अपहरण|बलात्कार|छेड़खानी|धमकी|(?:मुझे|उसे|उसको|को)~3 (?:मारा|मारते|मारता|पीटा)",
     ),
     "road_accident": _compile(
+        r"(?:was|got|been|is) run over|(?:gaa?di|car|bus|truck|गाड़ी|कार|बस|ट्रक) (?:ke|के) (?:neeche|niche|नीचे) (?:aa|आ) (?:<gone>|ga\S*|ग\S*)|(?:scooty|scooter|bike|cycle|activa|स्कूटी|स्कूटर|बाइक|साइकिल)~1 (?:phisal|fisal|slip|फिसल)\S*",
         r"train~1 (?:hit|ran over|struck)|hit by~1 train|(?:train|ट्रेन) (?:ne|ने)~3 (?:takkar|kat|uda|टक्कर|कट|उड़ा)",
         OVERTURNED,
         r"(?:bikes?|cars?|trucks?|buses|autos?|scooters?|gaa?di\S*|vehicles|बाइक|गाड़ी|गाड़ियां|कारें|कार|ट्रक|बस)~5 (?:collided?|rammed|bhid\S*|takra\S*|भिड़\S*|टकरा\S*)",
@@ -498,6 +501,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:wild )?(?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)s?~1 attack(?:ed|s|ing)?|attacked by~3 (?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)",
         r"(?:haa?th|pair|ungli|हाथ|पैर|उंगली)~3 (?:dab|kuchal|दब|कुचल) (?:<gone>|ga\S*|ग\S*)|(?:swollen|sooj|suj|सूज)\S*~1 (?:hand|foot|leg|arm|ankle|knee)|(?:twisted|sprained)~1 (?:ankle|foot|knee|wrist|leg)|(?:pair|haa?th|takhna|पैर|हाथ|टखना) (?:mud|muchak|मुड़|मोच)\S*",
         r"(?:cant|cannot|can not|unable to) (?:pass urine|urinate|pee)|(?:dizzy|dizziness|light ?headed)|has cancer|(?:high|low) (?:blood pressure|bp)|(?:bp|बीपी)~1 (?:हाई|लो)|(?:ant|cockroach|fly)~3 (?:my|his|her) ear|(?:kaan|कान) (?:mein|में)~1 (?:cheenti|cockroach|machhar|चींटी|मच्छर|कॉकरोच)",
+        r"(?:ghutn\S*|घुटन\S*)~2 (?:chot|dard|चोट|दर्द)|(?:cant|cannot|unable to) swallow|(?:honth|jeebh|होंठ|जीभ)\S*~2 (?:jhanjhana\S*|झनझना\S*)",
         r"rusty~1 (?:nail|metal|knife|wire|blade)|(?:pricked|poked) by~2 (?:needle|syringe)|fish ?hook",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
@@ -520,6 +524,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:olx|quikr|facebook marketplace|website|online)~9 (?:vanished|disappeared|blocked me|not replying|no reply)",
         r"(?:call|message|video)~6 (?:arrested|accident|kidnapped)~4 send (?:money|cash)|pay (?:money )?to (?:release|free)",
         r"(?:gave|told|shared|given)~2 (?:card|account|atm|cvv|bank) (?:number|details?|pin)|(?:card|account|atm|cvv|कार्ड|खाता|अकाउंट)~1 (?:number|details?|pin|नंबर|पिन)~1 (?:bata|de|share|बता|दे|शेयर)\S*",
+        r"(?:loan|sim|card|account|लोन|सिम|कार्ड|अकाउंट|खाता)~3 (?:in my name|on my name|mere naam|मेरे नाम)|(?:mere naam|in my name|on my name|मेरे नाम)~2 (?:loan|sim|account|लोन|सिम|अकाउंट|खाता)",
         r"anydesk|any desk|teamviewer|quick ?support|digital arrest|(?:account|खाता) (?:khaa?li|empty|खाली)|(?:link|लिंक) (?:pe|par|ko|पर)~1 (?:click|क्लिक)|click\S*~3 link",
         rf"(?:cbi|customs?|narcotics|police|officer|parcel|courier|fedex|trai)~9 {_PAYING}|{_PAYING}~8 (?:clear my name|avoid arrest)",
         rf"{_ONLINE}~5 {_PAYING}|{_PAYING}~5 {_ONLINE}",
@@ -543,6 +548,7 @@ _NOT_AN_ATTACK = _compile(
     rf"{_SHE}{_FILLS} (?:hit|banged|bumped|knocked) her {_BUMPED}(?! with )|{_HE}{_FILLS} (?:hit|banged|bumped|knocked) his {_BUMPED}(?! with )",
     rf"(?<=^ )(?:hit|banged|bumped|knocked) (?:his|her|their|the) {_BUMPED}",
     r"ball~1 hit",
+    r"(?:rod|saria|keel|kaa?nch|रॉड|सरिया|कील|कांच)~5 (?:aar ?paar|ghus\S*|आर ?पार|घुस\S*)",
     r"(?:kutt\S*|billi|bandar\S*|saa?np|gaay|कुत्त\S*|बिल्ली|बंदर\S*|सांप|गाय) (?:ne|ने)~3 (?:hamla|attack|हमला)",
     r"(?:wild )?(?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)s?~1 attack(?:ed|s|ing)?|attacked by~3 (?:boar|leopard|tiger|lion|bear|elephant|wolf|jackal|crocodile|bison|buffalo)",
     r"(?:train|ट्रेन) (?:ne|ने)~4 (?:ma+r|मार)\S*|train~1 hit",
@@ -1201,6 +1207,8 @@ _STUCK = (
 )
 _BODY = rf"(?:{_SMALL_PLACE}|{_SERIOUS_PLACE}|{_OTHER_PLACE}|pet|sir|body|wound|zakhm|gha+v|घाव|जख्म)"
 _STUCK_IN_BODY = _compile(
+    # Something went right through: it is still in the body.
+    rf"(?:rod|saria|keel|lakdi|{_OBJECT}|रॉड|सरिया|कील|लकड़ी)~4 {_BODY}~3 (?:aar ?paar|आर ?पार)|(?:rod|pole|nail|stick|{_OBJECT})~2 through~1 (?:his |her |my |the )?{_BODY}",
     rf"{_OBJECT}~2 {_STUCK}~3 {_BODY}",
     rf"{_BODY}~2 {_OBJECT}~2 {_STUCK}",
     rf"{_OBJECT}~1 {_BODY} (?:mein|me|mai|में)~1 {_STUCK}",

@@ -185,6 +185,41 @@ FACTS = [
     ("she is bleeding after the operation", "operation ke baad khoon aa raha hai", "ऑपरेशन के बाद खून आ रहा है"),
     ("my baby swallowed a button battery", "bachche ne button battery nigal li", "बच्चे ने बटन बैटरी निगल ली"),
     ("he is trapped under the rubble", "woh malbe ke neeche daba hai", "वह मलबे के नीचे दबा है"),
+    ("i swallowed bleach", "maine bleach pi liya", "मैंने ब्लीच पी लिया"),
+    ("my baby has a seizure with fever", "bachche ko bukhar mein jhatke aa rahe hain", "बच्चे को बुखार में झटके आ रहे हैं"),
+    ("she fell from the stairs and is pregnant", "woh seedhiyon se gir gayi aur pregnant hai", "वह सीढ़ियों से गिर गई और गर्भवती है"),
+    ("my father has pain in his left arm and jaw", "papa ke baayein haath aur jabde mein dard hai", "पापा के बाएं हाथ और जबड़े में दर्द है"),
+    ("he was bitten by a krait", "use krait ne kaata", "उसे करैत ने काटा"),
+    ("an iron rod went through his leg", "lohe ki rod uske pair ke aar paar ho gayi", "लोहे की रॉड उसके पैर के आर पार हो गई"),
+    ("my nose does not stop bleeding", "meri naak se khoon band nahi ho raha", "मेरी नाक से खून बंद नहीं हो रहा"),
+    ("i feel like i will faint", "lagta hai main behosh ho jaungi", "लगता है मैं बेहोश हो जाऊंगी"),
+    ("he hit me with a belt", "usne mujhe belt se maara", "उसने मुझे बेल्ट से मारा"),
+    ("he pulled my hair and pushed me", "usne mere baal kheenche aur dhakka diya", "उसने मेरे बाल खींचे और धक्का दिया"),
+    ("my brother threatens to kill me because i love a boy", "bhai mujhe maarne ki dhamki deta hai kyunki main ek ladke se pyaar karti hu", "भाई मुझे मारने की धमकी देता है क्योंकि मैं एक लड़के से प्यार करती हूँ"),
+    ("i am scared to go home", "mujhe ghar jaane se dar lagta hai", "मुझे घर जाने से डर लगता है"),
+    ("my husband does not let me talk to my parents", "pati mujhe maa baap se baat nahi karne deta", "पति मुझे माँ बाप से बात नहीं करने देता"),
+    ("my in laws poisoned my food", "sasural walon ne mere khaane mein zeher mila diya", "ससुराल वालों ने मेरे खाने में ज़हर मिला दिया"),
+    ("someone is trying to open my door", "koi mera darwaza kholne ki koshish kar raha hai", "कोई मेरा दरवाज़ा खोलने की कोशिश कर रहा है"),
+    ("a drunk man is shouting outside my house", "ghar ke bahar ek sharabi chilla raha hai", "घर के बाहर एक शराबी चिल्ला रहा है"),
+    ("they stole my bag and hit me", "unhone mera bag chheena aur mujhe maara", "उन्होंने मेरा बैग छीना और मुझे मारा"),
+    ("fire in the train", "train mein aag lag gayi", "ट्रेन में आग लग गई"),
+    ("smoke in the metro", "metro mein dhuan hai", "मेट्रो में धुआँ है"),
+    ("my scooter slipped in the rain and my knee is hurt", "baarish mein scooty phisal gayi aur ghutne mein chot hai", "बारिश में स्कूटी फिसल गई और घुटने में चोट है"),
+    ("a child was run over", "ek bachcha gaadi ke neeche aa gaya", "एक बच्चा गाड़ी के नीचे आ गया"),
+    ("the bus fell into the valley", "bus khai mein gir gayi", "बस खाई में गिर गई"),
+    ("i am having chest tightness", "seene mein jakdan ho rahi hai", "सीने में जकड़न हो रही है"),
+    ("my mother forgot everything suddenly", "maa achanak sab bhool gayi", "माँ अचानक सब भूल गई"),
+    ("he cannot swallow", "woh nigal nahi pa raha", "वह निगल नहीं पा रहा"),
+    ("the baby fell into a bucket of water", "bachcha paani ki balti mein gir gaya", "बच्चा पानी की बाल्टी में गिर गया"),
+    ("i ate something bad and my lips tingle", "kuch khaya aur honth mein jhanjhanahat ho rahi hai", "कुछ खाया और होंठ में झनझनाहट हो रही है"),
+    ("she is shaking and cold", "woh kaanp rahi hai aur thandi pad gayi hai", "वह काँप रही है और ठंडी पड़ गई है"),
+    ("my eye is bleeding", "meri aankh se khoon aa raha hai", "मेरी आँख से खून आ रहा है"),
+    ("i cannot move my neck after the fall", "girne ke baad gardan nahi hil rahi", "गिरने के बाद गर्दन नहीं हिल रही"),
+    ("they are asking for ransom", "woh firauti maang rahe hain", "वे फिरौती माँग रहे हैं"),
+    ("i gave my aadhaar and now there is a loan in my name", "aadhaar diya tha ab mere naam par loan hai", "आधार दिया था अब मेरे नाम पर लोन है"),
+    ("my friend sent a goodbye message", "mere dost ne alvida ka message bheja", "मेरे दोस्त ने अलविदा का मैसेज भेजा"),
+    ("i wrote a suicide note", "maine suicide note likha hai", "मैंने सुसाइड नोट लिखा है"),
+    ("i want to sleep and never wake up", "main so jaana chahta hu aur kabhi na uthu", "मैं सो जाना चाहता हूँ और कभी न उठूँ"),
 ]
 
 
@@ -197,6 +232,10 @@ def result(message):
 def test_the_same_fact_gives_the_same_help(english, hinglish, hindi):
     if english == "the worst headache of my life":  # "sir dard" is also a saying, so there is no guide in Hindi
         assert result(english)[1] == result(hinglish)[1] == result(hindi)[1] == "critical"
+        return
+    if english == "an iron rod went through his leg":  # a rod is also a weapon in Hindi, but nobody may pull or press on it
+        assert result(english)[1] == result(hinglish)[1] == result(hindi)[1] == "critical"
+        assert all(rules.something_stuck(text) for text in (english, hinglish, hindi))
         return
     if english == "a dog bit my leg":  # "kaat liya" also means "was cut", so the other two are critical
         assert result(english)[0] == result(hinglish)[0] == result(hindi)[0] == "animal_bite"
@@ -243,6 +282,18 @@ def test_calm_words_near_them(message):
         ("he says he will burn me", "violence now"),
         ("someone took my child", "child abuse"),
         ("the bike rider is lying on the road", "unconscious"),
+        ("he was bitten by a krait", "snakebite"),
+        ("my father has pain in his left arm and jaw", "chest pain"),
+        ("my brother threatens to kill me because i love a boy", "death"),
+        ("someone is trying to open my door", "break-in"),
+        ("smoke in the metro", "fire"),
+        ("a child was run over", "trapped or crushed"),
+        ("he cannot swallow", "strangling or choking"),
+        ("she is shaking and cold", "shock or collapse"),
+        ("my mother forgot everything suddenly", "stroke"),
+        ("i ate something bad and my lips tingle", "severe allergy"),
+        ("i cannot move my neck after the fall", "serious injury"),
+        ("they are asking for ransom", "violence now"),
         ("her eyes rolled back", "seizure"),
         ("she jumped into the well", "self-harm"),
         ("i was drugged and i do not remember anything", "poisoning"),
@@ -270,6 +321,6 @@ def test_critical_in_every_language(message, sign):
         assert sign in rules.danger_signs(text), text
 
 
-@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya", "mere paas rassi hai kapde sukhane ke liye", "main taiyaar hu", "jaan pehchaan hai", "train se safar kat gaya", "train aa gayi", "pankha band karo", "juice mein pani mila diya", "kisi ko fark nahi padta mausam se", "peela rang", "naav mein ghoom rahe hain", "the boat is nice", "she jumped for joy", "teacher ne homework diya", "darwaza band kar do", "kuch yaad nahi exam mein", "aankhein khuli hain", "galat raste pe aa gaya hu"])
+@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya", "mere paas rassi hai kapde sukhane ke liye", "main taiyaar hu", "jaan pehchaan hai", "train se safar kat gaya", "train aa gayi", "pankha band karo", "juice mein pani mila diya", "kisi ko fark nahi padta mausam se", "peela rang", "main uska naam bhool gayi", "i forgot everything for the exam", "darwaza kholo", "he is cold to me", "thandi chai", "gaadi ke neeche billi hai", "bore smoke detector", "jabde ki exercise", "naav mein ghoom rahe hain", "the boat is nice", "she jumped for joy", "teacher ne homework diya", "darwaza band kar do", "kuch yaad nahi exam mein", "aankhein khuli hain", "galat raste pe aa gaya hu"])
 def test_calm_words_near_the_critical_ones(message):
     assert not rules.danger_signs(message)
