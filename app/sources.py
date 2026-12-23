@@ -58,6 +58,16 @@ LINKS: dict[str, str] = {
     "L8": "https://www.womensaid.ie/get-help/your-rights-options/safety-planning/",
     "S26": "https://www.who.int/news-room/fact-sheets/detail/rabies",
     "S27": "https://ncdc.mohfw.gov.in/uploads/pdf/NCDC%20Wound%20Washing%20Infographic.pdf",
+    "S28": "https://www.nhs.uk/conditions/snake-bites/",
+    "S29": "https://www.who.int/news-room/fact-sheets/detail/burns",
+    "S30": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/",
+    "S31": "https://www.gov.uk/guidance/the-highway-code/annex-7-first-aid-on-the-road",
+    "S32": "https://www.sja.org.uk/first-aid-advice/traffic-collision/",
+    "S33": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/",
+    "S34": "https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid/",
+    "S35": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=53185",
+    "S36": "https://www.avonandsomerset.police.uk/victims-witnesses-and-offenders/preserving-evidence/",
+    "S37": "https://eastamb.nhs.uk/your-service/using-999",
     # The official page of a helpline, for steps that say to call it.
     "emergency": EMERGENCY.source,
     "tele_manas": MENTAL_HEALTH.source,
@@ -69,7 +79,8 @@ _OWN = (OWN_CAUTION,)
 _CALL = ("emergency",)
 _PRESS = ("S1", "S5", "S24")
 _CPR = ("S1", "S18")
-_NOTHING_TO_EAT = ("S8", "S20", OWN_CAUTION)
+_NOTHING_TO_EAT = ("S8", "S20", "S34", OWN_CAUTION)
+_STAY = ("S30", "S37")
 _LISTEN = ("S1",)
 
 
@@ -83,10 +94,10 @@ STEP_SOURCES: dict[ReplyKey, tuple[tuple[str, ...], ...]] = {
     # guides from docs/GUIDE_SOURCES.md, section 2
     "choking": (("S1", "S2", OWN_CAUTION), *_all(4, "S1", "S2")),  # S2 calls later than we do
     "choking_baby": _all(5, "S3"),
-    "burn": (*_all(3, "S4", "S5", "S17"), ("S4", "S5", "S17", OWN_CAUTION), ("S4", "S5", "S17")),  # "toothpaste"
+    "burn": (*_all(3, "S4", "S5", "S17"), ("S4", "S5", "S17", "S29"), ("S4", "S5", "S17")),
     "seizure": _all(5, "S6", "S7"),
     "poisoning": _all(5, "S8", "S5"),
-    "snakebite": (("S9", "S10", "S1", OWN_CAUTION), *_all(4, "S9", "S10", "S1")),  # "Do not try to catch it"
+    "snakebite": (("S9", "S10", "S1", "S28"), *_all(4, "S9", "S10", "S1")),
     "electric_shock": _all(4, "S11", "S12", "S17"),
     "gas_leak": _all(5, "S13", "S14", "S15", "S16"),
     "drowning": _all(5, "S1", "S18"),
@@ -97,20 +108,20 @@ STEP_SOURCES: dict[ReplyKey, tuple[tuple[str, ...], ...]] = {
     "low_sugar": _all(4, "S23", "S1", "S7"),
     "animal_bite": (*_all(3, "S26", "S27", "S5"), _OWN),
     # older guides, from section 4. A step that section 4 does not name is marked as our own caution.
-    "road_accident": (_CALL, _OWN, _PRESS, ("S7", "S22")),
+    "road_accident": (_CALL, ("S31", "S32"), _PRESS, ("S7", "S22")),
     "medical_emergency": (_CALL, _CPR, _CPR, _NOTHING_TO_EAT),
-    "medical_self": (_CALL, _OWN, _OWN, _NOTHING_TO_EAT),
-    "medical_unclear": (_CALL, _OWN, _CPR, _NOTHING_TO_EAT),
-    "violence": (_OWN, _CALL, _PRESS, _OWN),
-    "domestic_violence": (_CALL, ("L8",), ("women",), _OWN),
-    "cyber_fraud": (("L6", "L7"), ("L6", "L7"), _OWN, _OWN),
+    "medical_self": (_CALL, (*_STAY, OWN_CAUTION), ("S30", OWN_CAUTION), _NOTHING_TO_EAT),
+    "medical_unclear": (_CALL, _STAY, _CPR, _NOTHING_TO_EAT),
+    "violence": (_OWN, _CALL, _PRESS, ("S36", OWN_CAUTION)),
+    "domestic_violence": (_CALL, ("L8",), ("women",), ("L8", OWN_CAUTION)),
+    "cyber_fraud": (("L6", "L7"), ("L6", "L7"), _OWN, ("S35", OWN_CAUTION)),
     "unknown": (_CALL, _OWN),
     "self_harm": (_CALL, ("tele_manas",), ("S1", OWN_CAUTION)),
     "child_abuse": (_CALL, ("child",)),
-    "minor_cut": (("S24", "S25"), _PRESS, ("S25",), _OWN),
-    "road_damage": (_OWN, _OWN, _CALL),
-    "emotional_support": (("tele_manas",), _OWN, _OWN, _CALL),
-    "emotional_support_other": (_LISTEN, _LISTEN, ("tele_manas",), _OWN, _CALL),
+    "minor_cut": (("S24", "S25"), _PRESS, ("S25",), ("S25",)),
+    "road_damage": (("S32", OWN_CAUTION), ("S31", "S32"), _CALL),
+    "emotional_support": (("tele_manas",), ("S33", OWN_CAUTION), ("S33",), _CALL),
+    "emotional_support_other": (_LISTEN, _LISTEN, ("tele_manas",), ("S33", OWN_CAUTION), _CALL),
     "sharing": (("tele_manas",), _CALL),
 }
 RIGHTS_SOURCES: dict[RightsKey, tuple[str, ...]] = {

@@ -79,8 +79,9 @@ def test_a_step_without_a_source_and_without_the_mark_is_noticed(monkeypatch):
 
 
 def test_the_two_steps_of_section_4_are_marked():
-    marked = {(guide, number) for guide, number, _, whole in own_cautions() if whole}
-    assert {("violence", 4), ("cyber_fraud", 3)} <= marked
+    marked = {(guide, number): whole for guide, number, _, whole in own_cautions()}
+    assert marked[("cyber_fraud", 3)] is True
+    assert marked[("violence", 4)] is False  # S36 supports a part: blood, footprints and touched things
     assert "Do not clean or move" in REPLIES["violence"]["english"].steps[3]
     assert "transaction ID" in REPLIES["cyber_fraud"]["english"].steps[2]
 

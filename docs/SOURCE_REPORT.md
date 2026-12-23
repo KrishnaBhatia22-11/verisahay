@@ -239,35 +239,33 @@ have this step yet.
 
 ## Our own cautions
 
-These have no source. The two from section 4 of the source file are violence step 4 and cyber fraud step 3. The others are
-older steps, or parts of steps, that section 4 does not cover.
+On 23 December 2026 an AI tool opened official pages for each of these steps. A link was added only when the page says the same.
+Seven steps now have a full source, and others have one for a part. These are still without a source:
 
 | Guide | Step | Without a source | Text |
 | --- | --- | --- | --- |
 | choking | 1 | part of the step | Ask someone to call 112 now, or call on speaker while you help. |
-| burn | 4 | part of the step | Do not use ice, creams or toothpaste, and do not burst blisters. |
-| snakebite | 1 | part of the step | Move away from the snake. Do not try to catch it. |
 | animal_bite | 4 | whole step | Call 112 if it is bleeding heavily, or the bite is on the face or neck. |
-| road_accident | 2 | whole step | Keep yourself safe from traffic. |
 | medical_emergency | 4 | part of the step | Do not give food, drink or medicine unless 112 or a doctor tells you to. |
-| medical_self | 2 | whole step | Ask someone to stay with you, and unlock the door if you can. |
-| medical_self | 3 | whole step | If it gets worse, tell 112 at once and do what they say. |
+| medical_self | 2 | part of the step | Ask someone to stay with you, and unlock the door if you can. |
+| medical_self | 3 | part of the step | If it gets worse, tell 112 at once and do what they say. |
 | medical_self | 4 | part of the step | Do not eat, drink or take any new medicine unless 112 or a doctor tells you to. |
-| medical_unclear | 2 | whole step | Do not leave anyone who is hurt or unwell alone. |
 | medical_unclear | 4 | part of the step | No food, drink or medicine unless 112 or a doctor says so. |
 | violence | 1 | whole step | Move to a safe place. Do not confront the attacker. |
-| violence | 4 | whole step | Do not clean or move anything at the scene. |
-| domestic_violence | 4 | whole step | Save photos and messages only if it is safe to do so. |
+| violence | 4 | part of the step | Do not clean or move anything at the scene. |
+| domestic_violence | 4 | part of the step | Save photos and messages only if it is safe to do so. |
 | cyber_fraud | 3 | whole step | Save the transaction ID, screenshots and phone numbers. |
-| cyber_fraud | 4 | whole step | Do not share any OTP or PIN, and do not pay anyone who promises a refund. |
+| cyber_fraud | 4 | part of the step | Do not share any OTP or PIN, and do not pay anyone who promises a refund. |
 | unknown | 2 | whole step | Move to a safe place if you can. |
 | self_harm | 3 | part of the step | Stay near a person you trust, and keep away from anything that could hurt you. |
-| minor_cut | 4 | whole step | Call 112 or go to a hospital if the bleeding does not stop, blood spurts out, something is stuck inside, or the area feels numb or hard to move. |
-| road_damage | 1 | whole step | Move away from traffic if you can do it safely. |
-| road_damage | 2 | whole step | Check if anyone is hurt. |
-| emotional_support | 2 | whole step | Tell someone you trust how you are feeling, and ask them to stay with you if you can. |
-| emotional_support | 3 | whole step | Plan to see a doctor or counsellor. |
-| emotional_support_other | 4 | whole step | Help them plan to see a doctor or counsellor. |
+| road_damage | 1 | part of the step | Move away from traffic if you can do it safely. |
+| emotional_support | 2 | part of the step | Tell someone you trust how you are feeling, and ask them to stay with you if you can. |
+| emotional_support_other | 4 | part of the step | Help them plan to see a doctor or counsellor. |
+
+- **Saving the transaction ID and screenshots:** the pages of cybercrime.gov.in were empty without JavaScript, and the PIB page refused
+  the request (403). This needs a person with a browser.
+- **"Do not confront the attacker" and "Move to a safe place":** no readable page says this for violence in general.
+- **Crime scene:** two police pages refused the request. One page covers only blood, footprints and touched things.
 
 When the user is the patient, the guide says "you". Then "Ask someone near you to help" is also our own caution.
 

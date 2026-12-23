@@ -21,6 +21,9 @@ lists what is old or incomplete.
 | Being followed | `being followed` | The violence steps |
 | Someone breaking in | `break-in` | The violence steps |
 
+Drafts that wait for approval: [GUIDE_DRAFTS.md](GUIDE_DRAFTS.md) (asthma attack, childbirth, severed finger or limb, very ill baby,
+swallowed object).
+
 ## Situations without a fitting reply
 
 | Situation | Reply shown now |

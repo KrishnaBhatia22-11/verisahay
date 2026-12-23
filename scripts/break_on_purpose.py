@@ -85,7 +85,7 @@ CHANGES = [
     Change("guides: poison is always an accident", "app/guide_rules.py", "        if _BY_ACCIDENT.search(text) or _SMALL_CHILD.search(text):", "        if True:", "test_guides"),
     Change("guides: look-alikes count", "app/guide_rules.py", "_LOOK_ALIKE.sub(' ', text)", "text", "test_guides"),
     Change("guides: the user hits their own back", "app/guide_rules.py", 'if who == "self" and guide in _ONLY_FOR_HELPERS', "if False and guide in _ONLY_FOR_HELPERS", "test_guides"),
-    Change("guides: 112 is not added", "app/core.py", "    elif EMERGENCY.number not in texts[0]:", "    elif False:", "test_guides"),
+    Change("guides: 112 is not added", "app/core.py", "    if EMERGENCY.number not in texts[0]:", "    if False:", "test_guides"),
     Change("guides: call from inside the gas", "app/core.py", 'if result.urgency != "critical" or key == "gas_leak":', 'if result.urgency != "critical":', "test_guides"),
     Change("guides: a large burn is not serious", "app/core.py", '        signs["serious burn"] = None', "        pass", "test_guides"),
     Change("guides: the 2027 rule is shown now", "app/core.py", ">= _NEW_FRAUD_RULE", ">= date(2020, 1, 1)", "test_guides"),

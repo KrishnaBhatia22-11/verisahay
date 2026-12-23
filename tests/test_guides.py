@@ -53,7 +53,7 @@ def test_the_sources_are_the_ones_in_the_source_file(key):
 
 def test_every_link_is_the_one_in_the_source_file():
     in_doc = dict(re.findall(r"^- ([SL]\d+) .*?(https://\S+)$", DOC, re.M))
-    assert len(in_doc) == 35
+    assert len(in_doc) == 45
     assert {name: link for name, link in sources.LINKS.items() if name in in_doc} == in_doc
 
 

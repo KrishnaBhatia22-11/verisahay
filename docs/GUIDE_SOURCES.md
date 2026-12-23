@@ -42,7 +42,7 @@ Reply: Cool the burn under running water now.
 4. Do not use ice, creams or toothpaste, and do not burst blisters.
 5. Call 112 if the burn is large or deep, is on the face or private parts, or came from electricity or chemicals.
 Question: Where is the burn, and how big is it?
-Sources: S4, S5, S17. "Toothpaste" is our example of a cream. S5 says no ice or creams.
+Sources: S4, S5, S17, S29. S29 names ice and toothpaste.
 
 ### seizure
 Reply: Keep them safe and do not hold them down.
@@ -72,7 +72,7 @@ Reply: Keep still and get to a hospital fast.
 4. Take off rings, bangles and tight things near the bite.
 5. Do not tie it tightly, cut it, suck it, use ice or use herbal cures.
 Question: Is the person breathing normally?
-Sources: S9, S10, S1. "Do not try to catch it" is our own common-sense wording.
+Sources: S9, S10, S1, S28. S28 says not to try to catch the snake.
 
 ### electric_shock (also a fallen or live wire)
 Reply: Do not touch the person or the wire.
@@ -256,7 +256,13 @@ Do not show fraud_2027 for fraud before that date. It is an RBI rule for commerc
 | Stay away from the kitchen, go near an exit or neighbour | Supported: L8 |
 | Call 1930 quickly after fraud | Supported: L6, L7 |
 | Self-harm: listen, do not leave them alone in danger, call for help | Partly supported: S1 |
-| Do not clean or move anything at a crime scene | **No source found yet** |
+| Do not clean or move anything at a crime scene | Partly supported: S36 names blood, footprints and things the offender may have handled |
+| Do not share an OTP or PIN | Supported: S35. "Do not pay anyone who promises a refund" has no source |
+| Keep safe from traffic, check who is hurt | Supported: S31, S32 |
+| When a cut needs a hospital | Supported: S25 |
+| Do not leave a hurt person alone | Supported: S30, S37 |
+| Call again if it gets worse | Supported: S30 |
+| Talk to someone you trust, see a doctor or counsellor | Supported: S33 |
 | Save the transaction ID and screenshots | **No official source opened yet** |
 
 ## 5. Where sources disagree
@@ -269,7 +275,7 @@ Do not show fraud_2027 for fraud before that date. It is an RBI rule for commerc
 A doctor would settle these with clinical experience. We settle them by choosing the newer or safer source, which is not the same thing.
 
 ## 6. Not ready, so no guide yet
-Childbirth (source too weak), severed limb or crush injury, very ill baby, asthma, object swallowed by a child, trapped person, break-in, being followed. The app keeps saying it has no checked guide and gives 112.
+Childbirth (source too weak), severed limb or crush injury, very ill baby, asthma, object swallowed by a child, trapped person, break-in, being followed. The app keeps saying it has no checked guide and gives 112. Drafts for five of them, not approved: [GUIDE_DRAFTS.md](GUIDE_DRAFTS.md).
 
 ## 7. Public test data
 | Data | What it is | Use |
@@ -310,6 +316,16 @@ I found no public set of real Hinglish emergency messages that we may use. That 
 - S25 NHS cuts: https://www.nhs.uk/conditions/cuts-and-grazes/
 - S26 WHO rabies: https://www.who.int/news-room/fact-sheets/detail/rabies
 - S27 India's National Rabies Control Programme, wound washing: https://ncdc.mohfw.gov.in/uploads/pdf/NCDC%20Wound%20Washing%20Infographic.pdf
+- S28 NHS snake bites: https://www.nhs.uk/conditions/snake-bites/
+- S29 WHO burns: https://www.who.int/news-room/fact-sheets/detail/burns
+- S30 NHS, when to call 999: https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-call-999/
+- S31 UK Highway Code, first aid on the road: https://www.gov.uk/guidance/the-highway-code/annex-7-first-aid-on-the-road
+- S32 St John traffic collision: https://www.sja.org.uk/first-aid-advice/traffic-collision/
+- S33 NHS low mood: https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/
+- S34 NHS 111 Wales first aid: https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid/
+- S35 RBI, 28 January 2022, cyber threats and frauds: https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=53185
+- S36 Avon and Somerset Police, preserving evidence: https://www.avonandsomerset.police.uk/victims-witnesses-and-offenders/preserving-evidence/
+- S37 East of England Ambulance Service, using 999: https://eastamb.nhs.uk/your-service/using-999
 - L1 PIB Good Samaritan rules: https://pib.gov.in/PressReleasePage.aspx?PRID=1660551
 - L2 PIB 4 Jan 2026: https://pib.gov.in/PressReleasePage.aspx?PRID=2211227
 - L3 Domestic Violence Act 2005 (sections 12, 17, 18, 19): https://cdn.ncw.gov.in/wp-content/uploads/2022/12/TheProtectionofWomenfromDomesticViolenceAct2005_0.pdf

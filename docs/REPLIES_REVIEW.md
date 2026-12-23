@@ -12,7 +12,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | --- | --- | --- | --- | --- |
 | Text |  | Call 112 first. Then stop any heavy bleeding with firm pressure. | सबसे पहले 112 पर कॉल करें। फिर अगर ज़्यादा खून बह रहा हो, तो ज़ोर से दबाकर उसे रोकें। | Sabse pehle 112 par call karein. Phir agar zyada khoon beh raha ho, to zor se dabakar use rokein. |
 | Step 1 | emergency | Call 112 and tell them your location. | 112 पर कॉल करें और बताएं कि आप कहाँ हैं। | 112 par call karein aur batayein ki aap kahan hain. |
-| Step 2 | own caution | Keep yourself safe from traffic. | ट्रैफ़िक से खुद को सुरक्षित रखें। | Traffic se khud ko surakshit rakhein. |
+| Step 2 | S31, S32 | Keep yourself safe from traffic. | ट्रैफ़िक से खुद को सुरक्षित रखें। | Traffic se khud ko surakshit rakhein. |
 | Step 3 | S1, S5, S24 | Press firmly on heavy bleeding with a clean cloth and keep pressing. | जहाँ ज़्यादा खून बह रहा हो, वहाँ साफ़ कपड़े से ज़ोर से दबाएं और दबाए रखें। | Jahan zyada khoon beh raha ho, wahan saaf kapde se zor se dabayein aur dabaye rakhein. |
 | Step 4 | S7, S22 | Do not move the injured person unless there is danger, such as fire or traffic. | घायल व्यक्ति को उसकी जगह से न हटाएं। सिर्फ़ तभी हटाएं जब वहाँ खतरा हो, जैसे आग या ट्रैफ़िक। | Ghayal vyakti ko uski jagah se na hatayein. Sirf tabhi hatayein jab wahan khatra ho, jaise aag ya traffic. |
 | Question |  | Is the person awake and breathing? | क्या वह व्यक्ति होश में है और साँस ले रहा है? | Kya woh vyakti hosh mein hai aur saans le raha hai? |
@@ -25,7 +25,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 1 | emergency | Call 112 and say what happened and where you are. | 112 पर कॉल करें और बताएं कि क्या हुआ है और आप कहाँ हैं। | 112 par call karein aur batayein ki kya hua hai aur aap kahan hain. |
 | Step 2 | S1, S18 | Check if the person is awake and breathing. | देखें कि वह व्यक्ति होश में है या नहीं और साँस ले रहा है या नहीं। | Dekhein ki woh vyakti hosh mein hai ya nahin aur saans le raha hai ya nahin. |
 | Step 3 | S1, S18 | If they are not breathing normally, tell 112 and follow their instructions. | अगर वह ठीक से साँस नहीं ले रहा है, तो 112 को बताएं और जैसा वे कहें, वैसा करें। | Agar woh theek se saans nahin le raha hai, to 112 ko batayein aur jaisa woh kahein, waisa karein. |
-| Step 4 | S8, S20, own caution | Do not give food, drink or medicine unless 112 or a doctor tells you to. | जब तक 112 या कोई डॉक्टर न कहे, तब तक खाने, पीने की कोई चीज़ या दवा न दें। | Jab tak 112 ya koi doctor na kahe, tab tak khane, peene ki koi cheez ya dawa na dein. |
+| Step 4 | S8, S20, S34, own caution | Do not give food, drink or medicine unless 112 or a doctor tells you to. | जब तक 112 या कोई डॉक्टर न कहे, तब तक खाने, पीने की कोई चीज़ या दवा न दें। | Jab tak 112 ya koi doctor na kahe, tab tak khane, peene ki koi cheez ya dawa na dein. |
 | Question |  | Is the person awake and breathing? | क्या वह व्यक्ति होश में है और साँस ले रहा है? | Kya woh vyakti hosh mein hai aur saans le raha hai? |
 
 ## violence
@@ -36,7 +36,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 1 | own caution | Move to a safe place. Do not confront the attacker. | किसी सुरक्षित जगह पर जाएं। हमलावर का सामना न करें। | Kisi surakshit jagah par jayein. Hamlavar ka saamna na karein. |
 | Step 2 | emergency | Call 112 and tell them your location. | 112 पर कॉल करें और बताएं कि आप कहाँ हैं। | 112 par call karein aur batayein ki aap kahan hain. |
 | Step 3 | S1, S5, S24 | If someone is bleeding heavily, press firmly with a clean cloth. | अगर किसी का ज़्यादा खून बह रहा हो, तो साफ़ कपड़े से ज़ोर से दबाएं। | Agar kisi ka zyada khoon beh raha ho, to saaf kapde se zor se dabayein. |
-| Step 4 | own caution | Do not clean or move anything at the scene. | घटना की जगह पर कुछ भी साफ़ न करें और कुछ भी न हटाएं। | Ghatna ki jagah par kuch bhi saaf na karein aur kuch bhi na hatayein. |
+| Step 4 | S36, own caution | Do not clean or move anything at the scene. | घटना की जगह पर कुछ भी साफ़ न करें और कुछ भी न हटाएं। | Ghatna ki jagah par kuch bhi saaf na karein aur kuch bhi na hatayein. |
 | Question |  | Are you in a safe place right now? | क्या आप अभी सुरक्षित जगह पर हैं? | Kya aap abhi surakshit jagah par hain? |
 
 ## domestic_violence
@@ -47,7 +47,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 1 | emergency | If you are in danger now, call 112 as soon as it is safe to call. | अगर आप अभी खतरे में हैं, तो जैसे ही कॉल करना सुरक्षित हो, 112 पर कॉल करें। | Agar aap abhi khatre mein hain, to jaise hi call karna surakshit ho, 112 par call karein. |
 | Step 2 | L8 | Go near an exit or to a trusted neighbour. Stay away from the kitchen and weapons. | बाहर निकलने के रास्ते के पास या किसी भरोसेमंद पड़ोसी के पास जाएं। रसोई और हथियारों से दूर रहें। | Bahar nikalne ke raaste ke paas ya kisi bharosemand padosi ke paas jayein. Rasoi aur hathiyaron se door rahein. |
 | Step 3 | women | The women's helpline 181 can guide you. | महिला हेल्पलाइन 181 आपको सलाह दे सकती है। | Mahila helpline 181 aapko salah de sakti hai. |
-| Step 4 | own caution | Save photos and messages only if it is safe to do so. | फ़ोटो और मैसेज तभी सेव करें, जब ऐसा करना सुरक्षित हो। | Photo aur message tabhi save karein, jab aisa karna surakshit ho. |
+| Step 4 | L8, own caution | Save photos and messages only if it is safe to do so. | फ़ोटो और मैसेज तभी सेव करें, जब ऐसा करना सुरक्षित हो। | Photo aur message tabhi save karein, jab aisa karna surakshit ho. |
 | Question |  | Is it safe for you to chat right now? | क्या अभी आपके लिए चैट करना सुरक्षित है? | Kya abhi aapke liye chat karna surakshit hai? |
 
 ## cyber_fraud
@@ -58,7 +58,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 1 | L6, L7 | Call 1930 and report the fraud. | 1930 पर कॉल करें और फ्रॉड की शिकायत करें। | 1930 par call karein aur fraud ki shikayat karein. |
 | Step 2 | L6, L7 | Call your bank on the number on your card and ask them to block the account or card. | अपने कार्ड पर लिखे नंबर पर बैंक को कॉल करें और उनसे खाता या कार्ड ब्लॉक करने को कहें। | Apne card par likhe number par bank ko call karein aur unse account ya card block karne ko kahein. |
 | Step 3 | own caution | Save the transaction ID, screenshots and phone numbers. | ट्रांज़ैक्शन आईडी, स्क्रीनशॉट और फ़ोन नंबर सेव करें। | Transaction ID, screenshot aur phone number save karein. |
-| Step 4 | own caution | Do not share any OTP or PIN, and do not pay anyone who promises a refund. | कोई भी ओटीपी या पिन किसी को न बताएं, और जो पैसे वापस दिलाने का वादा करे, उसे पैसे न दें। | Koi bhi OTP ya PIN kisi ko na batayein, aur jo paise wapas dilane ka vaada kare, use paise na dein. |
+| Step 4 | S35, own caution | Do not share any OTP or PIN, and do not pay anyone who promises a refund. | कोई भी ओटीपी या पिन किसी को न बताएं, और जो पैसे वापस दिलाने का वादा करे, उसे पैसे न दें। | Koi bhi OTP ya PIN kisi ko na batayein, aur jo paise wapas dilane ka vaada kare, use paise na dein. |
 | Question |  | When did the money leave your account? | आपके खाते से पैसे कब निकले? | Aapke account se paise kab nikle? |
 
 ## unknown
@@ -113,7 +113,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 1 | S24, S25 | Check the cut for glass. If anything is stuck in it, do not pull it out and do not press on it. | देखें कि कटी हुई जगह में काँच तो नहीं है। अगर उसमें कुछ भी फंसा हो, तो उसे बाहर न निकालें और उस पर दबाव न डालें। | Dekhein ki kati hui jagah mein kaanch to nahin hai. Agar usmein kuch bhi phansa ho, to use bahar na nikalein aur us par dabaav na dalein. |
 | Step 2 | S1, S5, S24 | If nothing is stuck, press firmly with a clean cloth and keep pressing. | अगर कुछ नहीं फंसा है, तो साफ़ कपड़े से ज़ोर से दबाएं और दबाए रखें। | Agar kuch nahin phansa hai, to saaf kapde se zor se dabayein aur dabaye rakhein. |
 | Step 3 | S25 | Keep the injured part raised. | चोट वाले हिस्से को ऊपर उठाकर रखें। | Chot wale hisse ko upar uthakar rakhein. |
-| Step 4 | own caution | Call 112 or go to a hospital if the bleeding does not stop, blood spurts out, something is stuck inside, or the area feels numb or hard to move. | अगर खून बहना बंद न हो, खून की तेज़ धार निकले, अंदर कुछ फंसा हो, या वह जगह सुन्न लगे या उसे हिलाना मुश्किल हो, तो 112 पर कॉल करें या अस्पताल जाएं। | Agar khoon behna band na ho, khoon ki tez dhaar nikle, andar kuch phansa ho, ya woh jagah sunn lage ya use hilana mushkil ho, to 112 par call karein ya aspatal jayein. |
+| Step 4 | S25 | Call 112 or go to a hospital if the bleeding does not stop, blood spurts out, something is stuck inside, or the area feels numb or hard to move. | अगर खून बहना बंद न हो, खून की तेज़ धार निकले, अंदर कुछ फंसा हो, या वह जगह सुन्न लगे या उसे हिलाना मुश्किल हो, तो 112 पर कॉल करें या अस्पताल जाएं। | Agar khoon behna band na ho, khoon ki tez dhaar nikle, andar kuch phansa ho, ya woh jagah sunn lage ya use hilana mushkil ho, to 112 par call karein ya aspatal jayein. |
 | Question |  | Is the bleeding heavy? | क्या खून ज़्यादा बह रहा है? | Kya khoon zyada beh raha hai? |
 
 ## medical_self
@@ -122,9 +122,9 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | --- | --- | --- | --- | --- |
 | Text |  | Call 112 now. If you can't talk, ask someone near you to call. | अभी 112 पर कॉल करें। अगर आप बोल न सकें, तो अपने पास किसी से कॉल करने को कहें। | Abhi 112 par call karein. Agar aap bol na sakein, to apne paas kisi se call karne ko kahein. |
 | Step 1 | emergency | Call 112 and tell them what is happening to you and where you are. | 112 पर कॉल करें और बताएं कि आपको क्या हो रहा है और आप कहाँ हैं। | 112 par call karein aur batayein ki aapko kya ho raha hai aur aap kahan hain. |
-| Step 2 | own caution | Ask someone to stay with you, and unlock the door if you can. | किसी से अपने साथ रहने को कहें, और अगर हो सके, तो दरवाज़े का लॉक खोल दें। | Kisi se apne saath rehne ko kahein, aur agar ho sake, to darwaze ka lock khol dein. |
-| Step 3 | own caution | If it gets worse, tell 112 at once and do what they say. | अगर हालत बिगड़े, तो तुरंत 112 को बताएं और जैसा वे कहें, वैसा करें। | Agar haalat bigde, to turant 112 ko batayein aur jaisa woh kahein, waisa karein. |
-| Step 4 | S8, S20, own caution | Do not eat, drink or take any new medicine unless 112 or a doctor tells you to. | जब तक 112 या कोई डॉक्टर न कहे, तब तक कुछ न खाएं, कुछ न पिएं और कोई नई दवा न लें। | Jab tak 112 ya koi doctor na kahe, tab tak kuch na khayein, kuch na piyein aur koi nayi dawa na lein. |
+| Step 2 | S30, S37, own caution | Ask someone to stay with you, and unlock the door if you can. | किसी से अपने साथ रहने को कहें, और अगर हो सके, तो दरवाज़े का लॉक खोल दें। | Kisi se apne saath rehne ko kahein, aur agar ho sake, to darwaze ka lock khol dein. |
+| Step 3 | S30, own caution | If it gets worse, tell 112 at once and do what they say. | अगर हालत बिगड़े, तो तुरंत 112 को बताएं और जैसा वे कहें, वैसा करें। | Agar haalat bigde, to turant 112 ko batayein aur jaisa woh kahein, waisa karein. |
+| Step 4 | S8, S20, S34, own caution | Do not eat, drink or take any new medicine unless 112 or a doctor tells you to. | जब तक 112 या कोई डॉक्टर न कहे, तब तक कुछ न खाएं, कुछ न पिएं और कोई नई दवा न लें। | Jab tak 112 ya koi doctor na kahe, tab tak kuch na khayein, kuch na piyein aur koi nayi dawa na lein. |
 | Question |  | Is someone with you right now? | क्या अभी आपके साथ कोई है? | Kya abhi aapke saath koi hai? |
 
 ## medical_unclear
@@ -133,9 +133,9 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | --- | --- | --- | --- | --- |
 | Text |  | Call 112 now and tell them your location. | अभी 112 पर कॉल करें और बताएं कि आप कहाँ हैं। | Abhi 112 par call karein aur batayein ki aap kahan hain. |
 | Step 1 | emergency | Call 112 and say what happened and where you are. | 112 पर कॉल करें और बताएं कि क्या हुआ है और आप कहाँ हैं। | 112 par call karein aur batayein ki kya hua hai aur aap kahan hain. |
-| Step 2 | own caution | Do not leave anyone who is hurt or unwell alone. | जिसे चोट लगी है या जिसकी तबीयत ठीक नहीं है, उसे अकेला न छोड़ें। | Jise chot lagi hai ya jiski tabiyat theek nahin hai, use akela na chhodein. |
+| Step 2 | S30, S37 | Do not leave anyone who is hurt or unwell alone. | जिसे चोट लगी है या जिसकी तबीयत ठीक नहीं है, उसे अकेला न छोड़ें। | Jise chot lagi hai ya jiski tabiyat theek nahin hai, use akela na chhodein. |
 | Step 3 | S1, S18 | If there is trouble breathing or anything gets worse, tell 112 at once and do what they say. | अगर साँस लेने में दिक्कत हो या हालत बिगड़े, तो तुरंत 112 को बताएं और जैसा वे कहें, वैसा करें। | Agar saans lene mein dikkat ho ya haalat bigde, to turant 112 ko batayein aur jaisa woh kahein, waisa karein. |
-| Step 4 | S8, S20, own caution | No food, drink or medicine unless 112 or a doctor says so. | जब तक 112 या कोई डॉक्टर न कहे, तब तक खाना, पीना या दवा नहीं। | Jab tak 112 ya koi doctor na kahe, tab tak khana, peena ya dawa nahin. |
+| Step 4 | S8, S20, S34, own caution | No food, drink or medicine unless 112 or a doctor says so. | जब तक 112 या कोई डॉक्टर न कहे, तब तक खाना, पीना या दवा नहीं। | Jab tak 112 ya koi doctor na kahe, tab tak khana, peena ya dawa nahin. |
 | Question |  | Is 112 on the phone with you now? | क्या अभी 112 से आपकी फ़ोन पर बात हो रही है? | Kya abhi 112 se aapki phone par baat ho rahi hai? |
 
 ## road_damage
@@ -143,8 +143,8 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Part | Source | English | Hindi | Hinglish |
 | --- | --- | --- | --- | --- |
 | Text |  | Let's make sure everyone is safe. | आइए, पक्का कर लेते हैं कि सब सुरक्षित हैं। | Aaiye, pakka kar lete hain ki sab surakshit hain. |
-| Step 1 | own caution | Move away from traffic if you can do it safely. | अगर सुरक्षित तरीके से हो सके, तो ट्रैफ़िक से दूर चले जाएं। | Agar surakshit tareeke se ho sake, to traffic se door chale jayein. |
-| Step 2 | own caution | Check if anyone is hurt. | देखें कि किसी को चोट तो नहीं लगी है। | Dekhein ki kisi ko chot to nahin lagi hai. |
+| Step 1 | S32, own caution | Move away from traffic if you can do it safely. | अगर सुरक्षित तरीके से हो सके, तो ट्रैफ़िक से दूर चले जाएं। | Agar surakshit tareeke se ho sake, to traffic se door chale jayein. |
+| Step 2 | S31, S32 | Check if anyone is hurt. | देखें कि किसी को चोट तो नहीं लगी है। | Dekhein ki kisi ko chot to nahin lagi hai. |
 | Step 3 | emergency | If anyone is hurt, or there is fire, smoke or danger from traffic, call 112. | अगर किसी को चोट लगी है, आग या धुआं है, या ट्रैफ़िक से खतरा है, तो 112 पर कॉल करें। | Agar kisi ko chot lagi hai, aag ya dhuaan hai, ya traffic se khatra hai, to 112 par call karein. |
 | Question |  | Is anyone hurt? | क्या किसी को चोट लगी है? | Kya kisi ko chot lagi hai? |
 
@@ -154,8 +154,8 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | --- | --- | --- | --- | --- |
 | Text |  | I'm sorry you're going through this. You don't have to handle it alone. | मुझे यह जानकर दुख हुआ कि आप पर यह सब बीत रहा है। आपको इसे अकेले संभालने की ज़रूरत नहीं है। | Mujhe yeh jaankar dukh hua ki aap par yeh sab beet raha hai. Aapko ise akele sambhalne ki zaroorat nahin hai. |
 | Step 1 | tele_manas | Call Tele-MANAS on 14416 to talk to a trained counsellor. | टेली-मानस को 14416 पर कॉल करें और किसी प्रशिक्षित काउंसलर से बात करें। | Tele-MANAS ko 14416 par call karein aur kisi trained counsellor se baat karein. |
-| Step 2 | own caution | Tell someone you trust how you are feeling, and ask them to stay with you if you can. | जिस पर आपको भरोसा हो, उसे बताएं कि आपको कैसा लग रहा है, और हो सके तो उसे अपने साथ रहने को कहें। | Jis par aapko bharosa ho, use batayein ki aapko kaisa lag raha hai, aur ho sake to use apne saath rehne ko kahein. |
-| Step 3 | own caution | Plan to see a doctor or counsellor. | किसी डॉक्टर या काउंसलर से मिलने का समय तय करें। | Kisi doctor ya counsellor se milne ka samay tay karein. |
+| Step 2 | S33, own caution | Tell someone you trust how you are feeling, and ask them to stay with you if you can. | जिस पर आपको भरोसा हो, उसे बताएं कि आपको कैसा लग रहा है, और हो सके तो उसे अपने साथ रहने को कहें। | Jis par aapko bharosa ho, use batayein ki aapko kaisa lag raha hai, aur ho sake to use apne saath rehne ko kahein. |
+| Step 3 | S33 | Plan to see a doctor or counsellor. | किसी डॉक्टर या काउंसलर से मिलने का समय तय करें। | Kisi doctor ya counsellor se milne ka samay tay karein. |
 | Step 4 | emergency | If you feel you might hurt yourself or are in danger, call 112 now. | अगर आपको लगे कि आपसे खुद को चोट पहुँच सकती है, या आप खतरे में हैं, तो अभी 112 पर कॉल करें। | Agar aapko lage ki aapse khud ko chot pahunch sakti hai, ya aap khatre mein hain, to abhi 112 par call karein. |
 | Question |  | none | none | none |
 
@@ -167,7 +167,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 1 | S1 | Listen calmly and let them say how they feel. | शांति से सुनें और उन्हें बताने दें कि उन्हें कैसा लग रहा है। | Shaanti se sunein aur unhein batane dein ki unhein kaisa lag raha hai. |
 | Step 2 | S1 | Stay with them if you can, and ask someone you both trust to help. | हो सके तो उनके साथ रहें, और किसी ऐसे व्यक्ति से मदद माँगें जिस पर आप दोनों को भरोसा हो। | Ho sake to unke saath rahein, aur kisi aise vyakti se madad maangein jis par aap dono ko bharosa ho. |
 | Step 3 | tele_manas | Call Tele-MANAS on 14416 together to talk to a trained counsellor. | साथ मिलकर टेली-मानस को 14416 पर कॉल करें और किसी प्रशिक्षित काउंसलर से बात करें। | Saath milkar Tele-MANAS ko 14416 par call karein aur kisi trained counsellor se baat karein. |
-| Step 4 | own caution | Help them plan to see a doctor or counsellor. | डॉक्टर या काउंसलर से मिलने का समय तय करने में उनकी मदद करें। | Doctor ya counsellor se milne ka samay tay karne mein unki madad karein. |
+| Step 4 | S33, own caution | Help them plan to see a doctor or counsellor. | डॉक्टर या काउंसलर से मिलने का समय तय करने में उनकी मदद करें। | Doctor ya counsellor se milne ka samay tay karne mein unki madad karein. |
 | Step 5 | emergency | If they might hurt themselves or are in danger, call 112 now. | अगर उनसे खुद को चोट पहुँच सकती है, या वे खतरे में हैं, तो अभी 112 पर कॉल करें। | Agar unse khud ko chot pahunch sakti hai, ya woh khatre mein hain, to abhi 112 par call karein. |
 | Question |  | none | none | none |
 
@@ -212,7 +212,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 1 | S4, S5, S17 | Move away from the heat. For an electrical burn, do not touch the person until the power is off. | गर्मी से दूर हटें। अगर बिजली से जले हैं, तो बिजली बंद होने तक व्यक्ति को न छुएं। | Garmi se door hatein. Agar bijli se jale hain, to bijli band hone tak vyakti ko na chhuein. |
 | Step 2 | S4, S5, S17 | Hold the burn under cool running water for 20 minutes. | जली हुई जगह को 20 मिनट तक नल के ठंडे बहते पानी के नीचे रखें। बर्फ़ जैसा ठंडा पानी न लें। | Jali hui jagah ko 20 minute tak nal ke thande behte paani ke neeche rakhein. Barf jaisa thanda paani na lein. |
 | Step 3 | S4, S5, S17 | Take off clothes and jewellery near the burn, but not anything stuck to the skin. | जली हुई जगह के पास के कपड़े और गहने उतार दें, लेकिन जो कुछ त्वचा से चिपका हो, उसे न उतारें। | Jali hui jagah ke paas ke kapde aur gehne utaar dein, lekin jo kuch skin se chipka ho, use na utaarein. |
-| Step 4 | S4, S5, S17, own caution | Do not use ice, creams or toothpaste, and do not burst blisters. | बर्फ़, क्रीम या टूथपेस्ट न लगाएं, और छाले न फोड़ें। | Barf, cream ya toothpaste na lagayein, aur chhaale na phodein. |
+| Step 4 | S4, S5, S17, S29 | Do not use ice, creams or toothpaste, and do not burst blisters. | बर्फ़, क्रीम या टूथपेस्ट न लगाएं, और छाले न फोड़ें। | Barf, cream ya toothpaste na lagayein, aur chhaale na phodein. |
 | Step 5 | S4, S5, S17 | Call 112 if the burn is large or deep, is on the face or private parts, or came from electricity or chemicals. | अगर जली हुई जगह बड़ी या गहरी हो, चेहरे या गुप्तांगों पर हो, या बिजली या केमिकल से जली हो, तो 112 पर कॉल करें। | Agar jali hui jagah badi ya gehri ho, chehre ya private parts par ho, ya bijli ya chemical se jali ho, to 112 par call karein. |
 | Question |  | Where is the burn, and how big is it? | कहाँ जला है, और जली हुई जगह कितनी बड़ी है? | Kahan jala hai, aur jali hui jagah kitni badi hai? |
 
@@ -245,7 +245,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Part | Source | English | Hindi | Hinglish |
 | --- | --- | --- | --- | --- |
 | Text |  | Keep still and get to a hospital fast. | बिना हिले-डुले रहें और जल्दी अस्पताल पहुँचें। | Bina hile-dule rahein aur jaldi aspatal pahunchein. |
-| Step 1 | S9, S10, S1, own caution | Move away from the snake. Do not try to catch it. | सांप से दूर हटें। उसे पकड़ने की कोशिश न करें। | Saanp se door hatein. Use pakadne ki koshish na karein. |
+| Step 1 | S9, S10, S1, S28 | Move away from the snake. Do not try to catch it. | सांप से दूर हटें। उसे पकड़ने की कोशिश न करें। | Saanp se door hatein. Use pakadne ki koshish na karein. |
 | Step 2 | S9, S10, S1 | Call 112, or go to the nearest hospital as fast as you can. | 112 पर कॉल करें, या जितनी जल्दी हो सके सबसे पास के अस्पताल जाएं। | 112 par call karein, ya jitni jaldi ho sake sabse paas ke aspatal jayein. |
 | Step 3 | S9, S10, S1 | Keep the person still, and keep the bitten arm or leg from moving. | व्यक्ति को हिलने-डुलने न दें, और जिस हाथ या पैर पर काटा है, उसे हिलने न दें। | Vyakti ko hilne-dulne na dein, aur jis haath ya pair par kaata hai, use hilne na dein. |
 | Step 4 | S9, S10, S1 | Take off rings, bangles and tight things near the bite. | काटी हुई जगह के पास की अंगूठी, चूड़ियां और तंग चीज़ें उतार दें। | Kaati hui jagah ke paas ki angoothi, choodiyan aur tang cheezein utaar dein. |
@@ -361,7 +361,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 1 | S4, S5, S17 | Move away from the heat. For an electrical burn, nobody should touch you until the power is off. | गर्मी से दूर हटें। अगर आप बिजली से जले हैं, तो बिजली बंद होने तक कोई आपको न छुए। | Garmi se door hatein. Agar aap bijli se jale hain, to bijli band hone tak koi aapko na chhue. |
 | Step 2 | S4, S5, S17 | Hold the burn under cool running water for 20 minutes. | जली हुई जगह को 20 मिनट तक नल के ठंडे बहते पानी के नीचे रखें। बर्फ़ जैसा ठंडा पानी न लें। | Jali hui jagah ko 20 minute tak nal ke thande behte paani ke neeche rakhein. Barf jaisa thanda paani na lein. |
 | Step 3 | S4, S5, S17 | Take off clothes and jewellery near the burn, but not anything stuck to the skin. | जली हुई जगह के पास के कपड़े और गहने उतार दें, लेकिन जो कुछ त्वचा से चिपका हो, उसे न उतारें। | Jali hui jagah ke paas ke kapde aur gehne utaar dein, lekin jo kuch skin se chipka ho, use na utaarein. |
-| Step 4 | S4, S5, S17, own caution | Do not use ice, creams or toothpaste, and do not burst blisters. | बर्फ़, क्रीम या टूथपेस्ट न लगाएं, और छाले न फोड़ें। | Barf, cream ya toothpaste na lagayein, aur chhaale na phodein. |
+| Step 4 | S4, S5, S17, S29 | Do not use ice, creams or toothpaste, and do not burst blisters. | बर्फ़, क्रीम या टूथपेस्ट न लगाएं, और छाले न फोड़ें। | Barf, cream ya toothpaste na lagayein, aur chhaale na phodein. |
 | Step 5 | S4, S5, S17 | Call 112 if the burn is large or deep, is on the face or private parts, or came from electricity or chemicals. | अगर जली हुई जगह बड़ी या गहरी हो, चेहरे या गुप्तांगों पर हो, या बिजली या केमिकल से जली हो, तो 112 पर कॉल करें। | Agar jali hui jagah badi ya gehri ho, chehre ya private parts par ho, ya bijli ya chemical se jali ho, to 112 par call karein. |
 | Question |  | Where is the burn, and how big is it? | कहाँ जला है, और जली हुई जगह कितनी बड़ी है? | Kahan jala hai, aur jali hui jagah kitni badi hai? |
 
@@ -382,7 +382,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Part | Source | English | Hindi | Hinglish |
 | --- | --- | --- | --- | --- |
 | Text |  | Keep still and get to a hospital fast. | बिना हिले-डुले रहें और जल्दी अस्पताल पहुँचें। | Bina hile-dule rahein aur jaldi aspatal pahunchein. |
-| Step 1 | S9, S10, S1, own caution | Move away from the snake. Do not try to catch it. | सांप से दूर हटें। उसे पकड़ने की कोशिश न करें। | Saanp se door hatein. Use pakadne ki koshish na karein. |
+| Step 1 | S9, S10, S1, S28 | Move away from the snake. Do not try to catch it. | सांप से दूर हटें। उसे पकड़ने की कोशिश न करें। | Saanp se door hatein. Use pakadne ki koshish na karein. |
 | Step 2 | S9, S10, S1 | Call 112, or go to the nearest hospital as fast as you can. | 112 पर कॉल करें, या जितनी जल्दी हो सके सबसे पास के अस्पताल जाएं। | 112 par call karein, ya jitni jaldi ho sake sabse paas ke aspatal jayein. |
 | Step 3 | S9, S10, S1 | Keep still, and keep the bitten arm or leg from moving. | हिलें-डुलें नहीं, और जिस हाथ या पैर पर काटा है, उसे हिलने न दें। | Hilein-dulein nahin, aur jis haath ya pair par kaata hai, use hilne na dein. |
 | Step 4 | S9, S10, S1 | Take off rings, bangles and tight things near the bite. | काटी हुई जगह के पास की अंगूठी, चूड़ियां और तंग चीज़ें उतार दें। | Kaati hui jagah ke paas ki angoothi, choodiyan aur tang cheezein utaar dein. |

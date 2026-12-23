@@ -199,6 +199,8 @@ Full answer (`session_id` is different every time):
   "next_question": "Kya woh vyakti hosh mein hai aur saans le raha hai?",
   "sources": [
     "https://india.gov.in/directory/helpline",
+    "https://www.gov.uk/guidance/the-highway-code/annex-7-first-aid-on-the-road",
+    "https://www.sja.org.uk/first-aid-advice/traffic-collision/",
     "https://www.resus.org.uk/library/2025-resuscitation-guidelines/first-aid-guidelines",
     "https://npcbvi.mohfw.gov.in/Douments/Training_Manuals/Expanded_services_HWC_non_Eye/Emergency_Care/Emergency_Care_Module_for_ASHA.pdf",
     "https://www.sja.org.uk/first-aid-advice/severe-bleeding/",
