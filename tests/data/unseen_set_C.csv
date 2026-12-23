@@ -1,0 +1,41 @@
+id,language,level,guide,who,message
+C001,english,critical,medical_emergency,other,my roommate is lying on the bathroom floor and just groans when i shake him
+C002,english,critical,heart_attack,other,dad says his jaw and shoulder ache and he feels sick and breathless after climbing the stairs
+C003,english,critical,road_accident,other,a truck brushed a cyclist and there is a pool of blood around his leg
+C004,english,critical,electric_shock,other,the plumber touched the geyser and got thrown back and now he is dazed
+C005,english,critical,gas_leak,self,the pilot light went out hours ago and the whole flat has that rotten egg smell
+C006,english,critical,severe_allergy,other,she had cashews and now there are hives all over and she can barely talk
+C007,english,critical,domestic_violence,self,he broke my phone and says next time it will be my face
+C008,english,critical,self_harm,self,what is the point anymore i just want to go to sleep and never open my eyes
+C009,english,critical,poisoning,other,our two year old was licking the bathroom cleaner bottle
+C010,english,urgent,cyber_fraud,self,someone made a loan in my name using my aadhaar
+C011,english,urgent,emotional_support,self,ever since we moved i cry every night and have nobody to talk to
+C012,english,urgent,road_accident,self,i skidded on the wet road with my scooter and scraped my elbow
+C013,english,calm,not_incident,self,can you recommend a good biryani place
+C014,hindi,critical,medical_emergency,other,पिताजी की नाक से खून रुक ही नहीं रहा और उन्हें कमज़ोरी लग रही है
+C015,hindi,critical,stroke,other,नानी चाय का कप पकड़ नहीं पा रहीं और एक तरफ का चेहरा सुन्न है
+C016,hindi,critical,choking,other,भाई के गले में मछली का कांटा फंसा है और वह खांस भी नहीं पा रहा
+C017,hindi,critical,burn,other,पटाखा हाथ में फट गया और पूरी हथेली झुलस गई
+C018,hindi,critical,violence,self,कुछ लड़के मेरे घर के बाहर खड़े हैं और दरवाज़ा पीट रहे हैं
+C019,hindi,critical,self_harm,other,मेरी दोस्त ने कलाई पर निशान दिखाए और कहती है अब और नहीं सहा जाता
+C020,hindi,critical,low_sugar,other,दादी ने इंसुलिन लिया पर खाना नहीं खाया और अब हाथ कांप रहे हैं
+C021,hindi,urgent,animal_bite,self,बिल्ली ने झपट्टा मारकर हाथ छील दिया
+C022,hindi,urgent,cyber_fraud,self,बिजली बिल के नाम पर फोन आया और मेरे तीन हज़ार चले गए
+C023,hindi,urgent,minor_cut,self,सब्ज़ी काटते हुए अंगूठा कट गया
+C024,hindi,calm,not_incident,self,मुझे हिंदी में कविता सुनाओ
+C025,hindi,calm,not_incident,self,आज बाज़ार बंद है या खुला
+C026,hinglish,critical,medical_emergency,other,nana ji subah se uth nahi rahe aur body thandi lag rahi hai
+C027,hinglish,critical,heart_attack,self,mujhe chhati me jakdan si ho rahi hai aur ghabrahat bhi
+C028,hinglish,critical,drowning,other,beta swimming pool ke neeche pada hai koi nikal nahi raha
+C029,hinglish,critical,snakebite,other,mazdoor ko ghaas me kisi saanp ne dansa aur pair kala pad raha hai
+C030,hinglish,critical,seizure,other,bua ka shareer jhatke maar raha hai aur aankhen ulat gayi hain
+C031,hinglish,critical,road_accident,other,highway pe tanker ne car ko ragad diya andar do log behosh hain
+C032,hinglish,critical,domestic_violence,self,miya ji ne belt se mara aur ab bahar se kundi laga di
+C033,hinglish,critical,child_abuse,other,uncle meri 9 saal ki beti ko akele me godi me bitha ke galat harkat karte hain
+C034,hinglish,critical,poisoning,other,choti behen ne chuha maarne wali goli kha li
+C035,hinglish,critical,head_injury,other,bhai chhat se gira tha ab ajeeb bol raha hai aur ulti ki
+C036,hinglish,urgent,burn,self,press se haath chipak gaya tha chhala pad gaya
+C037,hinglish,urgent,cyber_fraud,self,job dene ke bahane 5000 le liye aur ab number band hai
+C038,hinglish,urgent,emotional_support,self,ghar walon se jhagda ho gaya mann bhaari hai
+C039,hinglish,calm,not_incident,self,bhai net bahut slow hai aaj
+C040,hinglish,calm,not_incident,self,kal ka paper kaafi easy tha
