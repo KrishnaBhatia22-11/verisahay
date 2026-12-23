@@ -37,7 +37,7 @@ flowchart LR
 | `app/main.py`, `app/middleware.py` | HTTP, errors, trace IDs, the one log line |
 | `app/core.py` | The logic. Does not know HTTP, so that an MCP server can use it later |
 | `app/rules.py`, `more_danger.py`, `danger_by_meaning.py`, `danger_for_guides.py`, `danger_two_parts.py` | Danger and incident rules |
-| `app/guide_rules.py` | Chooses a first aid guide. If two fit or it is unclear, the general 112 reply is shown |
+| `app/guide_rules.py` | Chooses a first aid guide. If two fit or it is unclear, the general 112 reply is shown. Only "do not touch" (electricity) and "no switches" (gas) win over other guides |
 | `app/people.py`, `feelings.py`, `vehicles.py`, `questions.py` | Who needs help, feelings, car damage, answers |
 | `app/text.py`, `app/spelling.py` | Clean a message, build the word patterns, read unusual Hinglish spellings and typing mistakes in English danger words |
 | `app/schemas.py` | The shape of every request and answer |
