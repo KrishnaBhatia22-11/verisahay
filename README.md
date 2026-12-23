@@ -4,8 +4,11 @@ An API that gives fixed first steps and official Indian helplines when someone r
 accident, a medical emergency, violence, domestic violence or cyber fraud. It understands some English, Hindi
 and Hinglish.
 
-> **This is a mock for development, not for real emergencies.** Replies are fixed, there is no AI, and the steps
-> are **not medically reviewed**. The app never calls anyone. In a real emergency in India, call 112.
+> **In a real emergency in India, call 112.** This is a mock for development, not for real emergencies. Replies are
+> fixed, there is no AI yet, and the steps are **not medically reviewed**. The app never calls anyone.
+
+This is my own project, and it is still in development. The basic version is finished:
+[verisahay-basic](https://github.com/KrishnaBhatia22-11/verisahay-basic).
 
 ## How it works
 

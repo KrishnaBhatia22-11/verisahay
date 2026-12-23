@@ -1,7 +1,7 @@
 # VeriSahay (Part 1): project rules
 
-Read `docs/PART1_CONTEXT.md` before planning. "Confirmed" is decided, "Proposed" is a suggestion,
-"Open" is undecided. Section 20 is the newest and wins over older sections.
+Read `docs/DECISIONS.md` and `docs/PHASE2_REPORT.md` before planning. Private plans are kept outside this repository.
+Never add them here.
 
 **Current state: Phases 1 and 2 are built.** A mock API with fixed replies. Expert reviews are still open.
 No AI calls until Krishna approves Phase 3, and no paid use. SQLite is allowed for session labels. No deployment.

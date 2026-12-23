@@ -1,6 +1,6 @@
 """Official public helplines. This is the only app file that may contain phone numbers.
 
-Copied from section 10 of docs/PART1_CONTEXT.md. Nobody has test-called these numbers.
+The source and the date of the check are next to each number. Nobody has test-called these numbers.
 """
 
 from datetime import date

@@ -1,6 +1,6 @@
 # Phase 2 plan (plan only, nothing is built)
 
-Phase 2 in `docs/PART1_CONTEXT.md` is the "safe base": rules, contacts, masking, fixed steps and an incident record
+Phase 2 is the "safe base": rules, contacts, masking, fixed steps and an incident record
 that work with Groq off. The AI layers come in phases 3 and 4. Everything here is **Proposed** until Krishna approves.
 
 ## Order of work

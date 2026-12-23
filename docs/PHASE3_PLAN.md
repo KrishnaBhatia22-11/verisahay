@@ -1,6 +1,6 @@
 # Phase 3 plan: Layer 1
 
-**Plan only. Nothing here is built, and no AI has been called.** It follows sections 4 and 20 of `PART1_CONTEXT.md`.
+**Plan only. Nothing here is built, and no AI has been called.**
 
 ## Before the first call (Krishna)
 

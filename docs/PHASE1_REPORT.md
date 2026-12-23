@@ -9,7 +9,7 @@
 - [x] Part 5: attack tests in `tests/test_attacks.py`
 - [x] Part 6: strict review
 - [x] Part 7: API guide and test page
-- [x] Part 8: README, interview notes, Phase 2 plan, history cleanup steps
+- [x] Part 8: README and Phase 2 plan
 - [x] Finish: full test run, scan of tracked files, summary
 
 ## Results
@@ -22,7 +22,7 @@
 - `examples/test_client.html` was run in a real browser without a window: the card shows while chat is slow, stays
   after errors, and HTML in a message stays text. The guide's JavaScript was run with Node.
 - Scan of all tracked files: no keys, emails, phone numbers of people or Aadhaar numbers, and no message text in
-  logs. `docs/HISTORY_CLEANUP.md` contains the local folder path with the Windows user name.
+  logs.
 
 ## Decisions made alone
 
@@ -65,4 +65,3 @@
 5. When a victim may also be at risk of self-harm, the reply for the violence stays and 14416 is only added as a
    contact, with no extra step. Is that right?
 6. Who can review the steps, and who can write test messages without seeing the rules?
-7. `docs/HISTORY_CLEANUP.md` needs a force-push, which `CLAUDE.md` forbids. Do you want that, or a new repository?

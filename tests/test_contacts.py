@@ -13,7 +13,7 @@ APP_DIR = Path(__file__).parent.parent / "app"
 INDIA_GOV = "https://india.gov.in/directory/helpline"
 NCW = "https://www.ncw.gov.in/other-useful-helplines/"
 
-# Section 10 of docs/PART1_CONTEXT.md, without 101 (no official source yet).
+# The approved contacts. 101 is missing, because there is no official source yet.
 SOURCES = {
     "112": INDIA_GOV,
     "102": INDIA_GOV,

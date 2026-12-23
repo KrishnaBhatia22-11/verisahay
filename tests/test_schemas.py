@@ -17,7 +17,7 @@ CONTACT = {
     "last_checked": "2026-12-23",
 }
 
-# The example from section 7 of docs/PART1_CONTEXT.md, plus the approved "language" field.
+# The example of API contract 1.0, plus the approved "language" field.
 CHAT_RESPONSE = {
     "session_id": "abc123",
     "mode": "mock",
