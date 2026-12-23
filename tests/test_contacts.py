@@ -96,17 +96,17 @@ def test_missing_or_blank_state(params):
     assert len(body["contacts"]) == len(SOURCES)
 
 
-def test_helpline_numbers_live_only_in_contacts_py():
+def test_helpline_numbers_live_only_in_contacts_and_replies():
     pattern = re.compile(r"\b(" + "|".join([*SOURCES, "101"]) + r")\b")
     for path in APP_DIR.glob("*.py"):
         found = pattern.findall(path.read_text(encoding="utf-8"))
         if path.name == "contacts.py":
             assert "101" not in found
-        else:
+        elif path.name != "replies.py":  # test_replies.py checks the numbers there
             assert found == [], path.name
 
 
 def test_logic_files_do_not_import_fastapi():
-    for name in ["core.py", "schemas.py", "contacts.py"]:
+    for name in ["core.py", "schemas.py", "contacts.py", "replies.py"]:
         text = (APP_DIR / name).read_text(encoding="utf-8")
         assert not re.search(r"^\s*(from|import)\s+(fastapi|starlette)", text, re.M), name

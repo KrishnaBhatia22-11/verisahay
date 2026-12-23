@@ -23,7 +23,8 @@ Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
 - Use made-up test messages only, never real cases.
 - Never put anyone's personal phone number, Aadhaar, bank detail or API key into code, tests or
   docs. Official public helplines are allowed, but in code they live only in `app/contacts.py`.
-  Tests may refer to helpline numbers to check them.
+  Tests may refer to helpline numbers to check them. `app/replies.py` may mention helplines in its
+  text, but a test must prove every number there exists in `app/contacts.py`.
 
 ## Way of working
 - Work in small steps. Run the tests before saying something works, and show the result.

@@ -76,7 +76,7 @@ class TriageResponse(Model):
     urgency: Urgency
     danger_signs: list[str]
     emergency_card: Contact
-    call_now: bool
+    call_now: str  # one sentence in the user's language
     notice: str
 
 

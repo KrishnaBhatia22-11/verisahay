@@ -45,7 +45,7 @@ TRIAGE_RESPONSE = {
     "urgency": "critical",
     "danger_signs": ["heavy bleeding"],
     "emergency_card": CONTACT,
-    "call_now": True,
+    "call_now": "Abhi 112 par call karein aur batayein ki aap kahan hain.",
     "notice": "This app has not called the police or an ambulance.",
 }
 
@@ -143,6 +143,11 @@ def test_contact_needs_every_field(field):
     data = {key: value for key, value in CONTACT.items() if key != field}
     with pytest.raises(ValidationError):
         Contact(**data)
+
+
+def test_call_now_is_a_sentence_not_a_boolean():
+    with pytest.raises(ValidationError):
+        TriageResponse(**{**TRIAGE_RESPONSE, "call_now": True})
 
 
 def test_error_shape():
