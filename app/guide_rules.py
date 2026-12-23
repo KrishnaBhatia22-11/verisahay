@@ -138,6 +138,7 @@ _HIGH_SUGAR = words(HIGH_SUGAR)
 # Blood from a place where nobody can press.
 _OPENING = r"(?:mouth|nose|ears?|vagina|private parts?|bottom|anus|muu?n?h|naa?k|kaan|मुंह|नाक|कान)"
 _BLOOD = r"(?:blood|bleed\S*|khoo+n|khun|खून|ब्लड)"
+_BLOOD_WORD = words(_BLOOD)
 _BLEEDS_INSIDE = words(
     rf"{_BLOOD}~5 (?:from|out of|in|through)~2 {_OPENING}|{_OPENING}~3 {_BLOOD}",
     rf"(?:vomit\S*|cough\S*|spit\S*|throw\S* up|threw up|ulti|khaa?ns\S*|उल्टी|खांस\S*)~5 {_BLOOD}|{_BLOOD}~2 (?:vomit|ulti|उल्टी)",
@@ -148,6 +149,8 @@ _BLEEDS_INSIDE = words(
 _IN_THE_EYE = words(
     r"(?:in|inside|into)~1 (?:my |his |her |the |one |left |right )*eyes?|aa?nkh (?:mein|me|main)|आंख में"
 )
+# "Kaat liya" after an insect is a sting, not a cut to press on.
+_STING = words(r"(?:madh?u?makkh?i\S*|bees?|wasps?|hornets?|tataiy\S*|barr|bichh?oo?|मधुमक्ख\S*|ततैय\S*|बिच्छू)")
 _OUTER_WOUND = words(
     r"cuts?|wounds?|gash|(?:hand|arm|leg|foot|finger|knee|thigh|wrist|scalp|forehead|shoulder|back)s?|haa?th|pair|ungli\S*|ghaa?v|zakhm|chot"
     r"|हाथ|पैर|उंगली\S*|घाव|जख्म|चोट"
@@ -225,7 +228,8 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("animal_bite")
     if _DIABETES.search(text):
         found.add("diabetes")
-    if _IN_THE_EYE.search(text) or _BLEEDS_INSIDE.search(text) and not _OUTER_WOUND.search(text):
+    sting_only = _STING.search(text) and not _BLOOD_WORD.search(text)
+    if sting_only or _IN_THE_EYE.search(text) or _BLEEDS_INSIDE.search(text) and not _OUTER_WOUND.search(text):
         found.add("bleeds_inside")
     if _HIGH_SUGAR.search(text):
         found.add("high_sugar")

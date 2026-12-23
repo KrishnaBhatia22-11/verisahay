@@ -23,3 +23,11 @@ def test_nothing_is_defined_twice(file):
     # A second "_NAME = ..." further down replaces the first one for every function above it.
     targets = [target for node in tree.body if isinstance(node, ast.Assign) for target in node.targets]
     assert not repeated([target.id for target in targets if isinstance(target, ast.Name) and target.id.isupper()])
+
+
+def test_a_gap_has_one_digit():
+    """In a rule, "~9" means up to nine words. "~12" would mean one word and then the figure 2."""
+    import re
+
+    for file in sorted((ROOT / "app").glob("*.py")):
+        assert not re.search(r"~\d\d", file.read_text(encoding="utf-8")), file.name
