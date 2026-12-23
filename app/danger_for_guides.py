@@ -56,6 +56,7 @@ _RABIES = words(
     r"(?:paa?ni|hawa|pankh\S*|पानी|हवा|पंख\S*)~2 (?:dar|darr|darta|darti|डर\S*)|(?:paa?ni|पानी)~2 (?:pee|pi|nigal|पी|निगल)~2 <no>",
 )
 _SUGAR_IS_LOW = words(rf"{_NO_BEFORE}{_LOW_SUGAR_SIGN}{_NO_AFTER}")
+_WAS_A_SNAKE = words(r"snakes?|saa?[nm]p|cobra|viper|krait|सांप|नाग")
 _HEAD_HURTS = words(r"head\S*|sir|sar|सिर")
 
 
@@ -77,6 +78,8 @@ def signs_after(hints: frozenset[str], text: str, incident_type: str = "unknown"
         signs.append("serious bite")
     if "animal_bite" in hints and _RABIES.search(text):
         signs.append("serious bite")  # S26: fear of water or moving air, after a bite
+    if "animal_bite" in hints and _WAS_A_SNAKE.search(text):
+        signs.append("snakebite")
     if "diabetes" in hints and _SUGAR_IS_LOW.search(text):
         signs.append("low blood sugar")
     if incident_type in ("violence", "domestic_violence") and _ATTACKER_IS_NEAR.search(text):

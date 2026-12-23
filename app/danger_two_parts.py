@@ -176,6 +176,8 @@ _NO_SPEECH = r"(?:cant|cannot|can not|unable to|not able to)~1 (?:speak|talk)"
 TWO_PARTS = {
     "not breathing": words(r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
     "electric shock": words(
+        r"electric(?:al)? burns?|(?:burn(?:t|ed|s)?|jal\S*)~5 (?:live wire|electric\S* wire|current)|(?:live|electric\S*) wire~5 burn(?:t|ed|s)?|burn(?:t|ed|s)?~5 from~1 wire",
+        rf"{_TOUCHED}~2 (?:live|electric\S*) (?:wire|cable|pole)",
         rf"{_TOUCHED}~3 {_WIRE}~5 {_STUCK_TO_IT}|{_WIRE}~3 {_TOUCHED}~5 {_STUCK_TO_IT}",
         rf"stuck to~4 {_CURRENT}|{_CURRENT}~5 stuck to",
     ),
@@ -202,9 +204,12 @@ TWO_PARTS = {
         _both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3),
     ),
     "fallen electric wire": words(
+        r"(?:lying|stuck|trapped) (?:under|on|near)~2 (?:wires?|cable|taar)",
         r"(?:bijli|electric\S*|current|power|बिजली)~2 (?:khamb[ae]|khambh[ae]|pole|खंभ[ाे]|खंब[ाे])~2 (?:gir|fell|fallen|down|toot|गिर|टूट)\S*"
     ),
     "amputation or crush": words(
+        r"(?:bit|bitten|cut|torn|ripped|chopped) off~2 (?:finger|hand|toe|ear|thumb|nose|arm|leg)|(?:finger|hand|toe|ear|thumb|arm|leg)s? (?:is |was |got |has been )?(?:bitten |torn |ripped |chopped |cut )?off(?! (?:the|my|his) )",
+        r"(?:ungli\S*|haa?th|kaan|angoo?tha|उंगली|हाथ|कान|अंगूठा)~4 (?:alag|अलग) (?:kar|ho|कर|हो)",
         r"(?:hand|fingers?|arm|haa?th|ungli\S*|हाथ|उंगली)~3 (?:in|into|inside|mein|me|में)~1 (?:mixer|grinder|machine|fan|blender|chaff cutter)"
         r"|(?:mixer|grinder|machine|मिक्सर|मशीन) (?:mein|me|में)~2 (?:hand|haa?th|ungli\S*|हाथ|उंगली)",
     ),
@@ -216,7 +221,7 @@ TWO_PARTS = {
     "very ill baby": words(
         r"baby~2 (?:stopped|not|isnt)~1 (?:kicking|moving)~4 (?:belly|womb|stomach|tummy)|baby~1 stopped kicking",
         _both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
-    "seizure": words(_both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
+    "seizure": words(r"(?<=^ )(?:fits?|fit aa gaya)(?= $)", _both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
     "stroke": words(
         _both(_NUMB_MOUTH, _NO_SPEECH, 6),
         r"(?:suddenly|achaa?nak|अचानक)~3 (?:cant|cannot|can not|dikhna|dikhai|दिखना|दिखाई) (?:see|band|<no>|बंद)|(?:cant|cannot|can not) see~4 suddenly",
@@ -239,6 +244,7 @@ TWO_PARTS = {
         rf"{_CHEST}~8 {_SWEATS}|{_SWEATS}~8 {_CHEST}",
     ),
     "fire": words(
+        r"(?:chok\S*|cough\S*|suffocat\S*)~2 (?:smoke|fumes)|(?:smoke|fumes)~4 (?:chok\S*|suffocat\S*)",
         rf"{_TOXIC} (?:gas|fumes|गैस)|carbon monoxide|(?:petrol|diesel|fuel)~2 leak\S*|leak\S*~2 (?:petrol|diesel|fuel)",
         r"short circuit~5 (?:sparks?\S*|chingaa?ri\S*|चिंगार\S*)|शॉर्ट सर्किट~5 चिंगार\S*"),
     "poisoning": words(
@@ -249,6 +255,7 @@ TWO_PARTS = {
         rf"{_SMALL_CHILD}~9 {_both(_MEDICINE, _TOOK_IT, 4)}|{_both(_MEDICINE, _TOOK_IT, 4)}~5 {_SMALL_CHILD}"),
     "drowning": words(
         r"(?:nadi|naddi|naala|nala|nahar|talab|samundar|नदी|नाला|नाले|नहर|तालाब|समुद्र) (?:mein|me|main|में)~2 (?:be+h+|ba+h+|बह) <gone>",
+        r"(?:son|daughter|child|kid|baby|he|she|someone|boy|girl|friend|brother|sister) (?:is|are) in the (?:river|canal|well|lake|pond|sea|drain)(?! (?:boat|house|side) )",
         _both(_WATER, _NOT_UP, 9)),
     "gas leak": words(
         _both(_BAD_SMELL, _GAS_THING, 8),

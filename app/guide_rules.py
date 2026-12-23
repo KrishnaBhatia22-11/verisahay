@@ -54,6 +54,9 @@ _FITS_WITH: dict[str, set[str]] = {
 }
 # The first steps keep the helper alive, so these stay whatever else happened.
 _ALWAYS: frozenset[Hint] = frozenset({"electric_shock", "gas_leak", "drowning"})
+# "Do not touch the person" and "no switches" also win when an ordinary guide fits too, such as a burn.
+# Both together stay unclear: one says to switch the power off, the other says to touch no switch.
+_WINS: frozenset[Hint] = frozenset({"electric_shock", "gas_leak"})
 # Only a helper can do these. The user themself gets the reply that speaks to them.
 _ONLY_FOR_HELPERS: frozenset[Hint] = frozenset({"choking", "choking_baby", "seizure", "drowning", "electric_shock"})
 
@@ -72,6 +75,7 @@ _SOMEONE = (
 )
 _BURNT = r"(?:burn(?:t|ed|s|ing)?|scald\S*|jal (?:<gone>)|jala|jali|jhulas\S*|जल (?:<gone>)|जला|जली|झुलस\S*)"
 _BURN = words(
+    r"(?<=^ )(?:burns?|burnt|burned)(?= $)|jal (?:gaya|gayi|gai) (?:haa?th|pair|ungli\S*)",
     rf"(?:i|im|he|hes|she|shes|they|we|{_SOMEONE})(?: (?:am|is|are|was|were|got|been|has|have|badly))* (?:burnt|burned)(?! (?:out|the|down|calories|a) )",
     rf"{_BODY_PART}~3 {_BURNT}|{_BURNT}~3 {_BODY_PART}",
     rf"{_HOT}~1 {_HOT_THING}~6 {_BODY_PART}|{_BODY_PART}~5 {_HOT}~1 {_HOT_THING}",
@@ -83,7 +87,7 @@ _BURN = words(
 _STUCK = r"(?:stuck|lodged|atak\S*|atka|ph?an?s\S*|fa+n?s\S*|अटक\S*|फंस\S*|फस\S*)"
 _THROAT = r"(?:throat|windpipe|gal[ae]|गल[ाे])"
 _CHOKING = words(
-    r"chok(?:e|es|ed|ing)(?! (?:me|him|her|us) )",
+    r"chok(?:e|es|ed|ing)(?! (?:me|him|her|us|(?:on|from|in)(?: the)?(?: thick| black)? (?:smoke|fumes|gas|dust)) )",
     rf"{_STUCK}~3 {_THROAT}|{_THROAT}~5 {_STUCK}",
     r"(?:khaa?n[ae]|khaa?te|eating|ate|खाना|खाने|खाते)~8 (?:dam|दम)~1 (?:ghut|घुट)\S*",
     r"(?:nig[ae]?l\S*|swallow\S*|निगल\S*)~6 (?:ro|bol|khaa?n?s|saa?ns|रो|बोल|खांस|सांस)~2 <no>",
@@ -237,6 +241,8 @@ def choose(found: Iterable[Hint], signs: Iterable[str], who: Who) -> ReplyKey | 
     if "high_sugar" in guides:
         guides -= {"low_sugar", "high_sugar"}  # never give sugar to somebody whose sugar is high
     guides.discard("diabetes")
+    if len(wins := guides & _WINS) == 1:
+        guides = wins
     if len(guides) != 1:
         return None
     guide = guides.pop()
