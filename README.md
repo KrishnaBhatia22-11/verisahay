@@ -59,7 +59,7 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | Script | What it does |
 | --- | --- |
 | `scripts.check_sources` | Lists contacts and guides that are old or not reviewed |
-| `scripts.break_on_purpose` | Breaks a copy of the code in many ways. The tests must notice each one |
+| `scripts.break_on_purpose` | Breaks a copy of the code in 131 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
 | `scripts.random_conversations` | Plays 20,000 random conversations |
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |
 | `scripts.measure` | Response time and memory |
@@ -69,9 +69,9 @@ More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [pla
 
 ## Test results (23 December 2026)
 
-- Automated tests: **TESTCOUNT passed, 0 failed**. They show that the code does what we expect. They do not show
+- Automated tests: **3177 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
-- The tests were tested too: MUTCOUNT deliberate mistakes in the code were all noticed, after missing tests were added.
+- The tests were tested too: 131 deliberate mistakes in the code were all noticed, after missing tests were added.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
 
 | Set | Self-harm found with the right reply | Other dangers found | False alarms on harmless messages |

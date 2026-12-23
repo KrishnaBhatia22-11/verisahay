@@ -20,7 +20,7 @@ Each line: what we chose, what we did not choose, and why.
 | An old contact stays visible | Hide it | A number that is probably right is better than none. 112 can never be hidden |
 | Contacts without a request limit | One limit for everything | A limited user must still find a helpline |
 | Limit by connection address | Trust `X-Forwarded-For` | Anyone can write that header |
-| 10,000 sessions | 1,000 | With 1,000, one client could push out the sessions of others in 9 minutes |
+| 10,000 sessions | 1,000 | With 1,000, one client could push out the sessions of others in about 8 minutes |
 | "Stranger" stays critical, but as `unclear danger` | Remove the false match | No danger rule may get weaker without Krishna. Now the reply fits, and fraud shows 1930 |
 | Hide too many numbers in the mask | Only hide exact formats | A hidden amount is a small loss, a leaked phone number is not |
 | A test set is scored once and then kept | Improve the rules and score again | A second score on known messages looks better than the truth |

@@ -15,8 +15,8 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - [x] Part 8: fair testing by real people (guide, template, `python -m scripts.human_messages`), tested with fake rows only
 - [x] Part 9: measure and clean (`python -m scripts.measure`)
 - [x] Part 10: second full review: 101 new cases read by hand, changed code broken again on purpose
-- [ ] Part 11: documents
-- [ ] Finish: full tests, scan, push the branch
+- [x] Part 11: documents
+- [x] Finish: full tests (3177 passed), scan of all tracked files, push of the branch
 
 ## Decisions made alone
 
@@ -39,10 +39,37 @@ Branch `phase-2`. Phase 3 is not started: no AI and no Groq calls. No new depend
 - Part 4, old test changed: a session ID of 100,000 characters is now refused with 413 and the 112 sentence. Before,
   it got a normal answer. An ID of 30,000 characters still does.
 
+- Part 6: 131 deliberate mistakes, all caught after 9 missing tests were added. See `TEST_THE_TESTS.md`.
+- Part 9: `MAX_SESSIONS` is now 10,000 by default. With 1,000, one client could push out the sessions of all others.
+- Part 10: you said no more rounds of word rules. I fixed only wrong replies and whole missing meanings, and listed the
+  dangers that are still missed in `SAFETY_REPORT.md`.
+- Part 10: "stranger" was critical by accident. I did not lower it, because no danger rule may get weaker. It is now
+  called `unclear danger` and gets the fitting reply.
+
+## Measurements (this computer, one server process)
+
+| What | Memory store | SQLite |
+| --- | --- | --- |
+| Normal message, middle / 95% under | 2.3 / 2.8 ms | 4.6 / 5.3 ms |
+| 2000 characters, middle / 95% under | 22 / 24 ms | 24 / 26 ms |
+| 50 clients at once, middle / 95% under | 100 / 118 ms | 179 / 194 ms |
+| Requests per second with 50 clients | 485 | 276 |
+| Memory before / after 10,000 requests | 45 / 52 MB | 48 / 54 MB |
+
+After 20,000 requests memory was still 52 MB, so the growth is the session store and not a leak.
+
 ## New allowed values
+
+- `danger_signs`: `unclear danger`.
 
 - Error status 413 with `code` `too_large`. The message for 429 now also says to call 112 in an emergency.
 
 ## Questions for Krishna
 
 - `CLAUDE.md` still says "Phase 1 only" and "no database". I did not change your rules file. Should the line say Phase 2?
+- May messages with only the word "strange" or "stranger" stop being critical? They would still be urgent with 112.
+- A message over 2000 characters gets "Missing or invalid: message" without 112. May this error also name 112?
+- Should a danger that only the user's own later words deny ("he is awake again") ever go down? Today it never does.
+- The person who reviews the guides, the people who write test messages, and test calls to the helplines are still
+  missing. Who will do this, and when?
+- Before Phase 3: who asks Groq in writing about the terms, and which cost limit do we set?

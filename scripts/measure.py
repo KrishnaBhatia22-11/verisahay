@@ -23,7 +23,7 @@ ROOT = Path(__file__).parent.parent
 NORMAL = "my father has chest pain and is sweating"
 LONG = ("I fell from my bike yesterday and my hand hurts a little, kal se dard hai. " * 40)[:2000]
 CLIENTS = 50
-MEMORY_REQUESTS = 10_000
+MEMORY_STEPS = (5_000, 10_000, 15_000, 20_000)  # the session store is full after 10,000
 
 
 class Caller:
@@ -118,10 +118,12 @@ def measure(port: int, pid: int) -> None:
         print("Memory is only measured on Windows.")
         return
     print(f"Memory before: {_memory_mb(pid):.1f} MB")
-    for part in (1, 2):  # memory that still grows in the second half would be a leak
-        for _ in range(MEMORY_REQUESTS // 2):
+    done = 0
+    for step in MEMORY_STEPS:  # growth after the store is full would be a leak
+        for _ in range(step - done):
             caller.chat(NORMAL)
-        print(f"Memory after {part * MEMORY_REQUESTS // 2} more requests: {_memory_mb(pid):.1f} MB")
+        done = step
+        print(f"Memory after {step} more requests: {_memory_mb(pid):.1f} MB", flush=True)
 
 
 def main(kind: str) -> None:

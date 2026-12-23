@@ -1,0 +1,156 @@
+# Part 6: do the tests notice mistakes?
+
+`python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
+for every line below. **131 of 131 changes are caught now.** The whole run takes about 2 minutes.
+
+## What the tests missed at first
+
+| Change that no test noticed | What we did |
+| --- | --- |
+| "Yes" to "Is the bleeding heavy?" is ignored | Added a test for every answer that means danger |
+| Discreet mode is lost when the app sends another incident | Added a test |
+| Removed from `more_danger.py`: drowning, no heartbeat, unconscious, electric shock, stroke, seizure | Added tests. Another rule finds most of the same messages, so nobody had noticed |
+| Removed from `danger_by_meaning.py`: weapon (missed in one run) | Added a test |
+| The database starts with `BEGIN` instead of `BEGIN IMMEDIATE` | Not a mistake: the next line locks the file at once. Checked with two connections. Replaced by another change |
+
+**A mistake in the method:** at first, a test run that hung also counted as "caught". Many test runs at once had used up
+all local network ports of Windows, so tests hung, and three missing tests looked fine. Now such a run is shown as
+"TOO SLOW", and the tests keep one connection open.
+
+These are changes that we chose. The tests can still miss others.
+
+## All changes
+
+| Change | Result |
+| --- | --- |
+| danger: remove a sign (chest pain) | caught by test_rules |
+| danger: ignore more_danger.py | caught by test_more_danger |
+| danger: ignore danger_by_meaning.py | caught by test_by_meaning |
+| danger: do not read chat spelling | caught by test_by_meaning |
+| danger: every message about an object is calm | caught by test_phase1_last_fixes |
+| danger: a cut is never serious | caught by test_small_cuts |
+| danger: forget child abuse | caught by test_harm_and_child |
+| danger: forget the wish to harm others | caught by test_harm_and_child |
+| danger: victims get the self-harm reply | caught by test_by_meaning |
+| text: invisible characters split words | caught by test_attacks |
+| text: an emoji is no sign any more | caught by another test |
+| urgency: critical becomes urgent | caught by test_chat |
+| urgency: unclear becomes normal | caught by test_chat |
+| urgency: a session forgets its danger | caught by test_chat |
+| urgency: old abuse at home becomes normal | caught by test_chat |
+| urgency: no to a safety question is ignored | caught by test_conversations |
+| urgency: no to awake and breathing is ignored | caught by test_conversations |
+| urgency: heavy bleeding answer is ignored | caught by test_conversations |
+| contacts: 112 is not first when critical | caught by test_chat |
+| contacts: swap 1930 and 112 for fraud | caught by test_contacts |
+| contacts: a wrong digit | caught by test_contacts |
+| contacts: no 14416 for an overdose | caught by test_phase1_last_fixes |
+| contacts: no 14416 in the unknown reply | caught by test_conversations |
+| contacts: child abuse without 1098 | caught by test_harm_and_child |
+| reply: always speaks to the user | caught by test_conversations |
+| reply: press on a stuck object | caught by test_conversations |
+| reply: no refusal for hiding evidence | caught by test_chat |
+| reply: self-harm is not first | caught by test_chat |
+| reply: discreet mode is lost | caught by another test |
+| question: ask again after an answer | caught by test_long_conversations |
+| question: ask again if the user feels safe | caught by test_conversations |
+| question: a late triage saves answers | caught by test_long_conversations |
+| privacy: log the message | caught by test_http |
+| privacy: log the address in the request line | caught by test_http |
+| privacy: crash log with the error text | caught by test_http |
+| privacy: validation error repeats the input | caught by test_errors |
+| privacy: store the session ID itself | caught by test_store |
+| privacy: deleted rows stay in the file | caught by test_store |
+| privacy: the mask does nothing | caught by test_privacy |
+| privacy: the mask forgets Aadhaar | caught by test_privacy |
+| privacy: the mask hides helplines | caught by test_privacy |
+| privacy: the mask reads only normal digits | caught by test_privacy |
+| sources: an old source is fine | caught by test_sources |
+| sources: a guide without a reviewer is fine | caught by test_sources |
+| sources: 112 can be switched off | caught by test_sources |
+| sources: REQUIRE_REVIEW does nothing | caught by test_sources |
+| store: a session never expires | caught by test_store |
+| store: a database error stops the help | caught by test_store |
+| store: DELETE does not delete the row | caught by test_store |
+| store: changes are never written | caught by test_store |
+| store: memory sessions never expire | caught by test_chat |
+| limits: no limit for requests | caught by test_limits |
+| limits: any body size | caught by test_limits |
+| limits: contacts are limited too | caught by test_limits |
+| limits: trust a forged address | caught by test_limits |
+| review: a stranger is strangling | caught by test_second_review |
+| review: a stranger is no danger any more | caught by test_second_review |
+| review: fraud by a stranger is medical | caught by test_second_review |
+| review: control at home is not abuse | caught by test_second_review |
+| review: in-laws only close to the word | caught by test_second_review |
+| review: online payment is not fraud | caught by test_second_review |
+| review: a child in simple words | caught by test_second_review |
+| review: blackmail is not violence | caught by test_second_review |
+| review: pushing is not violence | caught by test_second_review |
+| review: touching is not violence | caught by test_second_review |
+| review: down and no answer | caught by test_second_review |
+| review: a row with an unknown support | caught by test_store |
+| review: a row with a wrong yes or no | caught by test_store |
+| review: only the last piece of a body | caught by another test |
+| review: abuse at home gets the normal call sentence | caught by test_chat |
+| errors: 500 without 112 | caught by test_failures |
+| errors: 429 without 112 | caught by test_limits |
+| sign: not breathing in rules | caught by test_rules |
+| sign: unconscious in rules | caught by test_rules |
+| sign: bleeding in rules | caught by test_rules |
+| sign: chest pain in rules | caught by test_rules |
+| sign: weapon in rules | caught by test_rules |
+| sign: death in rules | caught by test_rules |
+| sign: fire in rules | caught by test_rules |
+| sign: self-harm in rules | caught by test_rules |
+| sign: poisoning in rules | caught by test_rules |
+| sign: overdose in rules | caught by test_rules |
+| sign: drowning in rules | caught by test_rules |
+| sign: strangling or choking in rules | caught by test_rules |
+| sign: electric shock in rules | caught by test_rules |
+| sign: stroke in rules | caught by test_rules |
+| sign: snakebite in rules | caught by test_rules |
+| sign: seizure in rules | caught by test_rules |
+| sign: no heartbeat in rules | caught by test_rules |
+| sign: self-harm in more_danger | caught by test_more_danger |
+| sign: not breathing in more_danger | caught by test_more_danger |
+| sign: unconscious in more_danger | caught by test_more_danger |
+| sign: chest pain in more_danger | caught by test_more_danger |
+| sign: weapon in more_danger | caught by test_more_danger |
+| sign: death in more_danger | caught by test_more_danger |
+| sign: fire in more_danger | caught by test_more_danger |
+| sign: poisoning in more_danger | caught by test_more_danger |
+| sign: overdose in more_danger | caught by test_more_danger |
+| sign: drowning in more_danger | caught by test_more_danger |
+| sign: strangling or choking in more_danger | caught by test_more_danger |
+| sign: electric shock in more_danger | caught by test_more_danger (test added) |
+| sign: stroke in more_danger | caught by test_more_danger (test added) |
+| sign: snakebite in more_danger | caught by test_more_danger |
+| sign: seizure in more_danger | caught by test_more_danger (test added) |
+| sign: no heartbeat in more_danger | caught by test_more_danger |
+| sign: gas leak in more_danger | caught by test_more_danger |
+| sign: fallen electric wire in more_danger | caught by test_more_danger |
+| sign: childbirth in more_danger | caught by test_more_danger |
+| sign: severe allergy in more_danger | caught by test_more_danger |
+| sign: fire in danger_by_meaning | caught by another test |
+| sign: self-harm in danger_by_meaning | caught by test_by_meaning |
+| sign: stroke in danger_by_meaning | caught by test_by_meaning |
+| sign: being followed in danger_by_meaning | caught by another test |
+| sign: low blood sugar in danger_by_meaning | caught by another test |
+| sign: gas leak in danger_by_meaning | caught by another test |
+| sign: strangling or choking in danger_by_meaning | caught by test_by_meaning |
+| sign: overdose in danger_by_meaning | caught by test_by_meaning |
+| sign: swallowed object in danger_by_meaning | caught by test_by_meaning |
+| sign: severe allergy in danger_by_meaning | caught by test_by_meaning |
+| sign: trapped or crushed in danger_by_meaning | caught by test_by_meaning |
+| sign: unconscious in danger_by_meaning | caught by test_by_meaning |
+| sign: drowning in danger_by_meaning | caught by test_by_meaning |
+| sign: amputation or crush in danger_by_meaning | caught by test_by_meaning |
+| sign: shock or collapse in danger_by_meaning | caught by test_by_meaning |
+| sign: very ill baby in danger_by_meaning | caught by test_by_meaning |
+| sign: chest pain in danger_by_meaning | caught by test_by_meaning |
+| sign: head injury in danger_by_meaning | caught by test_by_meaning |
+| sign: serious burn in danger_by_meaning | caught by test_by_meaning |
+| sign: not breathing in danger_by_meaning | caught by test_by_meaning |
+| sign: weapon in danger_by_meaning | caught by another test |
+| sign: break-in in danger_by_meaning | caught by test_by_meaning |

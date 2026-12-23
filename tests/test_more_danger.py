@@ -6,6 +6,8 @@ from pathlib import Path
 import pytest
 
 from app import rules
+from app.more_danger import MORE_DANGER
+from app.text import clean
 
 CASES = Path(__file__).parent / "cases"
 
@@ -157,4 +159,22 @@ def test_the_new_rules_only_add_to_the_old_ones():
 )
 def test_messages_that_only_these_rules_find(sign, message):
     # Found by scripts/break_on_purpose.py: without these, removing the rule was not noticed.
+    assert sign in rules.danger_signs(message)
+
+
+@pytest.mark.parametrize(
+    "sign, message",
+    [
+        ("electric shock", "she got a shock from the fridge"),
+        ("electric shock", "उसे बिजली लग गई"),
+        ("stroke", "his face is starting to droop"),
+        ("stroke", "brain hemorrhage"),
+        ("seizure", "he had a fit"),
+        ("seizure", "usko daure pad rahe hain"),
+        ("seizure", "उसे दौरा पड़ा"),
+    ],
+)
+def test_these_rules_also_work_alone(sign, message):
+    # app/rules.py finds most of these too, so a test of the whole app would not notice a broken rule here.
+    assert MORE_DANGER[sign].search(clean(message))
     assert sign in rules.danger_signs(message)
