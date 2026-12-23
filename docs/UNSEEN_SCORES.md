@@ -29,6 +29,11 @@ conversations, 7 false alarms in 141, and 55 of 190 critical for any reason. So 
 did not help there either. That data is about self-harm and feelings, while most new rules are about accidents, illness and violence,
 so it says little about those.
 
+**The same fact in three languages:** five groups of new facts were written in English, Hinglish and Hindi, and the answers were compared.
+In the first look at each group, 4 of 32, 8 of 30, 13 of 40, 14 of 40 and 12 of 40 facts got a different guide, urgency or kind of help
+in one language. Some were dangers that only one language knew. They are fixed and tested (`tests/test_same_fact.py`), but the share
+did not fall from group to group. So expect the same for the next new facts.
+
 "Calm" messages always count as "too high" here, because VeriSahay treats an unknown message as urgent on purpose.
 
 ## Set B, 40 messages, first score (commit e8d5d87)
