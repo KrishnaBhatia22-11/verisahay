@@ -151,6 +151,9 @@ _IN_THE_EYE = words(
 )
 # "Kaat liya" after an insect is a sting, not a cut to press on.
 _STING = words(r"(?:madh?u?makkh?i\S*|bees?|wasps?|hornets?|tataiy\S*|barr|bichh?oo?|मधुमक्ख\S*|ततैय\S*|बिच्छू)")
+# "Bijli gir gayi" is lightning. The electricity guide ("do not touch the person") is for a live wire.
+_LIGHTNING = words(r"(?:bijli|बिजली) (?:gir|गिर)\S*|lightning")
+_LIVE_WIRE = words(r"current|karant|taa?r|wires?|khamb\S*|pole|switch|करंट|तार|खंभ\S*|स्विच")
 _OUTER_WOUND = words(
     r"cuts?|wounds?|gash|(?:hand|arm|leg|foot|finger|knee|thigh|wrist|scalp|forehead|shoulder|back)s?|haa?th|pair|ungli\S*|ghaa?v|zakhm|chot"
     r"|हाथ|पैर|उंगली\S*|घाव|जख्म|चोट"
@@ -228,6 +231,8 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("animal_bite")
     if _DIABETES.search(text):
         found.add("diabetes")
+    if _LIGHTNING.search(text) and not _LIVE_WIRE.search(text):
+        found.discard("electric_shock")
     sting_only = _STING.search(text) and not _BLOOD_WORD.search(text)
     if sting_only or _IN_THE_EYE.search(text) or _BLEEDS_INSIDE.search(text) and not _OUTER_WOUND.search(text):
         found.add("bleeds_inside")
