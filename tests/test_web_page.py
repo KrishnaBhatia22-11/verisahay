@@ -142,3 +142,27 @@ def test_labels_for_screen_readers():
 def test_the_topics_are_incident_types_of_the_api():
     topics = {a["data-topic"] for a in tags("button") if "data-topic" in a}
     assert topics == set(core.BY_INCIDENT) - {"unknown"}
+
+
+# --- the choice about the AI
+
+
+def test_the_ai_is_off_until_the_user_ticks_the_box():
+    box = next(a for a in tags("input"))
+    assert box["type"] == "checkbox" and "checked" not in box and box["aria-describedby"] == "ai-about" and box["autocomplete"] == "off"
+    assert re.findall(r"\.checked = ", SCRIPT) == []  # nothing in the script can switch it on
+    assert SCRIPT.count("allow_ai") == 1 and 'byId("ai").checked ? { ...body, allow_ai: true } : body' in SCRIPT
+    assert SCRIPT.count("chatBody") == 2 and 'post("/v1/chat", chatBody,' in SCRIPT and 'post("/v1/triage", body,' in SCRIPT
+
+
+def test_the_choice_says_what_happens_with_the_message():
+    needed = {
+        "english": ("sent to Google", "may keep it", "people there may read it", "not names", "made-up", "18 or older", "without AI"),
+        "hindi": ("Google को भेजा", "रख सकता", "पढ़ सकते", "नाम या जगह नहीं", "काल्पनिक", "18 साल", "AI के बिना"),
+        "hinglish": ("Google ko bheja", "rakh sakta", "padh sakte", "naam ya jagah nahin", "kaalpanik", "18 saal", "AI ke bina"),
+    }
+    for language, parts in needed.items():
+        assert not [part for part in parts if part not in WORDS[language]["ai_about"]]
+        assert "Google" in WORDS[language]["privacy_ai"] and "Google" not in WORDS[language]["privacy"]
+        assert "AI" in WORDS[language]["ai_note"]
+    assert 'if (answer.ai_used) add(item, "p", TEXTS[answer.language].ai_note, "ai-note");' in SCRIPT

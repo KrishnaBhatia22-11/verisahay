@@ -146,6 +146,7 @@ function showAnswer(item, answer, urgency) {
   if (answer.next_question) add(item, "p", answer.next_question, "question");
   showRights();
   showSources(item, answer);
+  if (answer.ai_used) add(item, "p", TEXTS[answer.language].ai_note, "ai-note");
   add(item, "p", answer.notice, "notice");
 }
 
@@ -185,12 +186,20 @@ function setBusy(busy) {
   if (!document.body.classList.contains("calm")) byId("face").src = busy ? "art/bob-checking.svg" : "art/bob-reassuring.svg";
 }
 
+// The line about privacy must be true while the AI is on too.
+function showChoice() {
+  byId("privacy").dataset.t = byId("ai").checked ? "privacy_ai" : "privacy";
+  byId("privacy").textContent = t(byId("privacy").dataset.t);
+}
+
 async function sendMessage(message) {
   const mine = ++turn;
   const isNewest = () => mine === turn;
   const stop = new AbortController();
   waiting = stop;
   const body = { session_id: sessionId, message, incident_type: topic, language: chosen ? language : null };
+  // Only chat can use the AI, and only with the tick. Triage never waits for it, so 112 is always quick.
+  const chatBody = byId("ai").checked ? { ...body, allow_ai: true } : body;
   showChat();
   add(bubble("you", language), "p", message);
   const item = bubble("bob", language);
@@ -212,7 +221,7 @@ async function sendMessage(message) {
     showTop(item);
   }).catch(() => {}); // chat decides what the user sees
   try {
-    const found = await post("/v1/chat", body, stop.signal);
+    const found = await post("/v1/chat", chatBody, stop.signal);
     if (!isNewest()) {
       forget(found?.session_id);
       return;
@@ -262,7 +271,8 @@ function clearAll() {
   sessionId = null;
   topic = null;
   log.replaceChildren();
-  byId("form").reset();
+  byId("form").reset(); // the AI is off again too
+  showChoice();
   say("");
   byId("send").disabled = false;
 }
@@ -331,6 +341,7 @@ for (const button of document.querySelectorAll("[data-topic]")) {
     box.focus();
   });
 }
+byId("ai").addEventListener("change", showChoice);
 byId("again").addEventListener("click", () => {
   startAgain();
   document.querySelector("[data-topic]").focus({ preventScroll: true });
@@ -348,4 +359,5 @@ window.addEventListener("online", () => statusKey === "offline" && say(""));
 
 window.addEventListener("resize", () => document.querySelector(".top") && leaveRoomForBar());
 leaveRoomForBar();
+showChoice(); // some browsers bring back an old tick after a reload
 if (/^hi\b/i.test(navigator.language)) setLanguage("hindi");
