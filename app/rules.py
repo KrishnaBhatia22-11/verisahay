@@ -393,6 +393,12 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:scared|afraid|terrified) (?:to|of) (?:go|going|come|coming|return|returning)~1 home|(?:ghar|घर) (?:jaa?ne|aa?ne|जाने|आने) (?:se|mein|से|में)~1 (?:dar|darr|डर)",
         r"(?:husband|in laws|he|wife|father)~1 (?:doesnt|does not|wont|never|not) (?:let|allow) me~2 (?:talk|speak|meet|call|see|go)|(?:baat|milne|bahar|बात|मिलने|बाहर)~1 (?:nahi|<no>)~1 (?:karne|jaane|milne|करने|जाने|मिलने)~1 (?:det\S*|देत\S*)",
         r"(?:uncle|chacha|mama|jija|sasur|jeth|devar|papa|bhai|अंकल|चाचा|मामा|जीजा|ससुर|जेठ|देवर)~3 (?:mere|मेरे) (?:kamre|bistar|कमरे|बिस्तर)~2 (?:aa?t\S*|aa?y\S*|आत\S*|आय\S*)",
+        # He sleeps here, comes back or may read this, and he hits: they live together.
+        r"(?:hes|he(?: is| will be| will)?|she is|shell be) (?:asleep|sleeping|back|be back|hear|come back)(?: \S+){0,9} (?:he|she) (?:hits?|beats?|slapped|slaps|hurts?|kicked|kicks|punched|punches) me",
+        r"(?:he|she) (?:hits?|beats?|slapped|slaps|hurts?|kicked|kicks|punched|punches) me(?: \S+){0,9} (?:hes|he(?: is| will be| will)?|she is) (?:asleep|sleeping|back|be back|hear|come back)",
+        r"(?:can|will|could) (?:he|she) (?:see|read|find)~1 (?:this|chat|my|it)~8 (?:he|she) (?:hits?|beats?|hurts?|slaps) me|(?:he|she) (?:hits?|beats?|hurts?|slaps) me~8 (?:can|will|could) (?:he|she) (?:see|read|find)~1 (?:this|chat|my|it)",
+        r"(?:woh|wo|वह|वो)~2 (?:so|सो) <raha>~4 (?:usne|उसने)~2 (?:mujhe|मुझे)~2 (?:maa?r\S*|peet\S*|मार\S*|पीट\S*)|(?:usne|उसने)~2 (?:mujhe|मुझे)~2 (?:maa?r\S*|peet\S*|मार\S*|पीट\S*)~5 (?:so|सो) <raha>",
+        r"(?:husband|boyfriend|wife|in laws)~1 (?:installed|put|added)~3 (?:app|tracker|camera|gps)~6 (?:location|phone|car|bag|me)|(?:husband|boyfriend|(?:mother|father|brother|sister) in law|in laws)~1 (?:listens?|listening) (?:to|in on) my (?:calls?|phone)",
         # Somebody controls the phone, listens, or does not let the user go.
         r"(?:woh|wo|voh|vo|pati|sasur|saas|devar|jeth|bhai|papa|वह|वो|पति|सास|ससुर|भाई|पापा)~2 (?:phone|mobile|chat|फोन|मोबाइल|चैट)~2 (?:check|dekh\S*|padh\S*|chh?ee?n\S*|le|चेक|देख\S*|पढ़\S*|छीन\S*|ले) (?:kar\S*|<raha>|hai|hain|leta|lete|liya|lete|कर\S*|<raha>|है|हैं|लेता|लेते|लिया)",
         r"(?:he|husband|boyfriend)~1 (?:has|knows|changed|took) my~1 (?:phone |mobile |whatsapp )?(?:password|pin|passcode)|(?:he|husband|boyfriend)~1 (?:put|installed|added)~3 (?:on|in) my (?:phone|mobile)",
