@@ -537,7 +537,9 @@ def test_the_guide_speaks_to_the_user(key, language):
     assert body["urgency"] == "critical"
     first = f"{CALL_NOW['default'][language]} " if key == "asthma_attack" else ""  # "Call 112 now" comes before the inhaler
     assert body["reply"] == first + own.text
-    assert [step for step in texts(body) if step in own.steps] == list(own.steps)
+    # "Repeat step 2" becomes step 4 when two steps come first.
+    steps = [re.sub(r"(step|कदम) 4", r"\1 2", step) for step in texts(body)]
+    assert [step for step in steps if step in own.steps] == list(own.steps)
     assert REPLIES["medical_self"][language].steps[1] in texts(body)
     assert "112" in texts(body)[0]
     assert body["next_question"] == REPLIES["medical_self"][language].question

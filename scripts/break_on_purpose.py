@@ -129,6 +129,7 @@ CHANGES = [
     Change('danger: a call for help is not critical', 'app/rules.py', '    if _ONLY_A_CALL.fullmatch(text):', '    if False:', 'test_small_fixes'),
     Change('danger: every message with help is critical', 'app/rules.py', '_ONLY_A_CALL.fullmatch(text)', '_ONLY_A_CALL.match(text)', 'test_small_fixes'),
     Change('privacy: the answer about the chat promises too much', 'app/replies.py', 'This cannot clear the history of your browser.', 'This also clears the history of your browser.', 'test_small_fixes'),
+    Change('guides: repeat the wrong step', 'app/core.py', '{2 + added}', '2', 'test_new_guides'),
     # sources, store and limits
     Change("sources: an old source is fine", "app/sources.py", "<= MAX_AGE_DAYS[self.kind]", "<= 10_000", "test_sources"),
     Change("sources: a guide without a checker is fine", "app/sources.py", "bool(self.checked_by.strip() and self.links)", "bool(self.links)", "test_sources"),

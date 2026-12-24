@@ -1,7 +1,7 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **261 of 261 changes are caught now.** The whole run takes a few minutes.
+for every line below. **262 of 262 changes are caught now.** The whole run takes a few minutes.
 
 ## What the tests missed at first
 
@@ -117,6 +117,7 @@ These are changes that we chose. The tests can still miss others.
 | danger: a call for help is not critical | caught by test_small_fixes |
 | danger: every message with help is critical | caught by test_small_fixes |
 | privacy: the answer about the chat promises too much | caught by test_small_fixes |
+| guides: repeat the wrong step | caught by test_new_guides |
 | sources: an old source is fine | caught by test_sources |
 | sources: a guide without a checker is fine | caught by test_sources |
 | sources: 112 can be switched off | caught by test_sources |

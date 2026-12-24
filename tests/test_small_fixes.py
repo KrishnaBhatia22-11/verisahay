@@ -162,12 +162,19 @@ def test_is_this_chat_safe(message):
 
 def test_the_answer_says_what_the_code_does():
     english = CHAT_IS_SAFE["english"]
-    assert LIFETIME == 3600 and "60 minutes" in english and "history" in english and "not" in english
+    assert LIFETIME == 3600 and "60 minutes" in english and "cannot clear the history" in english
+    assert "नहीं मिटती" in CHAT_IS_SAFE["hindi"] and "history nahin mitti" in CHAT_IS_SAFE["hinglish"]
     words = (ROOT / "web" / "texts.js").read_text(encoding="utf-8")
     script = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
     assert script.count("forget(sessionId)") >= 1 and "DELETE" in script
     for part, text in zip(re.split(r"^  \w+: \{$", words, flags=re.M)[1:4], CHAT_IS_SAFE.values(), strict=True):
         assert re.search(r'again: "(.*?)"', part)[1] in text and re.search(r'hide: "(.*?)"', part)[1] in text
+
+
+def test_a_danger_in_the_same_message_is_answered_first():
+    answer = talk("is this chat safe, my father has chest pain")
+    assert answer.urgency == "critical" and set(REPLIES["heart_attack"]["english"].steps) <= set(steps(answer))
+    assert answer.reply == REPLIES["heart_attack"]["english"].text
 
 
 def test_the_danger_stays_after_a_question_about_the_chat():

@@ -1,6 +1,7 @@
 """Application logic. Must not import FastAPI: an MCP server will reuse this module."""
 
 import logging
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
@@ -554,6 +555,9 @@ def _guide_reply(result: Assessment) -> Reply:
     return by_language[result.language]
 
 
+_STEP_2 = re.compile(r"(step|कदम) 2")
+
+
 def _guide_steps(result: Assessment) -> list[str]:
     """The steps of a first aid guide. In a critical case the first step names the emergency number."""
     key, language = result.reply_key, result.language
@@ -569,6 +573,9 @@ def _guide_steps(result: Assessment) -> list[str]:
     if result.session.who == "self" and key != "ill_baby":
         after = 2 if key == "severe_allergy" else 1  # its first two steps belong together: injector and call
         texts.insert(after, REPLIES["medical_self"][language].steps[1])  # ask someone to stay with you
+    if key == "asthma_attack" and (added := len(texts) - len(_guide_reply(result).steps)):
+        # "Repeat step 2" means the inhaler, also when other steps come first.
+        texts[added + 3] = _STEP_2.sub(lambda found: f"{found[1]} {2 + added}", texts[added + 3])
     if key in guide_rules.CHEMICALS and result.session.incident_type in ("violence", "domestic_violence"):
         safe_place, *_, leave_the_scene = REPLIES["violence"][language].steps
         return [safe_place, *texts, leave_the_scene]

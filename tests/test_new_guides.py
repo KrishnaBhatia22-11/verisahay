@@ -25,7 +25,7 @@ def talk(*messages, language=None):
 
 def guide(answer):
     """The guide whose steps are all shown, for them or for "you"."""
-    shown = {step.text for step in answer.steps}
+    shown = set(steps(answer))
     found = {key for replies in (REPLIES, FOR_THE_USER) for key in SECTIONS if key in replies and set(replies[key][answer.language].steps) <= shown}
     return found.pop() if len(found) == 1 else str(found)
 
@@ -35,7 +35,8 @@ def numbers(answer):
 
 
 def steps(answer):
-    return [step.text for step in answer.steps]
+    """The number in "repeat step 2" moves when steps come first, see test_repeat_means_the_step_with_the_inhaler."""
+    return [re.sub(r"(step|कदम) \d", r"\1 2", step.text) for step in answer.steps]
 
 
 @pytest.mark.parametrize("key", SECTIONS)
@@ -213,6 +214,15 @@ def test_no_air_or_no_inhaler_is_critical_and_112_comes_first(messages):
     assert answer.urgency == "critical" and guide(answer) == "asthma_attack"
     assert "112" in answer.reply and answer.reply.index("112") < answer.reply.index(REPLIES["asthma_attack"][answer.language].text)
     assert "112" in steps(answer)[0] and "10" not in steps(answer)[0]
+
+
+@pytest.mark.parametrize("message", ["my son has an asthma attack", "asthma attack and she cannot speak", "I have an asthma attack and cannot breathe"])
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_repeat_means_the_step_with_the_inhaler(message, language):
+    shown = [step.text for step in talk(message, language=language).steps]
+    again = next(step for step in shown if re.search(r"(?:step|कदम) \d", step))
+    number = int(re.search(r"(?:step|कदम) (\d)", again)[1])
+    assert "60" in shown[number - 1]
 
 
 def test_an_asthma_attack_is_urgent_and_names_112():
