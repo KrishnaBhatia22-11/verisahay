@@ -173,6 +173,7 @@ _OUTER_WOUND = words(
     r"|हाथ|पैर|उंगली\S*|घाव|जख्म|चोट"
 )
 _HEAD_HIT = words(
+    r"(?:sir|sar|matha|mathe|सिर|सर|माथे) (?:par|pe|पर|पे)~1 (?:ee?nt|patthar|pathar|balla|ball|gamla|pankha|fan|darwaza|ईंट|पत्थर|बल्ला|गमला|पंखा|दरवाजा)~2 (?:gir|lag|laga|गिर|लग|लगा)",
     r"(?:fell|fallen|landed|dropped)~2 on~1 (?:his |her |my |the )?head",
     r"(?:sir|sar|maa?th[ae]|सिर|माथ[ाे])~4 (?:takra|टकरा)\S*|(?:takra|टकरा)\S*~3 (?:sir|sar|सिर)",
     r"(?:hit|hits|banged|bumped|hurt|injur\S*|knocked|bang)~2 (?:my|his|her|their|the) (?:head|forehead|skull)|head injur\S*",

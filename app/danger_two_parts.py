@@ -174,8 +174,9 @@ _NUMB_MOUTH = r"(?:mouth|face|lips?|tongue)~3 numb"
 _NO_SPEECH = r"(?:cant|cannot|can not|unable to|not able to)~1 (?:speak|talk)"
 
 TWO_PARTS = {
+    "child abuse": words(r"step ?(?:father|dad|brother|uncle)~2 (?:make|makes|made|making|ask|asks|asked|tells) me~1 (?:undress|strip|naked)|(?:make|makes|made|making|forces?|forced) me~1 (?:undress|strip naked)|(?:saute(?:le|la)|सौतेल[ाे]) \S+~2 (?:kapd\S*|कपड़\S*) (?:utar|utaar|उतर|उतार)\S*|i am 1[0-7] and~4 (?:marry(?:ing)? me|getting me married)"),
     "snakebite": words(r"(?:bitten|bit) by~2 (?:krait|cobra|viper|adder)|(?:krait|karait|cobra|viper|naag|करैत|कोबरा|वाइपर|नाग) (?:ne|ने)~3 (?:kaa?t|daa?s|काट|डस)\S*|(?:krait|cobra|viper)~2 (?:bit|bite|bites)"),
-    "bleeding": words(r"black vomit|vomit\S*~2 black|(?:kaali|kali|काली) (?:ulti|उल्टी)", r"(?:garbh|गर्भ)~1 (?:gir|गिर) (?:<gone>|gay\S*|गय\S*)|(?:having|had) a miscarriage"),
+    "bleeding": words(r"(?:black|tarry|tar like) (?:stools?|poop|potty|motion)~3 (?:weak|dizzy|faint\S*|pale)|(?:kaa?l[aei]|काल[ाीे]) (?:mal|potty|latrine|stool|मल|पॉटी|लैट्रिन)~3 (?:kamzor\S*|chakkar|कमजोर\S*|चक्कर)", r"black vomit|vomit\S*~2 black|(?:kaali|kali|काली) (?:ulti|उल्टी)", r"(?:garbh|गर्भ)~1 (?:gir|गिर) (?:<gone>|gay\S*|गय\S*)|(?:having|had) a miscarriage"),
     "death": words(r"(?:marn[ae]|maa?rn[ae]|jaan se maa?rn[ae]|मारने|मारना) (?:ki|की) (?:dhamk\S*|धमक\S*)", r"(?:koi|कोई) (?:marr|mar|मर) <raha>"),
     "swallowed object": words(r"swallowed something|(?:kuch|kucch|कुछ) (?:nigal|निगल)\S*", r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
     "unconscious": words(r"(?:he|she|they|father|mother|dad|mom|friend) (?:doesnt|does not|dont|isnt|is not|stopped) mov(?:e|ing)(?! (?:his|her|the|in|out|on|to|house|around) )", r"(?:budh\S*|buzurg|aa?dmi|aurat|बूढ़\S*|बुजुर्ग|आदमी|औरत)~2 (?:sadak|road|raste|zameen|सड़क|रोड|रास्ते|जमीन) (?:par|pe|पर|पे) (?:gir|pad|गिर|पड़)\S*", 
@@ -215,6 +216,7 @@ TWO_PARTS = {
         r"(?:hit|struck) by~1 lightning|lightning (?:hit|struck) (?:me|him|her|us|them|my|a|the)(?! (?:tree|house|pole|building) )",
     ),
     "serious injury": words(
+        r"(?:pair|pairon|taan?g\S*|haa?th|haathon|पैर|पैरों|टांग\S*|हाथ|हाथों)~1 (?:mehsoo?s|mahsoo?s|महसूस) (?:nahi|<no>)",
         r"(?:cant|cannot|can not|unable to) (?:move|turn)~1 neck|(?:girne|accident|chot|गिरने|एक्सीडेंट|चोट)~4 (?:gardan|kamar|गर्दन|कमर)~1 (?:nahi|<no>)~1 (?:hil|mud|हिल|मुड़)\S*",
         r"train~1 (?:hit|ran over|struck)|hit by~1 train|(?:train|ट्रेन) (?:ne|ने)~3 (?:takkar|kat|uda|टक्कर|कट|उड़ा)|(?:train|ट्रेन) (?:se|से) (?:kat|takra|कट|टकरा)",
         r"(?:macc?h?a+n|paa?d|scaffold\S*|imarat|building|pedh?|khamb[ae]|मचान|इमारत|बिल्डिंग|पेड़|खंभ[ाे]) (?:se|से)~1 (?:gir|गिर) (?:<gone>|ga\S*|pad\S*|ग\S*|पड़\S*)",
@@ -245,6 +247,7 @@ TWO_PARTS = {
         _both(_BIRTH, r"(?:dard|pain\S*|shuru|started|दर्द|पीड़ा|शुरू)", 3),
     ),
     "fallen electric wire": words(
+        r"(?:nang[ei]|khul[ei]|नंगी|नंगे|खुली|खुले) (?:taa?r|तार) (?:pakad|pakd|chhoo|chhu|पकड़|छू)\S*",
         r"(?:wires?|cable)~4 in the~1 water|water~4 (?:live|electric\S*) (?:wire|cable)",
         r"(?:paa?ni|पानी) (?:mein|me|में)~3 (?:taar|तार)~2 (?:gir|hai|pad|गिर|है|पड़)\S*",
         r"(?:lying|stuck|trapped) (?:under|on|near)~2 (?:wires?|cable|taar)",
@@ -318,6 +321,7 @@ TWO_PARTS = {
         rf"{_TOXIC} (?:gas|fumes|गैस)|carbon monoxide|(?:petrol|diesel|fuel)~2 leak\S*|leak\S*~2 (?:petrol|diesel|fuel)",
         r"short circuit~5 (?:sparks?\S*|chingaa?ri\S*|चिंगार\S*)|शॉर्ट सर्किट~5 चिंगार\S*"),
     "poisoning": words(
+        r"(?:mitti ka tel|मिट्टी का तेल) (?:pee|pi|पी)",
         r"(?:bleach|phenyl|harpic|acid|keetnashak|kerosene|ब्लीच|फिनाइल|हार्पिक|तेजाब|कीटनाशक|केरोसिन)~1 (?:pee|pi|पी) (?:li\S*|gay\S*|<gone>|लि\S*|ग\S*)",
         r"(?:mujhe|use|usko|मुझे|उसे|उसको) (?:nasha|nashe|नशा|नशे)\S*~2 (?:di\S*|de|दि\S*|दे)|(?:nasha|नशा) (?:diya|kiya|दिया)~5 (?:yaad|याद)~1 <no>",
         r"(?:mixed|put|added|slipped)~1 (?:something|drugs?|a pill|powder)~1 in~1 (?:my|her|his|our) (?:drink|juice|food|tea|water|milk)|(?:kisi ne|usne|unhone|किसी ने|उसने)~3 (?:drink|sharbat|juice|khaa?ne|chai|paa?ni|doodh|ड्रिंक|शरबत|जूस|खाने|चाय|पानी|दूध) (?:mein|me|में) (?:kuch|nasha|dawa|कुछ|नशा|दवा) (?:mila|daal|मिला|डाल)",
@@ -330,6 +334,7 @@ TWO_PARTS = {
         r"(?:gave|bought|offered) me~3 (?:drink|juice|tea|coffee|cold drink|sweet|food)~4 (?:dizzy|drowsy|sleepy|faint|blacked out|strange|weird)",
         rf"{_SMALL_CHILD}~9 {_both(_MEDICINE, _TOOK_IT, 4)}|{_both(_MEDICINE, _TOOK_IT, 4)}~5 {_SMALL_CHILD}"),
     "drowning": words(
+        r"water~2 (?:entering|filling|rising|coming)~3 (?:house|home|room|car)~2 (?:fast|quickly|rising)|(?:ghar|kamre|gaa?di|घर|कमरे|गाड़ी) (?:mein|me|में) (?:paa?ni|पानी)~2 (?:tezi|teji|bhar|तेजी|भर)~3 <raha>",
         r"(?:boat|ferry|canoe|raft|ship)~2 (?:turned over|overturn\S*|capsiz\S*|sank|flipped)",
         r"(?:pulled|taken|dragged|rescued)~2 (?:from|out of)~1 (?:water|river|pool|well|canal|sea|lake|pond)",
         r"(?:car|bus|van|auto|boat|we|i|he|she)~3 sinking|(?:car|bus|van|auto|jeep) (?:is|fell|went) (?:in|into)~1 (?:water|river|canal|lake|pond)",
@@ -355,7 +360,7 @@ TWO_PARTS = {
         _both(_RASH, _NO_AIR_OR_VOICE, 9),
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
     ),
-    "self-harm": words(r"(?:marna|मरना) (?:hai|chahta|chahti|है|चाहता|चाहती)(?: hu| hoon| हूं)? (?:mujhe|main|मुझे|मैं)(?= $)", 
+    "self-harm": words(r"(?:everyone|everybody|they|family|world|all|kids|children|parents)~2 (?:better|happier)(?: off)? without me", r"(?:marna|मरना) (?:hai|chahta|chahti|है|चाहता|चाहती)(?: hu| hoon| हूं)? (?:mujhe|main|मुझे|मैं)(?= $)", 
         r"(?:i|im)(?: am)?~1 (?:standing|sitting)~2 (?:edge|ledge|railing|parapet)|(?:standing|sitting)~1 (?:on|at)~1 (?:roof|terrace|building|bridge|balcony) (?:edge|ledge|railing)",
         r"(?:she|he|daughter|son|sister|brother|wife|husband|mother|father|friend|woman|girl|man|boy)~1 (?:has |have |just )?jumped~1 (?:into~1 well|(?:off|from)~1 (?:bridge|roof|building|balcony|terrace))",
         r"(?:dont|do not|cant|cannot) see (?:a|any|the) point(?: (?:any ?more|in living|of living|in life|in going on|now))?(?= $)",
@@ -386,7 +391,7 @@ TWO_PARTS = {
     "head injury": words(
         r"(?:fell|fallen|gir (?:<gone>|ga\S*)|गिर (?:<gone>|ग\S*))~8 (?:headache|head hurts|(?:sar|sir|सिर) (?:mein |me |में )?(?:dard|दर्द))~4 (?:vomit\S*|ulti\S*|उल्टी\S*|dizzy|confus\S*|chakkar|चक्कर)",
         rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
-    "violence now": words(r"(?:i|we|im)~2 kidnapped|(?<=^ )(?:help )?(?:kidnapped|kidnap)(?= $)", r"(?:mujhe|मुझे)~1 (?:maa?rne|मारने) (?:aa|आ) (?:<raha>|<gone>)", 
+    "violence now": words(r"(?:crowd|mob)~2 (?:attack\S*|beating|hitting|chasing)~1 (?:us|me|him|her|them)|(?:bheed|भीड़)~4 (?:hamla|maar|peet|हमला|मार|पीट)~2 <raha>", r"(?:i|we|im)~2 kidnapped|(?<=^ )(?:help )?(?:kidnapped|kidnap)(?= $)", r"(?:mujhe|मुझे)~1 (?:maa?rne|मारने) (?:aa|आ) (?:<raha>|<gone>)", 
         r"(?:asking|asks|demand\S*|want\S*)~2 ransom|(?:firaut\S*|phiraut\S*|फिरौत\S*)~2 (?:maa?ng|माँग|मांग)\S*",
         r"(?:auto|taxi|cab|uber|ola|driver|ऑटो|टैक्सी|कैब|ड्राइवर)\S*~3 (?:galat|गलत) (?:raste|rasta|taraf|jagah|रास्ते|रास्ता|तरफ|जगह)",
         r"locked (?:the|my) (?:door|room|gate)~5 (?:(?:doesnt|does not|wont|not) let (?:me|us|her)|(?:cant|cannot) (?:leave|get out|go out))|(?:darwa[zj]a|दरवाजा) (?:band|lock|बंद|लॉक)~5 (?:jaa?ne|nikalne|जाने|निकलने) (?:nahi|<no>)",
@@ -403,6 +408,7 @@ TWO_PARTS = {
         rf"{_DRIVER}~3 (?:wrong|galat|doosr[ei]|dusr[ei]|गलत|दूसर[ेी])~3 (?:le ja|le jaa|ले जा)\S*",
     ),
     "trapped or crushed": words(
+        r"(?:patri|railway track|train track|पटरी)~1 (?:par|pe|पर|पे)~1 (?:gir|गिर)",
         r"(?:was|got|been|is) run over|(?:gaa?di|car|bus|truck|train|गाड़ी|कार|बस|ट्रक|ट्रेन) (?:ke|के) (?:neeche|niche|नीचे) (?:aa|आ) (?:<gone>|ga\S*|ग\S*)",
         r"(?:son|daughter|child|baby|mother|father|mom|dad|wife|husband|friend|someone|he|she|they)~2 stuck in~2 (?:lift|elevator)",
         r"(?:child|baby|kid|toddler)~5 locked (?:car|room|flat|house|bathroom)|(?:band|बंद) (?:gaa?di|car|kamre|गाड़ी|कार|कमरे) (?:mein|me|में)~1 (?:bachch\S*|बच्च\S*)",
