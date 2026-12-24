@@ -1,6 +1,6 @@
 # Phase 3 plan: Layer 1
 
-**Plan only. Nothing here is built, and no AI has been called.**
+**The old plan, kept for comparison.** What was built, with Gemini and not with Groq, is in [PHASE3_REPORT.md](PHASE3_REPORT.md).
 
 ## Before the first call (Krishna)
 

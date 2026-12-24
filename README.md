@@ -5,7 +5,7 @@ accident, a medical emergency, violence, domestic violence or cyber fraud. It ha
 burns, choking and gas leaks. It understands some English, Hindi and Hinglish.
 
 > **In a real emergency in India, call 112.** This is a mock for development, not for real emergencies. Replies are
-> fixed, there is no AI yet, and the steps are **written from published sources and not reviewed by a doctor or lawyer**. The app never calls anyone.
+> fixed, the AI is off by default and was never used for real yet, and the steps are **written from published sources and not reviewed by a doctor or lawyer**. The app never calls anyone.
 
 This is my own project, and it is still in development. The basic version is finished:
 [verisahay-basic](https://github.com/KrishnaBhatia22-11/verisahay-basic).
@@ -23,12 +23,20 @@ flowchart LR
     D -- yes --> K["critical: 112 is the first contact"]
     D -- no or unclear --> N["urgent, or normal if old and known"]
     K --> F[Fixed replies and checked contacts]
-    N --> F
+    N --> Q{"Chat, AI switched on and user agreed?"}
+    Q -- no --> F
+    Q -- yes --> M[Hide personal numbers]
+    M --> G["Gemini: labels only, 4 seconds"]
+    G --> J["Join: can only add danger"]
+    J --> F
     F --> A[Answer]
 ```
 
 - Danger rules read every message. They can only raise the urgency, and a critical session stays critical.
 - An unclear message counts as urgent.
+- The AI layer (Phase 3) returns labels from fixed lists. It writes no text, cannot lower the urgency and is never asked when
+  the rules already found a danger. If it fails, the rules answer alone. **It was built with a fake AI. How good Gemini is: not
+  measured yet.** The [rules for the AI](docs/AI_GOVERNANCE.md) say what is sent to Google and which terms count.
 - Phone numbers live only in `app/contacts.py`, each with its source and the date it was checked.
 - Message text is never logged, stored or returned. Sessions keep labels only, for 60 minutes.
 
@@ -45,7 +53,11 @@ flowchart LR
 | `app/sessions.py`, `app/store.py` | Session labels in memory, or in a SQLite file with memory as the fallback |
 | `app/limits.py`, `app/settings.py` | Limits for size and requests, settings |
 | `app/sources.py` | Source of every step, contact and line about rights, and the date of the check |
-| `app/privacy.py` | Hides personal numbers. Not used yet, because no text leaves the server |
+| `app/privacy.py` | Hides personal numbers before a message goes to the AI |
+| `app/ai/` | The AI layer: `app/ai/reader.py` (the interface and a fake), `app/ai/gemini.py`, `app/ai/prompt.py` and the prompt files, `app/ai/answer.py` (strict check of the JSON), `app/ai/guard.py` (time limit, request limits, pause) |
+| `app/labels.py`, `app/joining.py` | The labels that an AI may use, and how they are joined with the rules |
+| `app/page.py` | Lets the API deliver the page in `web/`, for Azure. Off by default |
+| `infra/`, `.github/workflows/deploy-azure.yml` | Files for [Azure](docs/AZURE.md). Nothing has been deployed yet |
 | `web/` | The [chat page](docs/WEB_PAGE.md): plain HTML, CSS and JavaScript |
 
 ## Run it
@@ -67,27 +79,27 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | Script | What it does |
 | --- | --- |
 | `scripts.check_sources` | Lists old or incomplete source checks, and steps without a source |
-| `scripts.break_on_purpose` | Breaks a copy of the code in 262 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
-| `scripts.random_conversations` | Plays 20,000 random conversations |
+| `scripts.break_on_purpose` | Breaks a copy of the code in 287 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
+| `scripts.random_conversations` | Plays 20,000 random conversations. With `20000 0 ai`, a fake AI gives random answers |
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |
 | `scripts.score_test_set` | Scores a test set, for example `tests/data/bob_test_set_A.csv` |
 | `scripts.score_public_crisis_data` | Scores self-harm detection on public data (CC BY-NC 4.0). Keeps no text |
 | `scripts.measure` | Response time and memory with 1, 10 and 50 people at once |
 | `scripts.score_spelling` | Shows which dangers are missed when Hinglish is spelled in another way |
 | `scripts.score_languages` | Scores the same situations in three languages, and shows where the answers differ |
-| `scripts.compare_methods` | Compares ways of answering on the same messages. Only the rules are connected so far |
+| `scripts.compare_methods` | Compares the rules, the AI and both on the same messages. Asks no AI without the flag `--live` |
 | `scripts.score_messages` | Scores an older set, for example `tests/new_messages.json` |
 | `scripts.build_replies_review` | Writes [all fixed replies](docs/REPLIES_REVIEW.md) into one file for a reader |
 
-More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [plan for Phase 3](docs/PHASE3_PLAN.md),
+More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [rules for the AI](docs/AI_GOVERNANCE.md), [Azure](docs/AZURE.md),
 [sources and scores](docs/SOURCE_REPORT.md), [scores on unseen messages](docs/UNSEEN_SCORES.md), [speed](docs/SPEED.md),
-[Phase 2 report](docs/PHASE2_REPORT.md).
+[Phase 2 report](docs/PHASE2_REPORT.md), [Phase 3 report](docs/PHASE3_REPORT.md).
 
 ## Test results (24 December 2026)
 
-- Automated tests: **8173 passed, 0 failed**. They show that the code does what we expect. They do not show
+- Automated tests: **8790 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
-- The tests were tested too: 262 deliberate mistakes in the code were all noticed, after missing tests were added.
+- The tests were tested too: 287 deliberate mistakes in the code were all noticed, after missing tests were added.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
 
 | Set | Self-harm found with the right reply | Other dangers found | False alarms on harmless messages |
@@ -122,4 +134,6 @@ The sets differ, so a better score may partly mean easier messages. Every miss i
 - No doctor, lawyer or language expert has reviewed the steps. An AI compared them with published sources. Nobody has
   test-called the helplines.
 - There are many false alarms, such as "this exam is killing me". That is on purpose: a missed danger is worse.
+- **The AI has never read a message.** Its tests use fakes. They show that a bad answer cannot lower the urgency, not that
+  Gemini finds more dangers. Its free terms forbid private messages, medical advice and users under 18.
 - Only national helplines. There is no login. Sessions are lost on restart, unless `SESSION_DB` is set.

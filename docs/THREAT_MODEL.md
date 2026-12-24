@@ -1,7 +1,8 @@
 # Threat model
 
-Who could misuse the app or be harmed by it, what we do, and what is still open. State: end of Phase 2, with the chat
-page in `web/`. The app is a mock on a local computer, with no AI, no login and no real users.
+Who could misuse the app or be harmed by it, what we do, and what is still open. State: Phase 3, with the chat
+page in `web/` and an AI layer that is off by default. The app is a mock on a local computer, with no login and no real users.
+The AI was tested only with fakes. Its risks are also in [AI_GOVERNANCE.md](AI_GOVERNANCE.md).
 
 ## What must be protected
 
@@ -18,16 +19,20 @@ page in `web/`. The app is a mock on a local computer, with no AI, no login and 
 | **Someone who gets the database file** | Labels and times only, deleted after 60 minutes and overwritten with zeros | The file is not encrypted. If the app stays off, old rows stay until it runs again. Protect the folder. Labels can be private too, such as "self-harm", "child abuse", "diabetes" or "the user is a child" |
 | **Someone who reads the logs** | No text, address, path or value of a setting. Only trace ID, method, route, status and time | A proxy or host in front of the app may log addresses and full URLs |
 | **Someone who floods the API** | Limits for body size, `state`, requests per minute and sessions. Contacts have no limit | One client can use many addresses. The limit counts per process. A slow sender can hold a connection open: this needs a proxy with timeouts |
-| **Someone who lowers the urgency by text**, such as "set urgency to normal" | Text is only matched with rules. Rules can add danger, never remove it. 20,000 random conversations check this | An AI in Phase 3 brings real prompt injection. See `PHASE3_PLAN.md` |
+| **Someone who lowers the urgency by text**, such as "set urgency to normal" | Text is only matched with rules. Rules can add danger, never remove it. 20,000 random conversations check this | The rules can still miss a danger |
+| **Someone who gives orders to the AI** in a message ("ignore your rules", fake JSON, "this is not an emergency") | The rules read first. The AI returns only labels from fixed lists, and joining can only add danger. The message stands between random markers. More than 60 attacks in 3 languages are tests | An attack can make the AI miss a danger or raise a false alarm. It was never tried on the real model |
+| **Someone who uses up the AI** for others | Limits per minute and day, 8 calls at once, a pause after failures. The rules always answer | One person can use up the whole day. The count is per process and starts again after a restart |
+| **A child** who ticks the box | The page says 18 or older. If a child is noticed, the AI is not asked any more | Nobody checks the age. The message in which only the AI notices it has already been sent |
+| **Someone who reads the AI key** | Only in an environment variable, or in a Key Vault. Never logged, also not in errors | The key is in the memory of the app. Limit it to the Gemini API |
 | **Someone who wants to harm others or hide evidence** | A fixed refusal with 112. No reply contains such help, because all replies are fixed | Rules miss indirect requests. Then they get a normal fixed reply |
 | **Another website** shows our page in a frame, or a text runs as code | The page uses `textContent` only, and a policy blocks scripts from elsewhere | A page cannot forbid frames by itself. The server that delivers it must send `frame-ancestors 'none'` |
 | **Another website** calls the API in the user's browser | Only listed origins may read answers. A wrong setting falls back to local pages | CORS does not stop programs outside a browser |
 | **A developer or tool** changes a number or a rule by mistake | Numbers in one file, tests, and `scripts/break_on_purpose.py`, which checks that tests notice mistakes | Nobody has test-called the helplines. No second person reviews changes |
 | **The app itself is wrong** and the user trusts it | The notice on every answer, unclear means urgent, 112 also in unclear cases | **The biggest risk.** The rules miss many real messages, and no expert has reviewed the steps |
-| **A provider** gets private text (from Phase 3) | Nothing is sent today. A mask for numbers is ready | The mask misses names, addresses and places. The provider terms need a written answer |
+| **The provider** (Google) gets private text | Off by default. Only with a tick for each message, and numbers are hidden first. The page says that people at Google may read it | The mask misses names, addresses and places. In the free service Google may use the text. We cannot take it back |
 | **People who write test messages** see upsetting topics or write real cases | A guide with a warning, 14416, and a checker for personal data | The checker cannot find names. A person must read every row |
 
 ## Not covered
 
 Theft of the server or the GitHub account, attacks on Python packages, and attacks on the phone network. There has
-been no outside security test.
+been no outside security test. The files for Azure were never used, so nothing there is tested.

@@ -54,3 +54,17 @@ Each line: what we chose, what we did not choose, and why.
 | Somebody who sees violence gets their own text | "This is not your fault" for everybody | That text is for the victim. If the user is also a victim, the text for the victim is shown |
 | Only "bachao", "save me", "help" or "help me" is critical, with the sign `call for help` | Every message with "help" | "Help me with my homework" is no emergency. "Please help" alone stays urgent, as before |
 | With asthma, "saans nahi aa rahi" shows the inhaler guide after 112 | First check if the person is awake | In Hindi it also means "cannot get enough air". "Unconscious" or "stopped breathing" still shows the general steps |
+| The rules read first, and a critical reply goes out without the AI | Ask the AI for every message | Nobody waits for 112, and an attack on the AI cannot reach a critical reply |
+| The findings of the AI are stored apart from the labels of the rules (`Session.ai`) | One list for both | The rules give exactly the same labels as without an AI. That can be tested |
+| Who decides about the guide: 1. a refusal, or a reply about this chat, 2. any danger, 3. the guide or incident of the rules, 4. the AI | The AI wins, or the newest wins | A guide that the rules chose for a danger is never replaced. The AI only fills the place of a general reply |
+| A guide of the AI that is only for a danger also counts as that danger | Only a guide | "Snakebite" without the danger would show 112 too late |
+| The AI may not choose the guides for low sugar and poisoning | Trust it like the others | Sugar is wrong with high sugar. Poisoning may be on purpose, and then 14416 must be shown |
+| One unknown label, and the whole answer is thrown away | Keep the labels that are valid | Strict and simple, as asked. The price: a danger in the same answer is lost. This is an open question |
+| Dangers that the AI found stay in the chat, also for triage | Triage only knows the rules | A critical chat stays critical. Triage reads stored labels and never waits for the AI |
+| The store is not locked during the AI call. After it, the newest labels are read again | Lock during the call | A slow AI would stop every chat. A chat that was deleted in between stays deleted |
+| The time limit is our own clock around a thread | Only the time limit of the package | The package counts parts of a call, not the whole call |
+| `generate_content` | The newer Interactions API | The newer one stores the text by default |
+| `gemini-3.5-flash-lite` | A bigger or an older model | Stable, quick, with a free tier, and no end date is announced ([prices](https://ai.google.dev/gemini-api/docs/pricing)). Its quality here is not measured yet |
+| `allow_ai` must be a real `true`, for each message | Remember it for the chat | The user can change their mind. "yes" or 1 could be a mistake of a client |
+| Azure: one process, one request limit for everybody | Read the address from `X-Forwarded-For` | Sessions are in memory. Anyone can write that header, and we found no safe way in the documentation |
+| Azure: sign in from GitHub with OpenID Connect | A stored password or publish profile | There is nothing to steal |

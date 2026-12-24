@@ -1,12 +1,14 @@
 # VeriSahay (Part 1): project rules
 
-Read `docs/DECISIONS.md` and `docs/PHASE2_REPORT.md` before planning. Private plans are kept outside this repository.
+Read `docs/DECISIONS.md`, `docs/AI_GOVERNANCE.md` and `docs/PHASE3_REPORT.md` before planning. Private plans are kept outside this repository.
 Never add them here.
 
-**Current state: Phases 1 and 2 are built.** A mock API with fixed replies.
+**Current state: Phases 1 to 3 are built.** A mock API with fixed replies (contract 1.1) and an AI layer that was tested
+only with fakes.
 There is no doctor or lawyer reviewer. Every step has a source or the mark "own caution" in `app/sources.py`, and the
 check may be at most 180 days old. Never write that an expert has reviewed the steps.
-No AI calls until Krishna approves Phase 3, and no paid use. SQLite is allowed for session labels. No deployment.
+No real AI call, no paid use, no Azure sign-in and no deployment until Krishna approves that step. SQLite is allowed for
+session labels.
 
 Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
 
@@ -21,6 +23,14 @@ Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
 - Always say that help has NOT been called.
 - In critical cases 112 is in the first step, except violence, where moving to a safe place comes first
   and 112 is step 2, and a gas leak, where the call is step 4, from outside. 112 is always the first contact in a critical case.
+
+## AI
+- The AI returns labels from fixed lists. It never writes text for a user and can only raise urgency.
+- Rules first. A critical reply, `/v1/triage` and a locked session store never wait for the AI.
+- Ask it only with `USE_AI=1`, `allow_ai: true`, a user not known to be a child, and a text from `privacy.mask`.
+- Tests use fakes, never a real call. A fake result is never shown as a score of an AI. Write "not measured yet".
+- A used prompt file is never edited. The steps for a change are in `docs/AI_GOVERNANCE.md`.
+- Only `app/ai/gemini.py` may import the Google package.
 
 ## Privacy and secrets
 - Never log, store or return a user's message text, including in validation errors.
