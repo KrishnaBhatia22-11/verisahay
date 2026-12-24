@@ -58,9 +58,9 @@ Each line: what we chose, what we did not choose, and why.
 | The findings of the AI are stored apart from the labels of the rules (`Session.ai`) | One list for both | The rules give exactly the same labels as without an AI. That can be tested |
 | Who decides about the guide: 1. a refusal, or a reply about this chat, 2. any danger, 3. the guide or incident of the rules, 4. the AI | The AI wins, or the newest wins | A guide that the rules chose for a danger is never replaced. The AI only fills the place of a general reply |
 | A guide of the AI that is only for a danger also counts as that danger | Only a guide | "Snakebite" without the danger would show 112 too late |
-| The AI may not choose the guides for low sugar and poisoning | Trust it like the others | Sugar is wrong with high sugar. Poisoning may be on purpose, and then 14416 must be shown |
-| One unknown label, and the whole answer is thrown away | Keep the labels that are valid | Strict and simple, as asked. The price: a danger in the same answer is lost. This is an open question |
-| Dangers that the AI found stay in the chat, also for triage | Triage only knows the rules | A critical chat stays critical. Triage reads stored labels and never waits for the AI |
+| Only the rules may choose the guides for low sugar and poisoning | Trust the AI like with the others | Krishna decided. Sugar is wrong with high sugar. Poisoning may be on purpose, and then 14416 must be shown |
+| One unknown label, and the whole answer is thrown away | Keep the labels that are valid | Krishna decided. The price: a danger in the same answer is lost. Count how often it happens in the first live practice run, then decide again. The tool counts it under `bad_answer`, together with broken JSON |
+| `/v1/triage` never asks the AI, but dangers that were found earlier in the chat still count | Triage only knows the rules | Krishna decided. A critical chat stays critical. Triage reads stored labels and never waits for the AI |
 | The store is not locked during the AI call. After it, the newest labels are read again | Lock during the call | A slow AI would stop every chat. A chat that was deleted in between stays deleted |
 | The time limit is our own clock around a thread | Only the time limit of the package | The package counts parts of a call, not the whole call |
 | `generate_content` | The newer Interactions API | The newer one stores the text by default |
@@ -68,3 +68,6 @@ Each line: what we chose, what we did not choose, and why.
 | `allow_ai` must be a real `true`, for each message | Remember it for the chat | The user can change their mind. "yes" or 1 could be a mistake of a client |
 | Azure: one process, one request limit for everybody | Read the address from `X-Forwarded-For` | Sessions are in memory. Anyone can write that header, and we found no safe way in the documentation |
 | Azure: sign in from GitHub with OpenID Connect | A stored password or publish profile | There is nothing to steal |
+| `USE_AI` stays `0` on every public address | Switch it on for a public demo | Krishna decided. The free service forbids private messages, and nobody can check who writes |
+| `/v1/health` says only whether an AI is connected | Say why not, or name the model | The page needs yes or no. More would only help an attacker |
+| A very short reply without a clear language keeps the language of the chat | Read every message alone | "aaj" in a Hinglish chat was answered in English. A clear message still switches, and the language button wins. Only the name of the language is stored |

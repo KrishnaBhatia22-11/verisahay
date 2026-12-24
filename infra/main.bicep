@@ -1,6 +1,6 @@
 // VeriSahay on Azure: everything that goes into one resource group. Steps and costs: docs/AZURE.md
 //
-// Nothing has been deployed with this file yet, and it was not checked with the Bicep tool.
+// Checked with Bicep CLI 0.50.24 (lint and build, no errors). It has never been deployed.
 // There is no secret in it. The Gemini key is written into the Key Vault by hand.
 //
 // Pages of Microsoft that it was written from (read on 24 December 2026):
@@ -22,7 +22,7 @@ param location string = resourceGroup().location
 @allowed(['F1', 'B1'])
 param planSize string = 'F1'
 
-@description('Off by default. Read docs/AI_GOVERNANCE.md before you switch it on.')
+@description('Stays off: USE_AI is 0 on every public address, see docs/DECISIONS.md.')
 param useAi bool = false
 
 @description('The Gemini model. Empty: the default of the app.')

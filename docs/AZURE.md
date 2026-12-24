@@ -1,7 +1,8 @@
 # The app on Azure
 
 **Nothing has been deployed or tested on Azure yet.** The files were written from the documentation of Microsoft, read on
-24 December 2026. `infra/main.bicep` was not checked with the Bicep tool, because it is not installed on this computer.
+24 December 2026. `infra/main.bicep` was checked with Bicep CLI 0.50.24: lint and build, no errors. That shows that the file is
+well formed. It does not show that Azure accepts it, because it was never deployed.
 Expect that something has to be fixed at the first try.
 
 It would be a demo with made-up messages, not a service for emergencies.
@@ -79,7 +80,9 @@ app and asks `/v1/health`. If a value is missing, it stops and names it.
 
 ## The AI on Azure
 
-Leave it off, unless you have read [AI_GOVERNANCE.md](AI_GOVERNANCE.md). To switch it on:
+**Decided: `USE_AI` stays `0` on every public address.** An address on Azure is public, so leave it off, and store no key.
+
+These steps are only for the case that Krishna changes this decision later. Read [AI_GOVERNANCE.md](AI_GOVERNANCE.md) first.
 
 1. Give yourself the role "Key Vault Secrets Officer" on the vault.
 2. Add the key in the Azure portal: Key Vault > Secrets > Generate/Import, name `gemini-api-key`. A key in a command would

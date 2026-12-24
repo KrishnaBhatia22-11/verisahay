@@ -36,6 +36,7 @@ An answer that does not fit the lists exactly is thrown away. Then the rules ans
 
 ## Consent
 
+- `USE_AI` stays `0` on every public address.
 - The AI is off on the server (`USE_AI=0`), and off on the page until the user ticks "Let AI help understand my message".
 - The tick counts for each message (`allow_ai: true`). "Start again" and a reload remove it.
 - The text next to it says that the message goes to Google, that Google may keep it and people may read it, that it
@@ -90,7 +91,8 @@ Read on 24 December 2026: <https://ai.google.dev/gemini-api/terms>. In our words
 - **In the free service, Google uses the input to improve its products, and people may read it.** Private, sensitive or
   confidential text must not be sent there.
 - Users must be 18 or older, and the app must not be meant for children or likely to be used by them.
-- For users in the EEA, the UK and Switzerland, only the paid service is allowed. We do not block these countries.
+- For users in the EEA, the UK and Switzerland, only the paid service is allowed. The page says that the demo is for people
+  in India. We do not block other countries.
 - It is meant for professional or business use, not for consumers.
 - Google keeps prompts for a time to look for misuse.
 

@@ -129,6 +129,7 @@ def test_the_health_check(health, monkeypatch, capsys):
 
 
 def test_the_guide_is_honest_and_links_the_sources():
-    assert "Nothing has been deployed or tested on Azure yet" in GUIDE and "not checked with the Bicep tool" in GUIDE
+    assert "Nothing has been deployed or tested on Azure yet" in GUIDE and "Bicep CLI 0.50.24" in GUIDE and "Bicep CLI 0.50.24" in BICEP
+    assert "never been deployed" in BICEP and "`USE_AI` stays `0` on every public address" in GUIDE
     assert "az group delete" in GUIDE and "az keyvault purge" in GUIDE
     assert len(set(re.findall(r"https://(?:learn|azure)\.microsoft\.com/\S+", GUIDE))) >= 10
