@@ -18,7 +18,7 @@ from app.text import words
 # has diabetes.
 Hint = Literal[
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
-    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar", "bleeds_inside", "snake_near", "not_awake",
+    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar", "bleeds_inside", "snake_near", "not_awake", "head",
 ]
 HINTS: tuple[Hint, ...] = get_args(Hint)
 
@@ -246,6 +246,8 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("animal_bite")
     if SNAKE_NEAR.search(text):
         found.add("snake_near")  # so that "it bit me" is understood later
+    if _ONLY_THE_HEAD.search(text):
+        found.add("head")  # the answer to "where?"
     if NOT_AWAKE.search(text) and not _A_WISH.search(text):
         found.add("not_awake")
     if _DIABETES.search(text):
@@ -270,6 +272,7 @@ def _choking(text: str) -> Hint:
     return "choking"
 
 
+_ONLY_THE_HEAD = words(r"(?<=^ )(?:(?:on|in|at|to) )?(?:his |her |my |the |uske |uska |mere )?(?:head|sir|sar)(?: (?:par|pe|mein))?(?= $)|(?<=^ )(?:उसके |मेरे )?सिर(?: (?:पर|पे|में))?(?= $)")
 # Clear words about somebody's body. "She stopped answering" may only be about a phone.
 NOT_AWAKE = words(
     r"unconscious|(?:not|isnt|wont|doesnt|didnt|cant|cannot|never)~1 (?:wake|waking|woke)(?: \S+)? up|(?:not|isnt|stopped) breathing|no pulse|collapsed|fainted",
@@ -312,7 +315,7 @@ def with_age(before: frozenset[Hint], message: str, under_one: str | None) -> fr
 
 
 def choose(found: Iterable[Hint], signs: Iterable[str], who: Who) -> ReplyKey | None:
-    guides, signs = set(found) - {"bleeds_inside", "snake_near", "not_awake"}, set(signs) - {"bleeding"}
+    guides, signs = set(found) - {"bleeds_inside", "snake_near", "not_awake", "head"}, set(signs) - {"bleeding"}
     if "choking_child" in guides:
         return None  # another guide would need the age
     if "low blood sugar" in signs and "diabetes" in guides:

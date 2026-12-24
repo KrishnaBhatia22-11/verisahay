@@ -310,7 +310,7 @@ _MEDICAL_REPLY: dict[Who, ReplyKey] = {
 
 # A gas leak or a fallen wire may have hurt nobody. Diabetes alone is no emergency.
 _NOT_ONLY_MEDICAL: frozenset[guide_rules.Hint] = frozenset(
-    {"gas_leak", "electric_shock", "diabetes", "bleeds_inside", "snake_near", "not_awake"}
+    {"gas_leak", "electric_shock", "diabetes", "bleeds_inside", "snake_near", "not_awake", "head"}
 )
 _NEW_FRAUD_RULE = date(2027, 1, 1)
 
@@ -352,6 +352,8 @@ def _all_signs(
     if before.support and danger_for_guides.MEANS_AFTER_SADNESS.search(expand(text)):
         signs["self-harm"] = None  # "I feel sad", and later "I bought pills"
     kind = "unknown" if before.damage or before.small_cut else before.incident_type  # nobody is badly hurt
+    if kind == "unknown" and before.asked and not before.damage and not before.small_cut:
+        kind = rules.detect_incident(message)  # "he drank alcohol", and later "he is cold and vomits"
     return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, kind))
 
 
@@ -391,7 +393,7 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
     )
     urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
     # A guide may still matter later: a bite can cause rabies weeks after it happened.
-    if small_cut or (urgency == "normal" and (hints - {"diabetes", "bleeds_inside", "snake_near", "not_awake"} or rules.says_strange(request.message))):
+    if small_cut or (urgency == "normal" and (hints - {"diabetes", "bleeds_inside", "snake_near", "not_awake", "head"} or rules.says_strange(request.message))):
         urgency = "urgent"  # even when it is old
     reply_key = _reply_key(request.message, session)
     return Assessment(
