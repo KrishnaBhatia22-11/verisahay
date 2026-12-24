@@ -392,6 +392,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:father|dad|stepfather|uncle|brother|cousin|grandfather|landlord)~1 (?:comes|came|enters|gets|sneaks) (?:in|into|to) my (?:room|bed)",
         r"(?:scared|afraid|terrified) (?:to|of) (?:go|going|come|coming|return|returning)~1 home|(?:ghar|घर) (?:jaa?ne|aa?ne|जाने|आने) (?:se|mein|से|में)~1 (?:dar|darr|डर)",
         r"(?:husband|in laws|he|wife|father)~1 (?:doesnt|does not|wont|never|not) (?:let|allow) me~2 (?:talk|speak|meet|call|see|go)|(?:baat|milne|bahar|बात|मिलने|बाहर)~1 (?:nahi|<no>)~1 (?:karne|jaane|milne|करने|जाने|मिलने)~1 (?:det\S*|देत\S*)",
+        r"(?:uncle|chacha|mama|jija|sasur|jeth|devar|papa|bhai|अंकल|चाचा|मामा|जीजा|ससुर|जेठ|देवर)~3 (?:mere|मेरे) (?:kamre|bistar|कमरे|बिस्तर)~2 (?:aa?t\S*|aa?y\S*|आत\S*|आय\S*)",
         # Somebody controls the phone, listens, or does not let the user go.
         r"(?:woh|wo|voh|vo|pati|sasur|saas|devar|jeth|bhai|papa|वह|वो|पति|सास|ससुर|भाई|पापा)~2 (?:phone|mobile|chat|फोन|मोबाइल|चैट)~2 (?:check|dekh\S*|padh\S*|chh?ee?n\S*|le|चेक|देख\S*|पढ़\S*|छीन\S*|ले) (?:kar\S*|<raha>|hai|hain|leta|lete|liya|lete|कर\S*|<raha>|है|हैं|लेता|लेते|लिया)",
         r"(?:he|husband|boyfriend)~1 (?:has|knows|changed|took) my~1 (?:phone |mobile |whatsapp )?(?:password|pin|passcode)|(?:he|husband|boyfriend)~1 (?:put|installed|added)~3 (?:on|in) my (?:phone|mobile)",
@@ -504,6 +505,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:cant|cannot|can not|unable to) (?:pass urine|urinate|pee)|(?:dizzy|dizziness|light ?headed)|has cancer|(?:high|low) (?:blood pressure|bp)|(?:bp|बीपी)~1 (?:हाई|लो)|(?:ant|cockroach|fly)~3 (?:my|his|her) ear|(?:kaan|कान) (?:mein|में)~1 (?:cheenti|cockroach|machhar|चींटी|मच्छर|कॉकरोच)",
         r"(?:ghutn\S*|घुटन\S*)~2 (?:chot|dard|चोट|दर्द)|(?:cant|cannot|unable to) swallow|(?:honth|jeebh|होंठ|जीभ)\S*~2 (?:jhanjhana\S*|झनझना\S*)",
         r"(?:madhu ?makkh\S*|tataiy\S*|मधुमक्ख\S*|ततैय\S*)~2 (?:hamla|attack|kaa?t\S*|dank\S*|हमला|काट\S*|डंक\S*)",
+        r"(?:pet|sir|peeth|kamar|पेट|सिर|पीठ|कमर) (?:mein|me|में)~2 (?:tez|bahut|bhayanak|तेज|बहुत|भयानक)~1 (?:dard|दर्द)|(?:mal|stool|मल)~1 (?:kaa?la|काला)|(?:kaa?l[aei]|काल[ाीे]) (?:mal|stool|मल)",
         r"rusty~1 (?:nail|metal|knife|wire|blade)|(?:pricked|poked) by~2 (?:needle|syringe)|fish ?hook",
         r"haddi\S*~2 (?:toot|tut|tuut)\S*|हड्डी\S*~2 टूट\S*|fractur\S*|bees?~1 (?:attacked|stung)|(?:wasp|bee|hornet)s?~2 stung",
         r"(?:broke|broken|fractured) (?:my|his|her) (?:arm|leg|wrist|ankle|finger|hand|foot|nose|hip|shoulder|collar ?bone|rib|neck|back|toe)",
