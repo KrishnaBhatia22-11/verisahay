@@ -13,6 +13,19 @@ def test_random_conversations():
     assert run(range(400)) == []
 
 
+def test_random_conversations_with_a_fake_ai():
+    assert run(range(400), with_ai=True) == []
+
+
+def test_an_ai_that_lowers_the_urgency_is_noticed(monkeypatch):
+    real = core.joining.with_labels
+    monkeypatch.setattr(core.joining, "with_labels", lambda session, labels: replace(real(session, labels), ai=core.AiNotes()))
+    monkeypatch.setattr(core, "_LEVEL", {"normal": 0, "urgent": 0, "critical": 0})
+    real_result = core._result
+    monkeypatch.setattr(core, "_result", lambda r, s, n: replace(real_result(r, s, n), urgency="normal") if s.ai.sent else real_result(r, s, n))
+    assert any("lower than the rules alone" in found for found in run(range(60), with_ai=True))
+
+
 def test_the_same_seed_gives_the_same_conversation(monkeypatch):
     seen = []
     real = core.chat

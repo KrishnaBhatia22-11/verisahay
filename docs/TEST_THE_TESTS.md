@@ -1,7 +1,7 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **262 of 262 changes are caught now.** The whole run takes a few minutes.
+for every line below. **287 of 287 changes are caught now.** The whole run takes a few minutes.
 
 ## What the tests missed at first
 
@@ -150,6 +150,31 @@ These are changes that we chose. The tests can still miss others.
 | review: abuse at home gets the normal call sentence | caught by test_chat |
 | errors: 500 without 112 | caught by test_failures |
 | errors: 429 without 112 | caught by test_limits |
+| ai: asked without consent | caught by test_ai_chat |
+| ai: asked although the reply is already critical | caught by test_ai_chat |
+| ai: asked for a child that the rules noticed | caught by test_ai_chat |
+| ai: asked again after the AI noticed a child | caught by test_ai_chat |
+| ai: the message is not masked | caught by test_ai_chat |
+| ai: the store is locked while the AI reads | caught by test_ai_chat |
+| ai: a change by another message is lost | caught by test_ai_chat |
+| ai: a deleted chat comes back | caught by test_ai_chat |
+| ai: a failure is not reported | caught by test_ai_chat |
+| ai: unclear is ignored | caught by test_ai_chat |
+| ai: takes away a question that finds danger | caught by test_ai_chat |
+| ai: the error text is logged | caught by test_ai_chat |
+| ai: joining drops the signs of the rules | caught by test_ai_chat |
+| ai: joining drops earlier signs of the AI | caught by test_ai_chat |
+| ai: a guide replaces the guide of the rules | caught by test_ai_chat |
+| ai: a guide for a danger is not a danger | caught by test_ai_chat |
+| ai: may choose the sugar and poisoning guides | caught by test_ai_chat |
+| ai: a child with violence does not get 1098 | caught by test_ai_chat |
+| ai: a hidden character protects a number from the mask | caught by test_privacy |
+| ai: Google may keep a log | caught by test_ai_gemini |
+| ai: the time limit is ignored | caught by test_ai_guard |
+| ai: no pause after failures | caught by test_ai_guard |
+| ai: no daily limit | caught by test_ai_guard |
+| ai: no limit for a minute | caught by test_ai_guard |
+| ai: hanging calls use up all threads | caught by test_ai_guard |
 | text: typos in English danger words are not read | caught by test_spelling |
 | text: a real word next to a danger word is changed | caught by test_spelling |
 | danger: the attacker comes back and nothing happens | caught by test_watched |

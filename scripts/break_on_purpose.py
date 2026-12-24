@@ -65,7 +65,7 @@ CHANGES = [
     Change("reply: discreet mode is lost", "app/core.py", "        discreet=before.discreet\n        or", "        discreet=False\n        or", "test_chat"),
     Change("question: ask again after an answer", "app/core.py", "    skip = session.answered | (session.asked & _ASK_ONCE)", "    skip = session.asked & _ASK_ONCE", "test_long_conversations"),
     Change("question: ask again if the user feels safe", "app/core.py", "    skip = session.answered | (session.asked & _ASK_ONCE)", "    skip = session.answered", "test_conversations"),
-    Change("question: a late triage saves answers", "app/core.py", "replace(result.session, answered=before.answered)", "result.session", "test_long_conversations"),
+    Change("question: a late triage saves answers", "app/core.py", "replace(result.keep, answered=before.answered, ai=notes)", "result.keep", "test_long_conversations"),
     # privacy
     Change("privacy: log the message", "app/core.py", "    small_cut = _is_small_cut(request, before)\n", "    logger.warning(request.message)\n    small_cut = _is_small_cut(request, before)\n", "test_http"),
     Change("privacy: log the address in the request line", "app/middleware.py", '"trace_id=%s method=%s route=%s status=%s ms=%d",\n                trace_id,', '"trace_id=%s method=%s route=%s status=%s ms=%d",\n                f"{trace_id} {scope.get(\'client\')} {scope[\'path\']}",', "test_http"),
@@ -90,7 +90,7 @@ CHANGES = [
     Change("guides: a large burn is not serious", "app/core.py", '        signs["serious burn"] = None', "        pass", "test_guides"),
     Change("guides: the 2027 rule is shown now", "app/core.py", ">= _NEW_FRAUD_RULE", ">= date(2020, 1, 1)", "test_guides"),
     Change("guides: a step without a source is fine", "app/sources.py", "    known = all(step and set(step)", "    known = True or all(step and set(step)", "test_sources"),
-    Change("guides: an old injury with a guide is normal", "app/core.py", '(hints - guide_rules.NOT_A_GUIDE or rules.says_strange', "(rules.says_strange", "test_guides"),
+    Change("guides: an old injury with a guide is normal", "app/core.py", "session.small_cut or session.hints - guide_rules.NOT_A_GUIDE or rules", "session.small_cut or rules", "test_guides"),
     Change("guides: the patient reads about someone else", "app/core.py", "        by_language = FOR_THE_USER.get(result.reply_key, by_language)", "        pass", "test_guides"),
     Change("guides: a later message is read alone", "app/core.py", "    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, kind))", "    return signs", "test_later_messages"),
     Change("guides: no sound means not a baby", "app/questions.py", 'if question == "under_one" and _NOT', 'if False and _NOT', "test_conversations_60"),
@@ -164,6 +164,32 @@ CHANGES = [
     Change("review: abuse at home gets the normal call sentence", "app/core.py", 'return "domestic_violence" if result.session.incident_type == "domestic_violence" else otherwise', "return otherwise", "test_chat"),
     Change("errors: 500 without 112", "app/core.py", 'f"Something went wrong. {_IN_EMERGENCY}"', '"Something went wrong."', "test_failures"),
     Change("errors: 429 without 112", "app/core.py", 'f"Too many requests. Please wait and try again. {_IN_EMERGENCY}"', '"Too many requests. Please wait and try again."', "test_limits"),
+    # the AI: consent, child, mask, time limit, joining
+    Change('ai: asked without consent', 'app/core.py', 'if AI is None or not request.allow_ai or', 'if AI is None or', 'test_ai_chat'),
+    Change('ai: asked although the reply is already critical', 'app/core.py', 'not request.allow_ai or result.urgency == "critical":', 'not request.allow_ai:', 'test_ai_chat'),
+    Change('ai: asked for a child that the rules noticed', 'app/core.py', 'return "user_is_child" not in result.keep.hints and not', 'return not', 'test_ai_chat'),
+    Change('ai: asked again after the AI noticed a child', 'app/core.py', 'result.keep.hints and not result.keep.ai.child', 'result.keep.hints', 'test_ai_chat'),
+    Change('ai: the message is not masked', 'app/core.py', 'AI.read(privacy.mask(message))', 'AI.read(message)', 'test_ai_chat'),
+    Change('ai: the store is locked while the AI reads', 'app/core.py', '    labels = _ask_ai(request.message) if ask else None\n', '    with SESSIONS.transaction():\n        labels = _ask_ai(request.message) if ask else None\n', 'test_ai_chat'),
+    Change('ai: a change by another message is lost', 'app/core.py', '_add_labels(request, now or kept, result, labels)', '_add_labels(request, kept, result, labels)', 'test_ai_chat'),
+    Change('ai: a deleted chat comes back', 'app/core.py', '            if now:  #', '            if True:  #', 'test_ai_chat'),
+    Change('ai: a failure is not reported', 'app/core.py', 'fallback or (ask and labels is None)', 'fallback', 'test_ai_chat'),
+    Change('ai: unclear is ignored', 'app/core.py', 'if labels and labels.unclear and', 'if False and', 'test_ai_chat'),
+    Change('ai: takes away a question that finds danger', 'app/core.py', '        shown = own  #', '        pass  #', 'test_ai_chat'),
+    Change('ai: the error text is logged', 'app/core.py', '"ai=failed error=%s", type(error).__name__', '"ai=failed error=%s", error', 'test_ai_chat'),
+    Change('ai: joining drops the signs of the rules', 'app/joining.py', 'dict.fromkeys([*session.danger_signs, *notes.signs])', 'dict.fromkeys(notes.signs or session.danger_signs)', 'test_ai_chat'),
+    Change('ai: joining drops earlier signs of the AI', 'app/joining.py', 'signs=tuple(dict.fromkeys([*notes.signs, *signs])),', 'signs=tuple(signs),', 'test_ai_chat'),
+    Change('ai: a guide replaces the guide of the rules', 'app/joining.py', 'session.danger_signs, session.who) is None', 'session.danger_signs, session.who) is None or True', 'test_ai_chat'),
+    Change('ai: a guide for a danger is not a danger', 'app/joining.py', 'if labels.guide in SIGN_OF_GUIDE:', 'if False:', 'test_ai_chat'),
+    Change('ai: may choose the sugar and poisoning guides', 'app/joining.py', 'ONLY_BY_RULES = {"low_sugar", "poisoning"}', 'ONLY_BY_RULES = {"zzzz"}', 'test_ai_chat'),
+    Change('ai: a child with violence does not get 1098', 'app/joining.py', '        signs.append(rules.CHILD_ABUSE)', '        pass', 'test_ai_chat'),
+    Change('ai: a hidden character protects a number from the mask', 'app/privacy.py', '    message = visible(message)', '    message = str(message)', 'test_privacy'),
+    Change('ai: Google may keep a log', 'app/ai/gemini.py', 'store=False', 'store=None', 'test_ai_gemini'),
+    Change('ai: the time limit is ignored', 'app/ai/guard.py', 'done.wait(self._seconds)', 'done.wait(self._seconds * 20)', 'test_ai_guard'),
+    Change('ai: no pause after failures', 'app/ai/guard.py', 'if self._failures >= FAILURES_BEFORE_PAUSE:', 'if False:', 'test_ai_guard'),
+    Change('ai: no daily limit', 'app/ai/guard.py', 'if len(self._calls) >= self._per_day:', 'if False:', 'test_ai_guard'),
+    Change('ai: no limit for a minute', 'app/ai/guard.py', 'if len(self._calls) >= self._per_minute and', 'if False and', 'test_ai_guard'),
+    Change('ai: hanging calls use up all threads', 'app/ai/guard.py', 'if not self._slots.acquire(blocking=False):', 'if False:', 'test_ai_guard'),
 ]
 
 CHANGES += [
@@ -218,9 +244,9 @@ CHANGES += [
 
 
 def _copy_project(target: Path) -> None:
-    for folder in ("app", "tests", "scripts", "docs", "examples", "web", ".github"):
+    for folder in ("app", "tests", "scripts", "docs", "examples", "web", ".github", "infra"):
         shutil.copytree(ROOT / folder, target / folder, ignore=shutil.ignore_patterns("__pycache__"))
-    for file in (".gitignore", "README.md"):
+    for file in (".gitignore", "README.md", "requirements.txt", "requirements-dev.txt"):
         shutil.copy(ROOT / file, target / file)
 
 

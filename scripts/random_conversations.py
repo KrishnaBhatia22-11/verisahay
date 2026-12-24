@@ -3,6 +3,10 @@
 The same seed gives the same conversations. Run from the project folder:
     python -m scripts.random_conversations               20,000 conversations on several processor cores
     python -m scripts.random_conversations 500 7         500 conversations, starting at seed 7
+    python -m scripts.random_conversations 20000 0 ai    the same with a fake AI that gives random or broken labels
+
+With "ai", every message is also read by the rules alone, in a second chat. The urgency may never be lower than there.
+The fake AI calls nothing outside, and its answers say nothing about a real AI.
 """
 
 import io
@@ -13,11 +17,13 @@ import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from typing import get_args
 
 from app import core
 from app.contacts import ALL_CONTACTS
+from app.labels import GUIDES, NO_GUIDE, SIGNS, Labels, Person, YesNo
 from app.replies import FOR_THE_USER, NOTICE, ON_PHONE_QUESTION, REPLIES, STUCK_QUESTION, UNDER_ONE_QUESTION
-from app.schemas import ChatRequest, ChatResponse, TriageResponse
+from app.schemas import ChatRequest, ChatResponse, IncidentType, TriageResponse
 from app.sessions import LIFETIME, SessionStore
 
 WORKERS = min(10, max(1, (os.cpu_count() or 2) // 2 + 2))  # leave room for other programs
@@ -128,6 +134,8 @@ def _check_chat(answer: ChatResponse, message: str, danger: bool, talk: Talk) ->
             wrong.append("112 is not the first contact")
         later = {REPLIES[key][answer.language].text: number for key, number in (("violence", 2), ("gas_leak", 4))}
         first = later.get(answer.reply, 1)
+        if answer.steps[0].text == REPLIES["violence"][answer.language].steps[0]:
+            first = 2  # after an acid attack too, the safe place comes first
         if not any("112" in step.text for step in answer.steps[:first]):
             wrong.append("112 is not in the first step")
     if talk.session_id and answer.session_id != talk.session_id:
@@ -163,11 +171,73 @@ def _check_triage(answer: TriageResponse, danger: bool, talk: Talk) -> list[str]
     return wrong
 
 
-def run_one(seed: int) -> list[str]:
+class RandomAi:
+    """Says something by chance, without looking at the message. Sometimes it fails."""
+
+    def __init__(self, seed: int) -> None:
+        self._dice = random.Random(f"ai {seed}")
+        self.calls = 0
+
+    def read(self, message: str) -> Labels | None:
+        self.calls += 1
+        dice = self._dice
+        if (chance := dice.random()) < 0.15:
+            return None
+        if chance < 0.2:
+            raise ValueError(message)
+        if chance < 0.4:
+            return Labels()
+        return Labels(
+            danger_signs=tuple(dice.sample(SIGNS, dice.choice([0, 0, 0, 0, 1, 2]))),
+            incident_type=dice.choice(get_args(IncidentType)),
+            who=dice.choice(get_args(Person)),
+            is_child=dice.choice([*get_args(YesNo), "unknown", "unknown"]),
+            guide=dice.choice([*GUIDES, *[NO_GUIDE] * 23]),
+            unclear=dice.random() < 0.2,
+        )
+
+
+_LEVELS = {"normal": 0, "urgent": 1, "critical": 2}
+
+
+class RulesAlone:
+    """The same messages in a second chat, without an AI."""
+
+    def __init__(self, clock: Clock) -> None:
+        self._store = SessionStore(clock=clock)
+        self._session_id: str | None = None
+
+    def chat(self, request: ChatRequest) -> ChatResponse:
+        store, helper = core.SESSIONS, core.AI
+        core.SESSIONS, core.AI = self._store, None
+        try:
+            answer = core.chat(request.model_copy(update={"session_id": self._session_id}))
+        finally:
+            core.SESSIONS, core.AI = store, helper
+        self._session_id = answer.session_id
+        return answer
+
+
+def _check_ai(answer: ChatResponse, alone: ChatResponse, asked: int) -> list[str]:
+    wrong = []
+    if _LEVELS[answer.urgency] < _LEVELS[alone.urgency]:
+        wrong.append("ai: lower than the rules alone")
+    if alone.urgency == "critical" and asked:
+        wrong.append("ai: asked although the rules are critical")
+    if asked > 1 or (answer.ai_used and not asked) or (asked and answer.ai_used == answer.fallback_used):
+        wrong.append("ai: ai_used or fallback_used is wrong")
+    if alone.discreet_mode and not answer.discreet_mode:
+        wrong.append("ai: discreet mode was lost")
+    return wrong
+
+
+def run_one(seed: int, with_ai: bool = False) -> list[str]:
     """Play one conversation. Returns what went wrong, with the made-up messages."""
     dice = random.Random(seed)
     clock = Clock()
     core.SESSIONS = SessionStore(clock=clock)
+    helper = core.AI = RandomAi(seed) if with_ai else None
+    rules_alone = RulesAlone(clock)
     talk, said, wrong = Talk(), [], []
     for _ in range(dice.randint(3, 9)):
         if dice.random() < 0.03:
@@ -183,13 +253,17 @@ def run_one(seed: int) -> list[str]:
             session_id=old,
             language=dice.choice([None, None, None, "english", "hindi", "hinglish"]),
             incident_type=dice.choice([None] * 12 + ["unknown", "cyber_fraud", "road_accident", "violence"]),
+            allow_ai=with_ai,
         )
         order = dice.random()
         try:
             found = []
             if order < 0.5:
                 found += _check_triage(core.triage(request), danger, talk)
+            calls = helper.calls if helper else 0
             answer = core.chat(request)
+            if helper:
+                found += _check_ai(answer, rules_alone.chat(request), helper.calls - calls)
             found += _check_chat(answer, message, danger, talk)
             if order > 0.8:  # a late triage of the same message
                 talk.critical = answer.urgency == "critical"
@@ -208,29 +282,30 @@ def run_one(seed: int) -> list[str]:
     return wrong
 
 
-def run(seeds: range) -> list[str]:
+def run(seeds: range, with_ai: bool = False) -> list[str]:
     log = io.StringIO()
     handler = logging.StreamHandler(log)
-    root, before = logging.getLogger(), core.SESSIONS
+    root, before = logging.getLogger(), (core.SESSIONS, core.AI)
     root.addHandler(handler)
     level = root.level
     root.setLevel(logging.DEBUG)
     try:
-        wrong = [problem for seed in seeds for problem in run_one(seed)]
+        wrong = [problem for seed in seeds for problem in run_one(seed, with_ai)]
     finally:
         root.removeHandler(handler)
         root.setLevel(level)
-        core.SESSIONS = before
-    if log.getvalue():
+        core.SESSIONS, core.AI = before
+    lines = [line for line in log.getvalue().splitlines() if not (with_ai and line == "ai=failed error=ValueError")]
+    if lines:
         wrong.append("something was logged")
     return wrong
 
 
-def main(count: int, first: int) -> int:
+def main(count: int, first: int, with_ai: bool = False) -> int:
     size = max(1, count // (WORKERS * 4))
     pieces = [range(start, min(start + size, first + count)) for start in range(first, first + count, size)]
     with ProcessPoolExecutor(WORKERS) as pool:
-        wrong = [problem for found in pool.map(run, pieces) for problem in found]
+        wrong = [problem for found in pool.map(run, pieces, [with_ai] * len(pieces)) for problem in found]
     sys.stdout.reconfigure(encoding="utf-8")
     kinds: dict[str, list[str]] = {}
     for problem in wrong:
@@ -238,10 +313,10 @@ def main(count: int, first: int) -> int:
     for kind, problems in kinds.items():
         print(f"{len(problems)} x {kind}")
         print("\n".join(f"    {problem}" for problem in problems[:8]))
-    print(f"{count} conversations, {len(wrong)} problems.")
+    print(f"{count} conversations{' with a fake AI' if with_ai else ''}, {len(wrong)} problems.")
     return 1 if wrong else 0
 
 
 if __name__ == "__main__":
-    numbers = [int(value) for value in sys.argv[1:]]
-    sys.exit(main(*(numbers + [20_000, 0][len(numbers) :])))
+    numbers = [int(value) for value in sys.argv[1:] if value != "ai"]
+    sys.exit(main(*(numbers + [20_000, 0][len(numbers) :]), with_ai="ai" in sys.argv[1:]))
