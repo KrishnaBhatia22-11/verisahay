@@ -1,6 +1,6 @@
 """Hide personal numbers and codes before any text could leave the server. Must not import FastAPI.
 
-Nothing in the app sends text anywhere yet. This is ready for Phase 3, where text would go to an AI.
+app/core.py uses it for each message that goes to the AI.
 
 IT DOES NOT CATCH names, home addresses, places or map positions. It also misses numbers in a form that is not
 handled here, such as Hindi words for 11 to 99, or a phone number with other words in the middle. So masked text
@@ -289,8 +289,16 @@ def _find(message: str, plain: str, places: list[int]) -> list[Span]:
     return sorted(spans)
 
 
+def visible(message: str) -> str:
+    """Without invisible characters, which can hide an instruction. Hindi needs two of them to join letters."""
+    return "".join(
+        sign for sign in message if sign in "\n\t\u200c\u200d" or unicodedata.category(sign) not in ("Cc", "Cf", "Co", "Cs", "Cn")
+    )
+
+
 def mask(message: str) -> str:
     """The message with personal numbers and codes replaced by labels such as [PHONE]."""
+    message = visible(message)  # first, so that nobody can break a number with a character that is removed later
     plain, places = _read(message)
     result, position = [], 0
     for start, end, label in _find(message, plain, places):

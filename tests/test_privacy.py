@@ -208,3 +208,12 @@ def test_long_text_is_not_slow(piece):
 def test_text_around_a_number_is_unchanged():
     message = "मेरा  नंबर\t9876543210\u200d है — ठीक?"
     assert mask(message).replace("\u200d", "") == "मेरा  नंबर\t[PHONE] है — ठीक?"
+
+
+@pytest.mark.parametrize("sign", ["\x01", "\u200b", "\u200d", "\u00ad", "\u202e", "\ue000", "\u0378", "\ud800", "\U000e0031"], ids=ascii)
+@pytest.mark.parametrize("secret", ["9876501234", "someone@example.com"])
+def test_an_invisible_character_cannot_hide_a_number_from_the_mask(sign, secret):
+    # They are removed before the message goes to the AI. Then the number would be whole again.
+    for hidden in (sign.join(secret), secret[:4] + sign + secret[4:]):
+        found = mask(f"call {hidden} now")
+        assert secret not in "".join(c for c in found if c != sign) and found.startswith("call ") and found.endswith(" now")
