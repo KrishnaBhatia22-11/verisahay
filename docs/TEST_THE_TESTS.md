@@ -1,7 +1,7 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **233 of 233 changes are caught now.** The whole run takes a few minutes.
+for every line below. **261 of 261 changes are caught now.** The whole run takes a few minutes.
 
 ## What the tests missed at first
 
@@ -89,6 +89,34 @@ These are changes that we chose. The tests can still miss others.
 | text: unusual spellings are not read | caught by test_spelling |
 | text: joined words are not split | caught by test_spelling |
 | text: everyday words are respelled | caught by test_spelling |
+| guides: no eye step after a chemical burn | caught by test_new_guides |
+| guides: an acid attack loses the violence steps | caught by test_new_guides |
+| guides: acid is never a burn after violence | caught by test_new_guides |
+| guides: every acid is an accident | caught by test_new_guides |
+| guides: a threat with acid gets first aid | caught by test_new_guides |
+| guides: the inhaler comes before 112 | caught by test_new_guides |
+| guides: no inhaler is no danger | caught by test_new_guides |
+| guides: a nosebleed after a hit stays a nosebleed | caught by test_new_guides |
+| guides: blood from the mouth is a nosebleed | caught by test_new_guides |
+| guides: a swallowed object and no air is no choking | caught by test_new_guides |
+| guides: a hand in a machine is cut off | caught by test_new_guides |
+| guides: a man of 40 is an ill baby | caught by test_new_guides |
+| guides: electricity wins over gas | caught by test_guides |
+| guides: a seizure in the water hides the warning | caught by test_guides |
+| reply: acid at home is not violence at home | caught by test_new_guides |
+| reply: a witness is told it is not their fault | caught by test_small_fixes |
+| reply: a victim gets the text for a witness | caught by test_small_fixes |
+| reply: a child that gave the age first is an adult | caught by test_small_fixes |
+| reply: a lost child is unknown | caught by test_small_fixes |
+| reply: nobody answers and the app does not notice | caught by test_small_fixes |
+| reply: a question about the chat hides a danger | caught by test_small_fixes |
+| reply: shame after a fraud is not seen | caught by test_small_fixes |
+| reply: the rights are not shown | caught by test_small_fixes |
+| contacts: 181 is missing next to self-harm | caught by test_small_fixes |
+| contacts: help alone has no 14416 | caught by test_small_fixes |
+| danger: a call for help is not critical | caught by test_small_fixes |
+| danger: every message with help is critical | caught by test_small_fixes |
+| privacy: the answer about the chat promises too much | caught by test_small_fixes |
 | sources: an old source is fine | caught by test_sources |
 | sources: a guide without a checker is fine | caught by test_sources |
 | sources: 112 can be switched off | caught by test_sources |

@@ -218,7 +218,7 @@ def test_only_a_call_for_help_is_critical(message):
     answer = talk(message)
     quick = core.triage(core.ChatRequest(message=message))
     assert answer.urgency == quick.urgency == "critical" and quick.danger_signs == ["call for help"]
-    assert "112" in answer.reply and "112" in steps(answer)[0] and numbers(answer)[0] == "112"
+    assert "112" in answer.reply and "112" in steps(answer)[0] and numbers(answer) == ["112", "14416"]
 
 
 @pytest.mark.parametrize("message", ["help me with my homework", "please help", "can you help", "save me some food", "paise bachao", "helpful", "help desk number"])

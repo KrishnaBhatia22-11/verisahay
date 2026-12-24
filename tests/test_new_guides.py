@@ -251,6 +251,11 @@ def test_no_baby_guide(message):
     assert guide(talk(message)) != "ill_baby"
 
 
+@pytest.mark.parametrize("message", ["my father has high fever, he had surgery 2 months ago", "papa ko bukhar hai, 2 mahine pehle operation hua tha", "पापा को बुखार है, 2 महीने पहले ऑपरेशन हुआ था", "i have fever since 2 days"])
+def test_a_date_is_not_the_age_of_a_baby(message):
+    assert guide(talk(message)) != "ill_baby" and "very ill baby" not in core.triage(ChatRequest(message=message)).danger_signs
+
+
 @pytest.mark.parametrize("message, key", [("my 8 month old baby swallowed a coin and cannot breathe", "choking_baby"), ("my 4 year old son swallowed a battery and cannot cry", "choking")])
 def test_a_child_without_air_gets_the_choking_guide(message, key):
     answer = talk(message)

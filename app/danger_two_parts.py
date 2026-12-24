@@ -162,10 +162,12 @@ _CANNOT_SPEAK = r"(?:(?:cant|cannot|not|unable to|barely|hardly)~1 (?:speak|talk
 _HOT_DAY = r"(?:in the (?:sun|heat)|from the heat|heat ?wave|garmi|dhoop|गर्मी|धूप)"
 HEAT_AND_CONFUSED = _both(_HOT_DAY, r"(?:confus\S*|talking nonsense|behki\S*|uljhan|बहकी\S*|उलझन)", 6)
 HOT_AND_CONFUSED = r"(?:he|she|hes|shes)(?: is| feels)? (?:very|so|too|really) hot~3 confus\S*|(?:garmi|loo|dhoop|गर्मी|लू|धूप)~3 (?:lag|laga|लग)~4 (?:behki|behak\S*|बहकी|बहक\S*)"
+# An age, and not "2 months ago" or "for 2 months".
+_OLD = r"(?:old|(?:ka|ki|ke|का|की|के)(?! (?:baad|bad|andar|liye|pehle|बाद|अंदर|लिए|पहले) ))"
 _WEEKS_OLD = (
-    r"(?:newborn|new born|navjaa?t|नवजात|(?:[12]|one|two|ek|do|एक|दो) (?:months?|mahin\S*|महीन\S*|माह)|(?:\d\d?|one|two|three|few) (?:days?|weeks?|din|hafte|दिन|हफ्ते) (?:old|ka|ki|ke|का|की|के))"
+    rf"(?:newborn|new born|navjaa?t|नवजात|(?:[12]|one|two|ek|do|एक|दो) (?:months?|mahin\S*|महीन\S*|माह) {_OLD}|(?:\d+|one|two|three|few) (?:days?|weeks?|din|hafte|दिन|हफ्ते) {_OLD})"
 )
-_THREE_TO_SIX = r"(?:(?:[3-6]|three|four|five|six|teen|char|paa?nch|chh?e|तीन|चार|पांच|छह) (?:months?|mahin\S*|महीन\S*|माह))"
+_THREE_TO_SIX = rf"(?:(?:[3-6]|three|four|five|six|teen|char|paa?nch|chh?e|तीन|चार|पांच|छह) (?:months?|mahin\S*|महीन\S*|माह) {_OLD})"
 FEVER = r"(?:fever|bukhaa?r|temperature|बुखार)"
 
 HEAT_STROKE = r"(?:heat|sun) ?strokes?|loo lag\S*|लू लग\S*|हीट ?स्ट्रोक|सन ?स्ट्रोक"

@@ -24,6 +24,15 @@ lists what is old or incomplete.
 
 One draft waits for a better source: childbirth, see [GUIDE_DRAFTS.md](GUIDE_DRAFTS.md).
 
+## Open questions, nothing changed for now
+
+- Saving the transaction ID and screenshots after a fraud has no source yet. It is marked as own caution.
+- Disasters, such as a flood or an earthquake, get the general or the fire reply. A guide needs a source.
+- High blood sugar has no guide. The app only avoids the guide that gives sugar.
+- A man who is beaten by his wife sees 181, the women's helpline. No official number for men was found.
+- After lightning, no line says that it is safe to touch the person. No page that was read says it.
+- A deaf user, or one who cannot speak on the phone, is only told to call 112. A way without a voice call needs a source.
+
 ## Situations without a fitting reply
 
 | Situation | Reply shown now |

@@ -506,6 +506,8 @@ def _main_contacts(result: Assessment) -> list[Contact]:
         if incident_type != "violence":
             return [EMERGENCY]
     contacts = BY_INCIDENT[incident_type]
+    if incident_type == "unknown" and result.session.danger_signs == (rules.CALL_FOR_HELP,):
+        contacts = UNKNOWN  # "help" alone may also be about feelings
     if result.urgency == "critical":
         return [EMERGENCY, *(contact for contact in contacts if contact != EMERGENCY)]
     return contacts
