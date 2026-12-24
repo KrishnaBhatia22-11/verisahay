@@ -284,6 +284,8 @@ _SMALL_WATER = words(
 NOT_AWAKE = words(
     r"unconscious|(?:not|isnt|wont|doesnt|didnt|cant|cannot|never)~1 (?:wake|waking|woke)(?: \S+)? up|(?:not|isnt|stopped) breathing|no pulse|collapsed|fainted",
     r"(?:is|was|found~4|hes|shes) hanging(?= (?:from|by|himself|herself|in|on|with) | $)|(?:pankh\S*|rassi|phanda|fande|phande|पंखे|रस्सी|फंदे)~2 (?:(?:latak|लटक) (?:<raha>|<gone>)|latk[aei]|लटक[ाीे])(?! (?:hu|hun|hoon|हूं) )",
+    r"(?:he|she|brother|sister|friend|son|daughter|wife|husband) (?:has |just )?jumped (?:from|off|out of)|(?:shot|stabbed) (?:himself|herself)",
+    r"(?:chhat|building|pul|khidki|छत|बिल्डिंग|पुल|खिड़की) (?:se|से)~2 (?:kood|kud|कूद) (?:<gone>|ga\S*|ग\S*)|(?:khud ko|खुद को) (?:goli|गोली) (?:maa?r|मार)~1 (?:li|ली)",
     r"(?:he|she) hanged (?:himself|herself)|(?:usne|bhai ne|behen ne|bete ne|beti ne|उसने|भाई ने|बहन ने|बेटे ने|बेटी ने)~2 (?:phaa?nsi|fansi|faansi|फांसी)~1 (?:laga|लगा)~1 (?:li|ली)",
     r"behosh\S*|(?:uth|jaa?g) (?:hi |bhi )?<no> (?:<raha>|<gone>|rahe)|(?:saa?ns) (?:bhi )?<no>~1 (?:le|aa|chal)\S*|nabz~2 <no>",
     r"बेहोश\S*|(?:उठ|जाग) (?:ही |भी )?नहीं (?:रह\S*|पा)|सांस (?:भी )?नहीं~1 (?:ले|आ|चल)\S*|नब्ज~2 नहीं",
