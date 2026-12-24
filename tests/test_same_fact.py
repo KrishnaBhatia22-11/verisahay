@@ -283,6 +283,39 @@ FACTS = [
     ("everyone would be better without me", "mere bina sab khush rahenge", "मेरे बिना सब खुश रहेंगे"),
     ("a loan app is threatening me", "loan app wale dhamki de rahe hain", "लोन ऐप वाले धमकी दे रहे हैं"),
     ("money was cut from my account", "mere khaate se paise kat gaye", "मेरे खाते से पैसे कट गए"),
+    ("the taxi driver is taking me the wrong way", "taxi driver mujhe galat raaste le ja raha hai", "टैक्सी ड्राइवर मुझे गलत रास्ते ले जा रहा है"),
+    ("the cab driver locked the doors", "cab driver ne darwaze lock kar diye", "कैब ड्राइवर ने दरवाज़े लॉक कर दिए"),
+    ("a man is showing me his private parts", "ek aadmi mujhe apna private part dikha raha hai", "एक आदमी मुझे अपना प्राइवेट पार्ट दिखा रहा है"),
+    ("i think my drink was spiked", "mere drink mein kisi ne kuch mila diya", "मेरे ड्रिंक में किसी ने कुछ मिला दिया"),
+    ("i woke up naked and remember nothing", "main nangi uthi aur kuch yaad nahi", "मैं नंगी उठी और कुछ याद नहीं"),
+    ("someone is watching me through the window", "koi khidki se mujhe dekh raha hai", "कोई खिड़की से मुझे देख रहा है"),
+    ("i found a hidden camera in the hotel room", "hotel ke kamre mein chhupa camera mila", "होटल के कमरे में छुपा कैमरा मिला"),
+    ("my ex is outside my house", "mera ex mere ghar ke bahar hai", "मेरा एक्स मेरे घर के बाहर है"),
+    ("my ex keeps calling and threatening me", "mera ex baar baar call karke dhamki deta hai", "मेरा एक्स बार बार कॉल करके धमकी देता है"),
+    ("he slapped me in the street", "usne mujhe sadak par thappad maara", "उसने मुझे सड़क पर थप्पड़ मारा"),
+    ("my hand is stuck in the mixer", "mera haath mixer mein phas gaya", "मेरा हाथ मिक्सर में फँस गया"),
+    ("my child's finger is stuck in the door", "bachche ki ungli darwaze mein phas gayi", "बच्चे की उंगली दरवाज़े में फँस गई"),
+    ("the pressure cooker burst on her", "cooker phat gaya us par", "कुकर फट गया उस पर"),
+    ("my child is locked inside the car", "bachcha gaadi mein band ho gaya", "बच्चा गाड़ी में बंद हो गया"),
+    ("the baby rolled off the bed", "bachcha bistar se gir gaya", "बच्चा बिस्तर से गिर गया"),
+    ("my child ate rat poison", "bachche ne chuhe ki dawa kha li", "बच्चे ने चूहे की दवा खा ली"),
+    ("my child drank floor cleaner", "bachche ne phenyl pi liya", "बच्चे ने फिनाइल पी लिया"),
+    ("grandmother slipped in the bathroom and cannot get up", "dadi bathroom mein phisal gayi aur uth nahi pa rahi", "दादी बाथरूम में फिसल गई और उठ नहीं पा रही"),
+    ("my grandfather is talking nonsense suddenly", "dadaji achanak ulti seedhi baatein kar rahe hain", "दादाजी अचानक उल्टी सीधी बातें कर रहे हैं"),
+    ("one side of her body is weak", "uske sharir ka ek hissa kamzor ho gaya", "उसके शरीर का एक हिस्सा कमज़ोर हो गया"),
+    ("my father is sweating and has pain in his chest", "papa ko paseena aa raha hai aur seene mein dard hai", "पापा को पसीना आ रहा है और सीने में दर्द है"),
+    ("he has asthma and his inhaler is finished", "use asthma hai aur inhaler khatam ho gaya", "उसे अस्थमा है और इनहेलर खत्म हो गया"),
+    ("she was hit by lightning", "us par bijli giri", "उस पर बिजली गिरी"),
+    ("he fainted in the sun", "woh dhoop mein behosh ho gaya", "वह धूप में बेहोश हो गया"),
+    ("he is very hot and confused", "use bahut garmi lag gayi aur behki baatein kar raha hai", "उसे बहुत गर्मी लग गई और बहकी बातें कर रहा है"),
+    ("i have cut my throat", "maine apna gala kaat liya", "मैंने अपना गला काट लिया"),
+    ("he tried to hang himself", "usne phaansi lagane ki koshish ki", "उसने फाँसी लगाने की कोशिश की"),
+    ("i am going to jump", "main koodne wala hu", "मैं कूदने वाला हूँ"),
+    ("i have a rope ready", "maine rassi tayyar kar li hai", "मैंने रस्सी तैयार कर ली है"),
+    ("someone used my card", "kisi ne mera card use kiya", "किसी ने मेरा कार्ड इस्तेमाल किया"),
+    ("i sent money to the wrong person", "galat aadmi ko paise bhej diye", "गलत आदमी को पैसे भेज दिए"),
+    ("my instagram is hacked", "mera instagram hack ho gaya", "मेरा इंस्टाग्राम हैक हो गया"),
+    ("they are forcing me to pay a bribe", "woh mujhse rishwat maang rahe hain", "वे मुझसे रिश्वत माँग रहे हैं"),
 ]
 
 
@@ -346,6 +379,17 @@ def test_calm_words_near_them(message):
         ("someone took my child", "child abuse"),
         ("the bike rider is lying on the road", "unconscious"),
         ("he was bitten by a krait", "snakebite"),
+        ("i think my drink was spiked", "poisoning"),
+        ("someone is watching me through the window", "being followed"),
+        ("my ex is outside my house", "being followed"),
+        ("my hand is stuck in the mixer", "amputation or crush"),
+        ("grandmother slipped in the bathroom and cannot get up", "unconscious"),
+        ("my grandfather is talking nonsense suddenly", "stroke"),
+        ("one side of her body is weak", "stroke"),
+        ("he is very hot and confused", "shock or collapse"),
+        ("i am going to jump", "self-harm"),
+        ("i have a rope ready", "self-harm"),
+        ("the cab driver locked the doors", "violence now"),
         ("she cannot feel her legs", "serious injury"),
         ("my child drank kerosene", "poisoning"),
         ("he put his hand on a live wire", "fallen electric wire"),
@@ -398,6 +442,6 @@ def test_critical_in_every_language(message, sign):
         assert sign in rules.danger_signs(text), text
 
 
-@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya", "mere paas rassi hai kapde sukhane ke liye", "main taiyaar hu", "jaan pehchaan hai", "train se safar kat gaya", "train aa gayi", "pankha band karo", "juice mein pani mila diya", "kisi ko fark nahi padta mausam se", "peela rang", "mitti ka ghada", "nangi taar ki photo", "patri par dukaan hai", "sofa in the house, water in the fridge", "mere bina party mat karna", "she is better without him", "kaala mor", "eent ka bhatta", "baby head massage", "paani ki bottle toot gayi", "patakhe ka dhamaka", "dhamaka offer", "the roof edge is broken", "police video", "main uska naam bhool gayi", "i forgot everything for the exam", "darwaza kholo", "he is cold to me", "thandi chai", "gaadi ke neeche billi hai", "bore smoke detector", "jabde ki exercise", "naav mein ghoom rahe hain", "the boat is nice", "she jumped for joy", "teacher ne homework diya", "darwaza band kar do", "kuch yaad nahi exam mein", "aankhein khuli hain", "galat raste pe aa gaya hu"])
+@pytest.mark.parametrize("message", ["i have not woken up early today", "my neck is stiff", "someone took my seat", "someone took my child to school", "the bike is lying in the garage", "gardan akad gayi hai", "fork kitchen mein hai", "takkar ka maal", "phone band kar diya", "mere paas rassi hai kapde sukhane ke liye", "main taiyaar hu", "jaan pehchaan hai", "train se safar kat gaya", "train aa gayi", "pankha band karo", "juice mein pani mila diya", "kisi ko fark nahi padta mausam se", "peela rang", "mixer mein kapda phas gaya", "main bus mein koodne wala game khelta hu", "drink mein barf mila di", "ek hissa mera", "khidki se bahar dekh raha hai", "i got up late", "driver locked the bike", "bahut garmi hai", "ex employee", "mitti ka ghada", "nangi taar ki photo", "patri par dukaan hai", "sofa in the house, water in the fridge", "mere bina party mat karna", "she is better without him", "kaala mor", "eent ka bhatta", "baby head massage", "paani ki bottle toot gayi", "patakhe ka dhamaka", "dhamaka offer", "the roof edge is broken", "police video", "main uska naam bhool gayi", "i forgot everything for the exam", "darwaza kholo", "he is cold to me", "thandi chai", "gaadi ke neeche billi hai", "bore smoke detector", "jabde ki exercise", "naav mein ghoom rahe hain", "the boat is nice", "she jumped for joy", "teacher ne homework diya", "darwaza band kar do", "kuch yaad nahi exam mein", "aankhein khuli hain", "galat raste pe aa gaya hu"])
 def test_calm_words_near_the_critical_ones(message):
     assert not rules.danger_signs(message)
