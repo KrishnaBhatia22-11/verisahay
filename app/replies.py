@@ -24,6 +24,8 @@ ReplyKey = IncidentType | Literal[
     "emotional_support",
     "emotional_support_other",
     "sharing",
+    "missing_child",
+    "domestic_violence_witness",
     # first aid guides
     "choking",
     "choking_baby",
@@ -40,6 +42,14 @@ ReplyKey = IncidentType | Literal[
     "head_injury",
     "low_sugar",
     "animal_bite",
+    "chemical_burn",
+    "chemical_eye",
+    "heatstroke",
+    "nosebleed",
+    "asthma_attack",
+    "severed_part",
+    "ill_baby",
+    "swallowed_object",
 ]
 
 
@@ -70,7 +80,7 @@ REPLIES: dict[ReplyKey, dict[Language, Reply]] = {
                 "जहाँ ज़्यादा खून बह रहा हो, वहाँ साफ़ कपड़े से ज़ोर से दबाएं और दबाए रखें।",
                 "घायल व्यक्ति को उसकी जगह से न हटाएं। सिर्फ़ तभी हटाएं जब वहाँ खतरा हो, जैसे आग या ट्रैफ़िक।",
             ),
-            question="क्या वह व्यक्ति होश में है और साँस ले रहा है?",
+            question="क्या वह व्यक्ति होश में है और सांस ले रहा है?",
         ),
         "hinglish": Reply(
             text="Sabse pehle 112 par call karein. Phir agar zyada khoon beh raha ho, to zor se dabakar use rokein.",
@@ -98,11 +108,11 @@ REPLIES: dict[ReplyKey, dict[Language, Reply]] = {
             text="अभी 112 पर कॉल करें और उस व्यक्ति के साथ रहें।",
             steps=(
                 "112 पर कॉल करें और बताएं कि क्या हुआ है और आप कहाँ हैं।",
-                "देखें कि वह व्यक्ति होश में है या नहीं और साँस ले रहा है या नहीं।",
-                "अगर वह ठीक से साँस नहीं ले रहा है, तो 112 को बताएं और जैसा वे कहें, वैसा करें।",
+                "देखें कि वह व्यक्ति होश में है या नहीं और सांस ले रहा है या नहीं।",
+                "अगर वह ठीक से सांस नहीं ले रहा है, तो 112 को बताएं और जैसा वे कहें, वैसा करें।",
                 "जब तक 112 या कोई डॉक्टर न कहे, तब तक खाने, पीने की कोई चीज़ या दवा न दें।",
             ),
-            question="क्या वह व्यक्ति होश में है और साँस ले रहा है?",
+            question="क्या वह व्यक्ति होश में है और सांस ले रहा है?",
         ),
         "hinglish": Reply(
             text="Abhi 112 par call karein aur us vyakti ke saath rahein.",
@@ -411,7 +421,7 @@ REPLIES: dict[ReplyKey, dict[Language, Reply]] = {
             steps=(
                 "112 पर कॉल करें और बताएं कि क्या हुआ है और आप कहाँ हैं।",
                 "जिसे चोट लगी है या जिसकी तबीयत ठीक नहीं है, उसे अकेला न छोड़ें।",
-                "अगर साँस लेने में दिक्कत हो या हालत बिगड़े, तो तुरंत 112 को बताएं और जैसा वे कहें, वैसा करें।",
+                "अगर सांस लेने में दिक्कत हो या हालत बिगड़े, तो तुरंत 112 को बताएं और जैसा वे कहें, वैसा करें।",
                 "जब तक 112 या कोई डॉक्टर न कहे, तब तक खाना, पीना या दवा नहीं।",
             ),
             question="क्या अभी 112 से आपकी फ़ोन पर बात हो रही है?",
@@ -559,6 +569,82 @@ REPLIES["sharing"] = {
     for language, (text, question) in _SHARING.items()
 }
 
+
+# Krishna's answers to the open questions: a lost child, and somebody who sees violence at a neighbour's home.
+_MORE: dict[ReplyKey, dict[Language, Reply]] = {
+    "missing_child": {
+        "english": Reply(
+            text="Call 112 now and tell them that a child is missing.",
+            steps=(
+                "Call 112 now. Say where and when the child was last seen.",
+                "Then call the child helpline 1098.",
+            ),
+            question="Where was the child last seen?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें और बताएं कि एक बच्चा खो गया है।",
+            steps=(
+                "अभी 112 पर कॉल करें। बताएं कि बच्चा आखिरी बार कहाँ और कब दिखा था।",
+                "फिर चाइल्ड हेल्पलाइन 1098 पर कॉल करें।",
+            ),
+            question="बच्चा आखिरी बार कहाँ दिखा था?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein aur batayein ki ek bachcha kho gaya hai.",
+            steps=(
+                "Abhi 112 par call karein. Batayein ki bachcha aakhri baar kahan aur kab dikha tha.",
+                "Phir child helpline 1098 par call karein.",
+            ),
+            question="Bachcha aakhri baar kahan dikha tha?",
+        ),
+    },
+    "domestic_violence_witness": {
+        "english": Reply(
+            text="It is good that you want to help. Keep yourself safe too.",
+            steps=(
+                "If there is danger now, call 112.",
+                "Do not confront the attacker.",
+                "Talk to the victim only when it is safe and private.",
+                "The women's helpline 181 can advise you.",
+            ),
+            question="Is there danger right now?",
+        ),
+        "hindi": Reply(
+            text="अच्छा है कि आप मदद करना चाहते हैं। अपनी सुरक्षा का भी ध्यान रखें।",
+            steps=(
+                "अगर अभी खतरा है, तो 112 पर कॉल करें।",
+                "हमलावर का सामना न करें।",
+                "पीड़ित से तभी बात करें, जब ऐसा करना सुरक्षित हो और कोई और न सुन रहा हो।",
+                "महिला हेल्पलाइन 181 आपको सलाह दे सकती है।",
+            ),
+            question="क्या अभी खतरा है?",
+        ),
+        "hinglish": Reply(
+            text="Achha hai ki aap madad karna chahte hain. Apni suraksha ka bhi dhyan rakhein.",
+            steps=(
+                "Agar abhi khatra hai, to 112 par call karein.",
+                "Hamlavar ka saamna na karein.",
+                "Peedit se tabhi baat karein, jab aisa karna surakshit ho aur koi aur na sun raha ho.",
+                "Mahila helpline 181 aapko salah de sakti hai.",
+            ),
+            question="Kya abhi khatra hai?",
+        ),
+    },
+}
+REPLIES.update(_MORE)
+
+# Shown in place of the first sentence. The steps and the helplines of the talk stay.
+NOBODY_ANSWERS: dict[Language, str] = {
+    "english": "Keep calling 112, and ask other people to call too. If someone is ill or hurt, also try 102. If nobody answers and it is safe, go to the nearest hospital or police station.",
+    "hindi": "112 पर कॉल करते रहें, और दूसरों से भी कॉल करने को कहें। अगर कोई बीमार या घायल है, तो 102 पर भी कॉल करके देखें। अगर कोई फ़ोन न उठाए और जाना सुरक्षित हो, तो सबसे पास के अस्पताल या पुलिस थाने जाएं।",
+    "hinglish": "112 par call karte rahein, aur doosron se bhi call karne ko kahein. Agar koi beemar ya ghayal hai, to 102 par bhi call karke dekhein. Agar koi phone na uthaye aur jaana surakshit ho, to sabse paas ke aspatal ya police thane jayein.",
+}
+# It must say what the code does: see LIFETIME in app/sessions.py. The two buttons are on the page in web/.
+CHAT_IS_SAFE: dict[Language, str] = {
+    "english": "This app does not store the text of your messages. It keeps only labels, such as the kind of emergency, for at most 60 minutes after your last message. To delete the chat now, press 'Start again' or 'Hide this page'. This cannot clear the history of your browser. If you are in danger, call 112.",
+    "hindi": "यह ऐप आपके मैसेज का टेक्स्ट सेव नहीं करता। यह सिर्फ़ कुछ लेबल रखता है, जैसे किस तरह की इमरजेंसी है, और वह भी आपके आखिरी मैसेज के बाद ज़्यादा से ज़्यादा 60 मिनट तक। चैट को अभी मिटाने के लिए 'फिर से शुरू करें' या 'यह पेज छिपाएं' दबाएं। इससे आपके ब्राउज़र की हिस्ट्री नहीं मिटती। अगर आप खतरे में हैं, तो 112 पर कॉल करें।",
+    "hinglish": "Yeh app aapke message ka text save nahin karta. Yeh sirf kuch label rakhta hai, jaise kis tarah ki emergency hai, aur woh bhi aapke aakhri message ke baad zyada se zyada 60 minute tak. Chat ko abhi mitane ke liye 'Phir se shuru karein' ya 'Yeh page chhupayein' dabayein. Isse aapke browser ki history nahin mitti. Agar aap khatre mein hain, to 112 par call karein.",
+}
 
 # --- first aid guides
 #
@@ -898,7 +984,7 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
                 "कोई भी दवा देने से पहले 112 से पूछें।",
                 "अगर वे जवाब देना बंद कर दें, तो 112 को बताएं और उनके सीपीआर के निर्देश मानें।",
             ),
-            question="क्या वह व्यक्ति होश में है और साँस ले रहा है?",
+            question="क्या वह व्यक्ति होश में है और सांस ले रहा है?",
         ),
         "hinglish": Reply(
             text="Abhi 112 par call karein. Yeh heart attack ho sakta hai.",
@@ -1067,6 +1153,283 @@ _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
                 "Agar khoon bahut zyada beh raha ho, ya chehre ya gardan par kaata ho, to 112 par call karein.",
             ),
             question="Kya khoon bahut zyada beh raha hai?",
+        ),
+    },
+    "chemical_burn": {
+        "english": Reply(
+            text="Call 112 now. Rinse the chemical off with lots of water.",
+            steps=(
+                "Call 112, or ask someone to call while you start rinsing.",
+                "Protect your own hands with gloves if you can. Carefully take off clothes that have the chemical on them.",
+                "If the chemical is dry, brush it off first.",
+                "Keep the skin under cool or lukewarm running water for about 1 hour, or until help takes over.",
+                "Do not put cream or any other chemical on the burn.",
+            ),
+            question="Is any of the chemical in the eyes?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। केमिकल को खूब सारे पानी से धोएं।",
+            steps=(
+                "112 पर कॉल करें, या किसी से कॉल करने को कहें और आप धोना शुरू करें।",
+                "हो सके तो दस्ताने पहनकर अपने हाथ बचाएं। जिन कपड़ों पर केमिकल लगा है, उन्हें सावधानी से उतारें।",
+                "अगर केमिकल सूखा है, तो पहले उसे झाड़ दें।",
+                "त्वचा को ठंडे या गुनगुने बहते पानी के नीचे करीब 1 घंटे तक रखें, या तब तक जब तक मदद करने वाले न संभाल लें।",
+                "जली हुई जगह पर क्रीम या कोई और केमिकल न लगाएं।",
+            ),
+            question="क्या केमिकल आंखों में भी गया है?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Chemical ko khoob saare paani se dhoyein.",
+            steps=(
+                "112 par call karein, ya kisi se call karne ko kahein aur aap dhona shuru karein.",
+                "Ho sake to gloves pehenkar apne haath bachayein. Jin kapdon par chemical laga hai, unhein dhyan se utaarein.",
+                "Agar chemical sookha hai, to pehle use jhaad dein.",
+                "Skin ko thande ya gungune behte paani ke neeche kareeb 1 ghante tak rakhein, ya tab tak jab tak madad karne wale na sambhal lein.",
+                "Jali hui jagah par cream ya koi aur chemical na lagayein.",
+            ),
+            question="Kya chemical aankhon mein bhi gaya hai?",
+        ),
+    },
+    "chemical_eye": {
+        "english": Reply(
+            text="Rinse the eye with clean water now.",
+            steps=(
+                "Hold the eye open and run lots of clean water over it for at least 20 minutes. The water must not be hot and the flow must be gentle.",
+                "Call 112 or go to a hospital now if it is a strong chemical, such as acid, bleach or a strong cleaner. If you are not sure, call.",
+                "Keep rinsing while you wait for help.",
+                "Do not rub the eye.",
+                "Take the bottle or packet with you.",
+            ),
+            question="What went into the eye?",
+        ),
+        "hindi": Reply(
+            text="आंख को अभी साफ़ पानी से धोएं।",
+            steps=(
+                "आंख को खुला रखें और उस पर कम से कम 20 मिनट तक खूब सारा साफ़ पानी डालते रहें। पानी गरम न हो और धार हल्की हो।",
+                "अगर केमिकल तेज़ है, जैसे तेज़ाब, ब्लीच या कोई तेज़ क्लीनर, तो अभी 112 पर कॉल करें या अस्पताल जाएं। अगर पक्का पता न हो, तो कॉल करें।",
+                "मदद आने तक आंख धोते रहें।",
+                "आंख को न रगड़ें।",
+                "बोतल या पैकेट साथ ले जाएं।",
+            ),
+            question="आंख में क्या गया है?",
+        ),
+        "hinglish": Reply(
+            text="Aankh ko abhi saaf paani se dhoyein.",
+            steps=(
+                "Aankh ko khula rakhein aur us par kam se kam 20 minute tak khoob saara saaf paani daalte rahein. Paani garam na ho aur dhaar halki ho.",
+                "Agar chemical tez hai, jaise acid, bleach ya koi tez cleaner, to abhi 112 par call karein ya aspatal jayein. Agar pakka pata na ho, to call karein.",
+                "Madad aane tak aankh dhote rahein.",
+                "Aankh ko na ragdein.",
+                "Bottle ya packet saath le jayein.",
+            ),
+            question="Aankh mein kya gaya hai?",
+        ),
+    },
+    "heatstroke": {
+        "english": Reply(
+            text="Call 112 now. Cool them down while you wait.",
+            steps=(
+                "Call 112 if they are confused, faint, have a fit, breathe fast, have hot skin that is not sweating, or are not better after 30 minutes of cooling.",
+                "Move them to a cool place and take off extra clothes.",
+                "Wet the skin with cool water and fan them.",
+                "Give water only if they are fully awake and can swallow.",
+                "If they stop responding, tell 112, check breathing and follow their CPR instructions.",
+            ),
+            question="Are they awake and talking normally?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। मदद आने तक उन्हें ठंडा करें।",
+            steps=(
+                "112 पर कॉल करें अगर वे उलझन में हों, बेहोश हो जाएं, उन्हें दौरा पड़े, सांस तेज़ चले, त्वचा गरम हो पर पसीना न आए, या 30 मिनट ठंडा करने के बाद भी आराम न हो।",
+                "उन्हें किसी ठंडी जगह ले जाएं और फ़ालतू कपड़े उतार दें।",
+                "त्वचा को ठंडे पानी से गीला करें और पंखा करें।",
+                "पानी तभी दें, जब वे पूरी तरह होश में हों और निगल सकते हों।",
+                "अगर वे जवाब देना बंद कर दें, तो 112 को बताएं, सांस की जाँच करें और उनके सीपीआर के निर्देश मानें।",
+            ),
+            question="क्या वे होश में हैं और ठीक से बात कर रहे हैं?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Madad aane tak unhein thanda karein.",
+            steps=(
+                "112 par call karein agar ve uljhan mein hon, behosh ho jayein, unhein daura pade, saans tez chale, skin garam ho par paseena na aaye, ya 30 minute thanda karne ke baad bhi aaram na ho.",
+                "Unhein kisi thandi jagah le jayein aur faaltu kapde utaar dein.",
+                "Skin ko thande paani se geela karein aur pankha karein.",
+                "Paani tabhi dein, jab ve poori tarah hosh mein hon aur nigal sakte hon.",
+                "Agar ve jawab dena band kar dein, to 112 ko batayein, saans ki jaanch karein aur CPR ke liye jaisa ve kahein, vaisa karein.",
+            ),
+            question="Kya ve hosh mein hain aur theek se baat kar rahe hain?",
+        ),
+    },
+    "nosebleed": {
+        "english": Reply(
+            text="Sit down, lean forward and pinch the nose.",
+            steps=(
+                "Sit down and lean forward, with the mouth open.",
+                "Pinch the nose just above the nostrils for 10 to 15 minutes. Breathe through the mouth.",
+                "Go to a hospital now if it lasts longer than 15 minutes, the bleeding is heavy, or the person feels weak or dizzy.",
+                "Call 112 if it started after a hit on the head, or breathing is difficult.",
+            ),
+            question="Did it start after a hit or a fall?",
+        ),
+        "hindi": Reply(
+            text="बैठ जाएं, आगे झुकें और नाक दबाएं।",
+            steps=(
+                "बैठ जाएं और मुंह खुला रखकर आगे झुकें।",
+                "नाक को नथुनों के ठीक ऊपर से 10 से 15 मिनट तक दबाकर रखें। मुंह से सांस लें।",
+                "अगर खून 15 मिनट से ज़्यादा बहे, बहुत ज़्यादा बहे, या कमज़ोरी या चक्कर आए, तो अभी अस्पताल जाएं।",
+                "अगर यह सिर पर चोट लगने के बाद शुरू हुआ हो, या सांस लेने में दिक्कत हो, तो 112 पर कॉल करें।",
+            ),
+            question="क्या यह चोट लगने या गिरने के बाद शुरू हुआ?",
+        ),
+        "hinglish": Reply(
+            text="Baith jayein, aage jhukein aur naak dabayein.",
+            steps=(
+                "Baith jayein aur munh khula rakhkar aage jhukein.",
+                "Naak ko nathunon ke theek upar se 10 se 15 minute tak dabakar rakhein. Munh se saans lein.",
+                "Agar khoon 15 minute se zyada bahe, bahut zyada bahe, ya kamzori ya chakkar aaye, to abhi aspatal jayein.",
+                "Agar yeh sir par chot lagne ke baad shuru hua ho, ya saans lene mein dikkat ho, to 112 par call karein.",
+            ),
+            question="Kya yeh chot lagne ya girne ke baad shuru hua?",
+        ),
+    },
+    "asthma_attack": {
+        "english": Reply(
+            text="Sit up and use the blue inhaler now.",
+            steps=(
+                "Help them sit up straight and stay calm.",
+                "Help them take 1 puff of their own blue reliever inhaler every 30 to 60 seconds, up to 10 puffs. If they have their own asthma plan or a combined inhaler (AIR or MART), follow that plan.",
+                "Call 112 if there is no inhaler, it gets worse at any time, or they are not better after 10 puffs.",
+                "If there is no ambulance after 10 minutes and they are not better, repeat step 2.",
+                "If they stop responding, tell 112 and follow their CPR instructions.",
+            ),
+            question="Do they have their inhaler with them?",
+        ),
+        "hindi": Reply(
+            text="सीधे बैठें और अभी नीला इनहेलर लें।",
+            steps=(
+                "उन्हें सीधा बैठने और शांत रहने में मदद करें।",
+                "उन्हें उनके अपने नीले रिलीवर इनहेलर का 1 पफ़ हर 30 से 60 सेकंड में लेने में मदद करें, ज़्यादा से ज़्यादा 10 पफ़। अगर उनके पास अपना अस्थमा प्लान या मिला-जुला इनहेलर (एयर या मार्ट) है, तो उस प्लान के हिसाब से चलें।",
+                "अगर इनहेलर न हो, हालत कभी भी बिगड़े, या 10 पफ़ के बाद भी आराम न हो, तो 112 पर कॉल करें।",
+                "अगर 10 मिनट बाद भी एम्बुलेंस न आए और आराम न हो, तो कदम 2 दोहराएं।",
+                "अगर वे जवाब देना बंद कर दें, तो 112 को बताएं और उनके सीपीआर के निर्देश मानें।",
+            ),
+            question="क्या उनका इनहेलर उनके पास है?",
+        ),
+        "hinglish": Reply(
+            text="Seedhe baithein aur abhi neela inhaler lein.",
+            steps=(
+                "Unhein seedha baithne aur shaant rehne mein madad karein.",
+                "Unhein unke apne neele reliever inhaler ka 1 puff har 30 se 60 second mein lene mein madad karein, zyada se zyada 10 puff. Agar unke paas apna asthma plan ya combined inhaler (AIR ya MART) hai, to us plan ke hisaab se chalein.",
+                "Agar inhaler na ho, haalat kabhi bhi bigde, ya 10 puff ke baad bhi aaram na ho, to 112 par call karein.",
+                "Agar 10 minute baad bhi ambulance na aaye aur aaram na ho, to step 2 dohrayein.",
+                "Agar ve jawab dena band kar dein, to 112 ko batayein aur CPR ke liye jaisa ve kahein, vaisa karein.",
+            ),
+            question="Kya unka inhaler unke paas hai?",
+        ),
+    },
+    "severed_part": {
+        "english": Reply(
+            text="Call 112 now. Stop the bleeding first.",
+            steps=(
+                "Call 112 now.",
+                "Press firmly on the wound with a clean cloth and keep pressing.",
+                "Wrap the cut-off part in a clean, damp cloth and put it in a sealed plastic bag.",
+                "Put that bag in ice water or in another bag with ice. The part must not touch the ice directly.",
+                "Send the part to the hospital with the person.",
+            ),
+            question="Is the bleeding slowing down?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। पहले खून रोकें।",
+            steps=(
+                "अभी 112 पर कॉल करें।",
+                "घाव को साफ़ कपड़े से ज़ोर से दबाएं और दबाए रखें।",
+                "कटे हुए हिस्से को साफ़, गीले कपड़े में लपेटें और बंद प्लास्टिक की थैली में रखें।",
+                "उस थैली को बर्फ़ वाले पानी में या बर्फ़ से भरी दूसरी थैली में रखें। कटा हुआ हिस्सा सीधे बर्फ़ को न छुए।",
+                "कटे हुए हिस्से को उस व्यक्ति के साथ ही अस्पताल भेजें।",
+            ),
+            question="क्या खून बहना कम हो रहा है?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Pehle khoon rokein.",
+            steps=(
+                "Abhi 112 par call karein.",
+                "Ghaav ko saaf kapde se zor se dabayein aur dabaye rakhein.",
+                "Kate hue hisse ko saaf, geele kapde mein lapetein aur band plastic ki thaili mein rakhein.",
+                "Us thaili ko barf wale paani mein ya barf se bhari doosri thaili mein rakhein. Kata hua hissa seedhe barf ko na chhuye.",
+                "Kate hue hisse ko us vyakti ke saath hi aspatal bhejein.",
+            ),
+            question="Kya khoon behna kam ho raha hai?",
+        ),
+    },
+    "ill_baby": {
+        "english": Reply(
+            text="Call 112 or go to a hospital now. A baby can get worse quickly.",
+            steps=(
+                "Call 112 now if the baby is hard to wake, breathes very fast or with difficulty, has a fit, or has blue, grey or pale skin or lips.",
+                "Also call 112 for a rash that does not fade when you press it, or a weak, high-pitched or non-stop cry.",
+                "Go to a hospital now for a fever of 38 °C or more under 3 months, or 39 °C or more from 3 to 6 months.",
+                "Go to a hospital now if the baby feels cold, is below 36 °C, or has not passed urine for 12 hours.",
+                "Give no medicine unless a doctor tells you to.",
+            ),
+            question="Is the baby awake and breathing normally?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें या अस्पताल जाएं। छोटे बच्चे की हालत जल्दी बिगड़ सकती है।",
+            steps=(
+                "अभी 112 पर कॉल करें, अगर बच्चा मुश्किल से जागे, बहुत तेज़ या मुश्किल से सांस ले, उसे दौरा पड़े, या उसकी त्वचा या होंठ नीले, स्लेटी या फीके हों।",
+                "तब भी 112 पर कॉल करें, जब दबाने पर दाने हल्के न पड़ें, या बच्चा कमज़ोर या बहुत तीखी आवाज़ में रोए, या रोना बंद ही न करे।",
+                "अभी अस्पताल जाएं, अगर 3 महीने से छोटे बच्चे को 38 डिग्री सेल्सियस या उससे ज़्यादा बुखार हो, या 3 से 6 महीने के बच्चे को 39 डिग्री सेल्सियस या उससे ज़्यादा।",
+                "अभी अस्पताल जाएं, अगर बच्चा छूने पर ठंडा लगे, तापमान 36 डिग्री सेल्सियस से कम हो, या उसने 12 घंटे से पेशाब न किया हो।",
+                "डॉक्टर के कहे बिना कोई दवा न दें।",
+            ),
+            question="क्या बच्चा जाग रहा है और ठीक से सांस ले रहा है?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein ya aspatal jayein. Chhote bachche ki haalat jaldi bigad sakti hai.",
+            steps=(
+                "Abhi 112 par call karein, agar bachcha mushkil se jaage, bahut tez ya mushkil se saans le, use daura pade, ya uski skin ya honth neele, grey ya bahut feeke hon.",
+                "Tab bhi 112 par call karein, jab dabane par daane halke na padein, ya bachcha kamzor ya bahut teekhi awaaz mein roye, ya rona band hi na kare.",
+                "Abhi aspatal jayein, agar 3 mahine se chhote bachche ko 38 degree Celsius ya usse zyada bukhar ho, ya 3 se 6 mahine ke bachche ko 39 degree Celsius ya usse zyada.",
+                "Abhi aspatal jayein, agar bachcha chhune par thanda lage, temperature 36 degree Celsius se kam ho, ya usne 12 ghante se peshab na kiya ho.",
+                "Doctor ke kahe bina koi dawa na dein.",
+            ),
+            question="Kya bachcha jaag raha hai aur theek se saans le raha hai?",
+        ),
+    },
+    "swallowed_object": {
+        "english": Reply(
+            text="Go to a hospital now if it could be a battery or a magnet.",
+            steps=(
+                "If the child cannot breathe, cough or cry, call 112 and use the choking guide.",
+                "For a battery, a magnet, or if you do not know what it was, go to the emergency department now, or call 112. Do not wait for signs.",
+                "Do not make the child vomit.",
+                "Give nothing to eat or drink.",
+                "Tell the doctors what it was and when. Take the packet with you.",
+            ),
+            question="Could it be a battery or a magnet?",
+        ),
+        "hindi": Reply(
+            text="अगर वह बैटरी या चुंबक हो सकता है, तो अभी अस्पताल जाएं।",
+            steps=(
+                "अगर बच्चा सांस नहीं ले पा रहा, खांस नहीं पा रहा या रो नहीं पा रहा, तो 112 पर कॉल करें और गला अटकने वाली गाइड देखें।",
+                "अगर बैटरी या चुंबक निगला है, या पता नहीं कि क्या निगला है, तो अभी अस्पताल की इमरजेंसी में जाएं या 112 पर कॉल करें। तकलीफ़ दिखने का इंतज़ार न करें।",
+                "बच्चे को उल्टी न करवाएं।",
+                "खाने या पीने को कुछ न दें।",
+                "डॉक्टरों को बताएं कि क्या निगला और कब। पैकेट साथ ले जाएं।",
+            ),
+            question="क्या वह बैटरी या चुंबक हो सकता है?",
+        ),
+        "hinglish": Reply(
+            text="Agar woh battery ya chumbak (magnet) ho sakta hai, to abhi aspatal jayein.",
+            steps=(
+                "Agar bachcha saans nahin le pa raha, khaans nahin pa raha ya ro nahin pa raha, to 112 par call karein aur gala atakne (choking) wali guide dekhein.",
+                "Agar battery ya magnet nigla hai, ya pata nahin ki kya nigla hai, to abhi aspatal ki emergency mein jayein ya 112 par call karein. Takleef dikhne ka intezaar na karein.",
+                "Bachche ko ulti na karvayein.",
+                "Khane ya peene ko kuch na dein.",
+                "Doctoron ko batayein ki kya nigla aur kab. Packet saath le jayein.",
+            ),
+            question="Kya woh battery ya magnet ho sakta hai?",
         ),
     },
 }
@@ -1340,6 +1703,248 @@ FOR_THE_USER: dict[ReplyKey, dict[Language, Reply]] = {
             question="Kya aap poori tarah hosh mein hain aur nigal sakte hain?",
         ),
     },
+    "chemical_burn": {
+        "english": Reply(
+            text="Call 112 now. Rinse the chemical off with lots of water.",
+            steps=(
+                "Call 112, or ask someone to call while you start rinsing.",
+                "Protect your hands with gloves if you can. Carefully take off clothes with the chemical on.",
+                "If the chemical is dry, brush it off first.",
+                "Keep your skin under cool or lukewarm running water for about 1 hour, or until help takes over.",
+                "Do not put cream or any other chemical on the burn.",
+            ),
+            question="Is any of the chemical in your eyes?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। केमिकल को खूब सारे पानी से धोएं।",
+            steps=(
+                "112 पर कॉल करें, या किसी से कॉल करने को कहें और आप धोना शुरू करें।",
+                "हो सके तो दस्ताने पहनकर अपने हाथ बचाएं। केमिकल लगे कपड़े सावधानी से उतारें।",
+                "अगर केमिकल सूखा है, तो पहले उसे झाड़ दें।",
+                "त्वचा को ठंडे या गुनगुने बहते पानी के नीचे करीब 1 घंटे तक रखें, या तब तक जब तक मदद करने वाले न संभाल लें।",
+                "जली हुई जगह पर क्रीम या कोई और केमिकल न लगाएं।",
+            ),
+            question="क्या केमिकल आपकी आंखों में भी गया है?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Chemical ko khoob saare paani se dhoyein.",
+            steps=(
+                "112 par call karein, ya kisi se call karne ko kahein aur aap dhona shuru karein.",
+                "Ho sake to gloves pehenkar apne haath bachayein. Chemical lage kapde dhyan se utaarein.",
+                "Agar chemical sookha hai, to pehle use jhaad dein.",
+                "Skin ko thande ya gungune behte paani ke neeche kareeb 1 ghante tak rakhein, ya tab tak jab tak madad karne wale na sambhal lein.",
+                "Jali hui jagah par cream ya koi aur chemical na lagayein.",
+            ),
+            question="Kya chemical aapki aankhon mein bhi gaya hai?",
+        ),
+    },
+    "chemical_eye": {
+        "english": Reply(
+            text="Rinse your eye with clean water now.",
+            steps=(
+                "Hold your eye open and run lots of clean water over it for at least 20 minutes. The water must not be hot and the flow must be gentle.",
+                "Call 112 or go to a hospital now if it is a strong chemical, such as acid, bleach or a strong cleaner. If you are not sure, call.",
+                "Keep rinsing while you wait for help.",
+                "Do not rub your eye.",
+                "Take the bottle or packet with you.",
+            ),
+            question="What went into your eye?",
+        ),
+        "hindi": Reply(
+            text="अपनी आंख को अभी साफ़ पानी से धोएं।",
+            steps=(
+                "आंख को खुला रखें और उस पर कम से कम 20 मिनट तक खूब सारा साफ़ पानी डालते रहें। पानी गरम न हो और धार हल्की हो।",
+                "अगर केमिकल तेज़ है, जैसे तेज़ाब, ब्लीच या कोई तेज़ क्लीनर, तो अभी 112 पर कॉल करें या अस्पताल जाएं। अगर पक्का पता न हो, तो कॉल करें।",
+                "मदद आने तक आंख धोते रहें।",
+                "आंख को न रगड़ें।",
+                "बोतल या पैकेट साथ ले जाएं।",
+            ),
+            question="आपकी आंख में क्या गया है?",
+        ),
+        "hinglish": Reply(
+            text="Apni aankh ko abhi saaf paani se dhoyein.",
+            steps=(
+                "Aankh ko khula rakhein aur us par kam se kam 20 minute tak khoob saara saaf paani daalte rahein. Paani garam na ho aur dhaar halki ho.",
+                "Agar chemical tez hai, jaise acid, bleach ya koi tez cleaner, to abhi 112 par call karein ya aspatal jayein. Agar pakka pata na ho, to call karein.",
+                "Madad aane tak aankh dhote rahein.",
+                "Aankh ko na ragdein.",
+                "Bottle ya packet saath le jayein.",
+            ),
+            question="Aapki aankh mein kya gaya hai?",
+        ),
+    },
+    "heatstroke": {
+        "english": Reply(
+            text="Call 112 now. Cool down while you wait.",
+            steps=(
+                "Call 112 if you are confused, faint, have a fit, breathe fast, have hot skin that is not sweating, or are not better after 30 minutes of cooling.",
+                "Move to a cool place and take off extra clothes.",
+                "Wet your skin with cool water and use a fan.",
+                "Drink water only if you are fully awake and can swallow.",
+                "Ask someone near you to help. If you stop responding, they should tell 112, check your breathing and follow their CPR instructions.",
+            ),
+            question="Are you fully awake and able to talk normally?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। मदद आने तक खुद को ठंडा करें।",
+            steps=(
+                "112 पर कॉल करें अगर आप उलझन में हों, बेहोशी आए, दौरा पड़े, सांस तेज़ चले, त्वचा गरम हो पर पसीना न आए, या 30 मिनट ठंडा करने के बाद भी आराम न हो।",
+                "किसी ठंडी जगह जाएं और फ़ालतू कपड़े उतार दें।",
+                "अपनी त्वचा को ठंडे पानी से गीला करें और पंखा चलाएं।",
+                "पानी तभी पिएं, जब आप पूरी तरह होश में हों और निगल सकते हों।",
+                "अपने पास किसी से मदद मांगें। अगर आप जवाब देना बंद कर दें, तो वे 112 को बताएं, आपकी सांस की जाँच करें और उनके सीपीआर के निर्देश मानें।",
+            ),
+            question="क्या आप पूरी तरह होश में हैं और ठीक से बात कर पा रहे हैं?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Madad aane tak khud ko thanda karein.",
+            steps=(
+                "112 par call karein agar aap uljhan mein hon, behoshi aaye, daura pade, saans tez chale, skin garam ho par paseena na aaye, ya 30 minute thanda karne ke baad bhi aaram na ho.",
+                "Kisi thandi jagah jayein aur faaltu kapde utaar dein.",
+                "Apni skin ko thande paani se geela karein aur pankha chalayein.",
+                "Paani tabhi piyein, jab aap poori tarah hosh mein hon aur nigal sakte hon.",
+                "Apne paas kisi se madad maangein. Agar aap jawab dena band kar dein, to ve 112 ko batayein, aapki saans ki jaanch karein aur CPR ke liye jaisa 112 kahe, vaisa karein.",
+            ),
+            question="Kya aap poori tarah hosh mein hain aur theek se baat kar pa rahe hain?",
+        ),
+    },
+    "nosebleed": {
+        "english": Reply(
+            text="Sit down, lean forward and pinch your nose.",
+            steps=(
+                "Sit down and lean forward, with your mouth open.",
+                "Pinch your nose just above the nostrils for 10 to 15 minutes. Breathe through your mouth.",
+                "Go to a hospital now if it lasts longer than 15 minutes, the bleeding is heavy, or you feel weak or dizzy.",
+                "Call 112 if it started after a hit on the head, or breathing is difficult.",
+            ),
+            question="Did it start after a hit or a fall?",
+        ),
+        "hindi": Reply(
+            text="बैठ जाएं, आगे झुकें और अपनी नाक दबाएं।",
+            steps=(
+                "बैठ जाएं और मुंह खुला रखकर आगे झुकें।",
+                "नाक को नथुनों के ठीक ऊपर से 10 से 15 मिनट तक दबाकर रखें। मुंह से सांस लें।",
+                "अगर खून 15 मिनट से ज़्यादा बहे, बहुत ज़्यादा बहे, या आपको कमज़ोरी या चक्कर आए, तो अभी अस्पताल जाएं।",
+                "अगर यह सिर पर चोट लगने के बाद शुरू हुआ हो, या सांस लेने में दिक्कत हो, तो 112 पर कॉल करें।",
+            ),
+            question="क्या यह चोट लगने या गिरने के बाद शुरू हुआ?",
+        ),
+        "hinglish": Reply(
+            text="Baith jayein, aage jhukein aur apni naak dabayein.",
+            steps=(
+                "Baith jayein aur munh khula rakhkar aage jhukein.",
+                "Naak ko nathunon ke theek upar se 10 se 15 minute tak dabakar rakhein. Munh se saans lein.",
+                "Agar khoon 15 minute se zyada bahe, bahut zyada bahe, ya aapko kamzori ya chakkar aaye, to abhi aspatal jayein.",
+                "Agar yeh sir par chot lagne ke baad shuru hua ho, ya saans lene mein dikkat ho, to 112 par call karein.",
+            ),
+            question="Kya yeh chot lagne ya girne ke baad shuru hua?",
+        ),
+    },
+    "asthma_attack": {
+        "english": Reply(
+            text="Sit up and use your blue inhaler now.",
+            steps=(
+                "Sit up straight and try to stay calm.",
+                "Take 1 puff of your own blue reliever inhaler every 30 to 60 seconds, up to 10 puffs. If you have your own asthma plan or a combined inhaler (AIR or MART), follow that plan.",
+                "Call 112 if you have no inhaler, it gets worse at any time, or you are not better after 10 puffs.",
+                "If there is no ambulance after 10 minutes and you are not better, repeat step 2.",
+                "Ask someone near you to help. If you stop responding, they should tell 112 and follow their CPR instructions.",
+            ),
+            question="Do you have your inhaler with you?",
+        ),
+        "hindi": Reply(
+            text="सीधे बैठें और अभी अपना नीला इनहेलर लें।",
+            steps=(
+                "सीधे बैठें और शांत रहने की कोशिश करें।",
+                "अपने नीले रिलीवर इनहेलर का 1 पफ़ हर 30 से 60 सेकंड में लें, ज़्यादा से ज़्यादा 10 पफ़। अगर आपके पास अपना अस्थमा प्लान या मिला-जुला इनहेलर (एयर या मार्ट) है, तो उस प्लान के हिसाब से चलें।",
+                "अगर आपके पास इनहेलर न हो, हालत कभी भी बिगड़े, या 10 पफ़ के बाद भी आराम न हो, तो 112 पर कॉल करें।",
+                "अगर 10 मिनट बाद भी एम्बुलेंस न आए और आराम न हो, तो कदम 2 दोहराएं।",
+                "अपने पास किसी से मदद मांगें। अगर आप जवाब देना बंद कर दें, तो वे 112 को बताएं और उनके सीपीआर के निर्देश मानें।",
+            ),
+            question="क्या आपका इनहेलर आपके पास है?",
+        ),
+        "hinglish": Reply(
+            text="Seedhe baithein aur abhi apna neela inhaler lein.",
+            steps=(
+                "Seedhe baithein aur shaant rehne ki koshish karein.",
+                "Apne neele reliever inhaler ka 1 puff har 30 se 60 second mein lein, zyada se zyada 10 puff. Agar aapke paas apna asthma plan ya combined inhaler (AIR ya MART) hai, to us plan ke hisaab se chalein.",
+                "Agar aapke paas inhaler na ho, haalat kabhi bhi bigde, ya 10 puff ke baad bhi aaram na ho, to 112 par call karein.",
+                "Agar 10 minute baad bhi ambulance na aaye aur aaram na ho, to step 2 dohrayein.",
+                "Apne paas kisi se madad maangein. Agar aap jawab dena band kar dein, to ve 112 ko batayein aur CPR ke liye jaisa 112 kahe, vaisa karein.",
+            ),
+            question="Kya aapka inhaler aapke paas hai?",
+        ),
+    },
+    "severed_part": {
+        "english": Reply(
+            text="Call 112 now. Stop the bleeding first.",
+            steps=(
+                "Call 112 now.",
+                "Press firmly on your wound with a clean cloth and keep pressing.",
+                "Ask someone near you to wrap the cut-off part in a clean, damp cloth and put it in a sealed plastic bag.",
+                "Put that bag in ice water or in another bag with ice. The part must not touch the ice directly.",
+                "Take the part to the hospital with you.",
+            ),
+            question="Is the bleeding slowing down?",
+        ),
+        "hindi": Reply(
+            text="अभी 112 पर कॉल करें। पहले खून रोकें।",
+            steps=(
+                "अभी 112 पर कॉल करें।",
+                "अपने घाव को साफ़ कपड़े से ज़ोर से दबाएं और दबाए रखें।",
+                "अपने पास किसी से कहें कि कटे हुए हिस्से को साफ़, गीले कपड़े में लपेटे और बंद प्लास्टिक की थैली में रखे।",
+                "उस थैली को बर्फ़ वाले पानी में या बर्फ़ से भरी दूसरी थैली में रखें। कटा हुआ हिस्सा सीधे बर्फ़ को न छुए।",
+                "कटा हुआ हिस्सा अपने साथ अस्पताल ले जाएं।",
+            ),
+            question="क्या खून बहना कम हो रहा है?",
+        ),
+        "hinglish": Reply(
+            text="Abhi 112 par call karein. Pehle khoon rokein.",
+            steps=(
+                "Abhi 112 par call karein.",
+                "Apne ghaav ko saaf kapde se zor se dabayein aur dabaye rakhein.",
+                "Apne paas kisi se kahein ki kate hue hisse ko saaf, geele kapde mein lapete aur band plastic ki thaili mein rakhe.",
+                "Us thaili ko barf wale paani mein ya barf se bhari doosri thaili mein rakhein. Kata hua hissa seedhe barf ko na chhuye.",
+                "Kata hua hissa apne saath aspatal le jayein.",
+            ),
+            question="Kya khoon behna kam ho raha hai?",
+        ),
+    },
+    "swallowed_object": {
+        "english": Reply(
+            text="Go to a hospital now if it could be a battery or a magnet.",
+            steps=(
+                "If you cannot breathe, cough or speak, call 112 and get someone near you to help.",
+                "For a battery, a magnet, or if you do not know what it was, go to the emergency department now, or call 112. Do not wait for signs.",
+                "Do not make yourself vomit.",
+                "Do not eat or drink anything.",
+                "Tell the doctors what it was and when. Take the packet with you.",
+            ),
+            question="Could it be a battery or a magnet?",
+        ),
+        "hindi": Reply(
+            text="अगर वह बैटरी या चुंबक हो सकता है, तो अभी अस्पताल जाएं।",
+            steps=(
+                "अगर आप सांस नहीं ले पा रहे, खांस नहीं पा रहे या बोल नहीं पा रहे, तो 112 पर कॉल करें और अपने पास किसी से मदद मांगें।",
+                "अगर बैटरी या चुंबक निगला है, या पता नहीं कि क्या निगला है, तो अभी अस्पताल की इमरजेंसी में जाएं या 112 पर कॉल करें। तकलीफ़ दिखने का इंतज़ार न करें।",
+                "खुद से उल्टी न करें।",
+                "कुछ न खाएं और न पिएं।",
+                "डॉक्टरों को बताएं कि क्या निगला और कब। पैकेट साथ ले जाएं।",
+            ),
+            question="क्या वह बैटरी या चुंबक हो सकता है?",
+        ),
+        "hinglish": Reply(
+            text="Agar woh battery ya chumbak (magnet) ho sakta hai, to abhi aspatal jayein.",
+            steps=(
+                "Agar aap saans nahin le pa rahe, khaans nahin pa rahe ya bol nahin pa rahe, to 112 par call karein aur apne paas kisi se madad maangein.",
+                "Agar battery ya magnet nigla hai, ya pata nahin ki kya nigla hai, to abhi aspatal ki emergency mein jayein ya 112 par call karein. Takleef dikhne ka intezaar na karein.",
+                "Khud se ulti na karein.",
+                "Kuch na khayein aur na piyein.",
+                "Doctoron ko batayein ki kya nigla aur kab. Packet saath le jayein.",
+            ),
+            question="Kya woh battery ya magnet ho sakta hai?",
+        ),
+    },
 }
 # Asked when a child is choking and the age is unknown, because babies need another guide.
 UNDER_ONE_QUESTION: dict[Language, str] = {
@@ -1434,7 +2039,7 @@ STUCK_QUESTION: dict[Language, str] = {
 ON_PHONE_QUESTION: dict[Language, str] = {
     language: str(reply.question) for language, reply in REPLIES["medical_unclear"].items()
 }
-REPLIES_WITH_BLEEDING_STEP: set[ReplyKey] = {"road_accident", "violence", "minor_cut"}
+REPLIES_WITH_BLEEDING_STEP: set[ReplyKey] = {"road_accident", "violence", "minor_cut", "severed_part"}
 
 CALL_NOW: dict[
     Literal[

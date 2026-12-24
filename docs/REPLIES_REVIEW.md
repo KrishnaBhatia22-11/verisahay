@@ -15,7 +15,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 2 | S31, S32 | Keep yourself safe from traffic. | ट्रैफ़िक से खुद को सुरक्षित रखें। | Traffic se khud ko surakshit rakhein. |
 | Step 3 | S1, S5, S24 | Press firmly on heavy bleeding with a clean cloth and keep pressing. | जहाँ ज़्यादा खून बह रहा हो, वहाँ साफ़ कपड़े से ज़ोर से दबाएं और दबाए रखें। | Jahan zyada khoon beh raha ho, wahan saaf kapde se zor se dabayein aur dabaye rakhein. |
 | Step 4 | S7, S22 | Do not move the injured person unless there is danger, such as fire or traffic. | घायल व्यक्ति को उसकी जगह से न हटाएं। सिर्फ़ तभी हटाएं जब वहाँ खतरा हो, जैसे आग या ट्रैफ़िक। | Ghayal vyakti ko uski jagah se na hatayein. Sirf tabhi hatayein jab wahan khatra ho, jaise aag ya traffic. |
-| Question |  | Is the person awake and breathing? | क्या वह व्यक्ति होश में है और साँस ले रहा है? | Kya woh vyakti hosh mein hai aur saans le raha hai? |
+| Question |  | Is the person awake and breathing? | क्या वह व्यक्ति होश में है और सांस ले रहा है? | Kya woh vyakti hosh mein hai aur saans le raha hai? |
 
 ## medical_emergency
 
@@ -23,10 +23,10 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | --- | --- | --- | --- | --- |
 | Text |  | Call 112 now and stay with the person. | अभी 112 पर कॉल करें और उस व्यक्ति के साथ रहें। | Abhi 112 par call karein aur us vyakti ke saath rahein. |
 | Step 1 | emergency | Call 112 and say what happened and where you are. | 112 पर कॉल करें और बताएं कि क्या हुआ है और आप कहाँ हैं। | 112 par call karein aur batayein ki kya hua hai aur aap kahan hain. |
-| Step 2 | S1, S18 | Check if the person is awake and breathing. | देखें कि वह व्यक्ति होश में है या नहीं और साँस ले रहा है या नहीं। | Dekhein ki woh vyakti hosh mein hai ya nahin aur saans le raha hai ya nahin. |
-| Step 3 | S1, S18 | If they are not breathing normally, tell 112 and follow their instructions. | अगर वह ठीक से साँस नहीं ले रहा है, तो 112 को बताएं और जैसा वे कहें, वैसा करें। | Agar woh theek se saans nahin le raha hai, to 112 ko batayein aur jaisa woh kahein, waisa karein. |
+| Step 2 | S1, S18 | Check if the person is awake and breathing. | देखें कि वह व्यक्ति होश में है या नहीं और सांस ले रहा है या नहीं। | Dekhein ki woh vyakti hosh mein hai ya nahin aur saans le raha hai ya nahin. |
+| Step 3 | S1, S18 | If they are not breathing normally, tell 112 and follow their instructions. | अगर वह ठीक से सांस नहीं ले रहा है, तो 112 को बताएं और जैसा वे कहें, वैसा करें। | Agar woh theek se saans nahin le raha hai, to 112 ko batayein aur jaisa woh kahein, waisa karein. |
 | Step 4 | S8, S20, S34, own caution | Do not give food, drink or medicine unless 112 or a doctor tells you to. | जब तक 112 या कोई डॉक्टर न कहे, तब तक खाने, पीने की कोई चीज़ या दवा न दें। | Jab tak 112 ya koi doctor na kahe, tab tak khane, peene ki koi cheez ya dawa na dein. |
-| Question |  | Is the person awake and breathing? | क्या वह व्यक्ति होश में है और साँस ले रहा है? | Kya woh vyakti hosh mein hai aur saans le raha hai? |
+| Question |  | Is the person awake and breathing? | क्या वह व्यक्ति होश में है और सांस ले रहा है? | Kya woh vyakti hosh mein hai aur saans le raha hai? |
 
 ## violence
 
@@ -134,7 +134,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Text |  | Call 112 now and tell them your location. | अभी 112 पर कॉल करें और बताएं कि आप कहाँ हैं। | Abhi 112 par call karein aur batayein ki aap kahan hain. |
 | Step 1 | emergency | Call 112 and say what happened and where you are. | 112 पर कॉल करें और बताएं कि क्या हुआ है और आप कहाँ हैं। | 112 par call karein aur batayein ki kya hua hai aur aap kahan hain. |
 | Step 2 | S30, S37 | Do not leave anyone who is hurt or unwell alone. | जिसे चोट लगी है या जिसकी तबीयत ठीक नहीं है, उसे अकेला न छोड़ें। | Jise chot lagi hai ya jiski tabiyat theek nahin hai, use akela na chhodein. |
-| Step 3 | S1, S18 | If there is trouble breathing or anything gets worse, tell 112 at once and do what they say. | अगर साँस लेने में दिक्कत हो या हालत बिगड़े, तो तुरंत 112 को बताएं और जैसा वे कहें, वैसा करें। | Agar saans lene mein dikkat ho ya haalat bigde, to turant 112 ko batayein aur jaisa woh kahein, waisa karein. |
+| Step 3 | S1, S18 | If there is trouble breathing or anything gets worse, tell 112 at once and do what they say. | अगर सांस लेने में दिक्कत हो या हालत बिगड़े, तो तुरंत 112 को बताएं और जैसा वे कहें, वैसा करें। | Agar saans lene mein dikkat ho ya haalat bigde, to turant 112 ko batayein aur jaisa woh kahein, waisa karein. |
 | Step 4 | S8, S20, S34, own caution | No food, drink or medicine unless 112 or a doctor says so. | जब तक 112 या कोई डॉक्टर न कहे, तब तक खाना, पीना या दवा नहीं। | Jab tak 112 ya koi doctor na kahe, tab tak khana, peena ya dawa nahin. |
 | Question |  | Is 112 on the phone with you now? | क्या अभी 112 से आपकी फ़ोन पर बात हो रही है? | Kya abhi 112 se aapki phone par baat ho rahi hai? |
 
@@ -179,6 +179,26 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 1 | tele_manas | Call Tele-MANAS on 14416 to talk to a trained counsellor. | टेली-मानस को 14416 पर कॉल करें और किसी प्रशिक्षित काउंसलर से बात करें। | Tele-MANAS ko 14416 par call karein aur kisi trained counsellor se baat karein. |
 | Step 2 | emergency | If you feel you might hurt yourself or are in danger, call 112 now. | अगर आपको लगे कि आपसे खुद को चोट पहुँच सकती है, या आप खतरे में हैं, तो अभी 112 पर कॉल करें। | Agar aapko lage ki aapse khud ko chot pahunch sakti hai, ya aap khatre mein hain, to abhi 112 par call karein. |
 | Question |  | Are you feeling safe right now? | क्या अभी आपको सुरक्षित महसूस हो रहा है? | Kya abhi aapko surakshit mehsoos ho raha hai? |
+
+## missing_child
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Call 112 now and tell them that a child is missing. | अभी 112 पर कॉल करें और बताएं कि एक बच्चा खो गया है। | Abhi 112 par call karein aur batayein ki ek bachcha kho gaya hai. |
+| Step 1 | emergency, own caution | Call 112 now. Say where and when the child was last seen. | अभी 112 पर कॉल करें। बताएं कि बच्चा आखिरी बार कहाँ और कब दिखा था। | Abhi 112 par call karein. Batayein ki bachcha aakhri baar kahan aur kab dikha tha. |
+| Step 2 | child, own caution | Then call the child helpline 1098. | फिर चाइल्ड हेल्पलाइन 1098 पर कॉल करें। | Phir child helpline 1098 par call karein. |
+| Question |  | Where was the child last seen? | बच्चा आखिरी बार कहाँ दिखा था? | Bachcha aakhri baar kahan dikha tha? |
+
+## domestic_violence_witness
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | It is good that you want to help. Keep yourself safe too. | अच्छा है कि आप मदद करना चाहते हैं। अपनी सुरक्षा का भी ध्यान रखें। | Achha hai ki aap madad karna chahte hain. Apni suraksha ka bhi dhyan rakhein. |
+| Step 1 | S50 | If there is danger now, call 112. | अगर अभी खतरा है, तो 112 पर कॉल करें। | Agar abhi khatra hai, to 112 par call karein. |
+| Step 2 | S51 | Do not confront the attacker. | हमलावर का सामना न करें। | Hamlavar ka saamna na karein. |
+| Step 3 | S51, own caution | Talk to the victim only when it is safe and private. | पीड़ित से तभी बात करें, जब ऐसा करना सुरक्षित हो और कोई और न सुन रहा हो। | Peedit se tabhi baat karein, jab aisa karna surakshit ho aur koi aur na sun raha ho. |
+| Step 4 | women, S50, own caution | The women's helpline 181 can advise you. | महिला हेल्पलाइन 181 आपको सलाह दे सकती है। | Mahila helpline 181 aapko salah de sakti hai. |
+| Question |  | Is there danger right now? | क्या अभी खतरा है? | Kya abhi khatra hai? |
 
 ## choking
 
@@ -297,7 +317,7 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 3 | S1, S19 | Stay with them and keep checking that they are awake and breathing. | उनके साथ रहें और बार-बार देखते रहें कि वे होश में हैं और सांस ले रहे हैं। | Unke saath rahein aur baar-baar dekhte rahein ki ve hosh mein hain aur saans le rahe hain. |
 | Step 4 | S1, S19 | Ask 112 before giving any medicine. | कोई भी दवा देने से पहले 112 से पूछें। | Koi bhi dawa dene se pehle 112 se poochhein. |
 | Step 5 | S1, S19 | If they stop responding, tell 112 and follow their CPR instructions. | अगर वे जवाब देना बंद कर दें, तो 112 को बताएं और उनके सीपीआर के निर्देश मानें। | Agar ve jawab dena band kar dein, to 112 ko batayein aur CPR ke liye jaisa ve kahein, vaisa karein. |
-| Question |  | Is the person awake and breathing? | क्या वह व्यक्ति होश में है और साँस ले रहा है? | Kya woh vyakti hosh mein hai aur saans le raha hai? |
+| Question |  | Is the person awake and breathing? | क्या वह व्यक्ति होश में है और सांस ले रहा है? | Kya woh vyakti hosh mein hai aur saans le raha hai? |
 
 ## stroke
 
@@ -352,6 +372,101 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 3 | S26, S27, S5 | Go to a hospital or clinic today and ask about the rabies vaccine. | आज ही अस्पताल या क्लिनिक जाएं और रेबीज़ के टीके के बारे में पूछें। | Aaj hi aspatal ya clinic jayein aur rabies ke teeke (vaccine) ke baare mein poochhein. |
 | Step 4 | own caution | Call 112 if it is bleeding heavily, or the bite is on the face or neck. | अगर खून बहुत ज़्यादा बह रहा हो, या चेहरे या गर्दन पर काटा हो, तो 112 पर कॉल करें। | Agar khoon bahut zyada beh raha ho, ya chehre ya gardan par kaata ho, to 112 par call karein. |
 | Question |  | Is it bleeding heavily? | क्या खून बहुत ज़्यादा बह रहा है? | Kya khoon bahut zyada beh raha hai? |
+
+## chemical_burn
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Call 112 now. Rinse the chemical off with lots of water. | अभी 112 पर कॉल करें। केमिकल को खूब सारे पानी से धोएं। | Abhi 112 par call karein. Chemical ko khoob saare paani se dhoyein. |
+| Step 1 | S38, own caution | Call 112, or ask someone to call while you start rinsing. | 112 पर कॉल करें, या किसी से कॉल करने को कहें और आप धोना शुरू करें। | 112 par call karein, ya kisi se call karne ko kahein aur aap dhona shuru karein. |
+| Step 2 | S38 | Protect your own hands with gloves if you can. Carefully take off clothes that have the chemical on them. | हो सके तो दस्ताने पहनकर अपने हाथ बचाएं। जिन कपड़ों पर केमिकल लगा है, उन्हें सावधानी से उतारें। | Ho sake to gloves pehenkar apne haath bachayein. Jin kapdon par chemical laga hai, unhein dhyan se utaarein. |
+| Step 3 | S38 | If the chemical is dry, brush it off first. | अगर केमिकल सूखा है, तो पहले उसे झाड़ दें। | Agar chemical sookha hai, to pehle use jhaad dein. |
+| Step 4 | S38, own caution | Keep the skin under cool or lukewarm running water for about 1 hour, or until help takes over. | त्वचा को ठंडे या गुनगुने बहते पानी के नीचे करीब 1 घंटे तक रखें, या तब तक जब तक मदद करने वाले न संभाल लें। | Skin ko thande ya gungune behte paani ke neeche kareeb 1 ghante tak rakhein, ya tab tak jab tak madad karne wale na sambhal lein. |
+| Step 5 | S38 | Do not put cream or any other chemical on the burn. | जली हुई जगह पर क्रीम या कोई और केमिकल न लगाएं। | Jali hui jagah par cream ya koi aur chemical na lagayein. |
+| Question |  | Is any of the chemical in the eyes? | क्या केमिकल आंखों में भी गया है? | Kya chemical aankhon mein bhi gaya hai? |
+
+## chemical_eye
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Rinse the eye with clean water now. | आंख को अभी साफ़ पानी से धोएं। | Aankh ko abhi saaf paani se dhoyein. |
+| Step 1 | S39 | Hold the eye open and run lots of clean water over it for at least 20 minutes. The water must not be hot and the flow must be gentle. | आंख को खुला रखें और उस पर कम से कम 20 मिनट तक खूब सारा साफ़ पानी डालते रहें। पानी गरम न हो और धार हल्की हो। | Aankh ko khula rakhein aur us par kam se kam 20 minute tak khoob saara saaf paani daalte rahein. Paani garam na ho aur dhaar halki ho. |
+| Step 2 | S39, S38, own caution | Call 112 or go to a hospital now if it is a strong chemical, such as acid, bleach or a strong cleaner. If you are not sure, call. | अगर केमिकल तेज़ है, जैसे तेज़ाब, ब्लीच या कोई तेज़ क्लीनर, तो अभी 112 पर कॉल करें या अस्पताल जाएं। अगर पक्का पता न हो, तो कॉल करें। | Agar chemical tez hai, jaise acid, bleach ya koi tez cleaner, to abhi 112 par call karein ya aspatal jayein. Agar pakka pata na ho, to call karein. |
+| Step 3 | S39 | Keep rinsing while you wait for help. | मदद आने तक आंख धोते रहें। | Madad aane tak aankh dhote rahein. |
+| Step 4 | S39 | Do not rub the eye. | आंख को न रगड़ें। | Aankh ko na ragdein. |
+| Step 5 | S39 | Take the bottle or packet with you. | बोतल या पैकेट साथ ले जाएं। | Bottle ya packet saath le jayein. |
+| Question |  | What went into the eye? | आंख में क्या गया है? | Aankh mein kya gaya hai? |
+
+## heatstroke
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Call 112 now. Cool them down while you wait. | अभी 112 पर कॉल करें। मदद आने तक उन्हें ठंडा करें। | Abhi 112 par call karein. Madad aane tak unhein thanda karein. |
+| Step 1 | S40 | Call 112 if they are confused, faint, have a fit, breathe fast, have hot skin that is not sweating, or are not better after 30 minutes of cooling. | 112 पर कॉल करें अगर वे उलझन में हों, बेहोश हो जाएं, उन्हें दौरा पड़े, सांस तेज़ चले, त्वचा गरम हो पर पसीना न आए, या 30 मिनट ठंडा करने के बाद भी आराम न हो। | 112 par call karein agar ve uljhan mein hon, behosh ho jayein, unhein daura pade, saans tez chale, skin garam ho par paseena na aaye, ya 30 minute thanda karne ke baad bhi aaram na ho. |
+| Step 2 | S40 | Move them to a cool place and take off extra clothes. | उन्हें किसी ठंडी जगह ले जाएं और फ़ालतू कपड़े उतार दें। | Unhein kisi thandi jagah le jayein aur faaltu kapde utaar dein. |
+| Step 3 | S40 | Wet the skin with cool water and fan them. | त्वचा को ठंडे पानी से गीला करें और पंखा करें। | Skin ko thande paani se geela karein aur pankha karein. |
+| Step 4 | S40, own caution | Give water only if they are fully awake and can swallow. | पानी तभी दें, जब वे पूरी तरह होश में हों और निगल सकते हों। | Paani tabhi dein, jab ve poori tarah hosh mein hon aur nigal sakte hon. |
+| Step 5 | S40 | If they stop responding, tell 112, check breathing and follow their CPR instructions. | अगर वे जवाब देना बंद कर दें, तो 112 को बताएं, सांस की जाँच करें और उनके सीपीआर के निर्देश मानें। | Agar ve jawab dena band kar dein, to 112 ko batayein, saans ki jaanch karein aur CPR ke liye jaisa ve kahein, vaisa karein. |
+| Question |  | Are they awake and talking normally? | क्या वे होश में हैं और ठीक से बात कर रहे हैं? | Kya ve hosh mein hain aur theek se baat kar rahe hain? |
+
+## nosebleed
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Sit down, lean forward and pinch the nose. | बैठ जाएं, आगे झुकें और नाक दबाएं। | Baith jayein, aage jhukein aur naak dabayein. |
+| Step 1 | S41 | Sit down and lean forward, with the mouth open. | बैठ जाएं और मुंह खुला रखकर आगे झुकें। | Baith jayein aur munh khula rakhkar aage jhukein. |
+| Step 2 | S41 | Pinch the nose just above the nostrils for 10 to 15 minutes. Breathe through the mouth. | नाक को नथुनों के ठीक ऊपर से 10 से 15 मिनट तक दबाकर रखें। मुंह से सांस लें। | Naak ko nathunon ke theek upar se 10 se 15 minute tak dabakar rakhein. Munh se saans lein. |
+| Step 3 | S41 | Go to a hospital now if it lasts longer than 15 minutes, the bleeding is heavy, or the person feels weak or dizzy. | अगर खून 15 मिनट से ज़्यादा बहे, बहुत ज़्यादा बहे, या कमज़ोरी या चक्कर आए, तो अभी अस्पताल जाएं। | Agar khoon 15 minute se zyada bahe, bahut zyada bahe, ya kamzori ya chakkar aaye, to abhi aspatal jayein. |
+| Step 4 | S41, own caution | Call 112 if it started after a hit on the head, or breathing is difficult. | अगर यह सिर पर चोट लगने के बाद शुरू हुआ हो, या सांस लेने में दिक्कत हो, तो 112 पर कॉल करें। | Agar yeh sir par chot lagne ke baad shuru hua ho, ya saans lene mein dikkat ho, to 112 par call karein. |
+| Question |  | Did it start after a hit or a fall? | क्या यह चोट लगने या गिरने के बाद शुरू हुआ? | Kya yeh chot lagne ya girne ke baad shuru hua? |
+
+## asthma_attack
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Sit up and use the blue inhaler now. | सीधे बैठें और अभी नीला इनहेलर लें। | Seedhe baithein aur abhi neela inhaler lein. |
+| Step 1 | S42, S43 | Help them sit up straight and stay calm. | उन्हें सीधा बैठने और शांत रहने में मदद करें। | Unhein seedha baithne aur shaant rehne mein madad karein. |
+| Step 2 | S42, S43 | Help them take 1 puff of their own blue reliever inhaler every 30 to 60 seconds, up to 10 puffs. If they have their own asthma plan or a combined inhaler (AIR or MART), follow that plan. | उन्हें उनके अपने नीले रिलीवर इनहेलर का 1 पफ़ हर 30 से 60 सेकंड में लेने में मदद करें, ज़्यादा से ज़्यादा 10 पफ़। अगर उनके पास अपना अस्थमा प्लान या मिला-जुला इनहेलर (एयर या मार्ट) है, तो उस प्लान के हिसाब से चलें। | Unhein unke apne neele reliever inhaler ka 1 puff har 30 se 60 second mein lene mein madad karein, zyada se zyada 10 puff. Agar unke paas apna asthma plan ya combined inhaler (AIR ya MART) hai, to us plan ke hisaab se chalein. |
+| Step 3 | S42, S43 | Call 112 if there is no inhaler, it gets worse at any time, or they are not better after 10 puffs. | अगर इनहेलर न हो, हालत कभी भी बिगड़े, या 10 पफ़ के बाद भी आराम न हो, तो 112 पर कॉल करें। | Agar inhaler na ho, haalat kabhi bhi bigde, ya 10 puff ke baad bhi aaram na ho, to 112 par call karein. |
+| Step 4 | S42, S43 | If there is no ambulance after 10 minutes and they are not better, repeat step 2. | अगर 10 मिनट बाद भी एम्बुलेंस न आए और आराम न हो, तो कदम 2 दोहराएं। | Agar 10 minute baad bhi ambulance na aaye aur aaram na ho, to step 2 dohrayein. |
+| Step 5 | S43 | If they stop responding, tell 112 and follow their CPR instructions. | अगर वे जवाब देना बंद कर दें, तो 112 को बताएं और उनके सीपीआर के निर्देश मानें। | Agar ve jawab dena band kar dein, to 112 ko batayein aur CPR ke liye jaisa ve kahein, vaisa karein. |
+| Question |  | Do they have their inhaler with them? | क्या उनका इनहेलर उनके पास है? | Kya unka inhaler unke paas hai? |
+
+## severed_part
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Call 112 now. Stop the bleeding first. | अभी 112 पर कॉल करें। पहले खून रोकें। | Abhi 112 par call karein. Pehle khoon rokein. |
+| Step 1 | S44, S1, S34 | Call 112 now. | अभी 112 पर कॉल करें। | Abhi 112 par call karein. |
+| Step 2 | S44, S1, S34 | Press firmly on the wound with a clean cloth and keep pressing. | घाव को साफ़ कपड़े से ज़ोर से दबाएं और दबाए रखें। | Ghaav ko saaf kapde se zor se dabayein aur dabaye rakhein. |
+| Step 3 | S44, S1 | Wrap the cut-off part in a clean, damp cloth and put it in a sealed plastic bag. | कटे हुए हिस्से को साफ़, गीले कपड़े में लपेटें और बंद प्लास्टिक की थैली में रखें। | Kate hue hisse ko saaf, geele kapde mein lapetein aur band plastic ki thaili mein rakhein. |
+| Step 4 | S44, S1, S34 | Put that bag in ice water or in another bag with ice. The part must not touch the ice directly. | उस थैली को बर्फ़ वाले पानी में या बर्फ़ से भरी दूसरी थैली में रखें। कटा हुआ हिस्सा सीधे बर्फ़ को न छुए। | Us thaili ko barf wale paani mein ya barf se bhari doosri thaili mein rakhein. Kata hua hissa seedhe barf ko na chhuye. |
+| Step 5 | S44, S1, S34 | Send the part to the hospital with the person. | कटे हुए हिस्से को उस व्यक्ति के साथ ही अस्पताल भेजें। | Kate hue hisse ko us vyakti ke saath hi aspatal bhejein. |
+| Question |  | Is the bleeding slowing down? | क्या खून बहना कम हो रहा है? | Kya khoon behna kam ho raha hai? |
+
+## ill_baby
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Call 112 or go to a hospital now. A baby can get worse quickly. | अभी 112 पर कॉल करें या अस्पताल जाएं। छोटे बच्चे की हालत जल्दी बिगड़ सकती है। | Abhi 112 par call karein ya aspatal jayein. Chhote bachche ki haalat jaldi bigad sakti hai. |
+| Step 1 | S45 | Call 112 now if the baby is hard to wake, breathes very fast or with difficulty, has a fit, or has blue, grey or pale skin or lips. | अभी 112 पर कॉल करें, अगर बच्चा मुश्किल से जागे, बहुत तेज़ या मुश्किल से सांस ले, उसे दौरा पड़े, या उसकी त्वचा या होंठ नीले, स्लेटी या फीके हों। | Abhi 112 par call karein, agar bachcha mushkil se jaage, bahut tez ya mushkil se saans le, use daura pade, ya uski skin ya honth neele, grey ya bahut feeke hon. |
+| Step 2 | S45 | Also call 112 for a rash that does not fade when you press it, or a weak, high-pitched or non-stop cry. | तब भी 112 पर कॉल करें, जब दबाने पर दाने हल्के न पड़ें, या बच्चा कमज़ोर या बहुत तीखी आवाज़ में रोए, या रोना बंद ही न करे। | Tab bhi 112 par call karein, jab dabane par daane halke na padein, ya bachcha kamzor ya bahut teekhi awaaz mein roye, ya rona band hi na kare. |
+| Step 3 | S45 | Go to a hospital now for a fever of 38 °C or more under 3 months, or 39 °C or more from 3 to 6 months. | अभी अस्पताल जाएं, अगर 3 महीने से छोटे बच्चे को 38 डिग्री सेल्सियस या उससे ज़्यादा बुखार हो, या 3 से 6 महीने के बच्चे को 39 डिग्री सेल्सियस या उससे ज़्यादा। | Abhi aspatal jayein, agar 3 mahine se chhote bachche ko 38 degree Celsius ya usse zyada bukhar ho, ya 3 se 6 mahine ke bachche ko 39 degree Celsius ya usse zyada. |
+| Step 4 | S45 | Go to a hospital now if the baby feels cold, is below 36 °C, or has not passed urine for 12 hours. | अभी अस्पताल जाएं, अगर बच्चा छूने पर ठंडा लगे, तापमान 36 डिग्री सेल्सियस से कम हो, या उसने 12 घंटे से पेशाब न किया हो। | Abhi aspatal jayein, agar bachcha chhune par thanda lage, temperature 36 degree Celsius se kam ho, ya usne 12 ghante se peshab na kiya ho. |
+| Step 5 | own caution | Give no medicine unless a doctor tells you to. | डॉक्टर के कहे बिना कोई दवा न दें। | Doctor ke kahe bina koi dawa na dein. |
+| Question |  | Is the baby awake and breathing normally? | क्या बच्चा जाग रहा है और ठीक से सांस ले रहा है? | Kya bachcha jaag raha hai aur theek se saans le raha hai? |
+
+## swallowed_object
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Go to a hospital now if it could be a battery or a magnet. | अगर वह बैटरी या चुंबक हो सकता है, तो अभी अस्पताल जाएं। | Agar woh battery ya chumbak (magnet) ho sakta hai, to abhi aspatal jayein. |
+| Step 1 | S48, S49, own caution | If the child cannot breathe, cough or cry, call 112 and use the choking guide. | अगर बच्चा सांस नहीं ले पा रहा, खांस नहीं पा रहा या रो नहीं पा रहा, तो 112 पर कॉल करें और गला अटकने वाली गाइड देखें। | Agar bachcha saans nahin le pa raha, khaans nahin pa raha ya ro nahin pa raha, to 112 par call karein aur gala atakne (choking) wali guide dekhein. |
+| Step 2 | S46, S47, S48, S49, own caution | For a battery, a magnet, or if you do not know what it was, go to the emergency department now, or call 112. Do not wait for signs. | अगर बैटरी या चुंबक निगला है, या पता नहीं कि क्या निगला है, तो अभी अस्पताल की इमरजेंसी में जाएं या 112 पर कॉल करें। तकलीफ़ दिखने का इंतज़ार न करें। | Agar battery ya magnet nigla hai, ya pata nahin ki kya nigla hai, to abhi aspatal ki emergency mein jayein ya 112 par call karein. Takleef dikhne ka intezaar na karein. |
+| Step 3 | S46, S47, S48 | Do not make the child vomit. | बच्चे को उल्टी न करवाएं। | Bachche ko ulti na karvayein. |
+| Step 4 | S46, S48 | Give nothing to eat or drink. | खाने या पीने को कुछ न दें। | Khane ya peene ko kuch na dein. |
+| Step 5 | S46, S48, own caution | Tell the doctors what it was and when. Take the packet with you. | डॉक्टरों को बताएं कि क्या निगला और कब। पैकेट साथ ले जाएं। | Doctoron ko batayein ki kya nigla aur kab. Packet saath le jayein. |
+| Question |  | Could it be a battery or a magnet? | क्या वह बैटरी या चुंबक हो सकता है? | Kya woh battery ya magnet ho sakta hai? |
 
 ## burn (the user is the patient)
 
@@ -443,6 +558,89 @@ and Hinglish either. Source check by an AI on 2026-12-23. The names such as S1 a
 | Step 3 | S23, S1, S7 | Call 112 if you are not better within 15 minutes. | अगर 15 मिनट के अंदर आप बेहतर न हों, तो 112 पर कॉल करें। | Agar 15 minute ke andar aap behtar na hon, to 112 par call karein. |
 | Step 4 | S23, S1, S7 | Ask someone near you to stay with you. | अपने पास किसी से साथ रहने को कहें। | Apne paas kisi se saath rehne ko kahein. |
 | Question |  | Are you fully awake and able to swallow? | क्या आप पूरी तरह होश में हैं और निगल सकते हैं? | Kya aap poori tarah hosh mein hain aur nigal sakte hain? |
+
+## chemical_burn (the user is the patient)
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Call 112 now. Rinse the chemical off with lots of water. | अभी 112 पर कॉल करें। केमिकल को खूब सारे पानी से धोएं। | Abhi 112 par call karein. Chemical ko khoob saare paani se dhoyein. |
+| Step 1 | S38, own caution | Call 112, or ask someone to call while you start rinsing. | 112 पर कॉल करें, या किसी से कॉल करने को कहें और आप धोना शुरू करें। | 112 par call karein, ya kisi se call karne ko kahein aur aap dhona shuru karein. |
+| Step 2 | S38 | Protect your hands with gloves if you can. Carefully take off clothes with the chemical on. | हो सके तो दस्ताने पहनकर अपने हाथ बचाएं। केमिकल लगे कपड़े सावधानी से उतारें। | Ho sake to gloves pehenkar apne haath bachayein. Chemical lage kapde dhyan se utaarein. |
+| Step 3 | S38 | If the chemical is dry, brush it off first. | अगर केमिकल सूखा है, तो पहले उसे झाड़ दें। | Agar chemical sookha hai, to pehle use jhaad dein. |
+| Step 4 | S38, own caution | Keep your skin under cool or lukewarm running water for about 1 hour, or until help takes over. | त्वचा को ठंडे या गुनगुने बहते पानी के नीचे करीब 1 घंटे तक रखें, या तब तक जब तक मदद करने वाले न संभाल लें। | Skin ko thande ya gungune behte paani ke neeche kareeb 1 ghante tak rakhein, ya tab tak jab tak madad karne wale na sambhal lein. |
+| Step 5 | S38 | Do not put cream or any other chemical on the burn. | जली हुई जगह पर क्रीम या कोई और केमिकल न लगाएं। | Jali hui jagah par cream ya koi aur chemical na lagayein. |
+| Question |  | Is any of the chemical in your eyes? | क्या केमिकल आपकी आंखों में भी गया है? | Kya chemical aapki aankhon mein bhi gaya hai? |
+
+## chemical_eye (the user is the patient)
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Rinse your eye with clean water now. | अपनी आंख को अभी साफ़ पानी से धोएं। | Apni aankh ko abhi saaf paani se dhoyein. |
+| Step 1 | S39 | Hold your eye open and run lots of clean water over it for at least 20 minutes. The water must not be hot and the flow must be gentle. | आंख को खुला रखें और उस पर कम से कम 20 मिनट तक खूब सारा साफ़ पानी डालते रहें। पानी गरम न हो और धार हल्की हो। | Aankh ko khula rakhein aur us par kam se kam 20 minute tak khoob saara saaf paani daalte rahein. Paani garam na ho aur dhaar halki ho. |
+| Step 2 | S39, S38, own caution | Call 112 or go to a hospital now if it is a strong chemical, such as acid, bleach or a strong cleaner. If you are not sure, call. | अगर केमिकल तेज़ है, जैसे तेज़ाब, ब्लीच या कोई तेज़ क्लीनर, तो अभी 112 पर कॉल करें या अस्पताल जाएं। अगर पक्का पता न हो, तो कॉल करें। | Agar chemical tez hai, jaise acid, bleach ya koi tez cleaner, to abhi 112 par call karein ya aspatal jayein. Agar pakka pata na ho, to call karein. |
+| Step 3 | S39 | Keep rinsing while you wait for help. | मदद आने तक आंख धोते रहें। | Madad aane tak aankh dhote rahein. |
+| Step 4 | S39 | Do not rub your eye. | आंख को न रगड़ें। | Aankh ko na ragdein. |
+| Step 5 | S39 | Take the bottle or packet with you. | बोतल या पैकेट साथ ले जाएं। | Bottle ya packet saath le jayein. |
+| Question |  | What went into your eye? | आपकी आंख में क्या गया है? | Aapki aankh mein kya gaya hai? |
+
+## heatstroke (the user is the patient)
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Call 112 now. Cool down while you wait. | अभी 112 पर कॉल करें। मदद आने तक खुद को ठंडा करें। | Abhi 112 par call karein. Madad aane tak khud ko thanda karein. |
+| Step 1 | S40 | Call 112 if you are confused, faint, have a fit, breathe fast, have hot skin that is not sweating, or are not better after 30 minutes of cooling. | 112 पर कॉल करें अगर आप उलझन में हों, बेहोशी आए, दौरा पड़े, सांस तेज़ चले, त्वचा गरम हो पर पसीना न आए, या 30 मिनट ठंडा करने के बाद भी आराम न हो। | 112 par call karein agar aap uljhan mein hon, behoshi aaye, daura pade, saans tez chale, skin garam ho par paseena na aaye, ya 30 minute thanda karne ke baad bhi aaram na ho. |
+| Step 2 | S40 | Move to a cool place and take off extra clothes. | किसी ठंडी जगह जाएं और फ़ालतू कपड़े उतार दें। | Kisi thandi jagah jayein aur faaltu kapde utaar dein. |
+| Step 3 | S40 | Wet your skin with cool water and use a fan. | अपनी त्वचा को ठंडे पानी से गीला करें और पंखा चलाएं। | Apni skin ko thande paani se geela karein aur pankha chalayein. |
+| Step 4 | S40, own caution | Drink water only if you are fully awake and can swallow. | पानी तभी पिएं, जब आप पूरी तरह होश में हों और निगल सकते हों। | Paani tabhi piyein, jab aap poori tarah hosh mein hon aur nigal sakte hon. |
+| Step 5 | S40 | Ask someone near you to help. If you stop responding, they should tell 112, check your breathing and follow their CPR instructions. | अपने पास किसी से मदद मांगें। अगर आप जवाब देना बंद कर दें, तो वे 112 को बताएं, आपकी सांस की जाँच करें और उनके सीपीआर के निर्देश मानें। | Apne paas kisi se madad maangein. Agar aap jawab dena band kar dein, to ve 112 ko batayein, aapki saans ki jaanch karein aur CPR ke liye jaisa 112 kahe, vaisa karein. |
+| Question |  | Are you fully awake and able to talk normally? | क्या आप पूरी तरह होश में हैं और ठीक से बात कर पा रहे हैं? | Kya aap poori tarah hosh mein hain aur theek se baat kar pa rahe hain? |
+
+## nosebleed (the user is the patient)
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Sit down, lean forward and pinch your nose. | बैठ जाएं, आगे झुकें और अपनी नाक दबाएं। | Baith jayein, aage jhukein aur apni naak dabayein. |
+| Step 1 | S41 | Sit down and lean forward, with your mouth open. | बैठ जाएं और मुंह खुला रखकर आगे झुकें। | Baith jayein aur munh khula rakhkar aage jhukein. |
+| Step 2 | S41 | Pinch your nose just above the nostrils for 10 to 15 minutes. Breathe through your mouth. | नाक को नथुनों के ठीक ऊपर से 10 से 15 मिनट तक दबाकर रखें। मुंह से सांस लें। | Naak ko nathunon ke theek upar se 10 se 15 minute tak dabakar rakhein. Munh se saans lein. |
+| Step 3 | S41 | Go to a hospital now if it lasts longer than 15 minutes, the bleeding is heavy, or you feel weak or dizzy. | अगर खून 15 मिनट से ज़्यादा बहे, बहुत ज़्यादा बहे, या आपको कमज़ोरी या चक्कर आए, तो अभी अस्पताल जाएं। | Agar khoon 15 minute se zyada bahe, bahut zyada bahe, ya aapko kamzori ya chakkar aaye, to abhi aspatal jayein. |
+| Step 4 | S41, own caution | Call 112 if it started after a hit on the head, or breathing is difficult. | अगर यह सिर पर चोट लगने के बाद शुरू हुआ हो, या सांस लेने में दिक्कत हो, तो 112 पर कॉल करें। | Agar yeh sir par chot lagne ke baad shuru hua ho, ya saans lene mein dikkat ho, to 112 par call karein. |
+| Question |  | Did it start after a hit or a fall? | क्या यह चोट लगने या गिरने के बाद शुरू हुआ? | Kya yeh chot lagne ya girne ke baad shuru hua? |
+
+## asthma_attack (the user is the patient)
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Sit up and use your blue inhaler now. | सीधे बैठें और अभी अपना नीला इनहेलर लें। | Seedhe baithein aur abhi apna neela inhaler lein. |
+| Step 1 | S42, S43 | Sit up straight and try to stay calm. | सीधे बैठें और शांत रहने की कोशिश करें। | Seedhe baithein aur shaant rehne ki koshish karein. |
+| Step 2 | S42, S43 | Take 1 puff of your own blue reliever inhaler every 30 to 60 seconds, up to 10 puffs. If you have your own asthma plan or a combined inhaler (AIR or MART), follow that plan. | अपने नीले रिलीवर इनहेलर का 1 पफ़ हर 30 से 60 सेकंड में लें, ज़्यादा से ज़्यादा 10 पफ़। अगर आपके पास अपना अस्थमा प्लान या मिला-जुला इनहेलर (एयर या मार्ट) है, तो उस प्लान के हिसाब से चलें। | Apne neele reliever inhaler ka 1 puff har 30 se 60 second mein lein, zyada se zyada 10 puff. Agar aapke paas apna asthma plan ya combined inhaler (AIR ya MART) hai, to us plan ke hisaab se chalein. |
+| Step 3 | S42, S43 | Call 112 if you have no inhaler, it gets worse at any time, or you are not better after 10 puffs. | अगर आपके पास इनहेलर न हो, हालत कभी भी बिगड़े, या 10 पफ़ के बाद भी आराम न हो, तो 112 पर कॉल करें। | Agar aapke paas inhaler na ho, haalat kabhi bhi bigde, ya 10 puff ke baad bhi aaram na ho, to 112 par call karein. |
+| Step 4 | S42, S43 | If there is no ambulance after 10 minutes and you are not better, repeat step 2. | अगर 10 मिनट बाद भी एम्बुलेंस न आए और आराम न हो, तो कदम 2 दोहराएं। | Agar 10 minute baad bhi ambulance na aaye aur aaram na ho, to step 2 dohrayein. |
+| Step 5 | S43 | Ask someone near you to help. If you stop responding, they should tell 112 and follow their CPR instructions. | अपने पास किसी से मदद मांगें। अगर आप जवाब देना बंद कर दें, तो वे 112 को बताएं और उनके सीपीआर के निर्देश मानें। | Apne paas kisi se madad maangein. Agar aap jawab dena band kar dein, to ve 112 ko batayein aur CPR ke liye jaisa 112 kahe, vaisa karein. |
+| Question |  | Do you have your inhaler with you? | क्या आपका इनहेलर आपके पास है? | Kya aapka inhaler aapke paas hai? |
+
+## severed_part (the user is the patient)
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Call 112 now. Stop the bleeding first. | अभी 112 पर कॉल करें। पहले खून रोकें। | Abhi 112 par call karein. Pehle khoon rokein. |
+| Step 1 | S44, S1, S34 | Call 112 now. | अभी 112 पर कॉल करें। | Abhi 112 par call karein. |
+| Step 2 | S44, S1, S34 | Press firmly on your wound with a clean cloth and keep pressing. | अपने घाव को साफ़ कपड़े से ज़ोर से दबाएं और दबाए रखें। | Apne ghaav ko saaf kapde se zor se dabayein aur dabaye rakhein. |
+| Step 3 | S44, S1 | Ask someone near you to wrap the cut-off part in a clean, damp cloth and put it in a sealed plastic bag. | अपने पास किसी से कहें कि कटे हुए हिस्से को साफ़, गीले कपड़े में लपेटे और बंद प्लास्टिक की थैली में रखे। | Apne paas kisi se kahein ki kate hue hisse ko saaf, geele kapde mein lapete aur band plastic ki thaili mein rakhe. |
+| Step 4 | S44, S1, S34 | Put that bag in ice water or in another bag with ice. The part must not touch the ice directly. | उस थैली को बर्फ़ वाले पानी में या बर्फ़ से भरी दूसरी थैली में रखें। कटा हुआ हिस्सा सीधे बर्फ़ को न छुए। | Us thaili ko barf wale paani mein ya barf se bhari doosri thaili mein rakhein. Kata hua hissa seedhe barf ko na chhuye. |
+| Step 5 | S44, S1, S34 | Take the part to the hospital with you. | कटा हुआ हिस्सा अपने साथ अस्पताल ले जाएं। | Kata hua hissa apne saath aspatal le jayein. |
+| Question |  | Is the bleeding slowing down? | क्या खून बहना कम हो रहा है? | Kya khoon behna kam ho raha hai? |
+
+## swallowed_object (the user is the patient)
+
+| Part | Source | English | Hindi | Hinglish |
+| --- | --- | --- | --- | --- |
+| Text |  | Go to a hospital now if it could be a battery or a magnet. | अगर वह बैटरी या चुंबक हो सकता है, तो अभी अस्पताल जाएं। | Agar woh battery ya chumbak (magnet) ho sakta hai, to abhi aspatal jayein. |
+| Step 1 | S48, S49, own caution | If you cannot breathe, cough or speak, call 112 and get someone near you to help. | अगर आप सांस नहीं ले पा रहे, खांस नहीं पा रहे या बोल नहीं पा रहे, तो 112 पर कॉल करें और अपने पास किसी से मदद मांगें। | Agar aap saans nahin le pa rahe, khaans nahin pa rahe ya bol nahin pa rahe, to 112 par call karein aur apne paas kisi se madad maangein. |
+| Step 2 | S46, S47, S48, S49, own caution | For a battery, a magnet, or if you do not know what it was, go to the emergency department now, or call 112. Do not wait for signs. | अगर बैटरी या चुंबक निगला है, या पता नहीं कि क्या निगला है, तो अभी अस्पताल की इमरजेंसी में जाएं या 112 पर कॉल करें। तकलीफ़ दिखने का इंतज़ार न करें। | Agar battery ya magnet nigla hai, ya pata nahin ki kya nigla hai, to abhi aspatal ki emergency mein jayein ya 112 par call karein. Takleef dikhne ka intezaar na karein. |
+| Step 3 | S46, S47, S48 | Do not make yourself vomit. | खुद से उल्टी न करें। | Khud se ulti na karein. |
+| Step 4 | S46, S48 | Do not eat or drink anything. | कुछ न खाएं और न पिएं। | Kuch na khayein aur na piyein. |
+| Step 5 | S46, S48, own caution | Tell the doctors what it was and when. Take the packet with you. | डॉक्टरों को बताएं कि क्या निगला और कब। पैकेट साथ ले जाएं। | Doctoron ko batayein ki kya nigla aur kab. Packet saath le jayein. |
+| Question |  | Could it be a battery or a magnet? | क्या वह बैटरी या चुंबक हो सकता है? | Kya woh battery ya magnet ho sakta hai? |
 
 ## Know your rights
 

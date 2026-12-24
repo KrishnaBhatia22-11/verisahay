@@ -158,9 +158,90 @@ Question: Are they fully awake and able to swallow?
 Sources: S23, S1, S7
 Not shown when high sugar or missed insulin is mentioned: https://www.nhs.uk/conditions/high-blood-sugar-hyperglycaemia/
 
+The next eight guides were approved by Krishna on 24 December 2026, after an AI page reader had checked the pages on that day.
+
+### chemical_burn
+Reply: Call 112 now. Rinse the chemical off with lots of water.
+1. Call 112, or ask someone to call while you start rinsing.
+2. Protect your own hands with gloves if you can. Carefully take off clothes that have the chemical on them.
+3. If the chemical is dry, brush it off first.
+4. Keep the skin under cool or lukewarm running water for about 1 hour, or until help takes over.
+5. Do not put cream or any other chemical on the burn.
+Question: Is any of the chemical in the eyes?
+Source: S38. "Until help takes over" and "ask someone to call" are our own caution. The violence helplines and the advice for a crime scene stay after an acid attack.
+
+### chemical_eye
+Reply: Rinse the eye with clean water now.
+1. Hold the eye open and run lots of clean water over it for at least 20 minutes. The water must not be hot and the flow must be gentle.
+2. Call 112 or go to a hospital now if it is a strong chemical, such as acid, bleach or a strong cleaner. If you are not sure, call.
+3. Keep rinsing while you wait for help.
+4. Do not rub the eye.
+5. Take the bottle or packet with you.
+Question: What went into the eye?
+Sources: S39, S38. S39 names bleach and oven cleaner, S38 names acid. "If you are not sure, call" is our own caution.
+
+### heatstroke
+Reply: Call 112 now. Cool them down while you wait.
+1. Call 112 if they are confused, faint, have a fit, breathe fast, have hot skin that is not sweating, or are not better after 30 minutes of cooling.
+2. Move them to a cool place and take off extra clothes.
+3. Wet the skin with cool water and fan them.
+4. Give water only if they are fully awake and can swallow.
+5. If they stop responding, tell 112, check breathing and follow their CPR instructions.
+Question: Are they awake and talking normally?
+Source: S40. It says to give water. "Only if they are fully awake and can swallow" is our own caution.
+
+### nosebleed
+Reply: Sit down, lean forward and pinch the nose.
+1. Sit down and lean forward, with the mouth open.
+2. Pinch the nose just above the nostrils for 10 to 15 minutes. Breathe through the mouth.
+3. Go to a hospital now if it lasts longer than 15 minutes, the bleeding is heavy, or the person feels weak or dizzy.
+4. Call 112 if it started after a hit on the head, or breathing is difficult.
+Question: Did it start after a hit or a fall?
+Source: S41. For step 4 the page says to go to the emergency department. 112 is our own caution. After a hit on the head the head injury guide is shown.
+
+### asthma_attack
+Reply: Sit up and use the blue inhaler now.
+1. Help them sit up straight and stay calm.
+2. Help them take 1 puff of their own blue reliever inhaler every 30 to 60 seconds, up to 10 puffs. If they have their own asthma plan or a combined inhaler (AIR or MART), follow that plan.
+3. Call 112 if there is no inhaler, it gets worse at any time, or they are not better after 10 puffs.
+4. If there is no ambulance after 10 minutes and they are not better, repeat step 2.
+5. If they stop responding, tell 112 and follow their CPR instructions.
+Question: Do they have their inhaler with them?
+Sources: S42, S43. When the person cannot breathe or speak, or has no inhaler, 112 comes before the inhaler.
+
+### severed_part
+Reply: Call 112 now. Stop the bleeding first.
+1. Call 112 now.
+2. Press firmly on the wound with a clean cloth and keep pressing.
+3. Wrap the cut-off part in a clean, damp cloth and put it in a sealed plastic bag.
+4. Put that bag in ice water or in another bag with ice. The part must not touch the ice directly.
+5. Send the part to the hospital with the person.
+Question: Is the bleeding slowing down?
+Sources: S44, S1, S34. The sources disagree about washing the part, so the guide does not mention it.
+
+### ill_baby
+Reply: Call 112 or go to a hospital now. A baby can get worse quickly.
+1. Call 112 now if the baby is hard to wake, breathes very fast or with difficulty, has a fit, or has blue, grey or pale skin or lips.
+2. Also call 112 for a rash that does not fade when you press it, or a weak, high-pitched or non-stop cry.
+3. Go to a hospital now for a fever of 38 °C or more under 3 months, or 39 °C or more from 3 to 6 months.
+4. Go to a hospital now if the baby feels cold, is below 36 °C, or has not passed urine for 12 hours.
+5. Give no medicine unless a doctor tells you to.
+Question: Is the baby awake and breathing normally?
+Source: S45. The last step is our own caution. The page makes an exception for a fever after a vaccine from 3 to 6 months. We do not.
+
+### swallowed_object
+Reply: Go to a hospital now if it could be a battery or a magnet.
+1. If the child cannot breathe, cough or cry, call 112 and use the choking guide.
+2. For a battery, a magnet, or if you do not know what it was, go to the emergency department now, or call 112. Do not wait for signs.
+3. Do not make the child vomit.
+4. Give nothing to eat or drink.
+5. Tell the doctors what it was and when. Take the packet with you.
+Question: Could it be a battery or a magnet?
+Sources: S46, S47, S48, S49. Going at once for a battery is on S46 to S48. For a magnet, S49 only says that it can cause serious problems. Going at once for a magnet or an unknown object, and the packet, are our own caution. The sources from the US advise honey for a battery. No Indian or British page about it was found, so the guide leaves it out.
+
 ## 2b. The same guides when the user is the patient
 Only the pronouns change. A step that nobody can do alone asks for someone near. The sources are the same. Asking for someone
-near is our own cautious wording. Choking, seizure, drowning and electric shock need a helper, so the user then gets the general
+near is our own cautious wording. An ill baby is never the user. Choking, seizure, drowning and electric shock need a helper, so the user then gets the general
 112 reply. Animal bite and gas leak use the same words for everyone.
 
 ### burn (you)
@@ -230,6 +311,68 @@ Reply: If you are fully awake, have sugar now.
 4. Ask someone near you to stay with you.
 Question: Are you fully awake and able to swallow?
 
+### chemical_burn (you)
+Reply: Call 112 now. Rinse the chemical off with lots of water.
+1. Call 112, or ask someone to call while you start rinsing.
+2. Protect your hands with gloves if you can. Carefully take off clothes with the chemical on.
+3. If the chemical is dry, brush it off first.
+4. Keep your skin under cool or lukewarm running water for about 1 hour, or until help takes over.
+5. Do not put cream or any other chemical on the burn.
+Question: Is any of the chemical in your eyes?
+
+### chemical_eye (you)
+Reply: Rinse your eye with clean water now.
+1. Hold your eye open and run lots of clean water over it for at least 20 minutes. The water must not be hot and the flow must be gentle.
+2. Call 112 or go to a hospital now if it is a strong chemical, such as acid, bleach or a strong cleaner. If you are not sure, call.
+3. Keep rinsing while you wait for help.
+4. Do not rub your eye.
+5. Take the bottle or packet with you.
+Question: What went into your eye?
+
+### heatstroke (you)
+Reply: Call 112 now. Cool down while you wait.
+1. Call 112 if you are confused, faint, have a fit, breathe fast, have hot skin that is not sweating, or are not better after 30 minutes of cooling.
+2. Move to a cool place and take off extra clothes.
+3. Wet your skin with cool water and use a fan.
+4. Drink water only if you are fully awake and can swallow.
+5. Ask someone near you to help. If you stop responding, they should tell 112, check your breathing and follow their CPR instructions.
+Question: Are you fully awake and able to talk normally?
+
+### nosebleed (you)
+Reply: Sit down, lean forward and pinch your nose.
+1. Sit down and lean forward, with your mouth open.
+2. Pinch your nose just above the nostrils for 10 to 15 minutes. Breathe through your mouth.
+3. Go to a hospital now if it lasts longer than 15 minutes, the bleeding is heavy, or you feel weak or dizzy.
+4. Call 112 if it started after a hit on the head, or breathing is difficult.
+Question: Did it start after a hit or a fall?
+
+### asthma_attack (you)
+Reply: Sit up and use your blue inhaler now.
+1. Sit up straight and try to stay calm.
+2. Take 1 puff of your own blue reliever inhaler every 30 to 60 seconds, up to 10 puffs. If you have your own asthma plan or a combined inhaler (AIR or MART), follow that plan.
+3. Call 112 if you have no inhaler, it gets worse at any time, or you are not better after 10 puffs.
+4. If there is no ambulance after 10 minutes and you are not better, repeat step 2.
+5. Ask someone near you to help. If you stop responding, they should tell 112 and follow their CPR instructions.
+Question: Do you have your inhaler with you?
+
+### severed_part (you)
+Reply: Call 112 now. Stop the bleeding first.
+1. Call 112 now.
+2. Press firmly on your wound with a clean cloth and keep pressing.
+3. Ask someone near you to wrap the cut-off part in a clean, damp cloth and put it in a sealed plastic bag.
+4. Put that bag in ice water or in another bag with ice. The part must not touch the ice directly.
+5. Take the part to the hospital with you.
+Question: Is the bleeding slowing down?
+
+### swallowed_object (you)
+Reply: Go to a hospital now if it could be a battery or a magnet.
+1. If you cannot breathe, cough or speak, call 112 and get someone near you to help.
+2. For a battery, a magnet, or if you do not know what it was, go to the emergency department now, or call 112. Do not wait for signs.
+3. Do not make yourself vomit.
+4. Do not eat or drink anything.
+5. Tell the doctors what it was and when. Take the packet with you.
+Question: Could it be a battery or a magnet?
+
 ## 3. "Know your rights" lines
 Show these after the emergency steps, never before them. They are general information, not legal advice.
 
@@ -264,6 +407,9 @@ Do not show fraud_2027 for fraud before that date. It is an RBI rule for commerc
 | Do not leave a hurt person alone | Supported: S30, S37 |
 | Call again if it gets worse | Supported: S30 |
 | Talk to someone you trust, see a doctor or counsellor | Supported: S33 |
+| A lost child: 112 first, then 1098 | Own caution. Krishna read https://pib.gov.in/PressReleasePage.aspx?PRID=1942873: 1098 is for "children in difficult situations". It does not name lost children. The page refused our page reader |
+| Somebody sees violence at another home | 112 in danger: S50. Do not confront the attacker: S51. Talk only when it is safe: S51, "private" is own caution. S50 sends neighbours to a helpline; that 181 also advises them is own caution |
+| 112 does not answer: call again, try 102, go to a hospital or the police | Own caution |
 | Save the transaction ID and screenshots | **No official source opened yet** |
 
 ## 5. Where sources disagree
@@ -276,7 +422,7 @@ Do not show fraud_2027 for fraud before that date. It is an RBI rule for commerc
 A doctor would settle these with clinical experience. We settle them by choosing the newer or safer source, which is not the same thing.
 
 ## 6. Not ready, so no guide yet
-Childbirth (source too weak), severed limb or crush injury, very ill baby, asthma, object swallowed by a child, trapped person, break-in, being followed. The app keeps saying it has no checked guide and gives 112. Drafts for five of them, not approved: [GUIDE_DRAFTS.md](GUIDE_DRAFTS.md).
+Childbirth (source too weak, still a draft: [GUIDE_DRAFTS.md](GUIDE_DRAFTS.md)), crush injury, trapped person, break-in, being followed. The app gives 112 and the general steps.
 
 ## 7. Public test data
 | Data | What it is | Use |
@@ -327,6 +473,20 @@ I found no public set of real Hinglish emergency messages that we may use. That 
 - S35 RBI, 28 January 2022, cyber threats and frauds: https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=53185
 - S36 Avon and Somerset Police, preserving evidence: https://www.avonandsomerset.police.uk/victims-witnesses-and-offenders/preserving-evidence/
 - S37 East of England Ambulance Service, using 999: https://eastamb.nhs.uk/your-service/using-999
+- S38 NHS acid and chemical burns: https://www.nhs.uk/conditions/acid-and-chemical-burns/
+- S39 NHS eye injuries: https://www.nhs.uk/conditions/eye-injuries/
+- S40 NHS heat exhaustion and heatstroke: https://www.nhs.uk/conditions/heat-exhaustion-and-heatstroke/
+- S41 NHS nosebleed: https://www.nhs.uk/conditions/nosebleed/
+- S42 NHS asthma attack: https://www.nhs.uk/conditions/asthma/asthma-attack/
+- S43 St John asthma attack: https://www.sja.org.uk/first-aid-advice/asthma-attack/
+- S44 MedlinePlus, traumatic amputation: https://medlineplus.gov/ency/article/000006.htm
+- S45 NHS, seriously ill baby or toddler: https://www.nhs.uk/conditions/baby/health/is-your-baby-or-toddler-seriously-ill/
+- S46 American Academy of Pediatrics, button batteries: https://healthychildren.org/English/safety-prevention/at-home/Pages/What-Parents-Need-to-Know-about-Button-and-Lithium-Coin-Batteries.aspx
+- S47 Children's Hospital of Philadelphia, button battery: https://www.chop.edu/news/health-tip/swallowed-button-battery-emergency
+- S48 Nemours KidsHealth, button batteries: https://www.nemours.org/kidshealth/parents/articles/safety-batteries.html
+- S49 MedlinePlus, swallowed object: https://medlineplus.gov/ency/article/000036.htm
+- S50 UK government, domestic abuse: https://www.gov.uk/guidance/domestic-abuse-how-to-get-help
+- S51 Women's Aid UK, worried about someone else: https://www.womensaid.org.uk/information-support/the-survivors-handbook/im-worried-about-someone-else/
 - L1 PIB Good Samaritan rules: https://pib.gov.in/PressReleasePage.aspx?PRID=1660551
 - L2 PIB 4 Jan 2026: https://pib.gov.in/PressReleasePage.aspx?PRID=2211227
 - L3 Domestic Violence Act 2005 (sections 12, 17, 18, 19): https://cdn.ncw.gov.in/wp-content/uploads/2022/12/TheProtectionofWomenfromDomesticViolenceAct2005_0.pdf
