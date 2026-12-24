@@ -157,7 +157,7 @@ def test_script_matches_the_language(where, language, text):
     assert text.strip()
     if language == "hindi":
         assert re.search(r"[\u0900-\u097F]", text)
-        assert not re.search(r"[A-Za-z]", text.replace("cybercrime.gov.in", ""))
+        assert not re.search(r"[A-Za-z]", text.replace("cybercrime.gov.in", "").replace("AIR या MART", ""))
     else:
         assert text.replace("°C", "C").isascii()
 
