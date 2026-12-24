@@ -15,7 +15,7 @@ Then open <http://localhost:5173>. The API must run on port 8000. Another addres
 Or with one address for both: `$env:SERVE_PAGE = "1"`, start only the first command, and open <http://127.0.0.1:8000>.
 
 ## What it does
-- **"Let AI help understand my message" is a choice, and it is off.** The text next to it says what is sent to Google and that it is only for made-up messages and adults. "Start again" and a reload switch it off. A small note shows when AI helped. `/v1/triage` never uses it, so 112 does not wait. If the server has no AI, the tick changes nothing.
+- **"Let AI help understand my message" is a choice, and it is off.** The text next to it says what is sent to Google and that it is only for made-up messages and adults. "Start again" and a reload switch it off. A small note shows when AI helped. `/v1/triage` never uses it, so 112 does not wait. The choice is shown only after `/v1/health` says that the server has an AI. Until then, and if that request fails, it is hidden and nothing is sent to an AI. The rest of the page does not wait.
 - **112 is always on the screen.** It is part of the page, so it also works when the API or the internet does not.
 - **It asks twice at the same time.** `/v1/triage` is the quick one: in danger it shows 112 before the steps are there. `/v1/chat` then brings the steps. If the two do not agree, the higher urgency counts.
 - **In danger it is plain and still:** white, no Bob, no animation. The page jumps to the answer and does not glide.
@@ -39,7 +39,8 @@ The page itself was tested in Chrome without a window, on Windows:
 - 6 screens: 320 × 568, 390 × 844, 768 × 1024, 1366 × 768 and two phones sideways, in 3 languages: 326 states of the page. Each was checked for cut or split text, contrast of at least 4.5 to 1, text of at least 16 px, buttons of at least 44 px and 112 on the screen. Also with text at 200 %, with the keyboard only and with the names that a screen reader gets.
 - 70 checks with no internet, a slow or hanging API, errors, strange answers, typed HTML, "Hide this page", Back and reload.
 
-- 108 checks of the AI choice with a fake AI that answers after 3 seconds, hangs, or finds a danger: phone, small phone and laptop, 3 languages, with the Tab and Space keys.
+- 144 checks of the hidden AI choice: health says no, fails, hangs, is slow or gives a strange answer.
+- 117 checks of the AI choice with a fake AI that answers after 3 seconds, hangs, or finds a danger: phone, small phone and laptop, 3 languages, with the Tab and Space keys.
 
 This found real faults, for example a helpline number that broke into two lines ("10 / 2"). They are fixed.
 

@@ -186,9 +186,13 @@ function setBusy(busy) {
   if (!document.body.classList.contains("calm")) byId("face").src = busy ? "art/bob-checking.svg" : "art/bob-reassuring.svg";
 }
 
+function aiIsOn() {
+  return !byId("ai-choice").hidden && byId("ai").checked;
+}
+
 // The line about privacy must be true while the AI is on too.
 function showChoice() {
-  byId("privacy").dataset.t = byId("ai").checked ? "privacy_ai" : "privacy";
+  byId("privacy").dataset.t = aiIsOn() ? "privacy_ai" : "privacy";
   byId("privacy").textContent = t(byId("privacy").dataset.t);
 }
 
@@ -199,7 +203,7 @@ async function sendMessage(message) {
   waiting = stop;
   const body = { session_id: sessionId, message, incident_type: topic, language: chosen ? language : null };
   // Only chat can use the AI, and only with the tick. Triage never waits for it, so 112 is always quick.
-  const chatBody = byId("ai").checked ? { ...body, allow_ai: true } : body;
+  const chatBody = aiIsOn() ? { ...body, allow_ai: true } : body;
   showChat();
   add(bubble("you", language), "p", message);
   const item = bubble("bob", language);
@@ -259,6 +263,18 @@ async function sendMessage(message) {
 function forget(id) {
   if (!id) return;
   fetch(`${API}/v1/sessions/${encodeURIComponent(id)}`, { method: "DELETE", keepalive: true, credentials: "omit" }).catch(() => {});
+}
+
+// Nothing waits for this. Until the API says that it has an AI, and after any failure, the choice stays hidden.
+function askForAi() {
+  fetch(`${API}/v1/health`, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((found) => {
+      byId("ai").checked = false; // an old tick that a browser brought back does not count
+      byId("ai-choice").hidden = !(found?.ai_available === true);
+      showChoice();
+    })
+    .catch(() => {});
 }
 
 // ---------- clearing
@@ -361,3 +377,4 @@ window.addEventListener("resize", () => document.querySelector(".top") && leaveR
 leaveRoomForBar();
 showChoice(); // some browsers bring back an old tick after a reload
 if (/^hi\b/i.test(navigator.language)) setLanguage("hindi");
+askForAi();

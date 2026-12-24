@@ -150,12 +150,14 @@ def test_the_topics_are_incident_types_of_the_api():
 def test_the_ai_is_off_until_the_user_ticks_the_box():
     box = next(a for a in tags("input"))
     assert box["type"] == "checkbox" and "checked" not in box and box["aria-describedby"] == "ai-about" and box["autocomplete"] == "off"
-    assert re.findall(r"\.checked = ", SCRIPT) == []  # nothing in the script can switch it on
-    assert SCRIPT.count("allow_ai") == 1 and 'byId("ai").checked ? { ...body, allow_ai: true } : body' in SCRIPT
+    assert re.findall(r"\.checked = (.*);", SCRIPT) == ["false"]  # the script can only switch it off
+    assert SCRIPT.count("allow_ai") == 1 and "aiIsOn() ? { ...body, allow_ai: true } : body" in SCRIPT
     assert SCRIPT.count("chatBody") == 2 and 'post("/v1/chat", chatBody,' in SCRIPT and 'post("/v1/triage", body,' in SCRIPT
 
 
 def test_the_choice_says_what_happens_with_the_message():
+    india = {"english": "This demo is for people in India.", "hindi": "यह डेमो भारत में मौजूद लोगों के लिए है।", "hinglish": "Yeh demo Bharat mein maujood logon ke liye hai."}
+    assert all(sentence in WORDS[language]["ai_about"] for language, sentence in india.items())
     needed = {
         "english": ("sent to Google", "may keep it", "people there may read it", "not names", "made-up", "18 or older", "without AI"),
         "hindi": ("Google को भेजा", "रख सकता", "पढ़ सकते", "नाम या जगह नहीं", "काल्पनिक", "18 साल", "AI के बिना"),
@@ -166,3 +168,12 @@ def test_the_choice_says_what_happens_with_the_message():
         assert "Google" in WORDS[language]["privacy_ai"] and "Google" not in WORDS[language]["privacy"]
         assert "AI" in WORDS[language]["ai_note"]
     assert 'if (answer.ai_used) add(item, "p", TEXTS[answer.language].ai_note, "ai-note");' in SCRIPT
+
+
+def test_the_choice_is_hidden_until_the_api_says_that_there_is_an_ai():
+    assert '<div class="ai" id="ai-choice" hidden>' in HTML
+    assert SCRIPT.count("ai_available === true") == 1  # "yes", 1 or a missing field is not enough
+    assert '!byId("ai-choice").hidden && byId("ai").checked' in SCRIPT
+    # Nothing waits for this request, and a failure leaves the choice hidden.
+    assert "await askForAi" not in SCRIPT and "await fetch(`${API}/v1/health`" not in SCRIPT
+    assert SCRIPT.rstrip().endswith("askForAi();")
