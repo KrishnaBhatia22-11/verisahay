@@ -236,9 +236,9 @@ After the fixes, on the same messages, so not a fair score:
 | Spelling | Messages | Danger found | Missed |
 | --- | --- | --- | --- |
 | original | 60 | 60 | none |
-| one | 60 | 54 | P38, P47, P48, P50, P53, P57 |
+| one | 60 | 55 | P38, P47, P48, P53, P57 |
 | two | 60 | 52 | P02, P18, P21, P43, P48, P53, P56, P57 |
-| three | 60 | 42 | P05, P13, P17, P20, P23, P24, P28, P29, P33, P35, P39, P40, P44, P48, P49, P51, P56, P57 |
+| three | 60 | 43 | P05, P13, P20, P23, P24, P28, P29, P33, P35, P39, P40, P44, P48, P49, P51, P56, P57 |
 
 What was changed, in general and not message by message (`app/spelling.py`):
 
