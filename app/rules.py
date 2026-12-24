@@ -540,6 +540,7 @@ _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
         r"(?:gave|told|shared|given)~2 (?:card|account|atm|cvv|bank) (?:number|details?|pin)|(?:card|account|atm|cvv|कार्ड|खाता|अकाउंट)~1 (?:number|details?|pin|नंबर|पिन)~1 (?:bata|de|share|बता|दे|शेयर)\S*",
         r"(?:loan|sim|card|account|लोन|सिम|कार्ड|अकाउंट|खाता)~3 (?:in my name|on my name|mere naam|मेरे नाम)|(?:mere naam|in my name|on my name|मेरे नाम)~2 (?:loan|sim|account|लोन|सिम|अकाउंट|खाता)",
         r"(?:someone|somebody|they|kisi ne|किसी ने)~2 (?:used|using|use|istemaa?l|इस्तेमाल|यूज)~1 my (?:card|account|upi)|(?:kisi ne|किसी ने)~2 (?:card|account|upi|कार्ड|अकाउंट|यूपीआई)~1 (?:use|istemaa?l|इस्तेमाल|यूज)|(?:money|payment)~2 to~1 wrong (?:person|number|account|upi)|(?:gala?t|गलत) (?:aadmi|number|account|upi|khaa?te|आदमी|नंबर|अकाउंट|खाते)~2 (?:paise|paisa|पैसे|पैसा)",
+        r"(?:thag\S*|ठग\S*)|(?:bank|बैंक)~5 (?:paise|paisa|पैसे|पैसा)~1 (?:ud|udd|उड़) (?:<gone>|ga\S*|ग\S*)",
         r"anydesk|any desk|teamviewer|quick ?support|digital arrest|(?:police|cbi|customs|officer|पुलिस|सीबीआई)~4 video call|(?:video call|वीडियो कॉल)~4 (?:police|cbi|customs|arrest\S*|पुलिस|सीबीआई|अरेस्ट|गिरफ्तार)|(?:account|खाता) (?:khaa?li|empty|खाली)|(?:link|लिंक) (?:pe|par|ko|पर)~1 (?:click|क्लिक)|click\S*~3 link",
         rf"(?:cbi|customs?|narcotics|police|officer|parcel|courier|fedex|trai)~9 {_PAYING}|{_PAYING}~8 (?:clear my name|avoid arrest)",
         rf"{_ONLINE}~5 {_PAYING}|{_PAYING}~5 {_ONLINE}",
