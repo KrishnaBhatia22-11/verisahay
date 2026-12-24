@@ -8,7 +8,10 @@ import pytest
 FOLDER = Path(__file__).parent.parent / ".github" / "workflows"
 
 
-@pytest.mark.parametrize("file", sorted(FOLDER.glob("*.y*ml")), ids=lambda file: file.name)
+DEPLOY = FOLDER / "deploy-azure.yml"  # it must sign in to Azure, so it has its own, narrower test in test_azure.py
+
+
+@pytest.mark.parametrize("file", sorted({*FOLDER.glob("*.y*ml")} - {DEPLOY}), ids=lambda file: file.name)
 def test_a_workflow_can_only_read(file):
     text = re.sub(r"(?m)(^|\s)#.*$", "", file.read_text(encoding="utf-8"))
     assert re.findall(r"permissions:\s*\n\s+(.+)", text) == ["contents: read"]

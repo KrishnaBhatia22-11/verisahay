@@ -1,0 +1,89 @@
+# Puts the app on Azure. It starts only by hand: Actions > deploy-azure > Run workflow. It has never been run yet.
+# It signs in with OpenID Connect, so no password or key is stored in GitHub. The steps before it: docs/AZURE.md
+name: deploy-azure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+jobs:
+  values:
+    name: Are the Azure values there?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: azure
+    steps:
+      - name: Stop with a clear message if a value is missing
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+        run: |
+          missing=""
+          for name in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_WEBAPP_NAME; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Nothing was deployed. These variables are missing in the environment 'azure':$missing. See docs/AZURE.md, step 4."
+            exit 1
+          fi
+
+  tests:
+    needs: values
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+        env:
+          PYTHONIOENCODING: utf-8
+
+  deploy:
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: azure
+    permissions:
+      contents: read
+      id-token: write # only to ask GitHub for the short proof that Azure checks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      # Azure runs Linux, and the tests above run on Windows. So these run here too, before anything is sent.
+      - name: Safety tests on Linux
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pytest -q tests/test_chat.py tests/test_rules.py tests/test_contacts.py tests/test_ai_chat.py tests/test_page_server.py tests/test_health.py
+      - name: Pack only what the app needs
+        run: zip -r app.zip app web requirements.txt -x '*/__pycache__/*'
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - id: send
+        uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3.0.8
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: app.zip
+      - name: Does the new version answer?
+        env:
+          ADDRESS: ${{ steps.send.outputs.webapp-url }}
+        run: python .github/check_health.py "$ADDRESS"
