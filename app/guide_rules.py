@@ -18,7 +18,7 @@ from app.text import words
 # has diabetes.
 Hint = Literal[
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
-    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar", "bleeds_inside", "snake_near",
+    "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar", "bleeds_inside", "snake_near", "not_awake",
 ]
 HINTS: tuple[Hint, ...] = get_args(Hint)
 
@@ -246,6 +246,8 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("animal_bite")
     if SNAKE_NEAR.search(text):
         found.add("snake_near")  # so that "it bit me" is understood later
+    if NOT_AWAKE.search(text) and not _A_WISH.search(text):
+        found.add("not_awake")
     if _DIABETES.search(text):
         found.add("diabetes")
     if _LIGHTNING.search(text) and not _LIVE_WIRE.search(text):
@@ -266,6 +268,15 @@ def _choking(text: str) -> Hint:
     if _CHILD.search(text) and not _OVER_ONE.search(text):
         return "choking_child"
     return "choking"
+
+
+# Clear words about somebody's body. "She stopped answering" may only be about a phone.
+NOT_AWAKE = words(
+    r"unconscious|(?:not|isnt|wont|doesnt|didnt|cant|cannot|never)~1 (?:wake|waking|woke)(?: \S+)? up|(?:not|isnt|stopped) breathing|no pulse|collapsed|fainted",
+    r"behosh\S*|(?:uth|jaa?g) (?:hi |bhi )?<no> (?:<raha>|<gone>|rahe)|(?:saa?ns) (?:bhi )?<no>~1 (?:le|aa|chal)\S*|nabz~2 <no>",
+    r"बेहोश\S*|(?:उठ|जाग) (?:ही |भी )?नहीं (?:रह\S*|पा)|सांस (?:भी )?नहीं~1 (?:ले|आ|चल)\S*|नब्ज~2 नहीं",
+)
+_A_WISH = words(r"want\S*|wish\S*|hop(?:e|es|ing)|prays?|chaah?t\S*|chaht\S*|kaash|चाहत\S*|काश")
 
 
 def from_later_signs(signs: Iterable[str]) -> frozenset[Hint]:
@@ -301,7 +312,7 @@ def with_age(before: frozenset[Hint], message: str, under_one: str | None) -> fr
 
 
 def choose(found: Iterable[Hint], signs: Iterable[str], who: Who) -> ReplyKey | None:
-    guides, signs = set(found) - {"bleeds_inside", "snake_near"}, set(signs) - {"bleeding"}
+    guides, signs = set(found) - {"bleeds_inside", "snake_near", "not_awake"}, set(signs) - {"bleeding"}
     if "choking_child" in guides:
         return None  # another guide would need the age
     if "low blood sugar" in signs and "diabetes" in guides:
