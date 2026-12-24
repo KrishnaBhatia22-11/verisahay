@@ -150,10 +150,10 @@ _ON_HI = r"(?:par|pe|pr|upar|पर|पे|ऊपर)"
 CHEMICAL_ON_SKIN = (
     rf"{_CHEMICAL}~5 (?:on|onto|over)~3 {_SKIN}|{_CHEMICAL}~4 (?:on|onto|over|at) {_ON_SOMEONE}|{_CHEMICAL}~3 {_SKIN} {_ON_HI}|{_SKIN} {_ON_HI}~3 {_CHEMICAL}"
     rf"|(?:mujh|us|un|uske|mere|kisi|मुझ|उस|उन|उसके|मेरे|किसी) {_ON_HI}~2 {_CHEMICAL}"
-    rf"|(?:{_CHEMICAL}|cement|सीमेंट)~3 (?:burn(?:s|t|ed)?(?! pile )|jal\S*|जल\S*)|burn\S* (?:by|from|with)~1 {_CHEMICAL}|acid attack"
+    rf"|(?:{_CHEMICAL}|cement|सीमेंट)~3 (?:burn(?:s|t|ed)?(?! pile )|jal\S*|जल\S*)|burn\S* (?:by|from|with)~1 {_CHEMICAL}|acid attack|attack\S*~3 (?:with|by|using) {_CHEMICAL}"
 )
 CHEMICAL_IN_EYE = _both(
-    rf"(?:{_CHEMICAL}|cleaner|cement|lime|chuna|choona|petrol|kerosene|detergent|sanitizer|pesticide|keetnashak|चूना|सीमेंट|पेट्रोल|कीटनाशक)", r"(?:eyes?|aa?nkh\S*|आंख\S*)", 8
+    rf"(?:{_CHEMICAL}|cleaner|cement|lime|chuna|choona|petrol|kerosene|detergent|sanitizer|pesticide|keetnashak|चूना|सीमेंट|पेट्रोल|कीटनाशक)", r"(?:eyes?(?! on )|aa?nkh\S*|आंख\S*)", 8
 )
 ASTHMA = r"(?:asthma\S*|asthama|dama|dame(?= (?:ka|ki) )|अस्थमा|दमा|दमे)"
 ASTHMA_ATTACK = _both(ASTHMA, r"(?:attack|अटैक|daura|दौरा)", 3)
@@ -161,6 +161,7 @@ _NO_INHALER = r"(?:(?:no|without|forgot|lost|dont have)~2 inhaler|(?:inhaler|इ
 _CANNOT_SPEAK = r"(?:(?:cant|cannot|not|unable to|barely|hardly)~1 (?:speak|talk|breathe)\S*|(?:bol|बोल)~1 <no>)"
 _HOT_DAY = r"(?:in the (?:sun|heat)|from the heat|heat ?wave|garmi|dhoop|गर्मी|धूप)"
 HEAT_AND_CONFUSED = _both(_HOT_DAY, r"(?:confus\S*|talking nonsense|behki\S*|uljhan|बहकी\S*|उलझन)", 6)
+HOT_AND_CONFUSED = r"(?:he|she|hes|shes)(?: is| feels)? (?:very|so|too|really) hot~3 confus\S*|(?:garmi|loo|dhoop|गर्मी|लू|धूप)~3 (?:lag|laga|लग)~4 (?:behki|behak\S*|बहकी|बहक\S*)"
 _WEEKS_OLD = (
     r"(?:newborn|new born|navjaa?t|नवजात|(?:[12]|one|two|ek|do|एक|दो) (?:months?|mahin\S*|महीन\S*|माह)|(?:\d\d?|one|two|three|few) (?:days?|weeks?|din|hafte|दिन|हफ्ते) (?:old|ka|ki|ke|का|की|के))"
 )
@@ -475,6 +476,7 @@ OVERTURNED = rf"{_VEHICLE}~4 {_OVERTURNED}|{_OVERTURNED}~3 {_VEHICLE}"
 WRONG_TOUCH = words(_both(_CHILD_WORD, _WRONG_TOUCH, 9))
 
 _FOR_THE_NEW_GUIDES = {
+    "amputation or crush": words(r"(?:machine|मशीन)~4 (?:angoo?tha|thumb|अंगूठा)~1 (?:kat|cut|कट)\S*"),
     "serious burn": words(CHEMICAL_ON_SKIN),
     "not breathing": words(_both(ASTHMA, _CANNOT_SPEAK, 9), _both(ASTHMA_ATTACK, _NO_INHALER, 8)),
     "shock or collapse": words(HEAT_AND_CONFUSED),

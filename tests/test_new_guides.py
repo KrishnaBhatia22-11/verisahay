@@ -106,7 +106,7 @@ def test_the_guide_speaks_to_the_patient(key, language):
 
 @pytest.mark.parametrize(
     "message",
-    ["the bleach spilled on the floor", "acid on the kitchen floor", "acidity since morning", "dust in my eye", "the heat is too much today", "my nose is blocked",
+    ["the bleach spilled on the floor", "acidity since morning", "dust in my eye", "the heat is too much today", "my nose is blocked",
      "where can i buy an inhaler", "my baby is sleeping", "i cut off his phone call", "the battery is dead", "chemistry exam tomorrow", "eye test tomorrow",
      "what is asthma", "dhoop bahut tez hai", "आज बहुत गर्मी है"],
 )
@@ -129,9 +129,25 @@ def test_an_acid_attack_keeps_the_violence_help(message):
     assert RIGHTS["zero_fir"][answer.language] in rights and RIGHTS["fir_refused"][answer.language] in rights
 
 
-def test_acid_thrown_by_the_husband_and_on_a_child():
-    answer = talk("my husband threw acid on me")
-    assert guide(answer) == "chemical_burn" and answer.discreet_mode and {"112", "181", "14490"} <= set(numbers(answer))
+@pytest.mark.parametrize(
+    "message",
+    ["my husband threw acid on me", "my father in law poured acid on my hands", "my brother threw acid on my face", "acid was thrown on me by my husband", "my husband attacked me with acid",
+     "pati ne mujh par tezaab phenka", "devar ne mere chehre par tezaab daal diya", "पति ने मुझ पर तेज़ाब फेंका", "ससुर ने मेरे ऊपर तेजाब डाल दिया"],
+)
+def test_acid_thrown_by_the_family(message):
+    answer = talk(message)
+    assert answer.urgency == "critical" and answer.incident_type == "domestic_violence" and answer.discreet_mode
+    assert guide(answer) == "chemical_burn" and "112" in answer.reply
+    assert numbers(answer)[0] == "112" and {"181", "14490"} <= set(numbers(answer))
+    assert steps(answer)[0] == REPLIES["violence"][answer.language].steps[0] and "112" in steps(answer)[1]
+
+
+def test_acid_on_the_floor_stays_critical_and_gets_no_guide():
+    answer = talk("acid on the kitchen floor")
+    assert answer.urgency == "critical" and guide(answer) not in SECTIONS
+
+
+def test_acid_thrown_on_a_child():
     answer = talk("a man threw acid on my 7 year old daughter")
     assert guide(answer) == "chemical_burn" and "1098" in numbers(answer)
 
@@ -189,7 +205,7 @@ def test_more_than_a_nosebleed(message):
 
 @pytest.mark.parametrize(
     "messages",
-    [["he has an asthma attack and cannot breathe"], ["asthma attack and she cannot speak"], ["mummy ko asthma hai", "saans nahi aa rahi"], ["my son has an asthma attack", "no"],
+    [["asthma hai aur saans nahi le pa raha"], ["he has an asthma attack and cannot breathe"], ["asthma attack and she cannot speak"], ["mummy ko asthma hai", "saans nahi aa rahi"], ["my son has an asthma attack", "no"],
      ["asthma attack and there is no inhaler"], ["asthma ka attack hai aur bol nahi pa raha"], ["अस्थमा का अटैक है और बोल नहीं पा रहा"]],
 )
 def test_no_air_or_no_inhaler_is_critical_and_112_comes_first(messages):
@@ -207,6 +223,8 @@ def test_an_asthma_attack_is_urgent_and_names_112():
 def test_nobody_gives_an_inhaler_to_somebody_who_does_not_breathe():
     assert guide(talk("he has asthma and he is unconscious")) != "asthma_attack"
     assert guide(talk("he has asthma and stopped breathing")) != "asthma_attack"
+    assert guide(talk("asthma hai", "saans nahi aa rahi", "behosh ho gaya")) != "asthma_attack"
+    assert guide(talk("asthma hai, saans nahi le raha")) != "asthma_attack"
 
 
 # --- a cut-off part, a baby, a swallowed object

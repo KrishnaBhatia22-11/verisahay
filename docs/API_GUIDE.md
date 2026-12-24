@@ -437,7 +437,7 @@ console.log(answer);
 | `mode` | `mock` |
 | `danger_signs` | A list, often empty. See below |
 
-`danger_signs` can contain: `amputation or crush`, `being followed`, `bleeding`, `break-in`, `chest pain`, `child abuse`, `childbirth`, `death`, `drowning`, `electric shock`, `fallen electric wire`, `fire`, `gas leak`, `harm to others`, `head injury`, `low blood sugar`, `no heartbeat`, `not breathing`, `not safe`, `overdose`, `poisoning`, `possible self-harm`, `seizure`, `self-harm`, `serious bite`, `serious burn`, `serious injury`, `severe allergy`, `shock or collapse`, `snakebite`, `strangling or choking`, `stroke`, `swallowed object`, `trapped or crushed`, `unconscious`, `very ill baby`, `violence now`, `weapon`. New ones can be added, so do not write code that
+`danger_signs` can contain: `amputation or crush`, `being followed`, `bleeding`, `break-in`, `call for help`, `chest pain`, `child abuse`, `childbirth`, `death`, `drowning`, `electric shock`, `fallen electric wire`, `fire`, `gas leak`, `harm to others`, `head injury`, `low blood sugar`, `no heartbeat`, `not breathing`, `not safe`, `overdose`, `poisoning`, `possible self-harm`, `seizure`, `self-harm`, `serious bite`, `serious burn`, `serious injury`, `severe allergy`, `shock or collapse`, `snakebite`, `strangling or choking`, `stroke`, `swallowed object`, `trapped or crushed`, `unconscious`, `very ill baby`, `violence now`, `weapon`. New ones can be added, so do not write code that
 needs an exact list. Use `urgency` for decisions.
 
 Other fields of the chat reply:
@@ -459,7 +459,7 @@ Other fields of the chat reply:
 - **Always use the ID from the newest chat reply.** An unknown or expired ID still gets help, under a new ID.
 - A session ends 60 minutes after its last message, or when the server restarts without `SESSION_DB`. At most 10,000 are kept (`MAX_SESSIONS`).
 - The server keeps labels only, such as "road accident" and "bleeding". It never keeps the message. Some labels are private
-  too, such as "self-harm", "child abuse" or "diabetes", so treat the session ID and the database file as secret.
+  too, such as "self-harm", "child abuse", "diabetes" or "the user is a child", so treat the session ID and the database file as secret.
 - Once a session is critical, it stays critical.
 - Triage never creates a session. For the first message, send `session_id: null` to both.
 - Call `DELETE` when the user presses "clear" or quick exit.

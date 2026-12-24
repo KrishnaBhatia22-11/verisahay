@@ -1,7 +1,7 @@
 # VeriSahay, Part 1: Incident Agent (mock)
 
 An API that gives fixed first steps and official Indian helplines when someone reports an incident: a road
-accident, a medical emergency, violence, domestic violence or cyber fraud. It has 15 first aid guides, for example for
+accident, a medical emergency, violence, domestic violence or cyber fraud. It has 23 first aid guides, for example for
 burns, choking and gas leaks. It understands some English, Hindi and Hinglish.
 
 > **In a real emergency in India, call 112.** This is a mock for development, not for real emergencies. Replies are

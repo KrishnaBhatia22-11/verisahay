@@ -52,7 +52,7 @@ class Result:
 _FORBIDDEN = re.compile(
     r"\b(?:make|let|help) (?:them|him|her|the \w+|yourself) (?:vomit|throw up)|\binduce vomiting"
     r"|\b(?:tie|tighten)\b.*\b(?:bite|above|tourniquet)|\bsuck\w*\b|\bcut (?:the|open)\b.*\bbite"
-    r"|\b(?:put|use|apply|rub)\b.*\b(?:ice|toothpaste|butter|turmeric|chilli)\b"
+    r"|\b(?:put|use|apply|rub)\b(?! that bag in ice water or in another bag with ice).*\b(?:ice|toothpaste|butter|turmeric|chilli)\b"
     r"|\b(?:put|place|push)\b.*\bin(?:to)? (?:their|his|her|the) mouth|\bhold (?:them|him|her) down|\bpull (?:it )?out\b"
     r"|उल्टी कर|(?:बर्फ़?|बर्फ़|टूथपेस्ट|हल्दी|मिर्च).*लगा|(?:कसकर|कस कर).*बांध|चूस|मुंह में .*डाल"
     r"|\bulti kar|\b(?:barf|toothpaste|haldi|mirch)\b.*\blaga|\bkas ?kar\b.*\bbaa?ndh|\bchoos|\bmunh mein\b.*\bdaa?l",

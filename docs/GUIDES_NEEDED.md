@@ -1,8 +1,11 @@
 # Guides that are still needed
 
-Updated on 23 December 2026. 15 first aid guides were added from [GUIDE_SOURCES.md](GUIDE_SOURCES.md): choking, choking baby,
+Updated on 24 December 2026. 15 first aid guides were added from [GUIDE_SOURCES.md](GUIDE_SOURCES.md): choking, choking baby,
 burn, seizure, poisoning, snakebite, electric shock (also a fallen wire), gas leak, drowning, heart attack, stroke, severe
 allergy, head injury, low sugar and animal bite. They are written from published sources and not reviewed by a doctor or lawyer.
+
+Eight more were approved by Krishna on 24 December 2026: chemical burn, chemical in the eye, heatstroke, nosebleed, asthma attack,
+severed part, ill baby and swallowed object.
 
 A new guide needs a source for every step, or the mark "own caution", in `app/sources.py`. `python -m scripts.check_sources`
 lists what is old or incomplete.
@@ -12,17 +15,14 @@ lists what is old or incomplete.
 | Danger | Name in `danger_signs` | Reply shown now |
 | --- | --- | --- |
 | Childbirth | `childbirth` | Call 112, the medical steps |
-| Swallowed object, such as a battery | `swallowed object` | Call 112, the medical steps |
 | Trapped or crushed | `trapped or crushed` | Call 112, the medical steps |
 | Serious injury, such as a visible bone | `serious injury` | Call 112, the medical steps |
-| Body part cut off or caught in a machine | `amputation or crush` | Call 112, the medical steps |
-| Shock or collapse | `shock or collapse` | Call 112, the medical steps |
-| Very ill baby | `very ill baby` | Call 112, the medical steps |
+| Body part caught in a machine, not cut off | `amputation or crush` | Call 112, the medical steps |
+| Shock or collapse, not from heat | `shock or collapse` | Call 112, the medical steps |
 | Being followed | `being followed` | The violence steps |
 | Someone breaking in | `break-in` | The violence steps |
 
-Drafts that wait for approval: [GUIDE_DRAFTS.md](GUIDE_DRAFTS.md) (asthma attack, childbirth, severed finger or limb, very ill baby,
-swallowed object).
+One draft waits for a better source: childbirth, see [GUIDE_DRAFTS.md](GUIDE_DRAFTS.md).
 
 ## Situations without a fitting reply
 

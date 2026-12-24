@@ -10,6 +10,7 @@ app/danger_for_guides.py add more danger signs to the ones here.
 import re
 from typing import Literal
 
+from app.contacts import EMERGENCY
 from app.danger_by_meaning import BODY_PAIN, BY_MEANING, UNBEARABLE
 from app.danger_for_guides import FOR_GUIDES
 from app.danger_two_parts import HEAT_STROKE, OVERTURNED, THING_FELL, TWO_PARTS, WRONG_TOUCH
@@ -308,10 +309,9 @@ def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
     return found
 
 
-# The whole message. "Help me with my homework" is more than a call for help.
-_CRY = r"(?:bacha+o+|bacha+ lo|save me|help(?: me)?|sos|मुझे बचाओ|मुझे बचा लो|बचाओ|बचा लो|mujhe bacha+o+)"
-_POLITE = r"(?:please|plz|pls|koi|कोई|प्लीज)"
-_ONLY_A_CALL = re.compile(rf" (?:{_POLITE} )*{_CRY}(?: (?:{_CRY}|{_POLITE}))* ")
+# The whole message. "Help me with my homework" is more than a call for help. "Please help" alone stays urgent.
+_CRY = r"(?:bacha+o+|bacha+ lo|mujhe bacha+o+|save me|help(?: me)?|sos|(?:मुझे )?(?:बचाओ|बचा लो))"
+_ONLY_A_CALL = re.compile(rf"(?: (?:koi|कोई))?(?: {_CRY})+ ")
 
 
 def cleaned(message: str) -> str:
@@ -354,6 +354,10 @@ _RELATION = (
 )
 # "pati ko maara" means the husband was hit, so a relation followed by ko/ka/ke/ki is skipped.
 _DOER = _RELATION + r"(?! (?:ko|ka|ke|ki|को|का|के|की|was|is being|got|has been|were) )"
+_ACID = r"(?:acid|teza+b|chemicals?|kemikal|bleach|phenyl|तेजाब|एसिड|केमिकल|ब्लीच|फिनाइल)"
+_FAMILY = (  # also those who are not in _RELATION
+    rf"(?:{_DOER}|(?:brother|sister|uncle|aunt|son|daughter|cousin|(?:brother|sister|son) in law|bhai|chacha|mama|devar|jeth|jija|nanad|bet[ae]|भाई|चाचा|मामा|देवर|जेठ|जीजा|ननद|बेट[ाे]))"
+)
 _ABUSE = (
     r"(?:beats?|beating|hits?(?! (?:by|a|the) )|hitting|slaps?|slapped|punched|punches|kicks?|kicked"
     r"|chokes|choked|abuses?|abusing|abused|abusive|tortures?|tortured|threatens?|threatened"
@@ -391,6 +395,10 @@ _WHO_FELL = (
 # a later message can move the session up this list, never down.
 _INCIDENTS: dict[IncidentType, re.Pattern[str]] = {
     "domestic_violence": _compile(
+        # Acid thrown by somebody of the family.
+        rf"{_ACID}~8 by (?:my|her|his) {_FAMILY}",
+        rf"{_FAMILY}~2 (?:thr[eo]w\S*|pour\S*|splash\S*|put)~2 {_ACID}~3 (?:me|us|him|her|them|my|his)",
+        rf"{_FAMILY} (?:ne|ने)~6 {_ACID}~3 (?:phe[nk]+\S*|da+l\S*|gira\S*|फेंक\S*|डाल\S*|गिरा\S*)",
         rf"{_DOER}~4 (?:{_ABUSE}|{_CONTROL})",
         rf"in ?laws~8 {_ABUSE}|(?:sasura+l|ससुराल)(?: wal[aei]| वाल[ाे])?~8 {_ABUSE}|in ?laws~9 {_CONTROL}",
         r"(?:uska|uske|उसका|उसके) (?:aa?dmi|mard|gharwala|आदमी|मर्द|घरवाला)~3 (?:maa?r|pee?t|मार|पीट)\S*",
@@ -566,6 +574,7 @@ _HE = r"(?:he|dad|daddy|papa|father|brother|son|husband|boyfriend|uncle|grandfat
 _FILLS = r"(?: (?:has|have|just|accidentally|also|must have|slipped|and)){0,3}"
 # Removed before looking for violence: a car, a current or a stroke can "hit" too.
 _NOT_AN_ATTACK = _compile(
+    r"(?:asthma\S*|dame|dama|अस्थमा|दमा|दमे)~1 (?:attack|अटैक)",
     r"(?:heart|hearts|pulse) (?:(?:is|was|has|not|stopped|keeps) )*beat(?:ing|s)?(?! (?:me|her|him|us|my|up) )",
     r"(?:jhatk[ae]|झटक[ाे])~1 (?:maa?r|मार)\S*",
     r"(?:dogs?|puppy|cat|monkeys?|cow|bull|pit ?bull|german shepherd|rottweiler|labrador|snake|bees?)~1 attack(?:ed|s|ing)?|attacked by~3 (?:dogs?|monkeys?|cat|cow|bull|pit ?bull|bees)",
@@ -918,7 +927,7 @@ def only_sees_violence(message: str) -> bool:
 # --- a lost child
 
 _A_CHILD = (
-    r"(?:child|kid|baby|toddler|son|daughter|children|kids|(?:[1-9]|1[0-7]) year old(?: \S+)?|bac+h+[aeio]\S*|bet[aei]|बच्च[ाेी]|बेट[ाेी])(?! (?:ka|ki|ke|का|की|के) )"
+    r"(?:child|kid|baby|toddler|son|daughter|children|kids|(?:[1-9]|1[0-7]) year old(?: \S+)?|bach?c+h+[aeio]\S*|bet[aei]|बच्च[ाेी]|बेट[ाेी])(?! (?:ka|ki|ke|का|की|के) )"
 )
 _LOST_CHILD = _compile(
     rf"{_A_CHILD}(?: (?:is|has|have|are|got|went|goes|gone|been))+ (?:missing|lost)(?! (?:his|her|the|a|their|weight|interest|in (?:thoughts?|books?)) )",
@@ -937,10 +946,10 @@ def child_is_missing(message: str) -> bool:
 # --- questions about the app, and general rights
 
 _NOT_ANSWERED = r"(?:pick\S*|answer\S*|work\S*|connect\S*|respond\S*|reach\S*|utha?\S*|lag\S*|mil\S*|jawab|chal\S*|उठ\S*|लग\S*|मिल\S*|जवाब|चल\S*)"
-_NOBODY_ANSWERS_112 = _compile(
-    rf"112~4 (?:not|isnt|wont|doesnt|didnt|nobody|no one|never|cant|<no>)~2 {_NOT_ANSWERED}|112~4 (?:busy|engaged|unreachable)",
-    rf"(?:nobody|no one|koi|कोई)~3 {_NOT_ANSWERED}~4 112|112~3 {_NOT_ANSWERED} <no>",
-    r"(?:cant|cannot|not able to|unable to)~1 (?:reach|get through|connect)~2 112",
+_NOBODY_ANSWERS_THE_CALL = _compile(
+    rf"{EMERGENCY.number}~4 (?:not|isnt|wont|doesnt|didnt|nobody|no one|never|cant|<no>)~2 {_NOT_ANSWERED}|{EMERGENCY.number}~4 (?:busy|engaged|unreachable)",
+    rf"(?:nobody|no one|koi|कोई)~3 {_NOT_ANSWERED}~4 {EMERGENCY.number}|{EMERGENCY.number}~3 {_NOT_ANSWERED} <no>",
+    rf"(?:cant|cannot|not able to|unable to)~1 (?:reach|get through|connect)~2 {EMERGENCY.number}",
 )
 _ABOUT_THIS_CHAT = _compile(
     r"(?:is|are) (?:this |the |my |our )?(?:chat|app|conversation|messages?) (?:\S+ )?(?:safe|private|secret|secure|saved|stored|recorded|confidential)",
@@ -951,7 +960,7 @@ _OTHER_CHAT = _compile(r"whatsapp|insta\S*|facebook|telegram|he|she|they|his|her
 
 
 def nobody_answers_112(message: str) -> bool:
-    return bool(_NOBODY_ANSWERS_112.search(_clean(message)))
+    return bool(_NOBODY_ANSWERS_THE_CALL.search(_clean(message)))
 
 
 def asks_about_this_chat(message: str) -> bool:

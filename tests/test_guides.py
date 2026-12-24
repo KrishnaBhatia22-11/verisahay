@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from app import core, guide_rules, rules, sources
-from app.replies import FOR_THE_USER, LABEL, NOTICE, ON_PHONE_QUESTION, REPLIES, RIGHTS, RIGHTS_LABEL, UNDER_ONE_QUESTION
+from app import core, guide_rules, main, rules, sources
+from app.replies import CALL_NOW, FOR_THE_USER, LABEL, NOTICE, ON_PHONE_QUESTION, REPLIES, RIGHTS, RIGHTS_LABEL, UNDER_ONE_QUESTION
 from tests.test_chat import LANGUAGES, chat, clock, numbers, triage  # noqa: F401
 
 DOC = (Path(__file__).parent.parent / "docs" / "GUIDE_SOURCES.md").read_text(encoding="utf-8")
@@ -15,6 +15,7 @@ GUIDES = [
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
     "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar",
     "animal_bite",
+    "chemical_burn", "chemical_eye", "heatstroke", "nosebleed", "asthma_attack", "severed_part", "ill_baby", "swallowed_object",
 ]
 
 
@@ -53,7 +54,7 @@ def test_the_sources_are_the_ones_in_the_source_file(key):
 
 def test_every_link_is_the_one_in_the_source_file():
     in_doc = dict(re.findall(r"^- ([SL]\d+) .*?(https://\S+)$", DOC, re.M))
-    assert len(in_doc) == 45
+    assert len(in_doc) == 59
     assert {name: link for name, link in sources.LINKS.items() if name in in_doc} == in_doc
 
 
@@ -106,6 +107,7 @@ def test_each_warning_is_there_in_every_language(key):
 def test_no_step_tells_anyone_to_do_a_forbidden_thing(language):
     for key in REPLIES:
         for step in REPLIES[key][language].steps:
+            step = step.replace("Put that bag in ice water or in another bag with ice. The part must not touch the ice directly.", "")  # a cut-off part, approved
             if re.search(FORBIDDEN[language], step):
                 assert re.search(NOT[language], step), (key, step)
 
@@ -187,6 +189,46 @@ MESSAGES = {
         "a dog bit my son on the leg", "I was scratched by a monkey at the temple",
         "भाई को कुत्ते ने काट लिया", "बंदर ने मेरे हाथ पर नोच लिया",
         "mere bete ko kutte ne kaat liya", "billi ne panja maara haath par",
+    ],
+    "chemical_burn": [
+        "bleach spilled on my father's arm", "caustic soda fell on her hands",
+        "उसके हाथ पर केमिकल गिर गया", "मेरी बहन के पैर पर तेजाब गिर गया",
+        "phenyl uske haath par gir gaya", "tezaab bhai ke pair par gir gaya",
+    ],
+    "chemical_eye": [
+        "bleach went into his eye", "toilet cleaner splashed in her eyes",
+        "उसकी आंख में चूना चला गया", "भाई की आंखों में केमिकल चला गया",
+        "bachche ki aankh mein harpic chala gaya", "dost ki aankh mein chuna gir gaya",
+    ],
+    "heatstroke": [
+        "my grandfather has heatstroke", "he worked in the sun and is confused now",
+        "पापा को लू लग गई है", "दादी को लू लगी है",
+        "papa ko loo lag gayi hai", "dadi ko dhoop mein uljhan ho rahi hai",
+    ],
+    "nosebleed": [
+        "my daughter has a nosebleed", "her nose is bleeding",
+        "भाई की नाक से खून आ रहा है", "बेटे की नकसीर फूट गई",
+        "bhai ki naak se khoon aa raha hai", "bete ki nakseer phoot gayi",
+    ],
+    "asthma_attack": [
+        "my son has an asthma attack", "her asthma is getting worse",
+        "भाई को अस्थमा का अटैक आया है", "दादी का अस्थमा बिगड़ रहा है",
+        "behen ko dama ka attack aaya hai", "papa ko asthma ka attack aa raha hai",
+    ],
+    "severed_part": [
+        "his finger was cut off", "a machine cut off her thumb",
+        "उसकी उंगली कटकर अलग हो गई", "मशीन से उसकी उंगली कट गई",
+        "uski ungli kat kar alag ho gayi", "machine se bhai ka angootha kat gaya",
+    ],
+    "ill_baby": [
+        "my baby is limp and not feeding", "my newborn has a fever",
+        "नवजात को बुखार है", "नवजात दूध नहीं पी रहा और सुस्त है",
+        "navjat ko bukhar hai", "2 mahine ke bachche ko bukhar hai",
+    ],
+    "swallowed_object": [
+        "my son swallowed a coin", "my daughter ate a battery",
+        "बच्चे ने चुंबक निगल लिया", "बेटी ने सिक्का निगल लिया",
+        "bachche ne battery nigal li", "beti ne sikka nigal liya",
     ],
 }
 SCRIPT = ["english", "english", "hindi", "hindi", "hinglish", "hinglish"]
@@ -285,6 +327,46 @@ LOOK_ALIKES = {
         "I had a hot dog, one bite only", "my dog bit my shoe", "kutte ko khana khilaya", "सपने में कुत्ते ने काटा",
         "let us grab a bite to eat",
     ],
+    "chemical_burn": [
+        "the chemical factory is near my house", "chemistry exam tomorrow",
+        "acid rain is bad for plants", "केमिकल का पेपर कल है",
+        "bleach kahan milta hai",
+    ],
+    "chemical_eye": [
+        "dust in my eye", "which eye drops are good",
+        "keep an eye on the cleaner", "आंख की जांच करानी है",
+        "aankh ka number badh gaya",
+    ],
+    "heatstroke": [
+        "the heat is too much today", "my phone gets hot in the sun",
+        "i want a sun hat", "आज बहुत गर्मी है",
+        "dhoop bahut tez hai",
+    ],
+    "nosebleed": [
+        "my nose is blocked", "i want a nose ring",
+        "the dog has a wet nose", "नाक बंद है",
+        "naak mein khujli hai",
+    ],
+    "asthma_attack": [
+        "what is asthma", "where can i buy an inhaler",
+        "asthma is a long word", "अस्थमा क्या है",
+        "inhaler ki keemat kya hai",
+    ],
+    "severed_part": [
+        "i cut off his phone call", "the power was cut off",
+        "my finger hurts from typing", "बिजली कट गई",
+        "ungli mein angoothi atak gayi",
+    ],
+    "ill_baby": [
+        "my baby is sleeping", "what does a baby eat",
+        "my baby turns one today", "बच्चा सो रहा है",
+        "bachche ka naam kya rakhun",
+    ],
+    "swallowed_object": [
+        "the battery is dead", "i need a coin for the bus",
+        "he swallowed his pride", "बैटरी खत्म हो गई",
+        "magnet kahan milega",
+    ],
 }
 
 
@@ -355,6 +437,7 @@ def test_low_sugar_needs_diabetes(message):
 
 def test_in_a_critical_case_the_first_step_names_112_except_for_gas():
     for key, _, message in CASES:
+        main.LIMITER.reset()  # more than 120 messages
         body = chat(message)
         if body["urgency"] == "critical" and key != "gas_leak":
             assert "112" in texts(body)[0], message
@@ -440,6 +523,9 @@ SELF_MESSAGES = {
     "burn": "I burnt my face with hot oil", "poisoning": "I drank phenyl by mistake", "snakebite": "a snake bit me",
     "heart_attack": "my chest hurts a lot", "stroke": "my face is drooping", "head_injury": "I hit my head and I am vomiting",
     "severe_allergy": "my tongue is swelling after eating nuts", "low_sugar": "I am diabetic and I am shaking and sweating",
+    "chemical_burn": "acid fell on my hand", "chemical_eye": "acid splashed into my eye", "heatstroke": "I have heatstroke",
+    "nosebleed": "my nose is bleeding", "asthma_attack": "I have an asthma attack and cannot breathe",
+    "severed_part": "my finger was cut off", "swallowed_object": "I swallowed a battery",
 }
 
 
@@ -448,7 +534,9 @@ SELF_MESSAGES = {
 def test_the_guide_speaks_to_the_user(key, language):
     body = chat(SELF_MESSAGES[key], language=language)
     own = FOR_THE_USER[key][language]
-    assert body["urgency"] == "critical" and body["reply"] == own.text
+    assert body["urgency"] == "critical"
+    first = f"{CALL_NOW['default'][language]} " if key == "asthma_attack" else ""  # "Call 112 now" comes before the inhaler
+    assert body["reply"] == first + own.text
     assert [step for step in texts(body) if step in own.steps] == list(own.steps)
     assert REPLIES["medical_self"][language].steps[1] in texts(body)
     assert "112" in texts(body)[0]
@@ -465,10 +553,18 @@ def test_the_patient_is_told_to_get_help():
     assert shown(chat("I am choking")) == "medical_self"  # nobody can hit their own back
 
 
-@pytest.mark.parametrize("found", [{"gas_leak", "electric_shock"}, {"burn", "head_injury"}, {"drowning", "seizure"}, {"burn", "choking_child"}])
+@pytest.mark.parametrize("found", [{"burn", "head_injury"}, {"burn", "choking_child"}])
 def test_two_guides_are_never_a_choice(found):
     assert guide_rules.choose(found, [], "other") is None
     for one in found - {"choking_child"}:
+        assert guide_rules.choose({one}, [], "other") == one
+
+
+@pytest.mark.parametrize("found, wins", [({"gas_leak", "electric_shock"}, "gas_leak"), ({"drowning", "seizure"}, "drowning")])
+def test_a_warning_about_the_place_wins(found, wins):
+    """Krishna decided: "do not touch any switch" and "do not go into the water" must be shown."""
+    assert guide_rules.choose(found, [], "other") == wins
+    for one in found:
         assert guide_rules.choose({one}, [], "other") == one
 
 

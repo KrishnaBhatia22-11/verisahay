@@ -6,9 +6,11 @@ import pytest
 from app.contacts import ALL_CONTACTS
 from app.replies import (
     CALL_NOW,
+    CHAT_IS_SAFE,
     FOR_THE_USER,
     LABEL,
     LOW_MOOD_STEP,
+    NOBODY_ANSWERS,
     NOTICE,
     REPLIES,
     RIGHTS,
@@ -26,6 +28,7 @@ KNOWN_NUMBERS = {contact.number for contact in ALL_CONTACTS}
 GUIDES = {
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
     "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite",
+    "chemical_burn", "chemical_eye", "heatstroke", "nosebleed", "asthma_attack", "severed_part", "ill_baby", "swallowed_object",
 }
 # Numbers that are no helpline, such as "5 blows". They are listed one by one, so a new number needs a decision.
 OTHER_NUMBERS = {
@@ -36,6 +39,13 @@ OTHER_NUMBERS = {
     "severe_allergy": {"5"},
     "low_sugar": {"3", "15"},
     "animal_bite": {"15"},
+    "chemical_burn": {"1"},
+    "chemical_eye": {"20"},
+    "heatstroke": {"30"},
+    "nosebleed": {"10", "15"},
+    "asthma_attack": {"1", "30", "60", "10", "2"},
+    "ill_baby": {"38", "3", "39", "6", "36", "12"},
+    "chat_is_safe": {"60"},
     "rights: fraud_2027": {"1", "2027", "5"},
     "under_one_question": {"1"},
 }
@@ -56,6 +66,8 @@ SENTENCES = [
     for name, shared in {
         **CALL_NOW,
         "notice": NOTICE,
+        "nobody_answers": NOBODY_ANSWERS,
+        "chat_is_safe": CHAT_IS_SAFE,
         "low_mood": LOW_MOOD_STEP,
         "stuck": STUCK_STEP,
         "road_self": ROAD_SELF_STEP,
@@ -87,6 +99,8 @@ def test_every_incident_type_and_special_reply_exists():
         "emotional_support",
         "emotional_support_other",
         "sharing",
+        "missing_child",
+        "domestic_violence_witness",
         *GUIDES,
     }
 
@@ -145,7 +159,7 @@ def test_script_matches_the_language(where, language, text):
         assert re.search(r"[\u0900-\u097F]", text)
         assert not re.search(r"[A-Za-z]", text.replace("cybercrime.gov.in", ""))
     else:
-        assert text.isascii()
+        assert text.replace("°C", "C").isascii()
 
 
 @pytest.mark.parametrize("where, language, text", SENTENCES)

@@ -3,6 +3,7 @@
 import pytest
 
 from app import rules
+from app.replies import REPLIES
 from tests.test_later_messages import talk
 
 
@@ -60,7 +61,7 @@ def test_a_heat_stroke_is_critical_but_not_a_stroke(message):
     answer = talk(message)
     assert answer.urgency == "critical" and "112" in answer.steps[0].text
     assert "stroke" not in rules.danger_signs(message)
-    assert answer.steps[1:] == talk("he is unconscious" if message.isascii() and "loo" not in message else {"usko loo lag gayi hai": "woh behosh hai"}.get(message, "वह बेहोश है")).steps[1:]
+    assert [step.text for step in answer.steps] == list(REPLIES["heatstroke"][answer.language].steps)
 
 
 def test_heat_stroke_and_a_stroke_together_keep_both():

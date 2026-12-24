@@ -19,6 +19,7 @@ from app.danger_two_parts import (
     HEAT_AND_CONFUSED,
     HEAT_STROKE,
     HIGH_SUGAR,
+    HOT_AND_CONFUSED,
 )
 from app.people import Who
 from app.replies import ReplyKey
@@ -31,9 +32,10 @@ Hint = Literal[
     "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar", "bleeds_inside", "snake_near", "not_awake", "head",
     "chemical_burn", "chemical_eye", "heatstroke", "nosebleed", "asthma_attack", "severed_part", "ill_baby", "swallowed_object",
     "has_asthma", "age_under_one", "age_over_one", "child_is_missing", "user_is_child", "witness", "victim",
+    "breath_is_hard",
 ]
 NOT_A_GUIDE: frozenset[Hint] = frozenset(
-    {"diabetes", "bleeds_inside", "snake_near", "not_awake", "head", "has_asthma", "age_under_one", "age_over_one", "child_is_missing", "user_is_child", "witness", "victim"}
+    {"diabetes", "bleeds_inside", "snake_near", "not_awake", "head", "has_asthma", "age_under_one", "age_over_one", "child_is_missing", "user_is_child", "witness", "victim", "breath_is_hard"}
 )
 HINTS: tuple[Hint, ...] = get_args(Hint)
 
@@ -171,7 +173,7 @@ _THROWN = words(
     r"throw\S*|threw|poured|attack\S*|on purpose|phe[nk]+\S*|gira (?:di|de)\S*|daal (?:di|de)\S*|फेंक\S*|गिरा (?:दि|दे)\S*|डाल (?:दि|दे)\S*|हमल\S*"
     r"|(?:by|from)~1 (?:my|a|some|his|her)"
 )
-_HEAT = words(HEAT_STROKE, HEAT_AND_CONFUSED)
+_HEAT = words(HEAT_STROKE, HEAT_AND_CONFUSED, HOT_AND_CONFUSED)
 _NOSE = r"(?:nose|nostrils?|naa?k|नाक)"
 _NOSEBLEED = words(
     rf"nose ?bleed\S*|nakseer|naksir|नकसीर|{_NOSE}~4 (?:blood|bleed\S*|khoo+n|khun|खून)|(?:blood|bleed\S*|khoo+n|khun|खून)~5 {_NOSE}"
@@ -185,9 +187,16 @@ _ASTHMA_FIT = words(rf"{ASTHMA} (?:ka|का)~1 (?:daura|दौरा)")
 _PART = r"(?:fingers?|hand|toes?|ears?|thumb|nose|arm|leg|foot|ungli\S*|haa?th|pair|angoo?tha|kaan|naa?k|उंगली\S*|हाथ|पैर|अंगूठा|कान|नाक)"
 _CUT_OFF = words(
     rf"(?:cut|chopped|torn|ripped|bitten|bit|sliced|came|come) off~2 {_PART}|{_PART} (?:\S+ ){{0,3}}off(?! (?:the|my|his|her) )",
+    rf"(?:machine|मशीन)~4 {_PART} (?:kat|कट)\S*",
     rf"{_PART}~4 (?:alag|अलग)|(?:severed|amputated)~1 {_PART}|{_PART}~2 severed",
 )
 _BABY = words(r"baby|babys|newborn|new born|infant|navjaa?t|shishu|नवजात|शिशु")
+# In Hindi "bachcha" is a baby or a child. These two signs are about a small one.
+_SMALL_ONE = r"(?:baby|bac+h+\S*|bach?c+h+\S*|बच्च\S*)"
+_SMALL_ONE_IS_ILL = words(
+    rf"{_SMALL_ONE}~4 (?:peshaa?b|पेशाब)~1 <no>",
+    rf"{_SMALL_ONE}~2 (?:ro\S*|रो\S*) (?:band|बंद) <no>~5 {FEVER}|{_SMALL_ONE}~4 {FEVER}~5 (?:ro\S*|रो\S*) (?:band|बंद) <no>",
+)
 _UNBORN = words(r"kick\S*|womb|belly|pregnan\S*|garbh\S*|pet (?:mein|me)|गर्भ\S*|पेट में")
 _BABY_IS_ILL = words(FEVER, r"<no>~2 (?:urine|pee|peed|peshab)|(?:not|hasnt|no)~2 (?:urine|pee\S*|urinat\S*|wet nappy)")
 _ADULT = words(
@@ -312,6 +321,8 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("head")  # the answer to "where?"
     if NOT_AWAKE.search(text) and not _A_WISH.search(text):
         found.add("not_awake")
+    if _BREATH_IS_HARD.search(text):
+        found.add("breath_is_hard")
     if _DIABETES.search(text):
         found.add("diabetes")
     if _SMALL_WATER.search(text):
@@ -350,7 +361,7 @@ def _new_guides(text: str, signs: set[str]) -> set[Hint]:
     if "amputation or crush" in signs and _CUT_OFF.search(text):
         found.add("severed_part")
     is_baby = (_BABY.search(text) or _UNDER_ONE.search(text)) and not _UNBORN.search(text)
-    if not _OVER_ONE.search(text) and ("very ill baby" in signs and not _UNBORN.search(text) or is_baby and _BABY_IS_ILL.search(text)):
+    if not _OVER_ONE.search(text) and ("very ill baby" in signs and not _UNBORN.search(text) or is_baby and _BABY_IS_ILL.search(text) or _SMALL_ONE_IS_ILL.search(text)):
         found.add("ill_baby")
     if "swallowed object" in signs and (_CHILD.search(text) or not _ADULT.search(text)):
         found.add("swallowed_object")
@@ -400,6 +411,8 @@ NOT_AWAKE = words(
     r"behosh\S*|(?:uth|jaa?g) (?:hi |bhi )?<no> (?:<raha>|<gone>|rahe)|(?:saa?ns) (?:bhi )?<no>~1 (?:le|aa|chal)\S*|nabz~2 <no>",
     r"बेहोश\S*|(?:उठ|जाग) (?:ही |भी )?नहीं (?:रह\S*|पा)|सांस (?:भी )?नहीं~1 (?:ले|आ|चल)\S*|नब्ज~2 नहीं",
 )
+# In Hindi these words mean "no breath" and also "cannot get enough air".
+_BREATH_IS_HARD = words(r"(?:saa?ns|सांस) (?:bhi |भी )?<no>~1 (?:aa\S*|le paa?\S*|आ\S*|ले पा\S*)")
 _A_WISH = words(r"want\S*|wish\S*|hop(?:e|es|ing)|prays?|chaah?t\S*|chaht\S*|kaash|चाहत\S*|काश")
 
 
@@ -439,7 +452,9 @@ def _the_right_one(guides: set[Hint], signs: set[str], found: set[Hint]) -> set[
     """Pairs where Krishna or the texts say which guide fits."""
     if "has_asthma" in found and "not breathing" in signs:
         guides = guides | {"asthma_attack"}
-    if "not_awake" in found:
+    if "not_awake" in found and "breath_is_hard" in found and "asthma_attack" in guides:
+        pass  # with asthma, "saans nahi aa rahi" means "cannot get air". "Unconscious" is a sign that does not fit
+    elif "not_awake" in found:
         guides = guides - {"asthma_attack", "ill_baby", "heatstroke"}  # first check breathing
     if "chemical_burn" in guides:
         guides = guides - {"burn", "chemical_eye"}  # core.py adds the step for the eye

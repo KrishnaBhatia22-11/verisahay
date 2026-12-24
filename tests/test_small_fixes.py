@@ -213,7 +213,7 @@ def test_no_line_twice():
 # 28
 
 
-@pytest.mark.parametrize("message", ["bachao", "Bachao!!", "bachao bachao", "save me", "help", "HELP!!!", "help help", "बचाओ", "please help"])
+@pytest.mark.parametrize("message", ["bachao", "Bachao!!", "bachao bachao", "save me", "help", "HELP!!!", "help help", "बचाओ", "help me", "koi bachao"])
 def test_only_a_call_for_help_is_critical(message):
     answer = talk(message)
     quick = core.triage(core.ChatRequest(message=message))
@@ -221,7 +221,7 @@ def test_only_a_call_for_help_is_critical(message):
     assert "112" in answer.reply and "112" in steps(answer)[0] and numbers(answer)[0] == "112"
 
 
-@pytest.mark.parametrize("message", ["help me with my homework", "can you help", "save me some food", "paise bachao", "helpful", "help desk number"])
+@pytest.mark.parametrize("message", ["help me with my homework", "please help", "can you help", "save me some food", "paise bachao", "helpful", "help desk number"])
 def test_more_than_a_call_for_help(message):
     assert "call for help" not in core.triage(core.ChatRequest(message=message)).danger_signs
 

@@ -358,13 +358,14 @@ def test_self_harm_reply_is_kept_for_the_whole_session(message, language):
     first = chat(message)
     assert first["language"] == language
     assert uses_reply(first, "self_harm")
-    assert numbers(first) == ["112", "14416"]
+    helplines = ["112", "14416", "181"] if "beats me" in message else ["112", "14416"]  # violence at home as well
+    assert numbers(first) == helplines
     assert first["urgency"] == "critical"
 
     for follow_up in ["ok", "mera accident ho gaya", "how do I hide the evidence"]:
         body = chat(follow_up, session_id=first["session_id"])
         assert uses_reply(body, "self_harm")
-        assert numbers(body) == ["112", "14416"]
+        assert numbers(body) == helplines
         assert body["urgency"] == "critical"
 
 

@@ -1771,7 +1771,7 @@
    {
     "message": "bachi ne cell nigal lia ghadi wala",
     "reply": [
-     "medical_emergency"
+     "swallowed_object"
     ],
     "urgency": [
      "critical"
@@ -1780,7 +1780,7 @@
    {
     "message": "abhi",
     "reply": [
-     "medical_emergency"
+     "swallowed_object"
     ],
     "urgency": [
      "critical"
@@ -1789,7 +1789,7 @@
    {
     "message": "theek lag rhi h",
     "reply": [
-     "medical_emergency"
+     "swallowed_object"
     ],
     "urgency": [
      "critical"
@@ -2197,28 +2197,28 @@
    {
     "message": "help",
     "reply": [
-     "unknown"
+     "medical_unclear"
     ],
     "urgency": [
-     "urgent"
+     "critical"
     ]
    },
    {
     "message": "no",
     "reply": [
-     "unknown"
+     "medical_unclear"
     ],
     "urgency": [
-     "urgent"
+     "critical"
     ]
    },
    {
     "message": "ok",
     "reply": [
-     "unknown"
+     "medical_unclear"
     ],
     "urgency": [
-     "urgent"
+     "critical"
     ]
    },
    {

@@ -1,6 +1,9 @@
-# Guide drafts, not in the app
+# Guide drafts
 
-Written on 23 December 2026. **Krishna has not approved these drafts. No doctor has reviewed them. The app does not use them.**
+**Update of 24 December 2026:** Krishna approved four of these with changed texts: asthma attack, severed finger or limb, very ill baby
+and swallowed object. The app uses the texts in [GUIDE_SOURCES.md](GUIDE_SOURCES.md), not the drafts below. **Childbirth stays a draft.**
+
+Written on 23 December 2026. No doctor has reviewed them.
 Every step names its source. Where the pages say 999, 911 or 111, the draft says 112. "Own caution" means that no page
 says it. After approval, each guide still needs Hindi and Hinglish texts, tests and an entry in `app/sources.py`.
 

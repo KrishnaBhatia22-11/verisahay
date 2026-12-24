@@ -43,3 +43,14 @@ Each line: what we chose, what we did not choose, and why.
 | The page tells the user that a message is too long | Cut it at 2000 characters | The danger could be in the part that is cut off |
 | "Hide this page" replaces the page | Open a new tab | With a new tab, the chat would still be behind it |
 | High sugar, or insulin that was not taken, switches off the guide that gives sugar | Read "diabetic and confused" as low sugar every time | The NHS page on high blood sugar calls confusion or drowsiness with high sugar an emergency. The general 112 reply says no food |
+| "My nose is bleeding" is critical, "nosebleed" alone is urgent | Make both urgent, as the guide suggests | Krishna decided. "Bleeding" was critical before, and no urgency may go down. 112 comes first, then the nosebleed guide |
+| The battery guide does not mention honey | Tell people to give honey, as US pages do | No Indian or British source was found for it. The guide says to give nothing to eat or drink |
+| No disinfectant in the animal bite guide | Add it as a step | India's rabies programme lists it as a step with clinic supplies. People at home have soap and water |
+| A lost child: 112 first, then 1098 | 1098 first | Own caution. Krishna read https://pib.gov.in/PressReleasePage.aspx?PRID=1942873: 1098 is for "children in difficult situations", and lost children are not named |
+| An acid attack shows the chemical burn steps between the violence steps | Only the violence steps, or only first aid | Rinsing cannot wait. Going to a safe place stays first, 112 is in step 2, and the helplines, the police advice and the rights stay |
+| Spilled acid is an accident | Every "acid" is an attack | "Acid fell on my hand" needs rinsing and no police advice. It stays critical. If it is unclear, it counts as an attack |
+| Gas wins over electricity, and water wins over a seizure | The general reply when two guides fit | Krishna decided. "Do not touch any switch" and "do not go into the water" protect the helper |
+| The label "the user is a child" is stored for at most 60 minutes | Forget it after the message | "I am 14", and later "my dad hits me", must show 1098. It is private, like the other labels |
+| Somebody who sees violence gets their own text | "This is not your fault" for everybody | That text is for the victim. If the user is also a victim, the text for the victim is shown |
+| Only "bachao", "save me", "help" or "help me" is critical, with the sign `call for help` | Every message with "help" | "Help me with my homework" is no emergency. "Please help" alone stays urgent, as before |
+| With asthma, "saans nahi aa rahi" shows the inhaler guide after 112 | First check if the person is awake | In Hindi it also means "cannot get enough air". "Unconscious" or "stopped breathing" still shows the general steps |

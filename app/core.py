@@ -122,7 +122,7 @@ class Assessment:
     rights: tuple[RightsKey, ...] = ()
     # REQUIRE_REVIEW is on and the source check of the guide is missing or old: show the emergency reply instead.
     only_emergency_reply: bool = False
-    # The message is about 112 or about this chat: a fixed text, and the steps of the talk stay.
+    # The user cannot reach the emergency number, or asks about this chat: a fixed text, and the steps of the talk stay.
     instead: Literal["", "nobody_answers", "chat_is_safe"] = ""
 
 
@@ -230,7 +230,7 @@ def _signs_from_answers(answers: dict[Question, Answer]) -> list[str]:
     if answers.get("talking_normally") == "no":
         signs.append("head injury")
     if answers.get("after_a_hit") == "yes":
-        signs.append("head injury")  # the nosebleed guide says 112 in this case
+        signs.append("head injury")  # the nosebleed guide says to call in this case
     if answers.get("has_inhaler") == "no":
         signs.append("not breathing")
     if answers.get("bleeding_slows") == "no":
