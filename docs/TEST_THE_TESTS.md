@@ -1,7 +1,7 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **226 of 226 changes are caught now.** The whole run takes a few minutes.
+for every line below. **227 of 227 changes are caught now.** The whole run takes a few minutes.
 
 ## What the tests missed at first
 
@@ -140,6 +140,7 @@ These are changes that we chose. The tests can still miss others.
 | danger: 'he cnt breath' is not corrected | caught by test_typed_in_panic |
 | incident: 'he is asleep, he hit me' does not start the discreet mode | caught by test_watched_in_hindi |
 | reply: somebody who does not wake up gets the self-harm text | caught by test_not_awake |
+| guides: a stick for a child in a bucket | caught by test_text_fits |
 | guides: high sugar gets the guide that gives sugar | caught by test_high_sugar |
 | danger: poison after a fight counts as an attack | caught by test_high_sugar |
 | danger: a child gives the age later and nothing happens | caught by test_watched |
