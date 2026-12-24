@@ -137,7 +137,7 @@ async def mock_scenario(
 
 
 @app.get("/v1/health")
-def get_health() -> dict[str, str]:
+def get_health() -> dict[str, str | bool]:
     return core.health()
 
 

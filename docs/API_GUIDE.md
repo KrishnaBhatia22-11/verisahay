@@ -6,10 +6,11 @@ are **written from published sources and not reviewed by a doctor or lawyer**. U
 
 ## New in 1.1
 
-Two additions. A client written for 1.0 works without a change.
+Three additions. A client written for 1.0 works without a change.
 
 - Request: `allow_ai`, optional, `false` if it is missing. Triage takes it too and ignores it.
 - Chat reply: `ai_used`, true or false.
+- Health: `ai_available`, true or false.
 
 The AI is Gemini, and it is off on the server by default. It was only tested with a fake so far. How good it is: not measured yet.
 
@@ -82,9 +83,14 @@ Behind a proxy, start uvicorn with `--forwarded-allow-ips` and the address of th
 {
   "status": "ok",
   "mode": "mock",
-  "schema_version": "1.1"
+  "schema_version": "1.1",
+  "ai_available": false
 }
 ```
+
+`ai_available` is true if the AI is switched on and connected on the server. Show the user the AI choice only then. While you
+wait for the answer, or if the request fails, hide the choice and do not send `allow_ai`. Nothing else may wait for it. The API never
+says why the AI is off. True is no promise: a call can still fail, and then the rules answer.
 
 ### GET /v1/contacts
 
@@ -124,7 +130,7 @@ Haryana.
 | --- | --- | --- | --- |
 | `message` | text, 1 to 2000 characters | yes | What the user wrote |
 | `session_id` | text or null | no | null for the first message, then the ID from the last chat reply |
-| `language` | see below, or null | no | null: the app detects it for every message |
+| `language` | see below, or null | no | null: the app detects it. A very short reply without a clear language, such as "ok", "2" or "5 din", keeps the language of the chat |
 | `state` | text or null | no | Accepted, but it changes nothing in chat yet |
 | `incident_type` | see below, or null | no | Send it if the user pressed an incident button |
 | `allow_ai` | `true` or `false` | no | `true` only if the user has agreed that this message goes to Google. Ask an adult, never tick it for the user. null is refused |

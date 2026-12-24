@@ -104,8 +104,9 @@ def _today() -> date:
     return date.today()
 
 
-def health() -> dict[str, str]:
-    return {"status": "ok", "mode": MODE, "schema_version": SCHEMA_VERSION}
+def health() -> dict[str, str | bool]:
+    """ai_available is only yes or no. Why it is off, the model and the key are nobody's business."""
+    return {"status": "ok", "mode": MODE, "schema_version": SCHEMA_VERSION, "ai_available": AI is not None}
 
 
 def find_contacts(
