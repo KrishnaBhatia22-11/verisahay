@@ -4,12 +4,13 @@ import logging
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 from app import danger_for_guides, feelings, guide_rules, questions, rules, settings, sources, vehicles
 from app.contacts import (
     ALL_CONTACTS,
+    AMBULANCE,
     BY_INCIDENT,
     CHILD_ABUSE,
     EMERGENCY,
@@ -18,14 +19,17 @@ from app.contacts import (
     MENTAL_HEALTH,
     SELF_HARM,
     UNKNOWN,
+    WOMEN,
 )
 from app.people import Who, who_needs_help
 from app.questions import Answer, Question
 from app.replies import (
     BLEEDING_STEP,
     CALL_NOW,
+    CHAT_IS_SAFE,
     FOR_THE_USER,
     LOW_MOOD_STEP,
+    NOBODY_ANSWERS,
     NOTICE,
     ON_PHONE_QUESTION,
     PRESS_STEP,
@@ -118,6 +122,8 @@ class Assessment:
     rights: tuple[RightsKey, ...] = ()
     # REQUIRE_REVIEW is on and the source check of the guide is missing or old: show the emergency reply instead.
     only_emergency_reply: bool = False
+    # The message is about 112 or about this chat: a fixed text, and the steps of the talk stay.
+    instead: Literal["", "nobody_answers", "chat_is_safe"] = ""
 
 
 def _is_small_cut(request: ChatRequest, before: Session) -> bool:
@@ -223,6 +229,14 @@ def _signs_from_answers(answers: dict[Question, Answer]) -> list[str]:
         signs.append("unconscious")
     if answers.get("talking_normally") == "no":
         signs.append("head injury")
+    if answers.get("after_a_hit") == "yes":
+        signs.append("head injury")  # the nosebleed guide says 112 in this case
+    if answers.get("has_inhaler") == "no":
+        signs.append("not breathing")
+    if answers.get("bleeding_slows") == "no":
+        signs.append("bleeding")
+    if answers.get("danger_now") == "yes":
+        signs.append("violence now")
     return signs
 
 
@@ -231,6 +245,20 @@ def _new_hints(message: str, before: Session, answers: dict[Question, Answer]) -
     found |= guide_rules.from_later_signs(danger_for_guides.signs_after(before.hints, clean(message)))
     if guide_rules.poison_by_accident(before.danger_signs, message):
         found |= {"poisoning"}  # "she drank phenyl", and later "by mistake"
+    if answers.get("chemical_in_eyes") == "yes":
+        found |= {"chemical_eye"}
+    if answers.get("after_a_hit") == "yes":
+        found |= {"head_injury"}
+    if answers.get("baby_breathing") == "no":
+        found |= {"not_awake"}  # first check breathing
+    if rules.says_i_am_a_child(message):
+        found |= {"user_is_child"}
+    if rules.child_is_missing(message):
+        found |= {"child_is_missing"}
+    if rules.only_sees_violence(message):
+        found |= {"witness"}
+    elif rules.detect_incident(message) == "domestic_violence":
+        found |= {"victim"}
     return found
 
 
@@ -279,9 +307,11 @@ def _reply_key(message: str, session: Session) -> ReplyKey:
         return "refusal_harm"
     if rules.wants_to_evade(message):
         return "refusal"
+    if (guide := _guide(session)) in guide_rules.CHEMICALS:
+        return guide  # also after an acid attack: rinsing cannot wait. _guide_steps keeps the violence steps
     if rules.CHILD_ABUSE in session.danger_signs:
         return "child_abuse"
-    if session.small_cut and not _guide(session):
+    if session.small_cut and not guide:
         return "minor_cut"
     if session.incident_type == "cyber_fraud" and session.danger_signs:
         # The fraud reply starts with the fraud helpline, but bodily danger needs EMERGENCY first.
@@ -290,8 +320,12 @@ def _reply_key(message: str, session: Session) -> ReplyKey:
         key = session.incident_type
     if session.damage:
         return "road_damage"
-    if key in ("medical_emergency", "unknown") and (guide := _guide(session)):
+    if key in ("medical_emergency", "unknown") and guide:
         return guide
+    if key == "unknown" and "child_is_missing" in session.hints and set(session.danger_signs) <= {rules.CALL_FOR_HELP}:
+        return "missing_child"
+    if key == "domestic_violence" and "witness" in session.hints and "victim" not in session.hints:
+        return "domestic_violence_witness"
     if key == "unknown" and session.danger_signs == (NOT_SAFE,):
         return "self_harm"
     if key == "unknown" and not session.danger_signs and session.support:
@@ -309,14 +343,22 @@ _MEDICAL_REPLY: dict[Who, ReplyKey] = {
 
 
 # A gas leak or a fallen wire may have hurt nobody. Diabetes alone is no emergency.
-_NOT_ONLY_MEDICAL: frozenset[guide_rules.Hint] = frozenset(
-    {"gas_leak", "electric_shock", "diabetes", "bleeds_inside", "snake_near", "not_awake", "head"}
-)
+_NOT_ONLY_MEDICAL: frozenset[guide_rules.Hint] = guide_rules.NOT_A_GUIDE | {"gas_leak", "electric_shock"}
 _NEW_FRAUD_RULE = date(2027, 1, 1)
 
 
 def _rights(message: str, key: ReplyKey, session: Session) -> tuple[RightsKey, ...]:
     """General information for the end of the steps."""
+    if key in ("refusal", "refusal_harm"):
+        return ()
+    return tuple(dict.fromkeys([*_rights_of_reply(message, key, session), *rules.rights_that_fit(message)]))
+
+
+def _rights_of_reply(message: str, key: ReplyKey, session: Session) -> tuple[RightsKey, ...]:
+    if key in guide_rules.CHEMICALS and rules.CHILD_ABUSE in session.danger_signs:
+        return ("child_abuse", "zero_fir")
+    if key in guide_rules.CHEMICALS or key == "domestic_violence_witness":
+        key = session.incident_type  # an acid attack, or an accident
     if key == "road_accident":
         return () if session.who == "self" else ("good_samaritan", "hospital_payment")
     if key == "domestic_violence":
@@ -343,6 +385,8 @@ def _all_signs(
         signs["serious burn"] = None
     if before.incident_type in ("violence", "domestic_violence") and rules.says_i_am_a_child(message):
         signs[rules.CHILD_ABUSE] = None  # "my dad hits me", and the age only in a later message
+    if "user_is_child" in before.hints and rules.hurts_the_child_who_writes(message):
+        signs[rules.CHILD_ABUSE] = None  # "I am 14", and later "my dad hits me"
     after_a_shock = before.support or before.incident_type in ("cyber_fraud", "violence", "domestic_violence")
     if after_a_shock and danger_for_guides.pills_after_a_shock(expand(text)):
         signs["self-harm"] = None  # "I lost all my money", and later "I took pills"
@@ -363,10 +407,10 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
     new_signs = [] if small_cut else rules.danger_signs(request.message, before.small_cut)
     answers = _answers(request.message, before)
     signs = _all_signs(request.message, before, new_signs, answers)
-    hints = _new_hints(request.message, before, answers)
+    hints = guide_rules.chokes_on_an_object(_new_hints(request.message, before, answers), signs)
     damage = _only_damage(request, before, signs, answers)
     incident_type = _incident_type(request, before.incident_type, small_cut, damage)
-    if incident_type == "unknown" and hints - _NOT_ONLY_MEDICAL:
+    if incident_type == "unknown" and hints - _NOT_ONLY_MEDICAL or _is_spilled_acid(request, before, incident_type, hints):
         incident_type = "medical_emergency"
     answered = before.answered | set(answers)
     if _NOT_AWAKE & set(new_signs):
@@ -393,7 +437,7 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
     )
     urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
     # A guide may still matter later: a bite can cause rabies weeks after it happened.
-    if small_cut or (urgency == "normal" and (hints - {"diabetes", "bleeds_inside", "snake_near", "not_awake", "head"} or rules.says_strange(request.message))):
+    if small_cut or (urgency == "normal" and (hints - guide_rules.NOT_A_GUIDE or rules.says_strange(request.message))):
         urgency = "urgent"  # even when it is old
     reply_key = _reply_key(request.message, session)
     return Assessment(
@@ -404,7 +448,22 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
         session=session,
         rights=_rights(request.message, reply_key, session),
         only_emergency_reply=SETTINGS.require_review and not sources.may_show(reply_key, _today()),
+        instead=_instead(request.message, new_signs),
     )
+
+
+def _is_spilled_acid(request: ChatRequest, before: Session, found: IncidentType, hints: frozenset[guide_rules.Hint]) -> bool:
+    """The word "acid" counts as an attack. "Acid fell on my hand" is none, and it stays critical."""
+    is_new = before.incident_type in ("unknown", "medical_emergency") and request.incident_type != "violence"
+    return found == "violence" and is_new and bool(hints & guide_rules.CHEMICALS) and guide_rules.spilled_by_accident(request.message)
+
+
+def _instead(message: str, new_signs: list[str]) -> Literal["", "nobody_answers", "chat_is_safe"]:
+    if rules.nobody_answers_112(message):
+        return "nobody_answers"
+    if not new_signs and rules.asks_about_this_chat(message) and rules.detect_incident(message) == "unknown":
+        return "chat_is_safe"
+    return ""
 
 
 # These also show Tele-MANAS, as the last contact.
@@ -415,13 +474,22 @@ def _contacts(result: Assessment) -> list[Contact]:
     contacts = _main_contacts(result)
     if _MAY_NEED_COUNSELLOR & set(result.session.danger_signs) and MENTAL_HEALTH not in contacts:
         contacts = [*contacts, MENTAL_HEALTH]
+    if _sad_too(result) and MENTAL_HEALTH not in contacts:
+        contacts = [*contacts, MENTAL_HEALTH]
+    if result.instead == "nobody_answers" and AMBULANCE not in contacts:
+        contacts = [*contacts, AMBULANCE]  # the text names it
     return sources.usable(contacts)
+
+
+def _sad_too(result: Assessment) -> bool:
+    """ "I lost my money", and later "I cannot face my family"."""
+    return bool(result.session.support) and result.session.incident_type in ("cyber_fraud", "unknown")
 
 
 def _main_contacts(result: Assessment) -> list[Contact]:
     if result.reply_key == "self_harm":
-        return SELF_HARM
-    if result.reply_key == "child_abuse":
+        return [*SELF_HARM, WOMEN] if result.session.incident_type == "domestic_violence" else SELF_HARM
+    if result.reply_key in ("child_abuse", "missing_child"):
         return CHILD_ABUSE
     if result.reply_key == result.session.support:
         return EMOTIONAL_SUPPORT
@@ -465,6 +533,8 @@ def _steps(result: Assessment) -> list[Step]:
         texts[PRESS_STEP[result.reply_key]] = STUCK_STEP[result.language]
     if result.reply_key == "unknown" and not result.session.danger_signs:
         texts.append(LOW_MOOD_STEP[result.language])
+    if result.reply_key == "cyber_fraud" and result.session.support:
+        texts.append(LOW_MOOD_STEP[result.language])
     bleeding = "bleeding" in result.session.danger_signs and "bleeds_inside" not in result.session.hints
     if bleeding and result.reply_key not in REPLIES_WITH_BLEEDING_STEP:
         call_step = next(i for i, text in enumerate(texts) if EMERGENCY.number in text)
@@ -488,13 +558,18 @@ def _guide_steps(result: Assessment) -> list[str]:
     if key not in guide_rules.HINTS:
         return []
     texts = list(_guide_reply(result).steps)
+    if key == "chemical_burn" and "chemical_eye" in result.session.hints:
+        texts.insert(1, REPLIES["chemical_eye"][language].steps[0])
     if result.urgency != "critical" or key == "gas_leak":
         return texts  # a call from inside a room full of gas is dangerous, so the guide says "from outside"
     if EMERGENCY.number not in texts[0]:
         texts.insert(0, REPLIES["medical_emergency"][language].steps[0])
-    if result.session.who == "self":
+    if result.session.who == "self" and key != "ill_baby":
         after = 2 if key == "severe_allergy" else 1  # its first two steps belong together: injector and call
         texts.insert(after, REPLIES["medical_self"][language].steps[1])  # ask someone to stay with you
+    if key in guide_rules.CHEMICALS and result.session.incident_type in ("violence", "domestic_violence"):
+        safe_place, *_, leave_the_scene = REPLIES["violence"][language].steps
+        return [safe_place, *texts, leave_the_scene]
     return texts
 
 
@@ -503,7 +578,9 @@ def _numbered(texts: list[str]) -> list[Step]:
 
 
 # Guides that are not always critical, and their step that says when to call the emergency number.
-_WHEN_TO_CALL: dict[ReplyKey, int] = {"burn": 4, "head_injury": 0, "animal_bite": 3}
+_WHEN_TO_CALL: dict[ReplyKey, int] = {
+    "burn": 4, "head_injury": 0, "animal_bite": 3, "chemical_eye": 1, "nosebleed": 3, "asthma_attack": 2, "ill_baby": 0,
+}
 
 
 def _call_now(result: Assessment) -> str:
@@ -523,6 +600,10 @@ def _call_now_key(result: Assessment, otherwise: str) -> str:
 def _reply_text(result: Assessment) -> str:
     if result.only_emergency_reply:
         return CALL_NOW[_call_now_key(result, "default")][result.language]
+    if result.instead:
+        return {"nobody_answers": NOBODY_ANSWERS, "chat_is_safe": CHAT_IS_SAFE}[result.instead][result.language]
+    if result.reply_key == "asthma_attack" and result.urgency == "critical":
+        return f"{CALL_NOW['default'][result.language]} {_guide_reply(result).text}"
     road_and_stuck = result.reply_key == "road_accident" and result.session.stuck
     # The road text says "firm pressure". The unknown text says "I am not sure what happened", which
     # is wrong when we know of a danger such as a fire or a gas leak.
@@ -589,6 +670,16 @@ _FIRST_QUESTION: dict[ReplyKey, Question] = {
     "head_injury": "talking_normally",
     "low_sugar": "can_swallow",
     "animal_bite": "heavy_bleeding",
+    "chemical_burn": "chemical_in_eyes",
+    "chemical_eye": "what_in_eye",
+    "heatstroke": "awake",
+    "nosebleed": "after_a_hit",
+    "asthma_attack": "has_inhaler",
+    "severed_part": "bleeding_slows",
+    "ill_baby": "baby_breathing",
+    "swallowed_object": "battery_or_magnet",
+    "missing_child": "last_seen",
+    "domestic_violence_witness": "danger_now",
 }
 _ASK_ONCE: frozenset[Question] = frozenset({"feeling_safe"}) | questions.OPEN
 

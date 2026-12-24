@@ -14,6 +14,9 @@ _LONELY = r"(?:feel\S*|fil|mehsoo?s|mahsoo?s|lagta|lagti|lag <raha>)"
 _FEELING = words(
     r"depres\S*|dipres\S*|sad|sadness|unhappy|miserable|hopeless\S*|helpless|worthless|lonely|loneliness",
     r"(?:feel\S*|so|all|completely|always|very)~1 alone|anxi(?:ous|ety)\S*|panic\S*|stress(?:ed|ful|ing)?",
+    # Shame after a loss
+    r"(?:cant|cannot|can not|how (?:can|will|do) i)~1 face~2 (?:family|parents|wife|husband|children|anyone|everyone|people|them)",
+    r"(?:kya|kaise|क्या|कैसे) (?:muu?n?h|मुंह) (?:dikha|दिखा)\S*|(?:muu?n?h|मुंह) (?:dikhane|दिखाने) (?:layak|laayak|लायक)",
     r"overwhelmed|nervous\S*|heart ?broken|cry|cries|crying|cried|mental\S*|emotional\S*|burn(?:t|ed)? ?out",
     r"feel\S* (?:so |very )?empty",
     r"(?:feel\S*|been|is|am|im)~1 (?:low|down)(?= (?:since|after|lately|these|for|and|because|all|today) | $)",

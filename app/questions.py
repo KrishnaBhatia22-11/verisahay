@@ -15,10 +15,13 @@ Question = Literal[
     # first aid guides
     "can_cough", "under_one", "baby_breathing", "burn_size", "how_long", "what_swallowed", "breathing_normally", "power_off",
     "everyone_out", "out_of_water", "when_started", "airway", "talking_normally", "can_swallow",
+    "chemical_in_eyes", "what_in_eye", "after_a_hit", "has_inhaler", "bleeding_slows", "battery_or_magnet",
+    # a lost child, a witness
+    "last_seen", "danger_now",
 ]
 Answer = Literal["yes", "no", "unclear"]
 # Not yes-or-no questions. They are asked once, and the danger rules read the answer.
-OPEN: frozenset[Question] = frozenset({"burn_size", "how_long", "what_swallowed", "when_started"})
+OPEN: frozenset[Question] = frozenset({"burn_size", "how_long", "what_swallowed", "when_started", "what_in_eye", "last_seen"})
 ABOUT_SAFETY: frozenset[Question] = frozenset({"safe_place", "safe_to_chat", "feeling_safe", "child_safe"})
 
 _YES_WORD = r"(?:yes|yeah|yep|yup|haan|han|haa|ha|ji|हां|जी)"

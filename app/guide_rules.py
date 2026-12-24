@@ -9,17 +9,32 @@ from typing import Literal, get_args
 
 from app import rules
 from app.danger_for_guides import DIABETES, SNAKE_NEAR
-from app.danger_two_parts import FOOD_IN_THROAT, HIGH_SUGAR
+from app.danger_two_parts import (
+    ASTHMA,
+    ASTHMA_ATTACK,
+    CHEMICAL_IN_EYE,
+    CHEMICAL_ON_SKIN,
+    FEVER,
+    FOOD_IN_THROAT,
+    HEAT_AND_CONFUSED,
+    HEAT_STROKE,
+    HIGH_SUGAR,
+)
 from app.people import Who
 from app.replies import ReplyKey
 from app.text import words
 
-# What a message says about the guide. The last two are no guides: a child chokes and the age is unknown, and someone
-# has diabetes.
+# What a message says about the guide. The names in NOT_A_GUIDE are only facts for later messages. "choking_child" is a
+# child that chokes while the age is unknown.
 Hint = Literal[
     "choking", "choking_baby", "burn", "seizure", "poisoning", "snakebite", "electric_shock", "gas_leak", "drowning",
     "heart_attack", "stroke", "severe_allergy", "head_injury", "low_sugar", "animal_bite", "choking_child", "diabetes", "high_sugar", "bleeds_inside", "snake_near", "not_awake", "head",
+    "chemical_burn", "chemical_eye", "heatstroke", "nosebleed", "asthma_attack", "severed_part", "ill_baby", "swallowed_object",
+    "has_asthma", "age_under_one", "age_over_one", "child_is_missing", "user_is_child", "witness", "victim",
 ]
+NOT_A_GUIDE: frozenset[Hint] = frozenset(
+    {"diabetes", "bleeds_inside", "snake_near", "not_awake", "head", "has_asthma", "age_under_one", "age_over_one", "child_is_missing", "user_is_child", "witness", "victim"}
+)
 HINTS: tuple[Hint, ...] = get_args(Hint)
 
 _BY_SIGN: dict[str, Hint] = {
@@ -51,11 +66,22 @@ _FITS_WITH: dict[str, set[str]] = {
     "head_injury": {"head injury", "shock or collapse"},
     "low_sugar": {"low blood sugar"},
     "animal_bite": {"serious bite"},
+    # After an acid attack the violence steps stay around this guide, see app/core.py.
+    "chemical_burn": {"serious burn", "weapon", "shock or collapse", "violence now", "being followed", "child abuse"},
+    "chemical_eye": {"serious burn", "weapon", "violence now", "being followed", "child abuse"},
+    "heatstroke": {"shock or collapse", "unconscious"},
+    "nosebleed": set(),
+    "asthma_attack": {"not breathing", "seizure"},  # "dame ka daura" is an asthma attack
+    "severed_part": {"amputation or crush", "serious injury", "serious bite", "weapon"},
+    "ill_baby": {"very ill baby", "not breathing", "shock or collapse"},
+    "swallowed_object": {"swallowed object"},
 }
+_NO_AIR = {"not breathing", "strangling or choking"}
+CHEMICALS: frozenset[Hint] = frozenset({"chemical_burn", "chemical_eye"})
 # The first steps keep the helper alive, so these stay whatever else happened.
 _ALWAYS: frozenset[Hint] = frozenset({"electric_shock", "gas_leak", "drowning"})
 # "Do not touch the person" and "no switches" also win when an ordinary guide fits too, such as a burn.
-# Both together stay unclear: one says to switch the power off, the other says to touch no switch.
+# With both, gas wins: one says to switch the power off, the other says to touch no switch.
 _WINS: frozenset[Hint] = frozenset({"electric_shock", "gas_leak"})
 # Only a helper can do these. The user themself gets the reply that speaks to them.
 _ONLY_FOR_HELPERS: frozenset[Hint] = frozenset({"choking", "choking_baby", "seizure", "drowning", "electric_shock"})
@@ -134,6 +160,40 @@ _BITE = words(
     rf"{_ANIMAL_HI} (?:k[aei]|का|के|की)~2 (?:kaa?t\S*|daa?nt|panj[ae]|kharo?n?ch\S*|काट\S*|दांत|पंज[ाे]|खरोंच\S*)",
 )
 _FOOD_IN_THROAT = words(FOOD_IN_THROAT)
+_CHEMICAL_ON_SKIN = words(CHEMICAL_ON_SKIN)
+_CHEMICAL_IN_EYE = words(CHEMICAL_IN_EYE)
+_THREAT = words(
+    r"(?:will|going to|gonna|wants? to|threat\S*|might)~2 (?:throw|pour|put|splash|attack)|threat\S*|dhamk\S*|धमक\S*",
+    r"(?:phe[nk]*|dal|daal) (?:de)?(?:ga|gi|ge|nge|unga)|phe[nk]*(?:ne|ega|enge)|(?:फेंक|डाल) ?(?:ने|दे(?:गा|गी|ंगे)|ेगा|ेंगे)",
+)
+_SPILLED = words(r"fell|spill\S*|splash\S*|leak\S*|by mistake|accident\S*|gir\S*|chhalk\S*|galti|गिर\S*|छलक\S*|गलती")
+_THROWN = words(
+    r"throw\S*|threw|poured|attack\S*|on purpose|phe[nk]+\S*|gira (?:di|de)\S*|daal (?:di|de)\S*|फेंक\S*|गिरा (?:दि|दे)\S*|डाल (?:दि|दे)\S*|हमल\S*"
+    r"|(?:by|from)~1 (?:my|a|some|his|her)"
+)
+_HEAT = words(HEAT_STROKE, HEAT_AND_CONFUSED)
+_NOSE = r"(?:nose|nostrils?|naa?k|नाक)"
+_NOSEBLEED = words(
+    rf"nose ?bleed\S*|nakseer|naksir|नकसीर|{_NOSE}~4 (?:blood|bleed\S*|khoo+n|khun|खून)|(?:blood|bleed\S*|khoo+n|khun|खून)~5 {_NOSE}"
+)
+_NOT_ONLY_THE_NOSE = words(
+    r"mouth|ears?|eyes?|vomit\S*|cough\S*|muu?n?h|kaan|aa?nkh\S*|ulti|मुंह|कान|आंख\S*|उल्टी|pregnan\S*|garbh\S*|गर्भ\S*|broken|tooti|टूट\S*"
+)
+_ASTHMA = words(ASTHMA)
+_ASTHMA_ATTACK = words(ASTHMA_ATTACK, rf"{ASTHMA}~6 (?:worse|bad|trouble|wheez\S*|breath\S*|saa?ns|सांस|bigad\S*|बिगड़\S*)|(?:wheez\S*|breath\S*|saa?ns|सांस)~6 {ASTHMA}")
+_ASTHMA_FIT = words(rf"{ASTHMA} (?:ka|का)~1 (?:daura|दौरा)")
+_PART = r"(?:fingers?|hand|toes?|ears?|thumb|nose|arm|leg|foot|ungli\S*|haa?th|pair|angoo?tha|kaan|naa?k|उंगली\S*|हाथ|पैर|अंगूठा|कान|नाक)"
+_CUT_OFF = words(
+    rf"(?:cut|chopped|torn|ripped|bitten|bit|sliced|came|come) off~2 {_PART}|{_PART} (?:\S+ ){{0,3}}off(?! (?:the|my|his|her) )",
+    rf"{_PART}~4 (?:alag|अलग)|(?:severed|amputated)~1 {_PART}|{_PART}~2 severed",
+)
+_BABY = words(r"baby|babys|newborn|new born|infant|navjaa?t|shishu|नवजात|शिशु")
+_UNBORN = words(r"kick\S*|womb|belly|pregnan\S*|garbh\S*|pet (?:mein|me)|गर्भ\S*|पेट में")
+_BABY_IS_ILL = words(FEVER, r"<no>~2 (?:urine|pee|peed|peshab)|(?:not|hasnt|no)~2 (?:urine|pee\S*|urinat\S*|wet nappy)")
+_ADULT = words(
+    r"father|mother|dad|mom|mum|husband|wife|uncle|aunt\S*|grand\S+|friend|man|woman|papa|mummy|pati|patni|dada|dadi|nana|nani|chach[ai]|पापा|मम्मी|पिता|मां|पति|पत्नी|दाद[ाी]|नान[ाी]|चाच[ाी]"
+)
+_I = words(r"i|ive|me|maine|mai?n|mujh\S*|मैंने|मैं|मुझ\S*")
 _BITE_IN_OTHER_WORDS = words(
     rf"(?:{_ANIMAL_EN}|{_ANIMAL_HI}|{_BREED})~5 (?:nipp?(?:ed|s)?|snapped at|attacked|sank its|(?:daa?nt|दांत)~1 (?:gad|gaad|laga|maa?r|गड़|गाड़|लगा|मार)\S*|kaa?t (?:li|kha)\S*)",
     r"(?:kutt\S*|bill?i|bandar\S*|कुत्त\S*|बिल्ली|बंदर\S*) (?:ne|ने)~3 (?:hamla|attack|हमला)",
@@ -174,7 +234,7 @@ _OUTER_WOUND = words(
 )
 _HEAD_HIT = words(
     r"(?:sir|sar|matha|mathe|सिर|सर|माथे) (?:par|pe|पर|पे)~1 (?:ee?nt|patthar|pathar|balla|ball|gamla|pankha|fan|darwaza|ईंट|पत्थर|बल्ला|गमला|पंखा|दरवाजा)~2 (?:gir|lag|laga|गिर|लग|लगा)",
-    r"(?:fell|fallen|landed|dropped)~2 on~1 (?:his |her |my |the )?head",
+    r"(?:fell|fallen|fall|landed|dropped)~2 on~1 (?:his |her |my |the )?head",
     r"(?:sir|sar|maa?th[ae]|सिर|माथ[ाे])~4 (?:takra|टकरा)\S*|(?:takra|टकरा)\S*~3 (?:sir|sar|सिर)",
     r"(?:hit|hits|banged|bumped|hurt|injur\S*|knocked|bang)~2 (?:my|his|her|their|the) (?:head|forehead|skull)|head injur\S*",
     r"(?:sir|sar|maa?the|सिर|माथे) (?:par|pe|mein|me|पर|पे|में)~3 (?:chot|lag|चोट|लग)\S*",
@@ -184,6 +244,8 @@ _HEAD_HIT = words(
 _LOOK_ALIKE = words(
     # bites
     r"hot ?dog\S*(?:~3 bites?)?|cat ?walk|bite to eat|bark(?:s|ing)? (?:is )?worse than~2 bite|(?:sapn[ae]|dream|movie|film|सपन[ाे]|फिल्म)~4 (?:dog|cat|kutt\S*|bandar|कुत्त\S*|बंदर)(?:~4 (?:bit\S*|kaa?t\S*|काट\S*))?",
+    # skin care and food
+    r"(?:hyaluronic|salicylic|glycolic|lactic|citric|folic|uric|amino) acid|chemical peel",
     # choking
     r"chok(?:e|es|ed|ing) (?:up|back|on (?:my|his|her) (?:words|tears))|(?:drain|pipe|sink|road|traffic|nala|nali|नाली|पाइप)~3 chok\S*",
     r"chok\S*~3 (?:drain|pipe|sink|carburettor|match|final|exam|interview)|(?:match|final|exam|interview)~4 chok\S*",
@@ -254,6 +316,9 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("diabetes")
     if _SMALL_WATER.search(text):
         found.discard("drowning")
+    found |= _new_guides(text, set(signs))
+    if _ASTHMA_FIT.search(text):
+        found.discard("seizure")
     if _LIGHTNING.search(text) and not _LIVE_WIRE.search(text):
         found.discard("electric_shock")
     if _PREGNANT.search(text) and not _ALLERGY_NAMED.search(text):
@@ -264,6 +329,51 @@ def hints(message: str) -> frozenset[Hint]:
     if _HIGH_SUGAR.search(text):
         found.add("high_sugar")
     return frozenset(found)
+
+
+def _new_guides(text: str, signs: set[str]) -> set[Hint]:
+    """The guides of 24 December 2026, and the facts that they need later."""
+    found: set[Hint] = set()
+    if not _THREAT.search(text):
+        if _CHEMICAL_ON_SKIN.search(text):
+            found.add("chemical_burn")
+        if _CHEMICAL_IN_EYE.search(text):
+            found.add("chemical_eye")
+    if _HEAT.search(text):
+        found.add("heatstroke")
+    if _NOSEBLEED.search(text) and not _NOT_ONLY_THE_NOSE.search(text):
+        found.add("nosebleed")
+    if _ASTHMA.search(text):
+        found.add("has_asthma")
+        if _ASTHMA_ATTACK.search(text):
+            found.add("asthma_attack")
+    if "amputation or crush" in signs and _CUT_OFF.search(text):
+        found.add("severed_part")
+    is_baby = (_BABY.search(text) or _UNDER_ONE.search(text)) and not _UNBORN.search(text)
+    if not _OVER_ONE.search(text) and ("very ill baby" in signs and not _UNBORN.search(text) or is_baby and _BABY_IS_ILL.search(text)):
+        found.add("ill_baby")
+    if "swallowed object" in signs and (_CHILD.search(text) or not _ADULT.search(text)):
+        found.add("swallowed_object")
+        if _UNDER_ONE.search(text):
+            found.add("age_under_one")
+        elif _OVER_ONE.search(text) or _I.search(text) and not _CHILD.search(text):
+            found.add("age_over_one")
+    return found
+
+
+def chokes_on_an_object(found: frozenset[Hint], signs: Iterable[str]) -> frozenset[Hint]:
+    """ "He swallowed a magnet", and later "he cannot breathe": the choking guide for the right age."""
+    if "swallowed_object" not in found or not _NO_AIR & set(signs) or found & {"choking", "choking_baby", "choking_child"}:
+        return found
+    if "age_under_one" in found:
+        return found | {"choking_baby"}
+    return found | ({"choking"} if "age_over_one" in found else {"choking_child"})
+
+
+def spilled_by_accident(message: str) -> bool:
+    """ "Acid fell on my hand" is no attack. If it is not clear, it counts as one."""
+    text = rules.cleaned(message)
+    return bool(_SPILLED.search(text)) and not (_THROWN.search(text) or _THREAT.search(text))
 
 
 def _choking(text: str) -> Hint:
@@ -325,8 +435,28 @@ def with_age(before: frozenset[Hint], message: str, under_one: str | None) -> fr
     return before
 
 
+def _the_right_one(guides: set[Hint], signs: set[str], found: set[Hint]) -> set[Hint]:
+    """Pairs where Krishna or the texts say which guide fits."""
+    if "has_asthma" in found and "not breathing" in signs:
+        guides = guides | {"asthma_attack"}
+    if "not_awake" in found:
+        guides = guides - {"asthma_attack", "ill_baby", "heatstroke"}  # first check breathing
+    if "chemical_burn" in guides:
+        guides = guides - {"burn", "chemical_eye"}  # core.py adds the step for the eye
+    if "head_injury" in guides:
+        guides = guides - {"nosebleed"}
+    if "severed_part" in guides:
+        guides = guides - {"animal_bite"}
+    if guides & {"choking", "choking_baby"}:
+        guides = guides - {"swallowed_object"}
+    if "drowning" in guides:
+        guides = guides - {"seizure"}
+    return guides - {"ill_baby"} if len(guides) > 1 else guides
+
+
 def choose(found: Iterable[Hint], signs: Iterable[str], who: Who) -> ReplyKey | None:
-    guides, signs = set(found) - {"bleeds_inside", "snake_near", "not_awake", "head"}, set(signs) - {"bleeding"}
+    guides = set(found) - (NOT_A_GUIDE - {"diabetes"})
+    signs = set(signs) - {"bleeding", rules.CALL_FOR_HELP}
     if "choking_child" in guides:
         return None  # another guide would need the age
     if "low blood sugar" in signs and "diabetes" in guides:
@@ -334,8 +464,9 @@ def choose(found: Iterable[Hint], signs: Iterable[str], who: Who) -> ReplyKey | 
     if "high_sugar" in guides:
         guides -= {"low_sugar", "high_sugar"}  # never give sugar to somebody whose sugar is high
     guides.discard("diabetes")
-    if len(wins := guides & _WINS) == 1:
-        guides = wins
+    guides = _the_right_one(guides, signs, set(found))
+    if wins := guides & _WINS:
+        guides = {"gas_leak"} if "gas_leak" in wins else wins
     if len(guides) != 1:
         return None
     guide = guides.pop()

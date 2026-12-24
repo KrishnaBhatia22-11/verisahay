@@ -4,6 +4,8 @@ Each part is a wide group of words, in either order and in three languages. So a
 are in it. Written after the first score of unseen set B, see docs/UNSEEN_SCORES.md. They can only add danger.
 """
 
+import re
+
 from app.danger_for_guides import DIABETES
 from app.text import words
 
@@ -134,6 +136,37 @@ THING_FELL = (
 )
 
 # An emergency too, but not a stroke of the brain: the stroke guide would be wrong. The name of the sign is one that the API already has.
+# --- the guides of 24 December 2026. app/guide_rules.py uses the same words.
+_CHEMICAL = (
+    r"(?:acid|teza+b|chemicals?|kemikal|bleach|phenyl|harpic|caustic\S*|(?:toilet|drain|oven|floor|bathroom) cleaner"
+    r"|तेजाब|एसिड|केमिकल|रसायन|ब्लीच|फिनाइल|हार्पिक)"
+)
+_SKIN = (
+    r"(?:skin|body|hands?|palms?|arms?|legs?|foot|feet|face|neck|chest|back|stomach|fingers?|haa?th\S*|pair\S*|chehr\S*|baa?ju|shar[ie]+r|badan"
+    r"|हाथ\S*|पैर\S*|चेहर\S*|बाजू|शरीर|बदन|त्वचा)"
+)
+_ON_SOMEONE = r"(?:me|him|us|them|someone|people|(?:my|his|her|a|the) (?:\S+ ){0,3}(?:son|daughter|child|wife|sister|brother|mother|father|friend|girl|boy|woman|man)|her(?= (?:$|(?:and|at|by|in|when|while|now|please|yesterday|today) )))"
+_ON_HI = r"(?:par|pe|pr|upar|पर|पे|ऊपर)"
+CHEMICAL_ON_SKIN = (
+    rf"{_CHEMICAL}~5 (?:on|onto|over)~3 {_SKIN}|{_CHEMICAL}~4 (?:on|onto|over|at) {_ON_SOMEONE}|{_CHEMICAL}~3 {_SKIN} {_ON_HI}|{_SKIN} {_ON_HI}~3 {_CHEMICAL}"
+    rf"|(?:mujh|us|un|uske|mere|kisi|मुझ|उस|उन|उसके|मेरे|किसी) {_ON_HI}~2 {_CHEMICAL}"
+    rf"|(?:{_CHEMICAL}|cement|सीमेंट)~3 (?:burn(?:s|t|ed)?(?! pile )|jal\S*|जल\S*)|burn\S* (?:by|from|with)~1 {_CHEMICAL}|acid attack"
+)
+CHEMICAL_IN_EYE = _both(
+    rf"(?:{_CHEMICAL}|cleaner|cement|lime|chuna|choona|petrol|kerosene|detergent|sanitizer|pesticide|keetnashak|चूना|सीमेंट|पेट्रोल|कीटनाशक)", r"(?:eyes?|aa?nkh\S*|आंख\S*)", 8
+)
+ASTHMA = r"(?:asthma\S*|asthama|dama|dame(?= (?:ka|ki) )|अस्थमा|दमा|दमे)"
+ASTHMA_ATTACK = _both(ASTHMA, r"(?:attack|अटैक|daura|दौरा)", 3)
+_NO_INHALER = r"(?:(?:no|without|forgot|lost|dont have)~2 inhaler|(?:inhaler|इनहेलर)~2 (?:khatam|finished|empty|<no>|खत्म|not working))"
+_CANNOT_SPEAK = r"(?:(?:cant|cannot|not|unable to|barely|hardly)~1 (?:speak|talk|breathe)\S*|(?:bol|बोल)~1 <no>)"
+_HOT_DAY = r"(?:in the (?:sun|heat)|from the heat|heat ?wave|garmi|dhoop|गर्मी|धूप)"
+HEAT_AND_CONFUSED = _both(_HOT_DAY, r"(?:confus\S*|talking nonsense|behki\S*|uljhan|बहकी\S*|उलझन)", 6)
+_WEEKS_OLD = (
+    r"(?:newborn|new born|navjaa?t|नवजात|(?:[12]|one|two|ek|do|एक|दो) (?:months?|mahin\S*|महीन\S*|माह)|(?:\d\d?|one|two|three|few) (?:days?|weeks?|din|hafte|दिन|हफ्ते) (?:old|ka|ki|ke|का|की|के))"
+)
+_THREE_TO_SIX = r"(?:(?:[3-6]|three|four|five|six|teen|char|paa?nch|chh?e|तीन|चार|पांच|छह) (?:months?|mahin\S*|महीन\S*|माह))"
+FEVER = r"(?:fever|bukhaa?r|temperature|बुखार)"
+
 HEAT_STROKE = r"(?:heat|sun) ?strokes?|loo lag\S*|लू लग\S*|हीट ?स्ट्रोक|सन ?स्ट्रोक"
 
 _WIRE = r"(?:wires?|cable|taa?r|तार)"
@@ -440,3 +473,13 @@ TWO_PARTS = {
 # A vehicle on its side is an accident, also when nobody says so.
 OVERTURNED = rf"{_VEHICLE}~4 {_OVERTURNED}|{_OVERTURNED}~3 {_VEHICLE}"
 WRONG_TOUCH = words(_both(_CHILD_WORD, _WRONG_TOUCH, 9))
+
+_FOR_THE_NEW_GUIDES = {
+    "serious burn": words(CHEMICAL_ON_SKIN),
+    "not breathing": words(_both(ASTHMA, _CANNOT_SPEAK, 9), _both(ASTHMA_ATTACK, _NO_INHALER, 8)),
+    "shock or collapse": words(HEAT_AND_CONFUSED),
+    "very ill baby": words(_both(_WEEKS_OLD, FEVER, 6), rf"{_THREE_TO_SIX}~8 {FEVER}~4 (?:39|4[0-2]|10[2-7])|(?:39|4[0-2]|10[2-7])~3 {FEVER}~6 {_THREE_TO_SIX}"),
+}
+for _sign, _pattern in _FOR_THE_NEW_GUIDES.items():
+    _old = TWO_PARTS.get(_sign)
+    TWO_PARTS[_sign] = re.compile(f"{_old.pattern}|{_pattern.pattern}") if _old else _pattern

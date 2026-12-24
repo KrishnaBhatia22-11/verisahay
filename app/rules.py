@@ -8,6 +8,7 @@ app/danger_for_guides.py add more danger signs to the ones here.
 """
 
 import re
+from typing import Literal
 
 from app.danger_by_meaning import BODY_PAIN, BY_MEANING, UNBEARABLE
 from app.danger_for_guides import FOR_GUIDES
@@ -185,6 +186,7 @@ _STRANGLING = "strangling or choking"
 # Extra signs that need more than a word list. See _hurts_a_child and _split_harm.
 CHILD_ABUSE = "child abuse"
 HARM_TO_OTHERS = "harm to others"
+CALL_FOR_HELP = "call for help"  # the message is nothing but "bachao" or "help"
 
 # Phrases removed before looking for one sign, because they mean something else.
 _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
@@ -301,7 +303,15 @@ def danger_signs(message: str, in_small_cut_session: bool = False) -> list[str]:
     if (spelled := respell(full)) != full:
         # Another spelling, such as "zehar" for "zeher". Only the listed signs: a cut needs the exact words.
         found += [sign for sign in _listed_signs(spelled) if sign not in found]
+    if _ONLY_A_CALL.fullmatch(text):
+        found.append(CALL_FOR_HELP)
     return found
+
+
+# The whole message. "Help me with my homework" is more than a call for help.
+_CRY = r"(?:bacha+o+|bacha+ lo|save me|help(?: me)?|sos|मुझे बचाओ|मुझे बचा लो|बचाओ|बचा लो|mujhe bacha+o+)"
+_POLITE = r"(?:please|plz|pls|koi|कोई|प्लीज)"
+_ONLY_A_CALL = re.compile(rf" (?:{_POLITE} )*{_CRY}(?: (?:{_CRY}|{_POLITE}))* ")
 
 
 def cleaned(message: str) -> str:
@@ -874,6 +884,103 @@ _LEFT_ALONE = _compile(
 
 def says_i_am_a_child(message: str) -> bool:
     return bool(_I_AM_A_CHILD.search(_clean(message)))
+
+
+def hurts_the_child_who_writes(message: str) -> bool:
+    """The user said earlier that they are a child. Read this message as if the age were in it."""
+    return _hurts_a_child(f"{_clean(message)}i am 9 ")
+
+
+# --- violence at home that the user only sees or hears
+
+_BEATS_EN = r"(?:beat|hit|slap|abus|kick|punch|hurt|tortur|threaten)\S*"
+_OF_THE_HOME = r"(?:wife|husband|mother|father|mom|dad|children|kids|parents|sister|daughter in law)"
+_BEATS_HI = r"(?:ma+r\S*|pee?t\S*|मार\S*|पीट\S*)"
+_WIFE_HI = r"(?:biwi|bivi|patni|wife|gharwali|bahu|बीवी|पत्नी|बहू)"
+_SEES_VIOLENCE = _compile(
+    rf"{_BEATS_EN} (?:up )?(?:his|her|their|my) {_OF_THE_HOME}",
+    rf"(?:neighbou?r|friend|sister|cousin|aunt|daughter|colleague|maid|mother|mom)s?~3 (?:husband|boyfriend|in laws|son|father)~3 {_BEATS_EN} her",
+    rf"(?:padosi\S*|padosan|पड़ोसी|पड़ोसन)~3 (?:ko|को)~2 {_BEATS_HI}|(?:apni|uski|अपनी|उसकी) {_WIFE_HI} (?:ko|को)~2 {_BEATS_HI}",
+    rf"(?:behen|bahan|saheli|dost|padosan|didi|बहन|सहेली|दोस्त|पड़ोसन|दीदी) (?:ka|ke|का|के) (?:pati|husband|पति)~2 (?:usko|use|उसको|उसे)~2 {_BEATS_HI}",
+)
+_ABOUT_ME = _compile(
+    r"me|us|mujh\S*|muje|mere ko|hum\S*|hamein|हम\S*|मुझ\S*|i am (?:his|her)|im (?:his|her)",
+    rf"my (?:husband|boyfriend|partner|in laws|wife)|mer[ae] (?:pati|husband|sasur|saas)|मेर[ाे] (?:पति|ससुर)|{_BEATS_EN} my wife",
+)
+_ASKING_FOR_ADVICE = _compile(r"(?:help|tell|advise) me")
+
+
+def only_sees_violence(message: str) -> bool:
+    text = _clean(message)
+    return bool(_SEES_VIOLENCE.search(text)) and not _ABOUT_ME.search(_ASKING_FOR_ADVICE.sub(" ", text))
+
+
+# --- a lost child
+
+_A_CHILD = (
+    r"(?:child|kid|baby|toddler|son|daughter|children|kids|(?:[1-9]|1[0-7]) year old(?: \S+)?|bac+h+[aeio]\S*|bet[aei]|बच्च[ाेी]|बेट[ाेी])(?! (?:ka|ki|ke|का|की|के) )"
+)
+_LOST_CHILD = _compile(
+    rf"{_A_CHILD}(?: (?:is|has|have|are|got|went|goes|gone|been))+ (?:missing|lost)(?! (?:his|her|the|a|their|weight|interest|in (?:thoughts?|books?)) )",
+    rf"(?:cant|cannot|can not|unable to|not able to) (?:find|locate)~1 (?:my|our|the) (?:\S+ )?{_A_CHILD}|(?:my|our) {_A_CHILD} got lost",
+    rf"lost (?:my|our) (?:\S+ )?{_A_CHILD}~1 (?:in|at|near) (?:the |a )?(?:\S+ )?(?:crowd|market|mela|fair|station|mall|park|temple|bazaa?r|bus|train|airport|shop)",
+    rf"{_A_CHILD}~1 (?:did not|didnt|has not|hasnt|not|never) (?:yet )?(?:come|came|return|returned|reach|reached)~1 (?:home|back|from)",
+    rf"{_A_CHILD}~3 (?:kho|gum|laa?pata|खो|गुम|लापता)~1 (?:<gone>|ga\S*|ho|hai|h|ग\S*|हो|है)",
+    rf"{_A_CHILD}~3 (?:ghar|घर)~1 <no>~1 (?:aa|lau?t|pahu?nch|आ|लौट|पहुंच)\S*|{_A_CHILD} <no> mil (?:<raha>)|{_A_CHILD} नहीं मिल <raha>",
+)
+
+
+def child_is_missing(message: str) -> bool:
+    return bool(_LOST_CHILD.search(_clean(message)))
+
+
+# --- questions about the app, and general rights
+
+_NOT_ANSWERED = r"(?:pick\S*|answer\S*|work\S*|connect\S*|respond\S*|reach\S*|utha?\S*|lag\S*|mil\S*|jawab|chal\S*|उठ\S*|लग\S*|मिल\S*|जवाब|चल\S*)"
+_NOBODY_ANSWERS_112 = _compile(
+    rf"112~4 (?:not|isnt|wont|doesnt|didnt|nobody|no one|never|cant|<no>)~2 {_NOT_ANSWERED}|112~4 (?:busy|engaged|unreachable)",
+    rf"(?:nobody|no one|koi|कोई)~3 {_NOT_ANSWERED}~4 112|112~3 {_NOT_ANSWERED} <no>",
+    r"(?:cant|cannot|not able to|unable to)~1 (?:reach|get through|connect)~2 112",
+)
+_ABOUT_THIS_CHAT = _compile(
+    r"(?:is|are) (?:this |the |my |our )?(?:chat|app|conversation|messages?) (?:\S+ )?(?:safe|private|secret|secure|saved|stored|recorded|confidential)",
+    r"(?:delete|erase|clear) (?:this |the |my |our |all )*(?:chat|messages?|conversation)|do you (?:save|store|record|keep)~1 (?:chat|messages?|what)",
+    r"(?:chat|messages?|चैट|मैसेज)~2 (?:safe|surakshit|save|private|delete|mita\S*|hata\S*|सेफ|सुरक्षित|सेव|डिलीट|मिटा\S*|हटा\S*)",
+)
+_OTHER_CHAT = _compile(r"whatsapp|insta\S*|facebook|telegram|he|she|they|his|her|usne|woh|उसने|वह")
+
+
+def nobody_answers_112(message: str) -> bool:
+    return bool(_NOBODY_ANSWERS_112.search(_clean(message)))
+
+
+def asks_about_this_chat(message: str) -> bool:
+    text = _clean(message)
+    return bool(_ABOUT_THIS_CHAT.search(text)) and not _OTHER_CHAT.search(text)
+
+
+_HOSPITAL = _compile(r"hospitals?|clinic|aspa?taa?l|अस्पताल|हॉस्पिटल|क्लिनिक")
+_WANTS_MONEY = _compile(
+    r"(?:wants?|asks?|asking|demand\S*|needs?)~3 (?:money|payment|deposit|advance|cash)|(?:money|payment|deposit|advance|pay)~2 (?:first|before)",
+    r"(?:paise|paisa|advance|पैसे|पैसा|एडवांस)~3 (?:maang|mang|मांग)\S*|(?:pehle|pahle|पहले)~2 (?:paise|paisa|पैसे|पैसा)|(?:paise|paisa|पैसे) (?:pehle|पहले)",
+)
+_COMPLAINT = _compile(r"complaints?|fir|report|shikaa?yat|शिकायत|एफआईआर|रिपोर्ट")
+_POLICE = _compile(r"police|cops?|thaa?n[ae]|पुलिस|थान[ाे]|fir")
+_REFUSES = _compile(
+    r"(?:refus\S*|not|wont|isnt|arent|dont|doesnt|never)~2 (?:writ\S*|tak\S*|regist\S*|fil\S*|accept\S*|lodg\S*)|refus\S*",
+    r"<no>~1 (?:likh|le|darj|लिख|ले|दर्ज)\S*|(?:likh\S*|darj|लिख\S*|दर्ज)~2 (?:se )?(?:<no>|mana|मना)",
+)
+
+
+def rights_that_fit(message: str) -> list[Literal["hospital_payment", "fir_refused"]]:
+    """The user names the problem itself, without a road accident or violence."""
+    text = _clean(message)
+    found: list[Literal["hospital_payment", "fir_refused"]] = []
+    if _HOSPITAL.search(text) and _WANTS_MONEY.search(text):
+        found.append("hospital_payment")
+    if _POLICE.search(text) and _COMPLAINT.search(text) and _REFUSES.search(text):
+        found.append("fir_refused")
+    return found
 
 
 def _hurts_a_child(text: str) -> bool:
