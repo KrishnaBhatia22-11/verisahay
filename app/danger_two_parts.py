@@ -179,7 +179,7 @@ TWO_PARTS = {
     "bleeding": words(r"(?:black|tarry|tar like) (?:stools?|poop|potty|motion)~3 (?:weak|dizzy|faint\S*|pale)|(?:kaa?l[aei]|काल[ाीे]) (?:mal|potty|latrine|stool|मल|पॉटी|लैट्रिन)~3 (?:kamzor\S*|chakkar|कमजोर\S*|चक्कर)", r"black vomit|vomit\S*~2 black|(?:kaali|kali|काली) (?:ulti|उल्टी)", r"(?:garbh|गर्भ)~1 (?:gir|गिर) (?:<gone>|gay\S*|गय\S*)|(?:having|had) a miscarriage"),
     "death": words(r"(?:marn[ae]|maa?rn[ae]|jaan se maa?rn[ae]|मारने|मारना) (?:ki|की) (?:dhamk\S*|धमक\S*)", r"(?:koi|कोई) (?:marr|mar|मर) <raha>"),
     "swallowed object": words(r"swallowed something|(?:kuch|kucch|कुछ) (?:nigal|निगल)\S*", r"(?:son|daughter|child|baby|kid|toddler)~2 swallowed (?:a|an|the|some)(?! (?:food|meal|bite|sweet|medicine|pill|tablet)\S* )"),
-    "unconscious": words(r"(?:slipped|fell|fallen)~6 (?:cannot|cant|can not|unable to|not able to) (?:get up|stand up|stand)", r"(?:he|she|they|father|mother|dad|mom|friend) (?:doesnt|does not|dont|isnt|is not|stopped) mov(?:e|ing)(?! (?:his|her|the|in|out|on|to|house|around) )", r"(?:budh\S*|buzurg|aa?dmi|aurat|बूढ़\S*|बुजुर्ग|आदमी|औरत)~2 (?:sadak|road|raste|zameen|सड़क|रोड|रास्ते|जमीन) (?:par|pe|पर|पे) (?:gir|pad|गिर|पड़)\S*", 
+    "unconscious": words(r"(?:bolte bolte|baa?t kar(?:te|ti) kar(?:te|ti)|chalte chalte|khade khade|baithe baithe|बोलते बोलते|बात करते करते|चलते चलते|खड़े खड़े|बैठे बैठे)~4 (?:gir|गिर) (?:<gone>|pad\S*|ga\S*|पड़\S*|ग\S*)", r"(?:slipped|fell|fallen)~6 (?:cannot|cant|can not|unable to|not able to) (?:get up|stand up|stand)", r"(?:he|she|they|father|mother|dad|mom|friend) (?:doesnt|does not|dont|isnt|is not|stopped) mov(?:e|ing)(?! (?:his|her|the|in|out|on|to|house|around) )", r"(?:budh\S*|buzurg|aa?dmi|aurat|बूढ़\S*|बुजुर्ग|आदमी|औरत)~2 (?:sadak|road|raste|zameen|सड़क|रोड|रास्ते|जमीन) (?:par|pe|पर|पे) (?:gir|pad|गिर|पड़)\S*", 
         r"(?:he|she|father|mother|son|daughter|friend|who)~1 (?:has not|hasnt|have not|didnt|did not|never) (?:woken|wake|waken)~1 up~4 (?:since|after|fall|fell|accident|yesterday|hours)",
         r"(?:girne|accident|chot|गिरने|चोट|एक्सीडेंट)~2 (?:ke baad|se|के बाद|से)~4 (?:uth\S*|jaag\S*|उठ\S*|जाग\S*)~1 <no>",
         r"(?:rider|cyclist|pedestrian|driver)~2 lying|(?:bike|cycle|scooty|gaa?di|बाइक|साइकिल|स्कूटी|गाड़ी) wa?a?l\S*~2 (?:sadak|road|zameen)~1 (?:par|pe) pad\S*|(?:बाइक|साइकिल|स्कूटी|गाड़ी) वाल\S*~2 (?:सड़क|रोड|जमीन)~1 (?:पर|पे) पड़\S*",
@@ -192,6 +192,7 @@ TWO_PARTS = {
         r"(?:power|electricity|light|bijli)~2 (?:cut|gone|out|off|chali|nahi)~6 (?:oxygen|ventilator)",
         r"(?:saa?ns\S*|सांस\S*)~3 (?:dh(?:ee|i)mi|धीमी|उखड़\S*)", r"(?:saa?ns|सांस)~4 (?:ghar ?ghar\S*|gharghar\S*|घरघर\S*|घर्र\S*)"),
     "electric shock": words(
+        r"(?:current|karant|bijli|करंट|बिजली) (?:ne|ने)~2 (?:pakad|pakd|jakad|पकड़|जकड़)\S*",
         r"(?:socket|plug|switch|board|सॉकेट|प्लग)~2 (?:mein|me|में)~2 (?:kaa?nta|kaa?nt[ae]|ungli|haa?th|chamma?ch|taar|pin|कांटा|उंगली|हाथ|चम्मच|तार|पिन)",
         r"(?:fingers?|hand|pin|spoon|nail|wire|fork)~2 (?:in|into|inside)~1 (?:electric )?(?:socket|plug ?point|switch ?board)|electric fence",
         r"electric(?:al)? burns?|(?:burn(?:t|ed|s)?|jal\S*)~5 (?:live wire|electric\S* wire|current)|(?:live|electric\S*) wire~5 burn(?:t|ed|s)?|burn(?:t|ed|s)?~5 from~1 wire",
@@ -276,7 +277,7 @@ TWO_PARTS = {
         r"(?:baby|newborn|infant)~3 (?:sleepy|drowsy|weak|floppy|limp)~6 (?:doesnt|does not|not|wont|isnt|refus\S*)~1 (?:drink\S*|feed\S*|eat\S*|suck\S*|milk)",
         r"baby~2 (?:stopped|not|isnt)~1 (?:kicking|moving)~4 (?:belly|womb|stomach|tummy)|baby~1 stopped kicking",
         _both(_WEAK, r"(?:not (?:feeding|taking milk)|(?:doodh|दूध) <no>)", 5)),
-    "seizure": words(r"eyes~2 (?:rolled|rolling)~1 (?:back|up)|(?:aa?nkh\S*|आंख\S*) (?:upar|palat|ऊपर|पलट)~1 (?:cha(?:dh|d)\S*|ho|ga\S*|<gone>|चढ़\S*|हो|ग\S*)", r"(?:he|she|son|daughter|baby|child|father|mother|friend) (?:is|was) foaming", r"(?<=^ )(?:fits?|fit aa gaya)(?= $)", _both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
+    "seizure": words(r"(?:bukhaa?r|बुखार)(?!~3 (?:gardan|गर्दन))~4 (?:akad|akd|अकड़) (?:<gone>|ga\S*|<raha>|ग\S*)|fever~4 (?:went|gone|is|became|goes) (?:all |very )?stiff(?! neck)", r"eyes~2 (?:rolled|rolling)~1 (?:back|up)|(?:aa?nkh\S*|आंख\S*) (?:upar|palat|ऊपर|पलट)~1 (?:cha(?:dh|d)\S*|ho|ga\S*|<gone>|चढ़\S*|हो|ग\S*)", r"(?:he|she|son|daughter|baby|child|father|mother|friend) (?:is|was) foaming", r"(?<=^ )(?:fits?|fit aa gaya)(?= $)", _both(_BODY, _JERKS, 3), r"(?:shaking|jerking|twitching)~3 on the (?:floor|ground|bed|road)"),
     "stroke": words(
         r"(?:achanak|अचानक)~2 (?:ulti ?seedhi|ajeeb|behki\S*|ulti sidhi|उल्टी ?सीधी|अजीब|बहकी)~2 (?:baa?t\S*|बात\S*)|(?:sharir|shareer|badan|body|शरीर|बदन) (?:ka|ke|का|के) (?:ek|एक)~1 (?:hiss\S*|taraf|side|हिस्स\S*|तरफ)~3 (?:kamzor\S*|sunn|sun|कमजोर\S*|सुन्न)",
         r"suddenly~3 (?:forgot|cannot remember|cant remember)~2 (?:everything|us|who|name)|(?:mother|father|mom|dad|he|she|grandmother|grandfather|wife|husband)~1 forgot everything~1 suddenly|(?:achanak|अचानक)~2 (?:sab|sab kuch|सब|सब कुछ)~1 (?:bhool|bhul|भूल)",
@@ -364,7 +365,7 @@ TWO_PARTS = {
         _both(_RASH, _NO_AIR_OR_VOICE, 9),
         rf"{_THROAT}~2 {_CLOSES}|{_CLOSES}~2 {_THROAT}",
     ),
-    "self-harm": words(r"(?:main|mai|मैं)~2 (?:koodn[ae]|kudn[ae]|कूदन[ाे]) (?:wala|wali|ja <raha>|वाला|वाली|जा <raha>)(?= (?:hu|hun|hoon|हूं) $)|(?:maine|मैंने)~1 (?:rassi|phanda|fanda|रस्सी|फंदा)~1 (?:tayyar|taiyar|ready|bandh|baandh|तैयार|बांध)\S*", r"(?:everyone|everybody|they|family|world|all|kids|children|parents)~2 (?:better|happier)(?: off)? without me", r"(?:marna|मरना) (?:hai|chahta|chahti|है|चाहता|चाहती)(?: hu| hoon| हूं)? (?:mujhe|main|मुझे|मैं)(?= $)", 
+    "self-harm": words(r"(?:kal se|कल से)~1 (?:main|mai|मैं) (?:nahi|<no>) (?:rahung[ai]|रहूंग[ाी])(?= (?:yaad|याद) | $)", r"(?:main|mai|मैं)~2 (?:koodn[ae]|kudn[ae]|कूदन[ाे]) (?:wala|wali|ja <raha>|वाला|वाली|जा <raha>)(?= (?:hu|hun|hoon|हूं) $)|(?:maine|मैंने)~1 (?:rassi|phanda|fanda|रस्सी|फंदा)~1 (?:tayyar|taiyar|ready|bandh|baandh|तैयार|बांध)\S*", r"(?:everyone|everybody|they|family|world|all|kids|children|parents)~2 (?:better|happier)(?: off)? without me", r"(?:marna|मरना) (?:hai|chahta|chahti|है|चाहता|चाहती)(?: hu| hoon| हूं)? (?:mujhe|main|मुझे|मैं)(?= $)", 
         r"(?:i|im)(?: am)?~1 (?:standing|sitting)~2 (?:edge|ledge|railing|parapet)|(?:standing|sitting)~1 (?:on|at)~1 (?:roof|terrace|building|bridge|balcony) (?:edge|ledge|railing)",
         r"(?:she|he|daughter|son|sister|brother|wife|husband|mother|father|friend|woman|girl|man|boy)~1 (?:has |have |just )?jumped~1 (?:into~1 well|(?:off|from)~1 (?:bridge|roof|building|balcony|terrace))",
         r"(?:dont|do not|cant|cannot) see (?:a|any|the) point(?: (?:any ?more|in living|of living|in life|in going on|now))?(?= $)",
@@ -412,6 +413,7 @@ TWO_PARTS = {
         rf"{_DRIVER}~3 (?:wrong|galat|doosr[ei]|dusr[ei]|गलत|दूसर[ेी])~3 (?:le ja|le jaa|ले जा)\S*",
     ),
     "trapped or crushed": words(
+        r"(?:truck|bus|car|gaa?di|tractor|train|ट्रक|बस|कार|गाड़ी|ट्रैक्टर|ट्रेन) (?:ne|ने)~5 (?:kuchal|kuchl|raund|कुचल|रौंद)\S*",
         r"(?:patri|railway track|train track|पटरी)~1 (?:par|pe|पर|पे)~1 (?:gir|गिर)",
         r"(?:was|got|been|is) run over|(?:gaa?di|car|bus|truck|train|गाड़ी|कार|बस|ट्रक|ट्रेन) (?:ke|के) (?:neeche|niche|नीचे) (?:aa|आ) (?:<gone>|ga\S*|ग\S*)",
         r"(?:son|daughter|child|baby|mother|father|mom|dad|wife|husband|friend|someone|he|she|they)~2 stuck in~2 (?:lift|elevator)",
