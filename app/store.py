@@ -23,7 +23,7 @@ from app.guide_rules import HINTS
 from app.people import Who
 from app.questions import Question
 from app.schemas import IncidentType
-from app.sessions import LIFETIME, MAX_SESSIONS, Session, SessionStore, Support
+from app.sessions import LIFETIME, MAX_SESSIONS, AiNotes, Session, SessionStore, Support
 
 FILE_ERRORS = (sqlite3.Error, OSError, ValueError)  # ValueError: a path that cannot exist
 RETRY_SECONDS = 30  # after an error, use only memory for this long
@@ -37,7 +37,7 @@ def key_of(session_id: str) -> str:
 
 
 def _to_text(session: Session) -> str:
-    return json.dumps({name: sorted(v) if isinstance(v, frozenset) else v for name, v in asdict(session).items()})
+    return json.dumps(asdict(session), default=sorted)  # only a frozenset is unknown to json
 
 
 _ALLOWED = {
@@ -49,10 +49,29 @@ _ALLOWED = {
 _YES_OR_NO = ("discreet", "small_cut", "stuck", "damage")
 
 
+def _notes(values: Any) -> AiNotes | None:
+    """The findings of an AI, with the same checks as the labels of the rules."""
+    if set(values) != {field.name for field in fields(AiNotes)} or not all(isinstance(values[name], bool) for name in ("child", "sent", "discreet")):
+        return None
+    if any(values[name] not in _ALLOWED[name] for name in ("incident_type", "who", "pending")):
+        return None
+    lists = {name: values[name] for name in ("signs", "hints", "asked", "answered")}
+    if not all(isinstance(found, list) and all(isinstance(item, str) for item in found) for found in lists.values()):
+        return None
+    if not set(lists["hints"]) <= set(HINTS) or not {*lists["asked"], *lists["answered"]} <= set(get_args(Question)):
+        return None
+    return AiNotes(**{**values, **{name: frozenset(found) for name, found in lists.items()}, "signs": tuple(lists["signs"])})
+
+
 def _from_text(text: str) -> Session | None:
     """None if the row cannot be read. The user then gets help in a new session."""
     try:
         values = json.loads(text)
+        # A row from before version 1.1 has no "ai". Its dangers must not be lost after an update.
+        notes = _notes(values.pop("ai")) if "ai" in values else AiNotes()
+        if notes is None:
+            return None
+        values["ai"] = notes
         if set(values) != {field.name for field in fields(Session)}:
             return None
         if any(values[name] not in allowed for name, allowed in _ALLOWED.items()):
@@ -281,7 +300,16 @@ def _joined(stored: Session | None, newer: Session) -> Session:
     hints = newer.hints | stored.hints
     if {"choking", "choking_baby"} & newer.hints:
         hints -= {"choking_child"}  # the age is known now
-    return replace(newer, danger_signs=tuple(signs), discreet=newer.discreet or stored.discreet, hints=hints)
+    notes = replace(
+        newer.ai,
+        signs=tuple(dict.fromkeys([*stored.ai.signs, *newer.ai.signs])),
+        hints=newer.ai.hints | stored.ai.hints,
+        child=newer.ai.child or stored.ai.child,
+        sent=newer.ai.sent or stored.ai.sent,
+        discreet=newer.ai.discreet or stored.ai.discreet,
+    )
+    discreet = newer.discreet or stored.discreet
+    return replace(newer, danger_signs=tuple(signs), discreet=discreet, hints=hints, ai=notes)
 
 
 def open_store(path: str, max_sessions: int) -> SessionStore | SafeStore:

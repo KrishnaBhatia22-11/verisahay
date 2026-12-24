@@ -1,8 +1,17 @@
-# API guide (version 1.0)
+# API guide (version 1.1)
 
-For the person who builds the frontend. This is a **mock**: the replies are fixed, there is no AI, and the steps
+For the person who builds the frontend. This is a **mock**: the replies are fixed, an AI helps only if the server and the user allow it, and the steps
 are **written from published sources and not reviewed by a doctor or lawyer**. Use made-up messages only. The examples on this page are checked by
 `tests/test_api_guide.py`.
+
+## New in 1.1
+
+Two additions. A client written for 1.0 works without a change.
+
+- Request: `allow_ai`, optional, `false` if it is missing. Triage takes it too and ignores it.
+- Chat reply: `ai_used`, true or false.
+
+The AI is Gemini, and it is off on the server by default. It was only tested with a fake so far. How good it is: not measured yet.
 
 ## Run it
 
@@ -35,6 +44,13 @@ of the setting.
 | `MAX_BODY_BYTES` | `32768` | Larger requests get 413 |
 | `MAX_STATE_LENGTH` | `100` | Characters in `state` |
 | `REQUESTS_PER_MINUTE` | `120` | For each client address. One message is two requests, triage and chat |
+| `SERVE_PAGE` | `0` | `1`: the API also delivers the page in `web/`, so both have one address. Then `/docs` is still there |
+| `USE_AI` | `0` | `1` lets Gemini read messages of users who agree. Read [AI_GOVERNANCE.md](AI_GOVERNANCE.md) first |
+| `GEMINI_API_KEY` | empty | The key. Without it, only the rules answer. Never put it into a file of the project |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Another Gemini model |
+| `AI_TIME_LIMIT` | `4` | Seconds, 1 to 10. Then the rules answer alone |
+| `AI_PER_MINUTE` | `10` | AI calls, all users together |
+| `AI_PER_DAY` | `200` | AI calls in 24 hours, all users together. It starts again when the server restarts |
 
 Behind a proxy, start uvicorn with `--forwarded-allow-ips` and the address of the proxy. Otherwise all users count as one.
 
@@ -66,7 +82,7 @@ Behind a proxy, start uvicorn with `--forwarded-allow-ips` and the address of th
 {
   "status": "ok",
   "mode": "mock",
-  "schema_version": "1.0"
+  "schema_version": "1.1"
 }
 ```
 
@@ -111,6 +127,7 @@ Haryana.
 | `language` | see below, or null | no | null: the app detects it for every message |
 | `state` | text or null | no | Accepted, but it changes nothing in chat yet |
 | `incident_type` | see below, or null | no | Send it if the user pressed an incident button |
+| `allow_ai` | `true` or `false` | no | `true` only if the user has agreed that this message goes to Google. Ask an adult, never tick it for the user. null is refused |
 
 ## The five incidents
 
@@ -211,6 +228,7 @@ Full answer (`session_id` is different every time):
   ],
   "discreet_mode": false,
   "fallback_used": false,
+  "ai_used": false,
   "notice": "Is app ne police ya ambulance ko call nahin kiya hai. Test version. Prakashit sources se likha gaya. Kisi doctor ya vakeel ne iski sameeksha nahin ki hai."
 }
 ```
@@ -451,7 +469,12 @@ Other fields of the chat reply:
   show them smaller, but always below the other steps.
 - `sources`: the web pages that the shown steps were written from. Empty for a refusal. A link does not mean that an
   expert has checked the step.
-- `fallback_used`: false, except in the `fallback` test mode below.
+- `ai_used`: true if labels of the AI were used for this reply. The texts are always our fixed ones. Show a small note.
+- `fallback_used`: true if the AI was asked and gave no usable answer, so the rules answered alone. The reply is complete,
+  so do not show an error. Also true in the `fallback` test mode below. False if the AI is off or was not asked.
+
+With `allow_ai: true`, a chat reply can take up to 4 seconds longer (`AI_TIME_LIMIT`). If the rules find a danger, the AI is
+not asked and the reply comes at once. Triage never waits for the AI.
 
 ## Sessions
 

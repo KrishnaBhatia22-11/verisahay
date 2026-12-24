@@ -5,10 +5,10 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 from uuid import uuid4
 
-from app import danger_for_guides, feelings, guide_rules, questions, rules, settings, sources, vehicles
+from app import danger_for_guides, feelings, guide_rules, joining, privacy, questions, rules, settings, sources, vehicles
 from app.contacts import (
     ALL_CONTACTS,
     AMBULANCE,
@@ -22,12 +22,14 @@ from app.contacts import (
     UNKNOWN,
     WOMEN,
 )
+from app.labels import NOT_SAFE, Labels
 from app.people import Who, who_needs_help
 from app.questions import Answer, Question
 from app.replies import (
     BLEEDING_STEP,
     CALL_NOW,
     CHAT_IS_SAFE,
+    CHAT_WITH_AI,
     FOR_THE_USER,
     LOW_MOOD_STEP,
     NOBODY_ANSWERS,
@@ -61,16 +63,25 @@ from app.schemas import (
     TriageResponse,
     Urgency,
 )
-from app.sessions import Session
+from app.sessions import AiNotes, Session
 from app.store import open_store
 from app.text import clean, expand
 
 MODE = "mock"
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 SUPPORTED_STATES = {"haryana": "Haryana"}
 SETTINGS = settings.CURRENT
 SESSIONS = open_store(SETTINGS.session_db, SETTINGS.max_sessions)
 logger = logging.getLogger("verisahay")
+
+
+class Helper(Protocol):
+    """Reads one masked message. None means that it did not work. It must come back within its own time limit."""
+
+    def read(self, message: str) -> Labels | None: ...
+
+
+AI: Helper | None = None  # app/main.py connects it if USE_AI is on. This file does not know which AI it is
 
 
 def _load(session_id: str | None) -> Session | None:
@@ -119,12 +130,15 @@ class Assessment:
     urgency: Urgency
     stage: Stage
     reply_key: ReplyKey
-    session: Session  # the labels to keep
+    session: Session  # the labels that decide what the user sees
+    keep: Session  # the labels to store. The findings of an AI are apart in them
+    new_signs: tuple[str, ...] = ()  # found in this message
+    by_rules: "Assessment | None" = None  # the result without an AI, if an AI has added something
     rights: tuple[RightsKey, ...] = ()
     # REQUIRE_REVIEW is on and the source check of the guide is missing or old: show the emergency reply instead.
     only_emergency_reply: bool = False
     # The user cannot reach the emergency number, or asks about this chat: a fixed text, and the steps of the talk stay.
-    instead: Literal["", "nobody_answers", "chat_is_safe"] = ""
+    instead: Literal["", "nobody_answers", "chat_is_safe", "chat_with_ai"] = ""
 
 
 def _is_small_cut(request: ChatRequest, before: Session) -> bool:
@@ -156,7 +170,6 @@ def _incident_type(
 
 # These signs say nothing about who is hurt.
 _NOT_ABOUT_A_BODY = {"weapon", "break-in", "being followed", "fire", "gas leak", "fallen electric wire", "self-harm"}
-NOT_SAFE = "not safe"  # the user said no when asked if they are safe
 _NOT_AWAKE = {"unconscious", "not breathing", "no heartbeat"}
 
 
@@ -403,7 +416,35 @@ def _all_signs(
 
 
 def _assess(request: ChatRequest, before: Session) -> Assessment:
-    """Read one message together with what the session already knows. The heart of the app."""
+    """Read one message together with what the session already knows. The heart of the app. It never asks an AI."""
+    # The rules never see the findings of an AI. So their labels stay exactly as they would be without one.
+    session, new_signs = _read_message(request, replace(before, ai=AiNotes()))
+    session = replace(session, ai=before.ai)
+    joined = joining.joined(before)
+    if joined is not before:
+        with_ai, _ = _read_message(request, replace(joined, ai=AiNotes()))
+        session = joining.follow_up(session, before, with_ai)
+    return _judge(request, session, new_signs)
+
+
+def _judge(request: ChatRequest, session: Session, new_signs: Iterable[str]) -> Assessment:
+    """The result for the labels of a session. With findings of an AI, the urgency is the higher of both results."""
+    new_signs = tuple(new_signs)
+    own = _result(request, session, new_signs)
+    joined = joining.joined(session)
+    if joined is session:
+        return own
+    result = replace(_result(request, joined, new_signs), keep=session, by_rules=own)
+    if _LEVEL[own.urgency] > _LEVEL[result.urgency]:
+        result = replace(result, urgency=own.urgency, stage=own.stage)
+    return result
+
+
+_LEVEL: dict[Urgency, int] = {"normal": 0, "urgent": 1, "critical": 2}
+
+
+def _read_message(request: ChatRequest, before: Session) -> tuple[Session, list[str]]:
+    """The labels after this message, found by the rules, and the danger signs of the message itself."""
     small_cut = _is_small_cut(request, before)
     new_signs = [] if small_cut else rules.danger_signs(request.message, before.small_cut)
     answers = _answers(request.message, before)
@@ -436,9 +477,14 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
         asked=before.asked,
         answered=answered,
     )
-    urgency, stage = _urgency_and_stage(request.message, incident_type, critical=bool(signs))
+    return session, new_signs
+
+
+def _result(request: ChatRequest, session: Session, new_signs: tuple[str, ...]) -> Assessment:
+    urgency, stage = _urgency_and_stage(request.message, session.incident_type, critical=bool(session.danger_signs))
     # A guide may still matter later: a bite can cause rabies weeks after it happened.
-    if small_cut or (urgency == "normal" and (hints - guide_rules.NOT_A_GUIDE or rules.says_strange(request.message))):
+    may_matter = session.small_cut or session.hints - guide_rules.NOT_A_GUIDE or rules.says_strange(request.message)
+    if urgency == "normal" and may_matter:
         urgency = "urgent"  # even when it is old
     reply_key = _reply_key(request.message, session)
     return Assessment(
@@ -447,9 +493,11 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
         stage=stage,
         reply_key=reply_key,
         session=session,
+        keep=session,
+        new_signs=new_signs,
         rights=_rights(request.message, reply_key, session),
         only_emergency_reply=SETTINGS.require_review and not sources.may_show(reply_key, _today()),
-        instead=_instead(request.message, new_signs),
+        instead=_instead(request, session, new_signs),
     )
 
 
@@ -459,11 +507,15 @@ def _is_spilled_acid(request: ChatRequest, before: Session, found: IncidentType,
     return found == "violence" and is_new and bool(hints & guide_rules.CHEMICALS) and guide_rules.spilled_by_accident(request.message)
 
 
-def _instead(message: str, new_signs: list[str]) -> Literal["", "nobody_answers", "chat_is_safe"]:
+def _instead(
+    request: ChatRequest, session: Session, new_signs: tuple[str, ...]
+) -> Literal["", "nobody_answers", "chat_is_safe", "chat_with_ai"]:
+    message = request.message
     if rules.nobody_answers_112(message):
         return "nobody_answers"
     if not new_signs and rules.asks_about_this_chat(message) and rules.detect_incident(message) == "unknown":
-        return "chat_is_safe"
+        may_be_sent = AI is not None and (request.allow_ai or session.ai.sent)
+        return "chat_with_ai" if may_be_sent else "chat_is_safe"
     return ""
 
 
@@ -610,7 +662,8 @@ def _reply_text(result: Assessment) -> str:
     if result.only_emergency_reply:
         return CALL_NOW[_call_now_key(result, "default")][result.language]
     if result.instead:
-        return {"nobody_answers": NOBODY_ANSWERS, "chat_is_safe": CHAT_IS_SAFE}[result.instead][result.language]
+        texts = {"nobody_answers": NOBODY_ANSWERS, "chat_is_safe": CHAT_IS_SAFE, "chat_with_ai": CHAT_WITH_AI}
+        return texts[result.instead][result.language]
     if result.reply_key == "asthma_attack" and result.urgency == "critical":
         return f"{CALL_NOW['default'][result.language]} {_guide_reply(result).text}"
     road_and_stuck = result.reply_key == "road_accident" and result.session.stuck
@@ -719,12 +772,14 @@ def triage(request: ChatRequest) -> TriageResponse:
 
     The same message also goes to chat. If chat was faster, its next question is already open, and this
     message is no answer to that one. So answers can raise the urgency here, but are not saved.
+    No AI is asked here. A danger that an AI found earlier in this chat still counts, like every danger in the session.
     """
     with SESSIONS.transaction():
         before = _load(request.session_id)
         result = _assess(request, before or Session())
         if before and request.session_id:
-            _save(request.session_id, replace(result.session, answered=before.answered))
+            notes = replace(result.keep.ai, answered=before.ai.answered)
+            _save(request.session_id, replace(result.keep, answered=before.answered, ai=notes))
     return TriageResponse(
         mode=MODE,
         language=result.language,
@@ -736,16 +791,86 @@ def triage(request: ChatRequest) -> TriageResponse:
     )
 
 
+def _may_ask_ai(request: ChatRequest, result: Assessment) -> bool:
+    """Only with the consent of the user, never for a child, and never when the reply is already critical."""
+    if AI is None or not request.allow_ai or result.urgency == "critical":
+        return False
+    return "user_is_child" not in result.keep.hints and not result.keep.ai.child
+
+
+def _ask_ai(message: str) -> Labels | None:
+    """The labels of the AI, or None. Whatever goes wrong here, the rules have already read the message."""
+    try:
+        return AI.read(privacy.mask(message)) if AI else None
+    except Exception as error:
+        logger.error("ai=failed error=%s", type(error).__name__)  # the text of the error could repeat the message
+        return None
+
+
+def _add_labels(request: ChatRequest, session: Session, rules_only: Assessment, labels: Labels | None) -> Assessment:
+    """Join the labels of the AI. The result is never lower than what the rules said before the AI was asked."""
+    before = session.ai.signs
+    if labels:
+        session = joining.with_labels(session, labels)
+    fresh = [sign for sign in session.ai.signs if sign not in before]
+    result = _judge(request, session, [*rules_only.new_signs, *fresh])
+    if labels and labels.unclear and result.urgency == "normal":
+        result = replace(result, urgency="urgent")  # unclear means urgent
+    if _LEVEL[rules_only.urgency] > _LEVEL[result.urgency]:
+        result = replace(result, urgency=rules_only.urgency, stage=rules_only.stage)
+    return result
+
+
+# "No" to one of these is no danger. Every other question of the rules is a check for danger.
+_HARMLESS_QUESTIONS: frozenset[Question] = frozenset({"what_happened", "on_phone", "company", "money_time"})
+
+
+def _question_to_ask(result: Assessment) -> tuple[str | None, Session]:
+    """The question for the user, and the session that remembers it."""
+    shown = _next_question(result)
+    if result.by_rules is None:
+        return shown and shown[1], _with_question(result.keep, shown[0] if shown else None)
+    own = _next_question(result.by_rules)
+    checks = own is not None and own[0] not in _HARMLESS_QUESTIONS
+    if own and checks and own[0] not in result.session.answered and result.urgency != "critical":
+        shown = own  # the AI must not take away a question that can find a danger
+    if shown and own and shown[0] == own[0]:
+        kept = _with_question(result.keep, own[0])
+        return shown[1], replace(kept, ai=replace(kept.ai, pending=None))
+    kept = _with_question(result.keep, None if checks else own and own[0])
+    if checks:
+        kept = replace(kept, pending=None)  # the user never saw it, so "no" is not an answer to it
+    asked = kept.ai.asked | ({shown[0]} if shown else set())
+    return shown and shown[1], replace(kept, ai=replace(kept.ai, pending=shown and shown[0], asked=asked))
+
+
 def chat(request: ChatRequest, fallback: bool = False) -> ChatResponse:
-    """fallback marks the reply as the fixed steps used when the AI fails. In the mock they are
-    always the same steps."""
+    """The rules read first. A critical reply goes out at once, and an AI is asked only for the other messages.
+
+    fallback marks a reply where the AI did not work, so that the rules answered alone. The test mode sets it too.
+    """
+    question = None
     with SESSIONS.transaction():
         before = _load(request.session_id)
         # An unknown or expired ID still gets help, under a new ID.
         session_id = request.session_id if before and request.session_id else uuid4().hex
         result = _assess(request, before or Session())
-        question = _next_question(result)
-        _save(session_id, _with_question(result.session, question[0] if question else None))
+        ask = _may_ask_ai(request, result)
+        kept = result.keep
+        if ask:
+            kept = replace(kept, ai=replace(kept.ai, sent=True))
+        else:
+            question, kept = _question_to_ask(result)
+        _save(session_id, kept)
+    # The store is free while the AI reads. Other messages, also of this chat, do not wait.
+    labels = _ask_ai(request.message) if ask else None
+    if ask:
+        with SESSIONS.transaction():
+            now = _load(session_id)  # another message may have changed it in the meantime
+            result = _add_labels(request, now or kept, result, labels)
+            question, kept = _question_to_ask(result)
+            if now:  # if it is gone, the user has deleted the chat, and it must stay deleted
+                _save(session_id, kept)
     return ChatResponse(
         session_id=session_id,
         mode=MODE,
@@ -757,10 +882,11 @@ def chat(request: ChatRequest, fallback: bool = False) -> ChatResponse:
         reply=_reply_text(result),
         steps=_steps(result),
         contacts=_contacts(result),
-        next_question=question[1] if question else None,
+        next_question=question,
         sources=_source_links(result),
         discreet_mode=result.session.discreet,
-        fallback_used=fallback,
+        fallback_used=fallback or (ask and labels is None),
+        ai_used=labels is not None,
         notice=NOTICE[result.language],
     )
 

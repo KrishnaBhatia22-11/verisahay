@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import core, settings
+from app import ai, core, page, settings
 from app.limits import Limits, RateLimiter
 from app.middleware import (
     TRACE_HEADER,
@@ -88,6 +88,8 @@ async def _delete_expired_sessions() -> None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     for name in [*settings.WRONG, *WRONG_ORIGINS]:
         logger.warning("setting=%s is wrong, a safe value is used", name)
+    if core.SETTINGS.use_ai:
+        logger.info("ai=%s", "on" if core.AI else "off, only the rules answer")
     task = asyncio.create_task(_delete_expired_sessions())
     yield
     task.cancel()
@@ -108,6 +110,10 @@ app.add_middleware(
     expose_headers=[TRACE_HEADER, "Retry-After"],
 )
 app.add_middleware(TraceAndLog)
+
+core.AI = ai.connect(core.SETTINGS)
+if core.SETTINGS.serve_page:
+    page.add_page(app)
 
 ERRORS = {422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}}
 LIMITED = {413: {"model": ErrorResponse}, 429: {"model": ErrorResponse}, **ERRORS}

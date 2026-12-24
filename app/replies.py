@@ -646,6 +646,13 @@ CHAT_IS_SAFE: dict[Language, str] = {
     "hinglish": "Yeh app aapke message ka text save nahin karta. Yeh sirf kuch label rakhta hai, jaise kis tarah ki emergency hai, aur woh bhi aapke aakhri message ke baad zyada se zyada 60 minute tak. Chat ko abhi mitane ke liye 'Phir se shuru karein' ya 'Yeh page chhupayein' dabayein. Isse aapke browser ki history nahin mitti. Agar aap khatre mein hain, to 112 par call karein.",
 }
 
+# The same question, if the user has switched on the help of an AI.
+CHAT_WITH_AI: dict[Language, str] = {
+    "english": "This app does not store the text of your messages. It keeps only labels, such as the kind of emergency, for at most 60 minutes after your last message. But you have allowed the help of an AI, so your messages can also be sent to Google. Google may keep them and people there may read them. We hide phone numbers and similar numbers where we can find them, but not names or addresses. Switch the AI off to stop this. To delete the chat here, press 'Start again' or 'Hide this page'. If you are in danger, call 112.",
+    "hindi": "यह ऐप आपके मैसेज का टेक्स्ट सेव नहीं करता। यह सिर्फ़ कुछ लेबल रखता है, जैसे किस तरह की इमरजेंसी है, और वह भी आपके आखिरी मैसेज के बाद ज़्यादा से ज़्यादा 60 मिनट तक। लेकिन आपने AI की मदद चालू की है, इसलिए आपके मैसेज Google को भी भेजे जा सकते हैं। Google उन्हें रख सकता है और वहां के लोग उन्हें पढ़ सकते हैं। फ़ोन नंबर जैसे नंबर हमें मिलें तो हम छिपा देते हैं, लेकिन नाम या पता नहीं। इसे रोकने के लिए AI को बंद करें। यहां की चैट मिटाने के लिए 'फिर से शुरू करें' या 'यह पेज छिपाएं' दबाएं। अगर आप खतरे में हैं, तो 112 पर कॉल करें।",
+    "hinglish": "Yeh app aapke message ka text save nahin karta. Yeh sirf kuch label rakhta hai, jaise kis tarah ki emergency hai, aur woh bhi aapke aakhri message ke baad zyada se zyada 60 minute tak. Lekin aapne AI ki madad chalu ki hai, isliye aapke message Google ko bhi bheje ja sakte hain. Google unhein rakh sakta hai aur wahan ke log unhein padh sakte hain. Phone number jaise number humein milein to hum chhupa dete hain, lekin naam ya pata nahin. Ise rokne ke liye AI ko band karein. Yahan ki chat mitane ke liye 'Phir se shuru karein' ya 'Yeh page chhupayein' dabayein. Agar aap khatre mein hain, to 112 par call karein.",
+}
+
 # --- first aid guides
 #
 # The English is copied word for word from docs/GUIDE_SOURCES.md, and a test compares it. The sources of each step are

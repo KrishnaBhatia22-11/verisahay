@@ -24,6 +24,22 @@ Support = Literal["", "emotional_support", "emotional_support_other", "sharing"]
 
 
 @dataclass(frozen=True)
+class AiNotes:
+    """What only an AI found. It is kept apart, so that the labels of the rules stay as they would be without it."""
+
+    signs: tuple[str, ...] = ()
+    hints: frozenset[Hint] = frozenset()
+    incident_type: IncidentType = "unknown"
+    who: Who = "unclear"
+    sent: bool = False  # a message of this chat may have been sent to an AI
+    discreet: bool = False  # like Session.discreet, it never goes back
+    child: bool = False  # the user seems to be under 18. Then no AI is asked any more
+    pending: Question | None = None  # a question that was asked because of the AI
+    asked: frozenset[Question] = frozenset()
+    answered: frozenset[Question] = frozenset()
+
+
+@dataclass(frozen=True)
 class Session:
     incident_type: IncidentType = "unknown"
     danger_signs: tuple[str, ...] = ()  # any sign means the session is critical
@@ -37,6 +53,7 @@ class Session:
     pending: Question | None = None  # the last question that still has no clear answer
     asked: frozenset[Question] = frozenset()
     answered: frozenset[Question] = frozenset()
+    ai: AiNotes = AiNotes()
 
 
 class SessionStore:

@@ -1,9 +1,9 @@
-"""Request and response models for API contract 1.0. Must not import FastAPI."""
+"""Request and response models for API contract 1.1. Must not import FastAPI."""
 
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, field_validator
 
 from app import settings
 
@@ -47,6 +47,7 @@ class ChatRequest(Model):
     language: Language | None = None
     state: StateName | None = None
     incident_type: IncidentType | None = None
+    allow_ai: StrictBool = False  # the user agreed. Only a real true counts, not "yes" or 1
 
     @field_validator("message")
     @classmethod
@@ -71,6 +72,7 @@ class ChatResponse(Model):
     sources: list[str]
     discreet_mode: bool
     fallback_used: bool
+    ai_used: bool  # an AI read this message, and its labels were used
     notice: str
 
 

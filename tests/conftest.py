@@ -1,11 +1,16 @@
 """Used by every test file."""
 
+import os
 from collections.abc import Iterator
 
 import pytest
 
-from app import main
-from tests.test_chat import client
+# Before the app is loaded: no test may ever use a real key or ask a real AI, whatever is set on this computer.
+for name in ("USE_AI", "GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "SERVE_PAGE"):
+    os.environ.pop(name, None)
+
+from app import main  # noqa: E402
+from tests.test_chat import client  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)

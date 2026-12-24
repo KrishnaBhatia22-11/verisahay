@@ -17,7 +17,7 @@ CONTACT = {
     "last_checked": "2026-12-23",
 }
 
-# The example of API contract 1.0, plus the approved "language" field.
+# The example of API contract 1.0, plus the approved fields "language" and, from 1.1, "ai_used".
 CHAT_RESPONSE = {
     "session_id": "abc123",
     "mode": "mock",
@@ -36,6 +36,7 @@ CHAT_RESPONSE = {
     "sources": ["guide:bleeding-control"],
     "discreet_mode": False,
     "fallback_used": False,
+    "ai_used": False,
     "notice": "This app has not called the police or an ambulance.",
 }
 
@@ -74,6 +75,7 @@ def test_request_needs_only_a_message():
         "language": None,
         "state": None,
         "incident_type": None,
+        "allow_ai": False,
     }
 
 
