@@ -252,6 +252,8 @@ def hints(message: str) -> frozenset[Hint]:
         found.add("not_awake")
     if _DIABETES.search(text):
         found.add("diabetes")
+    if _SMALL_WATER.search(text):
+        found.discard("drowning")
     if _LIGHTNING.search(text) and not _LIVE_WIRE.search(text):
         found.discard("electric_shock")
     if _PREGNANT.search(text) and not _ALLERGY_NAMED.search(text):
@@ -273,9 +275,16 @@ def _choking(text: str) -> Hint:
 
 
 _ONLY_THE_HEAD = words(r"(?<=^ )(?:(?:on|in|at|to) )?(?:his |her |my |the |uske |uska |mere )?(?:head|sir|sar)(?: (?:par|pe|mein))?(?= $)|(?<=^ )(?:उसके |मेरे )?सिर(?: (?:पर|पे|में))?(?= $)")
+# A child in a bucket must be lifted out at once, and water in a house is a flood: no "do not go into the water".
+_SMALL_WATER = words(
+    r"bucket|bath ?tub|tub|bath|balti|baalti|drum|bathroom|toilet|बाल्टी|टब|ड्रम|बाथरूम",
+    r"(?:water|flood)~3 (?:entering|filling|rising|coming)~4 (?:house|home|room)|(?:ghar|kamre|घर|कमरे) (?:mein|me|में) (?:paa?ni|baa?dh|पानी|बाढ़)",
+)
 # Clear words about somebody's body. "She stopped answering" may only be about a phone.
 NOT_AWAKE = words(
     r"unconscious|(?:not|isnt|wont|doesnt|didnt|cant|cannot|never)~1 (?:wake|waking|woke)(?: \S+)? up|(?:not|isnt|stopped) breathing|no pulse|collapsed|fainted",
+    r"(?:is|was|found~4|hes|shes) hanging(?= (?:from|by|himself|herself|in|on|with) | $)|(?:pankh\S*|rassi|phanda|fande|phande|पंखे|रस्सी|फंदे)~2 (?:(?:latak|लटक) (?:<raha>|<gone>)|latk[aei]|लटक[ाीे])(?! (?:hu|hun|hoon|हूं) )",
+    r"(?:he|she) hanged (?:himself|herself)|(?:usne|bhai ne|behen ne|bete ne|beti ne|उसने|भाई ने|बहन ने|बेटे ने|बेटी ने)~2 (?:phaa?nsi|fansi|faansi|फांसी)~1 (?:laga|लगा)~1 (?:li|ली)",
     r"behosh\S*|(?:uth|jaa?g) (?:hi |bhi )?<no> (?:<raha>|<gone>|rahe)|(?:saa?ns) (?:bhi )?<no>~1 (?:le|aa|chal)\S*|nabz~2 <no>",
     r"बेहोश\S*|(?:उठ|जाग) (?:ही |भी )?नहीं (?:रह\S*|पा)|सांस (?:भी )?नहीं~1 (?:ले|आ|चल)\S*|नब्ज~2 नहीं",
 )

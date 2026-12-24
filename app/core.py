@@ -272,7 +272,7 @@ def _urgency_and_stage(
 def _reply_key(message: str, session: Session) -> ReplyKey:
     if "self-harm" in session.danger_signs:
         # Somebody else who is not awake: check breathing first. MENTAL_HEALTH stays in the contacts.
-        if session.who != "self" and "not_awake" in session.hints and _NOT_AWAKE & set(session.danger_signs):
+        if session.who != "self" and "not_awake" in session.hints:
             return _MEDICAL_REPLY[session.who]
         return "self_harm"
     if rules.wants_to_harm(message):

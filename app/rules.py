@@ -623,7 +623,9 @@ MEDICAL_SIGNS = {
 def incident_from_signs(signs: list[str]) -> IncidentType:
     if {"weapon", "break-in", "being followed"} & set(signs):
         return "violence"
-    return "medical_emergency" if MEDICAL_SIGNS & set(signs) else "unknown"
+    if MEDICAL_SIGNS & set(signs):
+        return "medical_emergency"
+    return "violence" if "violence now" in signs else "unknown"  # "they ask for ransom"
 
 
 def detect_incident(message: str) -> IncidentType:
