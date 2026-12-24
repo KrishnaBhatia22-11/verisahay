@@ -36,7 +36,7 @@ def test_the_drowning_guide_stays_for_open_water():
         assert core._guide(chat(message)[1]) == "drowning"
 
 
-@pytest.mark.parametrize("message", ["he is hanging", "i found my brother hanging from the fan", "bhai pankhe se latak raha hai", "भाई पंखे से लटक रहा है", "usne phaansi laga li"])
+@pytest.mark.parametrize("message", ["he is hanging", "i found my brother hanging from the fan", "bhai pankhe se latak raha hai", "भाई पंखे से लटक रहा है", "usne phaansi laga li", "she jumped from the roof", "he shot himself", "woh chhat se kood gaya", "वह छत से कूद गया", "usne khud ko goli maar li"])
 def test_somebody_who_hangs_needs_112_and_a_breathing_check(message):
     answer, session = chat(message)
     assert answer.urgency == "critical" and "self-harm" in session.danger_signs
@@ -61,3 +61,10 @@ def test_violence_now_gets_the_text_for_violence(message):
 def test_a_wish_to_hang_oneself_keeps_the_talking_reply(message):
     answer, _ = chat(message)
     assert answer.reply == REPLIES["self_harm"][answer.language].text and answer.urgency == "critical"
+
+
+def test_burned_on_purpose_is_self_harm():
+    for message in ("he burned himself on purpose", "i burned myself on purpose"):
+        assert "self-harm" in chat(message)[1].danger_signs
+    for message in ("he burned himself by accident", "she burned herself with oil while cooking", "i jumped off the bus"):
+        assert "self-harm" not in chat(message)[1].danger_signs
