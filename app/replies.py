@@ -563,7 +563,7 @@ REPLIES["sharing"] = {
 # --- first aid guides
 #
 # The English is copied word for word from docs/GUIDE_SOURCES.md, and a test compares it. The sources of each step are
-# in app/sources.py. "animal_bite" is missing on purpose, see docs/SOURCE_REPORT.md.
+# in app/sources.py. Why "animal_bite" says at least 15 minutes: see docs/SOURCE_REPORT.md.
 _FIRST_AID: dict[ReplyKey, dict[Language, Reply]] = {
     "choking": {
         "english": Reply(
