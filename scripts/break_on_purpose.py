@@ -165,6 +165,11 @@ CHANGES = [
     Change("errors: 500 without 112", "app/core.py", 'f"Something went wrong. {_IN_EMERGENCY}"', '"Something went wrong."', "test_failures"),
     Change("errors: 429 without 112", "app/core.py", 'f"Too many requests. Please wait and try again. {_IN_EMERGENCY}"', '"Too many requests. Please wait and try again."', "test_limits"),
     # the AI: consent, child, mask, time limit, joining
+    Change("language: a short reply is read alone", "app/core.py", "(found if is_clear else before.language)", "(found if is_clear else None)", "test_chat_language"),
+    Change("language: a clear message does not switch", "app/core.py", "(found if is_clear else before.language)", "(before.language or (found if is_clear else None))", "test_chat_language"),
+    Change("language: the button is forgotten", "app/core.py", "return request.language or (found", "return (found", "test_chat_language"),
+    Change("language: a new chat is not new any more", "app/core.py", "replace(before, language=None) == Session()", "before == Session()", "test_chat_language"),
+    Change("ai: health always says yes", "app/core.py", '"ai_available": AI is not None', '"ai_available": True', "test_health"),
     Change('ai: asked without consent', 'app/core.py', 'if AI is None or not request.allow_ai or', 'if AI is None or', 'test_ai_chat'),
     Change('ai: asked although the reply is already critical', 'app/core.py', 'not request.allow_ai or result.urgency == "critical":', 'not request.allow_ai:', 'test_ai_chat'),
     Change('ai: asked for a child that the rules noticed', 'app/core.py', 'return "user_is_child" not in result.keep.hints and not', 'return not', 'test_ai_chat'),

@@ -22,7 +22,7 @@ from typing import Any, get_args
 from app.guide_rules import HINTS
 from app.people import Who
 from app.questions import Question
-from app.schemas import IncidentType
+from app.schemas import IncidentType, Language
 from app.sessions import LIFETIME, MAX_SESSIONS, AiNotes, Session, SessionStore, Support
 
 FILE_ERRORS = (sqlite3.Error, OSError, ValueError)  # ValueError: a path that cannot exist
@@ -45,6 +45,7 @@ _ALLOWED = {
     "who": get_args(Who),
     "support": get_args(Support),
     "pending": (None, *get_args(Question)),
+    "language": (None, *get_args(Language)),
 }
 _YES_OR_NO = ("discreet", "small_cut", "stuck", "damage")
 
@@ -72,6 +73,7 @@ def _from_text(text: str) -> Session | None:
         if notes is None:
             return None
         values["ai"] = notes
+        values.setdefault("language", None)  # also newer than some rows
         if set(values) != {field.name for field in fields(Session)}:
             return None
         if any(values[name] not in allowed for name, allowed in _ALLOWED.items()):
@@ -309,7 +311,8 @@ def _joined(stored: Session | None, newer: Session) -> Session:
         discreet=newer.ai.discreet or stored.ai.discreet,
     )
     discreet = newer.discreet or stored.discreet
-    return replace(newer, danger_signs=tuple(signs), discreet=discreet, hints=hints, ai=notes)
+    language = newer.language or stored.language
+    return replace(newer, danger_signs=tuple(signs), discreet=discreet, hints=hints, language=language, ai=notes)
 
 
 def open_store(path: str, max_sessions: int) -> SessionStore | SafeStore:

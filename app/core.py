@@ -198,7 +198,7 @@ def _who(message: str, new_signs: list[str], before: Session) -> Who:
     who = who_needs_help(clean(message), signs)
     tells_more = (
         signs
-        or before == Session()
+        or replace(before, language=None) == Session()
         or rules.detect_incident(message) != "unknown"
         or vehicles.says_hurt(clean(message))
     )
@@ -444,6 +444,13 @@ def _judge(request: ChatRequest, session: Session, new_signs: Iterable[str]) -> 
 _LEVEL: dict[Urgency, int] = {"normal": 0, "urgent": 1, "critical": 2}
 
 
+def _language(request: ChatRequest, before: Session) -> Language | None:
+    """The button wins, then a message that shows its language, then the language of the chat."""
+    found = rules.detect_language(request.message)
+    is_clear = rules.language_is_clear(request.message, found, before.language)
+    return request.language or (found if is_clear else before.language)
+
+
 def _read_message(request: ChatRequest, before: Session) -> tuple[Session, list[str]]:
     """The labels after this message, found by the rules, and the danger signs of the message itself."""
     small_cut = _is_small_cut(request, before)
@@ -461,6 +468,7 @@ def _read_message(request: ChatRequest, before: Session) -> tuple[Session, list[
     if "bleeding" in new_signs:
         answered |= {"heavy_bleeding"}
     session = Session(
+        language=_language(request, before),
         incident_type=incident_type,
         danger_signs=tuple(signs),
         discreet=before.discreet
@@ -489,7 +497,7 @@ def _result(request: ChatRequest, session: Session, new_signs: tuple[str, ...]) 
         urgency = "urgent"  # even when it is old
     reply_key = _reply_key(request.message, session)
     return Assessment(
-        language=request.language or rules.detect_language(request.message),
+        language=request.language or session.language or rules.detect_language(request.message),
         urgency=urgency,
         stage=stage,
         reply_key=reply_key,
@@ -819,7 +827,7 @@ def _add_labels(request: ChatRequest, session: Session, rules_only: Assessment, 
         result = replace(result, urgency="urgent")  # unclear means urgent
     if _LEVEL[rules_only.urgency] > _LEVEL[result.urgency]:
         result = replace(result, urgency=rules_only.urgency, stage=rules_only.stage)
-    return result
+    return replace(result, language=rules_only.language)  # another message may have changed the chat in the meantime
 
 
 # "No" to one of these is no danger. Every other question of the rules is a check for danger.

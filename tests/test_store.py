@@ -5,6 +5,7 @@ import logging
 import multiprocessing
 import sqlite3
 import threading
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -369,3 +370,14 @@ def test_a_row_with_a_strange_value_is_not_used(make, path, change):
         file.execute("UPDATE sessions SET labels = ?", (json.dumps({**labels, **change}),))
     file.close()
     assert store.get("a") is None
+
+
+def test_the_language_of_a_chat_survives_a_restart_and_old_rows_still_work(tmp_path):
+    from app import store as module
+
+    text = module._to_text(replace(CRITICAL, language="hinglish"))
+    assert module._from_text(text) == replace(CRITICAL, language="hinglish")
+    old = {name: value for name, value in json.loads(text).items() if name != "language"}
+    assert module._from_text(json.dumps(old)) == CRITICAL  # a row from before this field keeps its danger
+    assert module._from_text(text.replace("hinglish", "klingon")) is None
+    assert module._joined(replace(CRITICAL, language="hindi"), CRITICAL).language == "hindi"

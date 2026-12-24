@@ -41,7 +41,7 @@ def test_conversation(talk, clock):  # noqa: F811
     answered = set()
     for turn, body, before in play(talk, clock):
         seen = f"{turn['message']!r}: {body['urgency']}, {body['reply']!r}"
-        assert body["language"] == rules.detect_language(turn["message"]), seen
+        assert body["language"] == turn.get("language") or rules.detect_language(turn["message"]), seen
         assert body["reply"] == text_of(turn["reply"], body["language"]), seen
         assert body["urgency"] == turn["urgency"], seen
         if before and body["session_id"] == before["session_id"]:

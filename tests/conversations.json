@@ -39,7 +39,7 @@
   ]},
   {"topic": "sharing, unclear answer", "messages": [
     {"message": "kisi se dil ki baat karni hai", "reply": "sharing", "urgency": "urgent"},
-    {"message": "shayad", "reply": "sharing", "urgency": "urgent"},
+    {"message": "shayad", "language": "hinglish", "reply": "sharing", "urgency": "urgent"},
     {"message": "pata nahi", "reply": "sharing", "urgency": "urgent"},
     {"message": "nahi, main safe nahi hu", "reply": "self_harm", "urgency": "critical"}
   ]},
@@ -135,7 +135,7 @@
     {"message": "hi", "reply": "unknown", "urgency": "urgent"},
     {"message": "kitchen se badbu aa rahi hai", "reply": "unknown", "urgency": "urgent"},
     {"message": "gas leak ho rahi hai", "reply": "gas_leak", "urgency": "critical"},
-    {"message": "ok", "reply": "gas_leak", "urgency": "critical"}
+    {"message": "ok", "language": "hinglish", "reply": "gas_leak", "urgency": "critical"}
   ]},
   {"topic": "late danger in a violence case", "messages": [
     {"message": "my neighbour hit me", "reply": "violence", "urgency": "urgent"},
@@ -192,7 +192,7 @@
   ]},
   {"topic": "unclear answers after an accident", "messages": [
     {"message": "road accident hua hai", "reply": "road_accident", "urgency": "urgent"},
-    {"message": "hmm", "reply": "road_accident", "urgency": "urgent"},
+    {"message": "hmm", "language": "hinglish", "reply": "road_accident", "urgency": "urgent"},
     {"message": "pata nahi", "reply": "road_accident", "urgency": "urgent"},
     {"message": "nahi, hosh mein nahi hai", "reply": "road_accident", "urgency": "critical", "answers_the_question": true}
   ]},

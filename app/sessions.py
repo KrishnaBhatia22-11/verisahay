@@ -15,7 +15,7 @@ from typing import Literal
 from app.guide_rules import Hint
 from app.people import Who
 from app.questions import Question
-from app.schemas import IncidentType
+from app.schemas import IncidentType, Language
 from app.settings import Settings
 
 MAX_SESSIONS = Settings().max_sessions
@@ -53,6 +53,7 @@ class Session:
     pending: Question | None = None  # the last question that still has no clear answer
     asked: frozenset[Question] = frozenset()
     answered: frozenset[Question] = frozenset()
+    language: Language | None = None  # of the last message that showed it clearly. Short replies keep it
     ai: AiNotes = AiNotes()
 
 

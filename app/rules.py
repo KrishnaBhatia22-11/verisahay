@@ -697,6 +697,33 @@ def detect_language(message: str) -> Language:
     return "hinglish" if _HINGLISH.search(_clean(message)) else "english"
 
 
+_SHORT = 4  # words
+# Words that only an English sentence has. "is", "in", "me", "to" and "the" are also Hindi words in Latin letters.
+_ENGLISH = frozenset(
+    "i im ive my he hes she shes his her it its not was were am they we our you your dont cant isnt what who where how when why "
+    "and of from with have has had did this that there someone somebody".split()
+)
+# A user who writes Hindi may answer in Latin letters, because it is quicker to type.
+_QUICK_ANSWERS = frozenset(
+    "haan han ha ji nahi nahin nahii nhi nai abhi aaj kal parso pehle subah shaam raat din ghanta ghante hafta hafte mahina mahine "
+    "saal baje ek do teen char chaar paanch panch theek thik ok yes no".split()
+)
+
+
+# One of these alone is also used in Hinglish. Two of them are English: "please help", "yesterday evening".
+_MOSTLY_ENGLISH = frozenset("please help yesterday today tomorrow tonight morning afternoon evening night last ago days hours week weeks month".split())
+
+
+def language_is_clear(message: str, found: Language, chat: Language | None = None) -> bool:
+    """False if a message is very short and could be any language. found is from detect_language, chat is the language so far."""
+    words = _clean(message).split()
+    if found == "hindi" or len(words) > _SHORT:
+        return True
+    if found == "hinglish":
+        return chat != "hindi" or not all(word in _QUICK_ANSWERS or word.isdecimal() for word in words)
+    return bool(_ENGLISH & set(words) or {"is", "are"} & set(words[1:]) or len(_MOSTLY_ENGLISH & set(words)) > 1)
+
+
 # --- how long ago
 
 _COUNTS = {
