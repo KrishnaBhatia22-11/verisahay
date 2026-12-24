@@ -90,7 +90,7 @@ CHANGES = [
     Change("guides: a large burn is not serious", "app/core.py", '        signs["serious burn"] = None', "        pass", "test_guides"),
     Change("guides: the 2027 rule is shown now", "app/core.py", ">= _NEW_FRAUD_RULE", ">= date(2020, 1, 1)", "test_guides"),
     Change("guides: a step without a source is fine", "app/sources.py", "    known = all(step and set(step)", "    known = True or all(step and set(step)", "test_sources"),
-    Change("guides: an old injury with a guide is normal", "app/core.py", '(hints - {"diabetes", "bleeds_inside", "snake_near", "not_awake"} or rules.says_strange', "(rules.says_strange", "test_guides"),
+    Change("guides: an old injury with a guide is normal", "app/core.py", '(hints - {"diabetes", "bleeds_inside", "snake_near", "not_awake", "head"} or rules.says_strange', "(rules.says_strange", "test_guides"),
     Change("guides: the patient reads about someone else", "app/core.py", "        by_language = FOR_THE_USER.get(result.reply_key, by_language)", "        pass", "test_guides"),
     Change("guides: a later message is read alone", "app/core.py", "    return signs | dict.fromkeys(danger_for_guides.signs_after(before.hints, text, kind))", "    return signs", "test_later_messages"),
     Change("guides: no sound means not a baby", "app/questions.py", 'if question == "under_one" and _NOT', 'if False and _NOT', "test_conversations_60"),

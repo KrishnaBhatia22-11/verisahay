@@ -71,9 +71,10 @@ _WORSE_AFTER_AN_ACCIDENT = words(
 )
 _WORSE_WHILE_ILL = words(
     r"(?:he|she|it|baby)~2 (?:floppy|limp|very sleepy|drowsy)|sleepy~2 vomit\S*|(?:eyes|aa?nkh\S*|आंख\S*)~2 (?:sunken|dhans\S*|धंस\S*)",
+    r"(?:not|doesnt|dont|wont) (?:fade|disappear|vanish)~2 press\S*|(?:he|she|is|hes|shes)~1 cold~2 vomit\S*|(?:talk\S*|speak\S*)~1 (?:nonsense|rubbish)",
     r"stiff neck|neck~2 stiff|(?:gardan|गर्दन)~2 (?:akad\S*|jakad\S*|अकड़\S*|जकड़\S*)|(?:gardan|गर्दन)~1 <no>~1 (?:mud|hil|मुड़|हिल)\S*",
     r"(?:not|stopped|wont|refus\S*)~1 (?:drink\S*|feed\S*|suck\S*|breastfeed\S*)|(?:doodh|दूध)~2 (?:nahi|<no>)~1 (?:pi|pee|पी)\S*",
-    r"(?:see|seeing) (?:spots|stars|flashes)|(?:behk|bahk)\S* (?:baat\S*)|बहकी बात\S*",
+    r"(?:see|sees|seeing) (?:spots|stars|flashes)|(?:behk|bahk)\S* (?:baat\S*)|बहकी बात\S*",
 )
 # After a burn: the power may still be on.
 _FROM_ELECTRICITY = words(
@@ -141,6 +142,8 @@ def signs_after(hints: frozenset[str], text: str, incident_type: str = "unknown"
         signs.append("snakebite")
     if incident_type == "road_accident" and _WORSE_AFTER_AN_ACCIDENT.search(text):
         signs.append("shock or collapse")
+    if "head" in hints and _AFTER_A_HEAD_INJURY.search(text):
+        signs.append("head injury")
     if incident_type == "medical_emergency" and _WORSE_WHILE_ILL.search(text):
         signs.append("shock or collapse")
     if incident_type in ("violence", "domestic_violence") and _ATTACKER_IS_NEAR.search(text):

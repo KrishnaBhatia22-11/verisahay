@@ -201,6 +201,8 @@ TWO_PARTS = {
         rf"stuck to~4 {_CURRENT}|{_CURRENT}~5 stuck to",
     ),
     "shock or collapse": words(
+        r"(?:drank|drunk|alcohol|sharab|daru|शराब)~5 (?:he|she|they|is|hes|shes)~1 (?:cold|pale|blue)~3 (?:vomit\S*|throwing up|shak\S*)|(?:fever|bukhaa?r|बुखार)~5 (?:talk\S* (?:nonsense|rubbish)|nonsense|bad ?bad\S*|बड़बड़\S*)",
+        r"(?:pregnan\S*|garbhvati|garbhwati|गर्भवती|प्रेग्नेंट)~6 (?:head ?ache|head~2 (?:hurts?|pain\S*|ach\S*)|(?:sir|sar)~2 dard|सिर~2 दर्द)~8 (?:spots|flashes|blurr\S*|dhabb\S*|dhundhl\S*|धब्ब\S*|धुंधल\S*)|(?:pregnan\S*|garbhvati|garbhwati|गर्भवती|प्रेग्नेंट)~6 (?:spots|flashes|blurr\S*|dhabb\S*|dhundhl\S*|धब्ब\S*|धुंधल\S*)~8 (?:head ?ache|head~2 (?:hurts?|pain\S*|ach\S*)|(?:sir|sar)~2 dard|सिर~2 दर्द)",
         r"(?:garmi|loo|dhoop|गर्मी|लू|धूप)~3 (?:lag|laga|लग)~4 (?:behki|behak\S*|confus\S*|ajeeb|बहकी|बहक\S*|अजीब)",
         r"(?:he|she|they|mother|father|mom|dad|baby|child)~2 (?:shaking|shivering|trembling)~2 cold|(?:he|she|baby|child|mother|father) (?:is |feels )?cold~2 (?:shaking|shivering|trembling|pale)",
         HEAT_STROKE,
@@ -272,6 +274,7 @@ TWO_PARTS = {
         rf"(?:{_MANY}~2 {_PILLS}|{_WHOLE_PACK}(?: \S+)?|{_PILLS}~2 {_WHOLE_PACK})~2 {_ATE_IT}|{_WHOLE_PACK} {_ATE_IT}",
     ),
     "very ill baby": words(
+        r"(?:baby|child|infant|son|daughter)~6 (?:rash|spots)~6 (?:not|doesnt|dont|wont) (?:fade|disappear|go away|vanish)",
         r"(?:newborn|new born|navjaa?t|नवजात)~4 (?:yellow|jaundice|peel[ai]|पील[ाी])|(?:yellow|jaundice)~2 newborn",
         r"(?:babys|baby|newborn|infant)~3 (?:is cold|feels cold|body cold|cold to touch)|(?:bachch\S*|shishu|बच्च\S*|शिशु) (?:ka|ki|का|की)~1 (?:sharir|shareer|badan|haa?th pair|शरीर|बदन) (?:thand[ai]|ठंड[ाी])",
         r"(?:baby|newborn|infant)~3 (?:sleepy|drowsy|weak|floppy|limp)~6 (?:doesnt|does not|not|wont|isnt|refus\S*)~1 (?:drink\S*|feed\S*|eat\S*|suck\S*|milk)",
@@ -394,6 +397,7 @@ TWO_PARTS = {
         r"(?:too much|extra|double)~2 insulin|(?:insulin|इंसुलिन)~1 (?:zyada|jyada|double|ज्यादा)|(?:zyada|jyada|double|ज्यादा) (?:insulin|इंसुलिन)",
     ),
     "head injury": words(
+        r"(?:baby|child|son|daughter|he|she) (?:fell|fallen|hit (?:his|her) head)~6 (?:sleeps?|sleeping) (?:all the time|a lot|too much|more than usual|constantly)",
         r"(?:fell|fallen|gir (?:<gone>|ga\S*)|गिर (?:<gone>|ग\S*))~8 (?:headache|head hurts|(?:sar|sir|सिर) (?:mein |me |में )?(?:dard|दर्द))~4 (?:vomit\S*|ulti\S*|उल्टी\S*|dizzy|confus\S*|chakkar|चक्कर)",
         rf"{_both(_HEAD, _STRUCK, 4)}~9 {_BAD_SIGHT}|{_BAD_SIGHT}~9 {_both(_HEAD, _STRUCK, 4)}"),
     "violence now": words(r"(?:cab|taxi|auto|uber|ola|driver)~2 (?:locked|locking)~1 (?:doors?|me)|(?:driver|ड्राइवर) (?:ne|ने)~2 (?:darwa[zj]\S*|दरवाज\S*)~1 (?:lock|band|लॉक|बंद)", r"(?:crowd|mob)~2 (?:attack\S*|beating|hitting|chasing)~1 (?:us|me|him|her|them)|(?:bheed|भीड़)~4 (?:hamla|maar|peet|हमला|मार|पीट)~2 <raha>", r"(?:i|we|im)~2 kidnapped|(?<=^ )(?:help )?(?:kidnapped|kidnap)(?= $)", r"(?:mujhe|मुझे)~1 (?:maa?rne|मारने) (?:aa|आ) (?:<raha>|<gone>)", 
