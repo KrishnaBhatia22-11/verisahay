@@ -154,6 +154,7 @@ CHANGES += [
     Change("guides: a burn from electricity is cooled with water", "app/danger_for_guides.py", 'if "burn" in hints and _FROM', "if False and _FROM", "test_first_and_later"),
     Change("guides: a burn with ice or toothpaste on it gets no burn guide", "app/guide_rules.py", "(?:ice|toothpaste|tooth paste|", "(?:zzz|", "test_burn_words"),
     Change("danger: 'he cnt breath' is not corrected", "app/spelling.py", '"cnt": "cant", ', "", "test_typed_in_panic"),
+    Change("incident: 'he is asleep, he hit me' does not start the discreet mode", "app/rules.py", "(?:asleep|sleeping|back|be back|hear|come back)(?: ", "(?:zzz)(?: ", "test_watched_in_hindi"),
     Change("guides: high sugar gets the guide that gives sugar", "app/guide_rules.py", 'if "high_sugar" in guides:', "if False:", "test_high_sugar"),
     Change("danger: poison after a fight counts as an attack", "app/rules.py", "if _HARMED_SELF.search(text):", "if False:", "test_high_sugar"),
     Change("danger: a child gives the age later and nothing happens", "app/core.py", 'if before.incident_type in ("violence", "domestic_violence") and rules', "if False and rules", "test_watched"),
