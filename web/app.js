@@ -14,6 +14,7 @@ let sessionId = null;
 let topic = null; // the incident type of the choice that was tapped. Sent once, with the next message
 let floor = null; // the choice that was tapped last. Later answers in this chat never show less urgency than it
 let lead = null; // a choice that the API has no incident type for. Its name is put in front of the next message
+let firstTurn = 0; // of this chat. Older answers belong to a chat that was cleared
 let turn = 0; // answers to an older turn are ignored
 let waiting = false; // is a request running?
 let running = Promise.resolve(); // so that "Hide" can wait a moment for it, and delete the session that it made
@@ -279,11 +280,13 @@ function addCloser(parent, words) {
 }
 
 // Somebody tapped "Asthma attack" and adds "he is 8". Alone that sounds less urgent, but the danger of the choice still counts.
+// The steps of the answer stay as they are. Only if it is the same guide without its first step, the whole guide is shown again.
 function atLeastTheChoice(answer) {
   const guide = GUIDES[floor][answer.language];
-  const sameGuide = answer.steps.some((step) => guide.steps.includes(step.text));
+  const others = answer.steps.filter((step) => !guide.steps.includes(step.text));
+  const sameGuide = answer.steps.length < guide.steps.length && others.length <= 1 && answer.steps.length - others.length >= 2; // "repeat step 2" has another number
   const emergency = guide.steps.find((step) => step.includes("112"));
-  const steps = sameGuide ? guide.steps.map((text) => ({ text })) : [{ text: emergency }, ...answer.steps];
+  const steps = sameGuide ? guide.steps.map((text) => ({ text })) : answer.steps.some((step) => step.text.includes("112")) ? answer.steps : [{ text: emergency }, ...answer.steps];
   const has112 = answer.contacts.some((contact) => contact.number === "112");
   const first = GUIDES[floor].contacts.filter(([, number]) => number === "112").map(([name, number]) => ({ name, number }));
   return { ...answer, reply: sameGuide ? guide.reply : answer.reply, steps, contacts: has112 ? answer.contacts : [...first, ...answer.contacts] };
@@ -446,7 +449,9 @@ async function send(typed, guideIfItFails) {
   try {
     const found = await post("/v1/chat", chatBody, stop.signal);
     if (!isNewest()) {
-      forget(found?.session_id);
+      // The answer is too old to show. Its labels still belong to this chat, unless somebody pressed "Start again" or "Hide".
+      if (mine < firstTurn) forget(found?.session_id);
+      else sessionId ??= found?.session_id ?? null;
       return;
     }
     if (!isAnswer(found)) throw new Error("not an answer");
@@ -504,6 +509,7 @@ function askForAi() {
 
 function clearAll() {
   turn += 1; // a running request is not stopped: its answer names the session, and then that is deleted too
+  firstTurn = turn;
   waiting = false;
   stopReading();
   forget(sessionId);

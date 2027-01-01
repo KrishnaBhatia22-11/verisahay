@@ -94,7 +94,7 @@ def _answer(row: dict[str, str]) -> tuple[str, bool | None]:
     if (wanted := KINDS[row[KIND]]) is None:
         return urgency, None
     # The number 14416 alone is no proof: the reply "I am not sure what happened" shows it too.
-    found = {chat.incident_type} | ({"self_harm"} if "self-harm" in triage.danger_signs else set())
+    found = {chat.incident_type} | ({"self_harm"} if {"self-harm", "overdose"} & set(triage.danger_signs) else set())
     return urgency, bool(wanted & found)
 
 

@@ -2,7 +2,7 @@
 
 // The offline copy. It holds the files of this list and nothing else: no message, no answer of the API, no place.
 // The two lines below are written by scripts/build_page_data.py. A change in any file gives a new version.
-const VERSION = "9bd2bf8c22ed";
+const VERSION = "4f6325868c05";
 const FILES = ["./", "about-texts.js", "about.html", "about.js", "app.js", "art/bangle.svg", "art/bank.svg", "art/blows.svg", "art/call.svg", "art/call1930.svg", "art/check.svg", "art/cough.svg", "art/cyber.svg", "art/evidence.svg", "art/home.svg", "art/icon-192.png", "art/icon-512.png", "art/icon-maskable-512.png", "art/mark.svg", "art/medask.svg", "art/medical.svg", "art/nofood.svg", "art/noice.svg", "art/nomove.svg", "art/nootp.svg", "art/phone.svg", "art/plain.svg", "art/press.svg", "art/road.svg", "art/safe.svg", "art/shop.svg", "art/shots.svg", "art/sit.svg", "art/speaker.svg", "art/stay.svg", "art/tap.svg", "art/thrust.svg", "art/violence.svg", "common.js", "fonts/AnekLatin.woff2", "guides.js", "manifest.webmanifest", "place.js", "steps.js", "style.css", "texts.js"];
 // Large, and only needed for Hindi: kept after it was used once. Without it, the font of the phone is used.
 const LATER = ["fonts/AnekDevanagari.woff2"];

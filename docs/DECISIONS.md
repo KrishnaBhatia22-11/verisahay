@@ -99,3 +99,4 @@ Each line: what we chose, what we did not choose, and why.
 | The name of a closer choice is put in front of the next message | A new field in the API | The contract stays the same. A test sends every name in three languages |
 | A scream next door counts as abuse only if the message gives no other reason | Always | Gas, fire, a fall and an accident need their own steps first |
 | No closer choice for a small cut | Offer it | It is no emergency, and the rules read "my grandfather" after it as a severed finger |
+| "Attack or threat", and then "my husband beats me", gives the quiet page for violence at home | The pressed button always wins | The victim needs the helpline for women, and a page that can be hidden |

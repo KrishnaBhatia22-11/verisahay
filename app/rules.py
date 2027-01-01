@@ -688,7 +688,7 @@ def _incident_in(text: str) -> IncidentType:
 
 # Something else is wrong, and it has its own steps.
 _ANOTHER_REASON = _compile(
-    r"fires?|burn\S*|gas|smoke|leak\S*|current|electric\S*|accident|cars?|bikes?|fell|fall\S*|slipped|stairs|snake|dog|water|drown\S*|pain|ill|sick|labou?r|pregnan\S*|baby|stuck|lift"
+    r"fires?|burn\S*|scald\S*|gas|lpg|cylinder|explo\S*|blast|smoke|leak\S*|hit by|knocked|run over|monkey|attacked her|cat|job|exams?|homework|kids to|funeral|movie|current|electric\S*|accident|cars?|bikes?|scooters?|scooty|trucks?|bus|fell|fallen|slipped|stairs|snake|dog|water|drown\S*|pain|ill|sick|labou?r|pregnan\S*|baby|stuck|lift"
     r"|stole\S*|theft|thief|robb\S*|chor\S*|fraud|scam|upi|otp|died|dead|death|jal|jala|jali|aag|dhu[ae]n|gir|gayi gir|saa?np|kutt[ae]|dard|bimar|paani|bijli"
     r"|आग|जल|धुआं|गैस|गिर|सांप|कुत्त[ाे]|दर्द|बीमार|पानी|बिजली|चोर\S*|मौत"
 )
@@ -696,7 +696,11 @@ _ANOTHER_REASON = _compile(
 
 def _noise_next_door(text: str) -> bool:
     """Somebody hears a woman scream or cry, and the message gives no other reason."""
-    return bool(indirect_abuse.NOISE_NEXT_DOOR.search(text)) and not _ANOTHER_REASON.search(text)
+    from app import guide_rules  # guide_rules needs this module, so not at the top
+
+    if not indirect_abuse.NOISE_NEXT_DOOR.search(text) or _ANOTHER_REASON.search(text):
+        return False
+    return not set(guide_rules.hints(text)) - guide_rules.NOT_A_GUIDE  # a first aid guide fits better
 
 
 # --- language
@@ -1070,7 +1074,7 @@ def _hurts_a_child(text: str) -> bool:
         return True
     attacked = any(_INCIDENTS[name].search(text) for name in ("domestic_violence", "violence"))
     attacked = attacked or bool(_TOUCHES_ME.search(text)) or bool(_MARRIED_OFF.search(text))
-    attacked = attacked or bool(_LEFT_ALONE.search(text)) or bool(indirect_abuse.TO_A_CHILD.search(text) and not indirect_abuse.SURPRISE.search(text))
+    attacked = attacked or bool(_LEFT_ALONE.search(text)) or bool(indirect_abuse.TO_A_CHILD.search(text) and (indirect_abuse.FEELS_WRONG.search(text) or not indirect_abuse.SURPRISE.search(text)))
     return attacked and bool(_I_AM_A_CHILD.search(text))
 
 

@@ -159,7 +159,9 @@ def _incident_type(
     request: ChatRequest, before: IncidentType, small_cut: bool, damage: bool
 ) -> IncidentType:
     if request.incident_type not in (None, "unknown"):
-        return request.incident_type
+        # "Attack or threat", and then "my husband beats me": the victim needs the quiet page and the helpline for women.
+        at_home = request.incident_type != "cyber_fraud" and rules.detect_incident(request.message) == "domestic_violence"
+        return "domestic_violence" if at_home else request.incident_type
     # A follow-up can move to a more specific incident, never back: an accident stays an accident.
     if small_cut:
         found: IncidentType = "medical_emergency"

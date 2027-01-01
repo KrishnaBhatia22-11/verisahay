@@ -108,7 +108,7 @@ The many rules that were added on 24 December did not change one number there.
 The sets differ, so a better score may partly mean easier messages. The misses are listed in the [safety report](docs/SAFETY_REPORT.md), in the
 [scores on unseen messages](docs/UNSEEN_SCORES.md) and, for abuse, by number in `tests/data/abuse_indirect_40.first_score.json`.
 
-**Tests:** 9412 automated tests, which GitHub runs on Windows and Linux after every push. They show that the code does what we expect, not that it is safe for real use. The tests are tested
+**Tests:** 9453 automated tests, which GitHub runs on Windows and Linux after every push. They show that the code does what we expect, not that it is safe for real use. The tests are tested
 too: a script puts 336 deliberate mistakes into a copy of the code ([result of the last full run](docs/TEST_THE_TESTS.md)).
 
 ## Honest limits
@@ -157,7 +157,7 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | `scripts.check_sources` | Lists old or incomplete source checks, and steps without a source |
 | `scripts.break_on_purpose` | Breaks a copy of the code in 336 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
 | `scripts.random_conversations` | Plays 20,000 random conversations. With `20000 0 ai`, a fake AI gives random answers |
-| `scripts.fair_test` | Scores the answers of the [form for other people](docs/FAIR_TEST.md), once |
+| `scripts.fair_test` | Scores the answers of the [form for other people](docs/FAIR_TEST.md), once for each folder |
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |
 | `scripts.score_test_set` | Scores a test set, for example `tests/data/bob_test_set_A.csv` |
 | `scripts.score_abuse` | Scores 40 messages about abuse in indirect words ([results](docs/ABUSE_SCORES.md)) |

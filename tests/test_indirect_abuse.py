@@ -119,6 +119,30 @@ def test_the_same_words_without_abuse(message):
     assert shown(message).reply_key not in score_abuse.ABUSE
 
 
+STILL_ABUSE = [
+    "my husband took my ATM card and withdrew all my money, he never lets me buy anything",
+    "my husband controls my salary, the UPI pin is with him",
+    "unhone mera ATM card le liya hai, kharche ke liye poochna padta hai",
+    "uncle plays a game with me, feels bad, I am 9",
+    "main 10 saal ki hoon, uncle ne kaha birthday party mein kisi ko mat batana, ajeeb lagta hai",
+    "papa drinks his whisky then me and my brother hide",
+    "pati bolta hai video sabko dikhaunga",
+    "next door woman is screaming again, things are falling and breaking",
+]
+
+
+@pytest.mark.parametrize("message", STILL_ABUSE)
+def test_abuse_is_still_found_after_the_rules_got_narrower(message):
+    assert shown(message).reply_key in score_abuse.ABUSE
+
+
+@pytest.mark.parametrize("topic", ["violence", "road_accident", "medical_emergency"])
+@pytest.mark.parametrize("message", ["my husband beats me", "पति मुझे मारते हैं", "mera pati mujhe maarta hai"])
+def test_violence_at_home_is_quiet_also_after_another_choice(topic, message):
+    answer = core.chat(ChatRequest(message=message, incident_type=topic))
+    assert answer.discreet_mode and "181" in [contact.number for contact in answer.contacts]
+
+
 # Found by a hostile review on 1 January 2027: the new rules took the place of steps that somebody needed.
 OTHER_HELP = [
     ("woman next door is screaming, there is a gas leak", "1906"),
@@ -126,6 +150,14 @@ OTHER_HELP = [
     ("girl next door got burnt by hot oil and is screaming", "108"),
     ("old lady in the next flat is crying for help, she fell in the bathroom", "108"),
     ("neighbour lady is crying, someone stole her money by UPI fraud", "1930"),
+    ("girl upstairs is screaming, her hand got scalded with hot tea", "108"),
+    ("lady next door is screaming, a monkey attacked her", "108"),
+    ("woman next door is screaming, I smell LPG", "112"),
+    ("woman next door is screaming, she was knocked down by a scooter", "112"),
+    ("auto wale ne mere paise le liye", "112"),
+    ("unhone WhatsApp pe mujhse baat ki aur mere paise le liye", "112"),
+    ("एक आदमी ने मेरा एटीएम ले लिया", "112"),
+    ("didi kehti hai phir se cooker se jal gayi, nishaan pad gaya", "112"),
     ("usne mera paisa le liya, UPI fraud hua", "1930"),
     ("unhone OTP poocha aur mere paise le liye", "1930"),
     ("उसने OTP मांगा और मेरे पैसे ले लिए", "1930"),
@@ -157,6 +189,17 @@ FALSE_ALARMS = [
     "my friend says he again got a bruise from football",
     "viral photos family ko dikhana hai",
     "I leave at 8 to take my kids to school",
+    "woman next door is crying, she lost her job",
+    "girl next door is crying because her cat ran away",
+    "the lady upstairs is screaming at her kids to do homework",
+    "my daughter says her tooth hurts again and there is a black mark",
+    "loan app wale meri photo family ko bhej denge",
+    "dukandar ne mere paise rakh liye",
+    "my husband keeps my salary in our joint account, we are happy",
+    "i am 13, my teacher is good, i dont like the food",
+    "i am 11 and my friend says it feels bad when you fail",
+    "papa drinks green tea and me and my brother hide",
+    "I am in class 7 and sir says dont tell anyone, it is a surprise for annual day",
 ]
 
 
@@ -186,7 +229,7 @@ def test_the_first_score_is_frozen():
     assert score_abuse.main(["--first"]) == 1  # it cannot be written again
 
 
-@pytest.mark.parametrize("message", ["Animal bite. by a snake", "she was bitten by a snake", "it was a bite from a small snake"])
+@pytest.mark.parametrize("message", ["Animal bite. by a snake", "Animal bite. it was a snake", "जानवर का काटना. सांप था", "Jaanwar ka kaatna. saanp tha", "she was bitten by a snake", "it was a bite from a small snake"])
 def test_a_bite_by_a_snake_is_no_dog_bite(message):
     found = shown(message)
     assert found.reply_key == "snakebite" and found.urgency == "critical"

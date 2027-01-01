@@ -133,7 +133,7 @@ Haryana.
 | `session_id` | text or null | no | null for the first message, then the ID from the last chat reply |
 | `language` | see below, or null | no | null: the app detects it. A very short reply without a clear language, such as "ok", "2" or "5 din", keeps the language of the chat |
 | `state` | text or null | no | Accepted, but it changes nothing in chat yet |
-| `incident_type` | see below, or null | no | Send it if the user pressed an incident button |
+| `incident_type` | see below, or null | no | Send it if the user pressed an incident button. If the message itself is about violence at home, the answer is about that, except after `cyber_fraud` |
 | `allow_ai` | `true` or `false` | no | `true` only if the user has agreed that this message goes to Google. Ask an adult, never tick it for the user. null is refused |
 
 ## The five incidents

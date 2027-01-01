@@ -78,6 +78,7 @@ HOME = words(
     rf"{_MY_PARENTS}~4 (?:gave|give|given|brought)~2 (?:little|less|nothing|enough)(?: \S+){{0,3}} {_WEDDING}|{_WEDDING} (?:mein|me|में)~1 (?:kuch|kam|कुछ|कम)~1 (?:<no>~1 )?(?:laa?\S*|di\S*|ला\S*|दि\S*)",
     r"(?:maa?yk[ae]|मायक[ाे]) (?:se|से)(?: \S+){0,2} (?:paise|paisa|gaa?di|bike|car|gold|sona|पैसे|पैसा|गाड़ी|बाइक|कार|सोना)(?: \S+){0,10} (?:<no>|lao|laao|la|लाओ|ला)",
     # Threats with the children or with photos
+    rf"{_HE}(?: \S+){{0,4}} {_PHOTOS}(?: \S+){{0,3}} (?:viral|sabko|sab ko|वायरल|सबको)(?: \S+){{0,2}} \S+(?:unga|oonga|ega|enge|ूंगा|ऊंगा|ेगा|ेंगे)",
     rf"(?:if i|leave|left|divorce)(?: \S+){{0,8}} (?:(?:never|not)~2 (?:see|meet|get|have|keep|give)|(?:he|they|husband)~2 takes?)~2 {_KIDS}(?! (?:school|class|party) )",
     rf"(?:chh?od|छोड़)\S*(?: \S+){{0,5}} {_KIDS}(?: \S+){{0,6}} <no>(?: \S+){{0,3}} (?:dung\S*|deng\S*|de|दूंग\S*|देंग\S*|दे)|(?:ghar|घर) (?:chh?od|छोड़)\S*(?: \S+){{0,2}} {_KIDS}(?: \S+){{0,5}} <no>",
     rf"{_PHOTOS}(?: \S+){{0,2}} (?:viral|sabko|sab ko|family|gharwal\S*|वायरल|सबको|सब को)(?: \S+){{0,2}} (?:(?:kar|bhej|dikh|कर|भेज|दिखा)\S* (?:d[eiou]+\S*|दे\S*|दू\S*|दी\S*)|(?:karne|bhejne|dikhane|करने|भेजने|दिखाने)~1 (?:dhamk|धमक)\S*)",
@@ -94,6 +95,8 @@ _AGAIN = r"(?:again|every time|always|har baa?r|phir|fir|हर बार|फि
 
 _SPORT = r"(?:football|cricket|hockey|kabaddi|badminton|gym|boxing|karate|skating|practice|match|sports?)"
 
+_NO_BLOW = r"(?:burn\S*|jal\S*|जल\S*|cooker|tooth|teeth|daa?nt|दांत|ink|pen)"
+
 _BOSS = r"(?:boss|supervisor|manager|owner|sir|teacher|professor|maa?lik|seth|सुपरवाइजर|मैनेजर|मालिक|बॉस|सर)"
 _ALONE = r"(?:alone|akel[aei]|अकेल[ाे]|store ?room|cabin|केबिन)"
 # At work or in a class: called alone into a room, and not let go or touched.
@@ -108,7 +111,7 @@ NOISE_NEXT_DOOR = words(
 )
 # "She says she fell again", with a mark that can be seen. So this is read before the rules for a fall.
 SAYS_SHE_FELL = words(
-    rf"(?<=^ )(?=(?:\S+ )*?{_AGAIN} )(?=(?:\S+ )*?{_SAYS} )(?=(?:\S+ )*?{_MARK} )(?!(?:\S+ )*?{_SPORT} )(?:\S+ )*?{_THEY}",
+    rf"(?<=^ )(?=(?:\S+ )*?{_AGAIN} )(?=(?:\S+ )*?{_SAYS} )(?=(?:\S+ )*?{_MARK} )(?!(?:\S+ )*?(?:{_SPORT}|{_NO_BLOW}) )(?:\S+ )*?{_THEY}",
 )
 
 _SECRET = (
@@ -116,15 +119,15 @@ _SECRET = (
     r"|(?:kisi|mummy|papa|किसी|मम्मी|पापा)~1 (?:ko|को)~1 (?:mat|na|मत|ना) (?:bata|बता)\S*)"
 )
 _LAP = r"(?:(?:on|in) his lap|god(?:i)? (?:mein|me) b(?:a|i)i?th\S*|गोद(?:ी)? में ब(?:ै|ि)ठ\S*)"
-_BAD_GAME = r"(?:secret game|games? he plays|(?:it|this|that|i|which|always|really)~1 feels? (?:bad|wrong|weird)|dont like (?:it|the)|ajee?b (?:lag|harkat|tar[ae]h?|tarah)\S*|अजीब (?:लग|हरकत|तरह)\S*)"
-_GROWN_UP = r"(?:uncle|sir|teacher|tutor|coach|driver|guard|chacha|mama|bhaiya|cousin|grandfather|friend|him|he|अंकल|सर|टीचर|चाचा|मामा|भैया|ड्राइवर)"
+_BAD_GAME = r"(?:secret game|games? he plays|(?<! he )(?<! she )(?<!they )(?<!says it )feels? (?:bad|wrong|weird)|dont like (?:it|the (?:game|way|touch)\S*)|ajee?b (?:lag|harkat|tar[ae]h?|tarah)\S*|अजीब (?:लग|हरकत|तरह)\S*)"
+_GROWN_UP = r"(?:uncle|sir|teacher|tutor|coach|driver|guard|chacha|mama|bhaiya|cousin|grandfather|(?:papa|dad|daddy|father|mummy|mom|mother|brother)s? friend|him|he|अंकल|सर|टीचर|चाचा|मामा|भैया|ड्राइवर)"
 _IN_MY_ROOM = r"(?:mummy|mom|mum|mama|papa|daddy|dad)s?(?: \S+){0,6} friend (?:comes|came|gets) (?:into|in|to) my (?:room|bed)"
 _SMALL_CHILD = r"(?:niece|nephew|daughter|son|granddaughter|grandson|student|child|bet[aei]|bhaa?nji|bhatee?ji|poti|बेट[ाेी]|भांजी|भतीजी|पोती|बच्च[ाेी])"
 _TOUCHED_THERE = (
     r"(?:(?:hurts?|touch\S*|pain)(?: (?!(?:knees?|legs?|arms?|foot|feet|ankles?|heads?|hands?|fingers?|elbows?|toes?|back) )\S+){0,2} down there|hands?(?: \S+){0,2} (?:in|inside|under|into) (?:her|his)~1 (?:clothes|dress|shirt|skirt|pants?|underwear)"
     r"|kapd\S*~1 (?:ke )?(?:andar|mein|me)~1 haa?th|कपड़\S*~1 (?:के )?(?:अंदर|में)~1 हाथ)"
 )
-_DRUNK = r"(?:drunk|drinks(?! (?:tea|coffee|water|milk|juice|chai|lassi|his|her|my|a (?:cup|glass)) )|sharaa?b|daa?ru|शराब|दारू)"
+_DRUNK = r"(?:drunk|drinks(?! (?:\S+ ){0,3}(?:tea|coffee|water|milk|juice|chai|lassi) )|sharaa?b|daa?ru|शराब|दारू)"
 _HIDES = r"(?:hid(?:e|es|ing)(?! (?:and seek|his|her|the|their|some|chocolates?|toys?) )|chh?[iu]p\S*|छ[िु]प\S*)"
 _FATHER = r"(?:papa|daddy|dad|father|पापा|पिता)"
 _BROTHER_OR_ME = r"(?:me and my|i and my|my (?:little |small )?(?:brother|sister) and i|main aur|mai aur|मैं और)"
@@ -141,23 +144,32 @@ TO_A_CHILD = words(
     rf"{_SECRET}(?: \S+){{0,8}} {_BAD_GAME}",
 )
 # A surprise is a secret too.
-SURPRISE = words("surprise party|birthday~1 (?:party|gift|surprise|present)")
+SURPRISE = words(r"surprise party|birthday~1 (?:party|gift|surprise|present)|annual day|farewell")
+# ... but not if the child says that it feels wrong.
+FEELS_WRONG = words(rf"{_BAD_GAME}|{_LAP}|touch\S*|chh?oo\S*|छू\S*")
 
 # Words of a family, or of something that happens again and again. Then "he takes my card" is control, not a trick by a stranger.
 FAMILY = words(
     r"husband|wife|boyfriend|girlfriend|partner|in laws?|sons?|daughters?|father|mother|brother|pati|patni|bahu|bet[aei]|sasural|saas|sasur|devar|jeth|papa|bhai|ex"
     r"|पति|पत्नी|बहू|बेट[ाेी]|ससुराल|सास|ससुर|देवर|जेठ|पापा|भाई",
-    r"(?:he|she|they)~1 (?:takes|keeps?|controls?|grabs|snatches)|every month|gives? me|har mahine|हर महीने|(?:lete|leta|leti|rakhte|rakhta|rakhti) (?:hai|hain|h)|(?:लेते|लेता|लेती|रखते|रखता|रखती) (?:है|हैं)",
+    r"(?:he|she|they)~1 (?:takes|keeps?|controls?|grabs|snatches)|every month|gives? me|(?:poo?chh?na|maa?ngna|पूछना|मांगना) (?:pad|पड़)\S*|har mahine|हर महीने|(?:lete|leta|leti|rakhte|rakhta|rakhti) (?:hai|hain|h)|(?:लेते|लेता|लेती|रखते|रखता|रखती) (?:है|हैं)",
 )
 # A trick by a stranger, whoever "he" is.
 SCAM = words(
-    r"otp|upi|fraud\S*|scam\S*|fake|link|kyc|thug\S*|thag\S*|online|withdr[ae]w\S*|customer care|lottery|card number|(?:a|some) (?:man|woman|person|caller)|called|ओटीपी|यूपीआई|फ्रॉड|ठग\S*|लिंक|केवाईसी|ऑनलाइन|फर्जी"
+    r"otp|fraud\S*|scam\S*|fake|link|kyc|thug\S*|thag\S*|customer care|lottery|card number|(?:a|some) (?:man|woman|person|caller)|called|ओटीपी|फ्रॉड|ठग\S*|लिंक|केवाईसी|फर्जी"
 )
+STRANGER = words(
+    r"(?<!ghar )(?<!sasural )wal[aei]|dukaa?nda?ar|shopkeeper|(?:ek|kisi) (?:aa?dmi|aurat|ladke)|driver|conductor|agent|loan app|whatsapp (?:pe|par)|on whatsapp|(?<!घर )(?<!ससुराल )वाल[ाेी]|दुकानदार|(?:एक|किसी) (?:आदमी|औरत|लड़के)|ड्राइवर|एजेंट"
+)
+_NO_COMPLAINT = words("we are (?:both )?happy|i am (?:very )?happy|joint account")
 # "The doctor says I am not allowed to go to work" is a good reason.
 _GOOD_REASON = words(r"(?:doctor|dr|physio\S*|hospital|nurse|visa|court|police)(?: \S+){0,4} (?:i am|im) not allowed to")
 
 
 def at_home(text: str, looks_like_fraud: bool) -> bool:
-    if looks_like_fraud and (SCAM.search(text) or not FAMILY.search(text)):
+    by_family = bool(FAMILY.search(text))
+    if looks_like_fraud and (SCAM.search(text) or not by_family):
+        return False
+    if (STRANGER.search(text) and not by_family) or _NO_COMPLAINT.search(text):
         return False
     return bool(HOME.search(_GOOD_REASON.sub(" ", text)))

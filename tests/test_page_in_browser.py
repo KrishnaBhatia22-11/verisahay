@@ -252,6 +252,32 @@ def test_a_critical_choice_stays_critical_with_112_in_the_steps(page, topic, mes
     assert "112" in page.locator(".steps").inner_text()
 
 
+def test_violence_at_home_keeps_its_own_steps_after_another_choice(page):
+    page.click('[data-topic="violence"]')
+    ask(page, "a man hit me")
+    sync_api.expect(page.locator("#send")).to_be_enabled()
+    page.fill("#message", "he is my husband, he beats me every day")
+    page.click("#send")
+    page.wait_for_selector(".quiet #card .side")
+    steps = page.locator(".steps").inner_text()
+    assert "181" in steps and "112" in steps and "attacker" not in steps and "scene" not in steps
+
+
+def test_a_late_answer_does_not_delete_the_chat(page):
+    ask(page, "I shared my OTP and 20000 is gone")
+    deleted = []
+    page.on("request", lambda request: deleted.append(request.url) if request.method == "DELETE" else None)
+    page.route("**/v1/chat", lambda route: (page.wait_for_timeout(900), route.continue_()))
+    page.fill("#message", "my father is not breathing")
+    page.click("#send")
+    page.evaluate("choose('cyber_fraud')")
+    page.wait_for_timeout(1500)
+    page.unroute("**/v1/chat")
+    ask(page, "20000 rupees are gone")
+    page.wait_for_selector(".critical")
+    assert not deleted and page.locator(".contacts a").first.get_attribute("href") == "tel:112"
+
+
 def test_choking_of_a_baby_is_no_abuse(page):
     page.click('[data-topic="medical_emergency"]')
     page.locator(".closer").get_by_role("button", name="Food stuck in the throat").click()

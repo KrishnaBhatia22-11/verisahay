@@ -26,7 +26,8 @@ Another 41 wordings by the same author are in `tests/test_indirect_abuse.py`, wi
 
 The first version of these rules took the place of other help. "A woman next door is screaming, there is a gas leak" got the text about abuse instead of the gas
 steps, and "usne OTP poocha aur paise le liye" lost the number 1930. A hostile review by a second AI found this on the same day, with 10 false alarms on everyday
-messages. Now an accident, a fire, gas and fraud by a stranger come first. The score on the 40 messages did not change. New false alarms are likely.
+messages. Now an accident, a fire, gas and fraud by a stranger come first. The score on the 40 messages did not change. A second round found more of both kinds, and some abuse that the narrower rules had lost. Those messages are now tests. A list of other
+reasons for a scream always has holes, so new mistakes of both kinds are likely.
 
 ## Still missed
 
