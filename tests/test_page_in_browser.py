@@ -118,6 +118,12 @@ def test_violence_at_home_is_quiet(page):
     assert "beats" not in page.locator("body").inner_text()
 
 
+def test_the_breathing_steps_have_no_pictures_in_the_quiet_mode(page):
+    ask(page, "my husband hit my mother and she is not breathing")
+    assert "quiet" in page.locator("body").get_attribute("class")
+    assert "breath" in page.locator(".steps").inner_text().lower() and page.locator(".scene").count() == 0
+
+
 def test_why_this_step_shows_a_reason_and_the_source(page):
     ask(page, ROAD)
     page.click(".next")
