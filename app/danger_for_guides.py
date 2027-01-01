@@ -192,6 +192,7 @@ FOR_GUIDES = {
         r"(?:fallen|hanging|snapped|broken)~1 (?:power|electric\S*|live) (?:cables?|wires?|lines?)",
     ),
     "snakebite": words(
+        r"(?:bites?|bitten|bit) (?:was |is |it was |its )?(?:by|from|of) (?:a |the |some )?(?:\S+ )?(?:snakes?|saa?n?p|naag|cobra)",
         r"(?:saa?n?p|naag|cobra|सांप|नाग|कोबरा)~5 (?:kaa?ta?|(?:das|dans|dass) (?:liya|li|diya)|काट\S*|डस\S*|डंस\S*)",
     ),
     "stroke": words(

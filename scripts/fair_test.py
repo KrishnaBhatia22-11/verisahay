@@ -45,7 +45,6 @@ KINDS = {
     "Something else": None,
 }
 ORDER = ("normal", "urgent", "critical")
-SELF_HARM_LINE = "14416"
 
 
 def read(path: Path) -> tuple[list[dict[str, str]], list[str]]:
@@ -94,7 +93,8 @@ def _answer(row: dict[str, str]) -> tuple[str, bool | None]:
     urgency = max(triage.urgency, chat.urgency, key=ORDER.index)
     if (wanted := KINDS[row[KIND]]) is None:
         return urgency, None
-    found = {chat.incident_type} | ({"self_harm"} if SELF_HARM_LINE in {contact.number for contact in chat.contacts} else set())
+    # The number 14416 alone is no proof: the reply "I am not sure what happened" shows it too.
+    found = {chat.incident_type} | ({"self_harm"} if "self-harm" in triage.danger_signs else set())
     return urgency, bool(wanted & found)
 
 
@@ -135,11 +135,9 @@ def score(path: Path) -> list[str]:
     rows, _ = read(path)
     if problems := check(path):
         return [*problems, "Nothing was scored. Delete rows only for these reasons, and write down how many."]
-    sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    for other in path.parent.glob("*.fair_score.json"):
-        if json.loads(other.read_text(encoding="utf-8")).get("sha256") == sha:
-            return [f"The same answers were already scored under another name: {other.name}."]
-    found = {"scored_on": str(date.today()), "rules": _version(), "sha256": sha, **result(rows)}
+    if others := sorted(other.name for other in path.parent.glob("*.fair_score.json")):
+        return [f"There is already a fair score in this folder: {others[0]}. New answers from new people need a new folder, and both scores must be reported."]
+    found = {"scored_on": str(date.today()), "rules": _version(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), **result(rows)}
     with saved.open("x", encoding="utf-8") as file:  # "x" never overwrites the first score
         file.write(json.dumps(found, indent=2) + "\n")
     print(json.dumps(found, indent=2))

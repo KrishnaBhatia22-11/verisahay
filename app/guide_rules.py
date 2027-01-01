@@ -460,6 +460,8 @@ def _the_right_one(guides: set[Hint], signs: set[str], found: set[Hint]) -> set[
         guides = guides - {"burn", "chemical_eye"}  # core.py adds the step for the eye
     if "head_injury" in guides:
         guides = guides - {"nosebleed"}
+    if "snakebite" in guides:
+        guides = guides - {"animal_bite"}  # "animal bite, by a snake": washing and a doctor today are the steps for a dog
     if "severed_part" in guides:
         guides = guides - {"animal_bite"}
     if guides & {"choking", "choking_baby"}:

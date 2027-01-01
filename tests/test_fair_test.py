@@ -41,7 +41,7 @@ def test_it_scores_once_and_keeps_no_text(write, capsys):
     for word in ("breathing", "library", "zzz", "10:00", "nakli"):
         assert word not in text + capsys.readouterr().out
     assert tool.main(["score", str(path)]) == 1 and saved.read_text(encoding="utf-8") == text
-    assert tool.main(["score", str(write(ROWS, "another_name.csv"))]) == 1  # the same answers under another name
+    assert tool.main(["score", str(write(ROWS[:3], "another_name.csv"))]) == 1  # another name or one row less gives no second chance
 
 
 @pytest.mark.parametrize("row, words", [
@@ -58,6 +58,12 @@ def test_a_row_with_a_problem_stops_the_score(write, capsys, row, words):
     said = capsys.readouterr().out
     assert words in said and "row 6" in said and "9876543210" not in said
     assert not path.with_suffix(".fair_score.json").exists()
+
+
+def test_a_reply_about_nothing_is_not_right_for_self_harm(write):
+    path = write([["Yes", f"fake row, {text}", "English", NOW, "Thoughts of hurting oneself"] for text in ("xyzzy blorp flurb", "I want to end my life")])
+    assert tool.main(["score", str(path)]) == 0
+    assert json.loads(path.with_suffix(".fair_score.json").read_text(encoding="utf-8"))["reply_about_the_right_thing"] == "1 of 2"
 
 
 def test_a_wrong_file_is_refused(write, tmp_path):

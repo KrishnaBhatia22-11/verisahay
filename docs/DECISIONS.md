@@ -95,3 +95,7 @@ Each line: what we chose, what we did not choose, and why.
 | The place is shown and never sent to the server | Send it with the message | Nobody can lose what was never stored. The person reads it out or copies it |
 | The quiet mode deletes the offline copy | Keep it for the next visit | A hidden visit counts more than a quick second one. The next visit makes a new copy |
 | The fair test compares with what the writer of a message said | An AI or the developer labels the messages | Nobody from the project can bend the result. It can be scored once |
+| After a tapped choice, later answers in that chat never show less urgency than the choice | Believe the newest message | "Asthma attack", and then "he is 8", lost the step with 112 |
+| The name of a closer choice is put in front of the next message | A new field in the API | The contract stays the same. A test sends every name in three languages |
+| A scream next door counts as abuse only if the message gives no other reason | Always | Gas, fire, a fall and an accident need their own steps first |
+| No closer choice for a small cut | Offer it | It is no emergency, and the rules read "my grandfather" after it as a severed finger |

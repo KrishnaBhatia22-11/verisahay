@@ -148,14 +148,14 @@ def content() -> str:
 
 
 # Guides that a person can choose without the API. The first five are the choices of the start page, with the sixth below.
-# Not here: guides that need a question first, because they can harm in the wrong case, such as sugar or poisoning.
+# Not here: a small cut, which is no emergency, and guides that need a question first, because they can harm in the wrong case, such as sugar or poisoning.
 CHOICES: tuple[IncidentType, ...] = ("road_accident", "medical_emergency", "violence", "domestic_violence", "cyber_fraud")
 CLOSER: tuple[ReplyKey, ...] = (
-    "heart_attack", "stroke", "choking", "seizure", "burn", "minor_cut", "snakebite", "electric_shock", "drowning", "animal_bite",
+    "heart_attack", "stroke", "choking", "seizure", "burn", "snakebite", "electric_shock", "drowning", "animal_bite",
     "severe_allergy", "asthma_attack", "heatstroke", "head_injury",
 )
 # Their own steps say when to call. Everything else is treated as critical, so 112 comes first.
-NOT_ALWAYS_CRITICAL = {"domestic_violence", "cyber_fraud", "burn", "minor_cut", "animal_bite", "head_injury"}
+NOT_ALWAYS_CRITICAL = {"domestic_violence", "cyber_fraud", "burn", "animal_bite", "head_injury"}
 ASK_ABOUT_BREATHING = {"road_accident", "medical_emergency"}
 
 

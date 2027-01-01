@@ -666,7 +666,7 @@ def _incident_in(text: str) -> IncidentType:
     on_the_road = text if _ANY_VEHICLE.search(text) else _WITHOUT_A_VEHICLE.sub(" ", text)
     texts = {"violence": attacks_only, "domestic_violence": attacks_only, "road_accident": on_the_road}
     found = [name for name, pattern in _INCIDENTS.items() if pattern.search(texts.get(name, text))]
-    if indirect_abuse.WITNESS.search(text) and incident_from_signs(_listed_signs(text)) != "medical_emergency":
+    if indirect_abuse.SAYS_SHE_FELL.search(text) and incident_from_signs(_listed_signs(text)) != "medical_emergency":
         return "domestic_violence"  # "she says she fell again", so before the rules for a fall
     if found and found != ["cyber_fraud"]:
         return found[0]
@@ -677,11 +677,26 @@ def _incident_in(text: str) -> IncidentType:
     from_signs = incident_from_signs(signs)
     if from_signs != "unknown":
         return from_signs
-    if indirect_abuse.HOME.search(text):
+    if _noise_next_door(text):
+        return "domestic_violence"
+    if indirect_abuse.at_home(text, looks_like_fraud=bool(found)):
         return "domestic_violence"  # before fraud: "he takes my salary" is not a trick by a stranger
     if indirect_abuse.AT_WORK.search(text):
         return "violence"
     return found[0] if found else "unknown"
+
+
+# Something else is wrong, and it has its own steps.
+_ANOTHER_REASON = _compile(
+    r"fires?|burn\S*|gas|smoke|leak\S*|current|electric\S*|accident|cars?|bikes?|fell|fall\S*|slipped|stairs|snake|dog|water|drown\S*|pain|ill|sick|labou?r|pregnan\S*|baby|stuck|lift"
+    r"|stole\S*|theft|thief|robb\S*|chor\S*|fraud|scam|upi|otp|died|dead|death|jal|jala|jali|aag|dhu[ae]n|gir|gayi gir|saa?np|kutt[ae]|dard|bimar|paani|bijli"
+    r"|आग|जल|धुआं|गैस|गिर|सांप|कुत्त[ाे]|दर्द|बीमार|पानी|बिजली|चोर\S*|मौत"
+)
+
+
+def _noise_next_door(text: str) -> bool:
+    """Somebody hears a woman scream or cry, and the message gives no other reason."""
+    return bool(indirect_abuse.NOISE_NEXT_DOOR.search(text)) and not _ANOTHER_REASON.search(text)
 
 
 # --- language
@@ -971,7 +986,7 @@ _ASKING_FOR_ADVICE = _compile(r"(?:help|tell|advise) me")
 
 def only_sees_violence(message: str) -> bool:
     text = _clean(message)
-    if indirect_abuse.WITNESS.search(text):
+    if indirect_abuse.SAYS_SHE_FELL.search(text) or _noise_next_door(text):
         return True
     return bool(_SEES_VIOLENCE.search(text)) and not _ABOUT_ME.search(_ASKING_FOR_ADVICE.sub(" ", text))
 
@@ -1055,7 +1070,7 @@ def _hurts_a_child(text: str) -> bool:
         return True
     attacked = any(_INCIDENTS[name].search(text) for name in ("domestic_violence", "violence"))
     attacked = attacked or bool(_TOUCHES_ME.search(text)) or bool(_MARRIED_OFF.search(text))
-    attacked = attacked or bool(_LEFT_ALONE.search(text)) or bool(indirect_abuse.TO_A_CHILD.search(text))
+    attacked = attacked or bool(_LEFT_ALONE.search(text)) or bool(indirect_abuse.TO_A_CHILD.search(text) and not indirect_abuse.SURPRISE.search(text))
     return attacked and bool(_I_AM_A_CHILD.search(text))
 
 

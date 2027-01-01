@@ -63,11 +63,12 @@ In the form: Responses, the three dots, "Download responses (.csv)". Unpack it t
 ```
 
 `check` names rows with a problem by number. Delete a row only for such a problem or for a real name, never because of its answer, and write down how many.
-`score` works once and saves `private\fair_test.fair_score.json` with numbers only. Report that score, also if it is bad.
+`score` works once for each folder and saves `private\fair_test.fair_score.json` with numbers only. Report that score, also if it is bad.
 
 ## What the score means
 
 - **Dangers found** is the number that counts: messages where the writer says that somebody could die, and the word rules say "critical". The AI is not asked.
 - The writers are friends of one student, not a picture of India. With 20 dangers, one miss more or less changes the score by 5 points.
 - A writer can be unsure too. Their answer still counts as it is. Changing it after seeing the result would not be fair.
+- The script cannot stop somebody who deletes the saved score. That it was the first one is a promise, so say on which day you scored it.
 - After you change a rule because of these messages, every new score on them is "after tuning".

@@ -1,8 +1,24 @@
-# Speed and memory (24 December 2026)
+# Speed and memory
+
+## Now (1 January 2027)
+
+`python -m scripts.measure`, same computer as below. **The word rules got more than twice as slow in a week,** because many rules were added after each test.
+
+| What | Middle | 95% under |
+| --- | --- | --- |
+| Normal message | 10.6 ms | 11.4 ms |
+| 2000 characters | 156 ms | 163 ms |
+| 10 people at once | 99 ms | 117 ms |
+| 50 people at once | 494 ms | 530 ms |
+
+About 100 requests per second. Memory: 61 MB after 17,500 requests, and nearly level at the end. It is still quick for one person, but one process could not serve a
+city. Speed was not improved here, because a faster rule that misses a danger would be worse.
+
+## 24 December 2026
 
 One server process on the computer of the developer, Windows 11, measured with `python -m scripts.measure`. Another computer gives other numbers.
 
-| What | Before, middle / 95% under | Now, middle / 95% under | Now with SQLite |
+| What | Before, middle / 95% under | 24 December, middle / 95% under | 24 December with SQLite |
 | --- | --- | --- | --- |
 | Normal message | 4.4 / 5.0 ms | 4.0 / 4.4 ms | 7.3 / 9.7 ms |
 | 2000 characters | 58 / 60 ms | 49 / 52 ms | 53 / 55 ms |

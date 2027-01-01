@@ -236,9 +236,15 @@ CHANGES += [
     Change("page: the AI is on without agreement", "web/app.js", "aiAgreed = agreed;", "aiAgreed = true;", "test_web_page"),
     Change("page: the offline copy takes more than reading", "web/sw.js", 'if (event.request.method !== "GET") return;', "", "test_web_page"),
     Change("page: the quiet mode keeps the offline copy", "web/app.js", "  clearPlace();\n  forgetOfflineCopy();\n", "  clearPlace();\n", "test_page_in_browser"),
-    Change("fair test: scored again and again", "scripts/fair_test.py", "if saved.exists():", "if False:", "test_fair_test"),
+    Change("page: details after a choice lower the urgency", "web/app.js", 'urgency !== "critical" && floor &&', "false &&", "test_page_in_browser"),
+    Change("page: fraud steps stay when somebody does not breathe", "web/app.js", 'shown?.urgency === "critical") return;', "shown) return;", "test_page_in_browser"),
+    Change("page: Back finds the page after Hide", "web/common.js", "    event.preventDefault();\n    location.replace(link.href);\n", "", "test_page_in_browser"),
+    Change("offline copy: stays after Hide during loading", "web/sw.js", "if (!open.length) forgotten = true;", "", "test_page_in_browser"),
+    Change("abuse: a scream because of gas or fire counts as abuse", "app/rules.py", "and not _ANOTHER_REASON.search(text)", "", "test_indirect_abuse"),
+    Change("abuse: fraud by a stranger counts as abuse at home", "app/indirect_abuse.py", "if looks_like_fraud and", "if False and", "test_indirect_abuse"),
+    Change("fair test: a second score in the same folder", "scripts/fair_test.py", 'path.parent.glob("*.fair_score.json")', "[]", "test_fair_test"),
     Change("page: messages are stored", "web/app.js", '  box.value = "";\n', '  box.value = "";\n  localStorage.last = message;\n', "test_web_page"),
-    Change("page: text goes in as HTML", "web/app.js", "if (text) element.textContent = text;", "if (text) element.innerHTML = text;", "test_web_page"),
+    Change("page: text goes in as HTML", "web/common.js", "if (text) element.textContent = text;", "if (text) element.innerHTML = text;", "test_web_page"),
     Change("page: a phone number may break", "web/style.css", "flex: none; white-space: nowrap;", "", "test_web_page"),
     Change("page: violence at home has pictures", "web/app.js", "if (known?.[0] && !isQuiet())", "if (known?.[0])", "test_page_in_browser"),
     Change("page: danger shows all steps at once", "web/app.js", 'urgency !== "critical" || isQuiet()', "true", "test_page_in_browser"),
@@ -278,11 +284,11 @@ CHANGES += [
 
 # Abuse in indirect words.
 CHANGES += [
-    Change("abuse: control at home is not noticed", "app/rules.py", "    if indirect_abuse.HOME.search(text):", "    if False:", "test_indirect_abuse"),
+    Change("abuse: control at home is not noticed", "app/rules.py", "    if indirect_abuse.at_home(text, looks_like_fraud=bool(found)):", "    if False:", "test_indirect_abuse"),
     Change("abuse: a boss alone with somebody is not noticed", "app/rules.py", "    if indirect_abuse.AT_WORK.search(text):", "    if False:", "test_indirect_abuse"),
-    Change("abuse: what the neighbours hear is not noticed", "app/rules.py", "    if indirect_abuse.WITNESS.search(text):\n        return True", "    if False:\n        return True", "test_indirect_abuse"),
+    Change("abuse: what the neighbours hear is not noticed", "app/rules.py", "    if indirect_abuse.SAYS_SHE_FELL.search(text) or _noise_next_door(text):\n        return True", "    if False:\n        return True", "test_indirect_abuse"),
     Change("abuse: the fear of a child is not noticed", "app/rules.py", " or indirect_abuse.CHILD.search(rest)", "", "test_indirect_abuse"),
-    Change("abuse: the secret of a child is not noticed", "app/rules.py", " or bool(indirect_abuse.TO_A_CHILD.search(text))", "", "test_indirect_abuse"),
+    Change("abuse: the secret of a child is not noticed", "app/rules.py", " or bool(indirect_abuse.TO_A_CHILD.search(text) and not indirect_abuse.SURPRISE.search(text))", "", "test_indirect_abuse"),
 ]
 
 # Also remove every danger sign once, from each file that has rules for it. Nothing is replaced (old is

@@ -94,7 +94,8 @@ def test_every_number_on_the_page_is_a_checked_helpline():
 def test_nothing_is_called_by_itself():
     """A number is only ever a link that a person taps."""
     assert set(re.findall(r".*tel:.*", SCRIPT + ABOUT_JS)) and not re.search(r"location\s*=|location\.href|window\.open|\.click\(\)", SCRIPT + ABOUT_JS)
-    assert re.findall(r"location\.(?:assign|replace)\((.*?)\)", SCRIPT + ABOUT_JS) == ["HIDE_TO"]
+    assert re.findall(r"location\.(?:assign|replace)\((.*?)\)", SCRIPT + ABOUT_JS) == ["link.href", "HIDE_TO"]
+    assert {a["data-page"] for a in [*tags("a"), *tags("a", ABOUT)] if "data-page" in a} == {"about.html", "./"}  # the only links that "link.href" can be
     assert "Nobody has been called yet" in WORDS["english"]["call_touch"] and "Nobody has been called yet" in WORDS["english"]["call_mouse"]
     assert "words.call_mouse : words.call_touch" in APP
 

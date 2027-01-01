@@ -177,7 +177,7 @@ MORE_DANGER = {
         r"(?:bachch?a|baby) hone wal\S+|delivery (?:hone|ho rahi)\S*|प्रसव\S*|लेबर पेन|बच्चा होने वाल\S+|डिलीवरी हो\S*",
     ),
     "severe allergy": words(
-        r"anaphyla\S*|severe allerg\S+|swollen (?:throat|tongue|lips?|face)",
+        r"anaphyla\S*|severe allerg\S+|(?:gambhir|gambheer|tez|गंभीर|तेज) (?:allerg\S*|एलर्जी)|swollen (?:throat|tongue|lips?|face)",
         r"(?:throat|tongue|lips?|face)~4 (?:swell\S*|swollen|closing)",
         r"(?:gala|gale|jeebh|zubaan|honth|chehra)~4 (?:sooj|suj)\S*|(?:गला|गले|जीभ|होंठ|चेहरा)~4 सूज\S*",
     ),

@@ -36,7 +36,8 @@ flowchart LR
 - **Rules first.** They read every message and can only raise the urgency. A critical reply never waits for an AI. Unclear counts as urgent.
 - **The AI only sorts.** It returns labels from fixed lists. It writes no text and cannot lower the urgency. If it fails, the rules answer alone.
   [Rules for the AI](docs/AI_GOVERNANCE.md).
-- **Every step and every number has a source** and the date it was checked. The page shows it under "Why this step?".
+- **Every number and almost every step has a source** and the date it was checked. Our own cautions are marked as our own. The page shows it under
+  "Why this step?".
 - **Message text is never logged, stored or returned.** Sessions keep labels only, for 60 minutes.
 - **112, 108 and 1098 are always on the screen,** also without internet, after an error and without JavaScript. Nothing is called by itself.
 - **After one visit the page works without internet:** six choices with steps, pictures and helplines. The word rules run on the server, so without internet
@@ -104,11 +105,11 @@ The many rules that were added on 24 December did not change one number there.
 
 **No score by other people yet.** [The form and the script for it](docs/FAIR_TEST.md) are ready, and nobody has filled it in.
 
-The sets differ, so a better score may partly mean easier messages. Every miss is listed in
-[docs/SAFETY_REPORT.md](docs/SAFETY_REPORT.md).
+The sets differ, so a better score may partly mean easier messages. The misses are listed in the [safety report](docs/SAFETY_REPORT.md), in the
+[scores on unseen messages](docs/UNSEEN_SCORES.md) and, for abuse, by number in `tests/data/abuse_indirect_40.first_score.json`.
 
-**Tests:** 9192 automated tests, which GitHub runs on Windows and Linux after every push. They show that the code does what we expect, not that it is safe for real use. The tests are tested
-too: a script puts 330 deliberate mistakes into a copy of the code ([result of the last full run](docs/TEST_THE_TESTS.md)).
+**Tests:** 9412 automated tests, which GitHub runs on Windows and Linux after every push. They show that the code does what we expect, not that it is safe for real use. The tests are tested
+too: a script puts 336 deliberate mistakes into a copy of the code ([result of the last full run](docs/TEST_THE_TESTS.md)).
 
 ## Honest limits
 
@@ -121,6 +122,7 @@ too: a script puts 330 deliberate mistakes into a copy of the code ([result of t
 - Only national helplines. There is no login. Sessions are lost on restart, unless `SESSION_DB` is set.
 - The place can be wrong by a street or more, and the browser may ask the location service of its maker to find it.
 - The page cannot delete the history of the browser or an icon on the home screen. [What it keeps](docs/WEB_PAGE.md#what-it-keeps).
+- The word rules got slower as they grew: about 10 ms for a message and 100 messages per second ([speed](docs/SPEED.md)).
 - Never deployed. Not tested on a real phone, in Safari or Firefox, with a real screen reader or with real people.
 
 ## For developers
@@ -153,7 +155,7 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | Script | What it does |
 | --- | --- |
 | `scripts.check_sources` | Lists old or incomplete source checks, and steps without a source |
-| `scripts.break_on_purpose` | Breaks a copy of the code in 330 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
+| `scripts.break_on_purpose` | Breaks a copy of the code in 336 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
 | `scripts.random_conversations` | Plays 20,000 random conversations. With `20000 0 ai`, a fake AI gives random answers |
 | `scripts.fair_test` | Scores the answers of the [form for other people](docs/FAIR_TEST.md), once |
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |

@@ -12,9 +12,11 @@ const card = byId("card"), box = byId("message"), statusLine = byId("status");
 const hasMouse = matchMedia("(hover: hover) and (pointer: fine)").matches; // most computers cannot call
 let sessionId = null;
 let topic = null; // the incident type of the choice that was tapped. Sent once, with the next message
+let floor = null; // the choice that was tapped last. Later answers in this chat never show less urgency than it
 let lead = null; // a choice that the API has no incident type for. Its name is put in front of the next message
 let turn = 0; // answers to an older turn are ignored
-let waiting = null; // stops the running requests
+let waiting = false; // is a request running?
+let running = Promise.resolve(); // so that "Hide" can wait a moment for it, and delete the session that it made
 let aiAgreed = false; // only the button "I agree" sets it
 let statusKey = ""; // so that the line changes its language too
 let shown = null; // the answer on the screen: { answer, steps, urgency, at, all, guide }
@@ -253,13 +255,13 @@ function showGuide(key, at = 0, all = null) {
 function choose(key) {
   const isTopic = Boolean(document.querySelector(`[data-topic="${key}"]`));
   turn += 1; // an answer that is still on its way belongs to something else
-  waiting?.abort();
-  waiting = null;
+  waiting = false;
   setBusy(false);
   stopReading();
   say("");
   topic = isTopic ? (key === "hurt_myself" ? null : key) : "medical_emergency";
   lead = isTopic && key !== "hurt_myself" ? null : key;
+  floor = key;
   showAnswerView();
   if (key === "domestic_violence") beQuiet();
   byId("said").textContent = t(key);
@@ -276,6 +278,17 @@ function addCloser(parent, words) {
   for (const key of CLOSER) addButton(row, words[key], "", () => choose(key));
 }
 
+// Somebody tapped "Asthma attack" and adds "he is 8". Alone that sounds less urgent, but the danger of the choice still counts.
+function atLeastTheChoice(answer) {
+  const guide = GUIDES[floor][answer.language];
+  const sameGuide = answer.steps.some((step) => guide.steps.includes(step.text));
+  const emergency = guide.steps.find((step) => step.includes("112"));
+  const steps = sameGuide ? guide.steps.map((text) => ({ text })) : [{ text: emergency }, ...answer.steps];
+  const has112 = answer.contacts.some((contact) => contact.number === "112");
+  const first = GUIDES[floor].contacts.filter(([, number]) => number === "112").map(([name, number]) => ({ name, number }));
+  return { ...answer, reply: sameGuide ? guide.reply : answer.reply, steps, contacts: has112 ? answer.contacts : [...first, ...answer.contacts] };
+}
+
 // "No" alone could mean anything to the API, so a full sentence is sent. If that fails, the general steps for it are shown.
 function notBreathing() {
   if (!byId("send").disabled) sendMessage(t("not_awake"), "medical_emergency");
@@ -284,6 +297,7 @@ function notBreathing() {
 // Triage is faster than chat. It shows 112 before the steps are there.
 function showCard(answer) {
   document.body.classList.add("critical");
+  shown = null; // less urgent steps from before would be wrong now, also if the chat fails
   card.replaceChildren();
   card.lang = LANG[answer.language];
   add(card, "h3", answer.call_now, "reply");
@@ -393,12 +407,16 @@ function answerAi(agreed) {
   byId("ai").focus();
 }
 
-async function sendMessage(typed, guideIfItFails = null) {
+function sendMessage(typed, guideIfItFails = null) {
+  running = send(typed, guideIfItFails);
+}
+
+async function send(typed, guideIfItFails) {
   const message = lead ? `${t(lead)}. ${typed}` : typed;
   const mine = ++turn;
   const isNewest = () => mine === turn;
   const stop = new AbortController();
-  waiting = stop;
+  waiting = true;
   const body = { session_id: sessionId, message, incident_type: topic, language: chosen ? language : null };
   // Only chat can use the AI, and only with the tick. Triage never waits for it, so 112 is always quick.
   const chatBody = aiIsOn() ? { ...body, allow_ai: true } : body;
@@ -420,8 +438,8 @@ async function sendMessage(typed, guideIfItFails = null) {
   const quick = post("/v1/triage", body, stop.signal).then((found) => {
     if (!isNewest() || answer) return;
     first = found;
-    // Steps that are already on the screen for a danger stay there until the new ones come, and so does a fixed guide.
-    if (found.urgency !== "critical" || shown?.urgency === "critical" || shown?.guide) return;
+    // Steps that are already on the screen for a danger stay there until the new ones come.
+    if (found.urgency !== "critical" || shown?.urgency === "critical") return;
     showCard(found);
     showTop(byId("answer"));
   }).catch(() => {}); // chat decides what the user sees
@@ -440,13 +458,17 @@ async function sendMessage(typed, guideIfItFails = null) {
   clearTimeout(slow);
   clearTimeout(end);
   if (!isNewest()) return;
-  waiting = null;
+  waiting = false;
   setBusy(false);
 
   if (answer) {
     sessionId = answer.session_id;
     topic = lead = null;
-    const urgency = first?.urgency === "critical" ? "critical" : answer.urgency; // the higher one counts
+    let urgency = first?.urgency === "critical" ? "critical" : answer.urgency; // the higher one counts
+    if (urgency !== "critical" && floor && GUIDES[floor].urgency === "critical") {
+      answer = atLeastTheChoice(answer);
+      urgency = "critical";
+    }
     if (answer.discreet_mode) beQuiet();
     if (!chosen) setLanguage(answer.language);
     const reply = showAnswer(answer, urgency);
@@ -481,13 +503,12 @@ function askForAi() {
 // ---------- clearing
 
 function clearAll() {
-  turn += 1;
-  waiting?.abort();
-  waiting = null;
+  turn += 1; // a running request is not stopped: its answer names the session, and then that is deleted too
+  waiting = false;
   stopReading();
   forget(sessionId);
   sessionId = null;
-  topic = lead = null;
+  topic = lead = floor = null;
   shown = null;
   aiAgreed = false;
   clearPlace();
@@ -518,6 +539,7 @@ function startAgain() {
   window.scrollTo(0, 0);
 }
 beforeHiding.push(clearAll);
+lastWork = () => running;
 
 // ---------- buttons
 

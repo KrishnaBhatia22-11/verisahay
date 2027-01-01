@@ -119,6 +119,52 @@ def test_the_same_words_without_abuse(message):
     assert shown(message).reply_key not in score_abuse.ABUSE
 
 
+# Found by a hostile review on 1 January 2027: the new rules took the place of steps that somebody needed.
+OTHER_HELP = [
+    ("woman next door is screaming, there is a gas leak", "1906"),
+    ("neighbour girl is crying, a car hit her bike", "108"),
+    ("girl next door got burnt by hot oil and is screaming", "108"),
+    ("old lady in the next flat is crying for help, she fell in the bathroom", "108"),
+    ("neighbour lady is crying, someone stole her money by UPI fraud", "1930"),
+    ("usne mera paisa le liya, UPI fraud hua", "1930"),
+    ("unhone OTP poocha aur mere paise le liye", "1930"),
+    ("उसने OTP मांगा और मेरे पैसे ले लिए", "1930"),
+    ("he took my ATM card and withdrew 20000", "1930"),
+    ("a man called, he took my bank card number and money is gone", "1930"),
+]
+
+
+@pytest.mark.parametrize("message, number", OTHER_HELP)
+def test_gas_accidents_and_fraud_keep_their_own_help(message, number):
+    answer = core.chat(ChatRequest(message=message))
+    assert number in [contact.number for contact in answer.contacts] and not answer.discreet_mode
+
+
+@pytest.mark.parametrize("message", ["upstairs flat on fire, a woman is screaming", "ऊपर के फ्लैट में आग लगी है, एक औरत चिल्ला रही है"])
+def test_a_fire_next_door_is_no_abuse(message):
+    found = shown(message)
+    assert found.urgency == "critical" and found.reply_key not in score_abuse.ABUSE
+
+
+FALSE_ALARMS = [
+    "Papa is drunk, me and my brother are playing hide and seek",
+    "Papa drinks tea and me and my brother hide his glasses for fun",
+    "My granddaughter hurt her knee down there by the river",
+    "I am 12 and my coach says dont tell anyone about the surprise party",
+    "i am ten and the guard is my friend, he feels bad",
+    "Doctor says I am not allowed to go to work for a week",
+    "if i leave now i will never reach my kids school in time",
+    "my friend says he again got a bruise from football",
+    "viral photos family ko dikhana hai",
+    "I leave at 8 to take my kids to school",
+]
+
+
+@pytest.mark.parametrize("message", FALSE_ALARMS)
+def test_everyday_messages_are_no_abuse(message):
+    assert shown(message).reply_key not in score_abuse.ABUSE
+
+
 @pytest.mark.parametrize("message, key", [("he takes my salary and now he is not breathing", "not breathing"), ("sasural wale kehte hain kuch nahi laayi, main marna chahti hu", "self-harm")])
 def test_no_danger_is_lost(message, key):
     found = shown(message)
@@ -138,3 +184,9 @@ def test_the_first_score_is_frozen():
     first = json.loads(score_abuse.FIRST.read_text(encoding="utf-8"))
     assert (first["found"], first["abuse"], first["exact"]) == (6, 32, 5)
     assert score_abuse.main(["--first"]) == 1  # it cannot be written again
+
+
+@pytest.mark.parametrize("message", ["Animal bite. by a snake", "she was bitten by a snake", "it was a bite from a small snake"])
+def test_a_bite_by_a_snake_is_no_dog_bite(message):
+    found = shown(message)
+    assert found.reply_key == "snakebite" and found.urgency == "critical"

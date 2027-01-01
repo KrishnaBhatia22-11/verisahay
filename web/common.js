@@ -11,6 +11,7 @@ let chosen = false; // the person pressed a language, here or on the other page.
 const t = (key) => TEXTS[language][key];
 const beforeHiding = []; // what the page clears before it disappears
 const afterLanguage = []; // what the page draws again in the new language
+let lastWork = () => null; // what "Hide" waits for, a moment at most
 let mayReload = () => true; // may a new version replace the page now?
 
 function add(parent, tag, text, className) {
@@ -81,6 +82,15 @@ function startPage() {
   setLanguage(known || (/^hi\b/i.test(navigator.language) ? "hindi" : "english"));
 }
 
+// The start page and the About page replace each other. Otherwise "Back" could still find one of them after "Hide this page".
+for (const link of document.querySelectorAll("a[data-page]")) {
+  link.addEventListener("click", (event) => {
+    if (link.target === "_blank" || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    location.replace(link.href);
+  });
+}
+
 byId("night").addEventListener("click", () => setColours(root.dataset.colours === "night" ? "day" : "night"));
 byId("size").addEventListener("click", () => {
   root.dataset.size = SIZES[(SIZES.indexOf(root.dataset.size || "") + 1) % SIZES.length];
@@ -97,22 +107,28 @@ window.addEventListener("resize", leaveRoomForBar);
 
 // ---------- hiding
 
+// The other tabs of this page hide too, for example an About page that was opened before.
+const tabs = window.BroadcastChannel ? new BroadcastChannel("hide") : null;
+if (tabs) tabs.onmessage = () => hidePage(false);
+
 // First everything disappears, then another website opens in place of this page. So Back does not come here.
-async function hidePage() {
+async function hidePage(tellOthers = true) {
+  if (tellOthers) tabs?.postMessage("hide");
   for (const clear of beforeHiding) clear();
   document.title = "Home";
   byId("icon").href = "art/plain.svg";
   document.body.replaceChildren();
   document.body.className = "gone";
   // Deleting the offline copy takes a moment. Nobody waits longer than this, and the page is empty already.
-  await Promise.race([forgetOfflineCopy(), new Promise((done) => setTimeout(done, 300))]);
+  await Promise.race([Promise.allSettled([forgetOfflineCopy(), lastWork()]), new Promise((done) => setTimeout(done, 300))]);
   location.replace(HIDE_TO);
 }
-byId("hide").addEventListener("click", hidePage);
+byId("hide").addEventListener("click", () => hidePage());
 
 // ---------- the offline copy: only the files of the page, never a message. See sw.js
 
 const isQuiet = () => document.body.classList.contains("quiet");
+let registering = null;
 const workers = navigator.serviceWorker; // missing in an old browser and on an address without HTTPS
 
 function keepOfflineCopy() {
@@ -122,13 +138,14 @@ function keepOfflineCopy() {
     if (hadOne && mayReload()) location.reload(); // a new version is ready and nobody has written anything yet
   });
   window.addEventListener("load", () => {
-    if (!isQuiet() && !document.body.classList.contains("gone")) workers.register("sw.js").catch(() => {});
+    if (!isQuiet() && !document.body.classList.contains("gone")) registering = workers.register("sw.js").catch(() => {});
   });
 }
 
 // In the quiet mode and with "Hide this page", the copy goes away too. The browser keeps its own history.
 async function forgetOfflineCopy() {
   if (!workers) return;
+  await registering; // it may still be on its way. If the page leaves before, the worker sees that no page is open, and deletes the copy
   try {
     for (const found of await workers.getRegistrations()) {
       for (const worker of [found.installing, found.waiting, found.active]) worker?.postMessage("forget");

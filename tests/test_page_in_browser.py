@@ -1,12 +1,16 @@
 """The page in a real Chrome, with the real app behind it. On GitHub a missing Chrome is a failure, not a skip."""
 
+import functools
 import os
 import re
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -192,7 +196,7 @@ def test_a_choice_opens_at_once_and_sends_nothing(page, language):
     page.on("request", lambda request: sent.append(request.url) if "/v1/" in request.url else None)
     page.click('[data-topic="medical_emergency"]')
     assert page.locator(".sign strong").inner_text() == "1" and "112" in page.locator(".step .text").inner_text()
-    assert page.locator(".closer button").count() == 14 and not sent
+    assert page.locator(".closer button").count() == 13 and not sent
     page.locator(".closer button").nth(3).click()  # a fit
     assert page.locator(".closer").count() == 0 and page.locator('.contacts a[href="tel:112"]').count() == 1 and not sent
 
@@ -220,6 +224,80 @@ def test_a_message_after_a_choice_keeps_its_meaning(page):
     assert sent.value.post_data_json["message"] == "Thoughts of hurting myself. I feel so tired"
     sync_api.expect(page.locator("#said")).to_have_text("You: Thoughts of hurting myself. I feel so tired")
     assert page.locator('.contacts a[href="tel:14416"]').count() == 1
+
+
+# Found by a hostile review on 1 January 2027.
+
+
+@pytest.mark.parametrize("choice, message", [("Asthma attack", "he is 8 years old"), ("Asthma attack", "Yes"), ("Asthma attack", "she cannot find her inhaler")])
+def test_more_details_never_lower_the_urgency_of_a_choice(page, choice, message):
+    page.click('[data-topic="medical_emergency"]')
+    page.locator(".closer").get_by_role("button", name=choice).click()
+    before = page.locator(".step .text").inner_text()
+    for text in (message, "ok"):
+        ask(page, text)
+        sync_api.expect(page.locator("#said")).to_contain_text(text)
+        sync_api.expect(page.locator("#send")).to_be_enabled()
+        assert "critical" in page.locator("body").get_attribute("class") and page.locator(".step .text").first.inner_text() == before
+        assert "112" in before and page.locator('.contacts a[href="tel:112"]').count() == 1
+
+
+@pytest.mark.parametrize("topic, message", [("road_accident", "he is 60"), ("medical_emergency", "he is fine now"), ("violence", "yes"), ("medical_emergency", "I shared my OTP and 20000 rupees are gone")])
+def test_a_critical_choice_stays_critical_with_112_in_the_steps(page, topic, message):
+    page.click(f'[data-topic="{topic}"]')
+    ask(page, message)
+    sync_api.expect(page.locator("#send")).to_be_enabled()
+    assert "critical" in page.locator("body").get_attribute("class")
+    page.get_by_role("button", name="See all steps").click()
+    assert "112" in page.locator(".steps").inner_text()
+
+
+def test_choking_of_a_baby_is_no_abuse(page):
+    page.click('[data-topic="medical_emergency"]')
+    page.locator(".closer").get_by_role("button", name="Food stuck in the throat").click()
+    ask(page, "my baby")
+    sync_api.expect(page.locator("#send")).to_be_enabled()
+    assert "quiet" not in page.locator("body").get_attribute("class") and "critical" in page.locator("body").get_attribute("class")
+    assert page.locator('.contacts a[href="tel:108"]').count() == 1
+
+
+@pytest.mark.parametrize("chat", ["slow", "fails"])
+def test_a_new_danger_replaces_a_guide_that_is_less_urgent(page, chat):
+    page.route("**/v1/chat", lambda route: (page.wait_for_timeout(1500), route.abort()) if chat == "slow" else route.fulfill(status=500, body="{}"))
+    page.click('[data-topic="cyber_fraud"]')
+    page.fill("#message", "my father is not breathing")
+    page.click("#send")
+    page.wait_for_selector('#card > a[href="tel:112"]', timeout=1400)
+    sync_api.expect(page.locator("#status")).to_contain_text("call 112 now")
+    assert "1930" not in page.locator("#card").inner_text() and page.locator('#card a[href="tel:112"]').is_visible()
+
+
+def test_back_after_hide_finds_no_page_of_ours_also_after_the_about_page(page, address):
+    page.click("#about-link")
+    page.wait_for_url("**/about.html*")
+    page.click(".back-home")
+    page.click('[data-topic="domestic_violence"]')
+    page.click("#hide")
+    page.wait_for_url("https://www.google.com/")
+    page.evaluate("() => { setTimeout(() => history.back()); }")
+    page.wait_for_timeout(700)
+    assert not page.url.startswith(address)
+
+
+def test_hide_closes_the_other_tabs_too(page, address):
+    other = page.context.new_page()
+    other.goto(f"{address}/about.html")
+    page.click("#hide")
+    other.wait_for_url("https://www.google.com/")
+
+
+def test_start_again_deletes_the_session_of_an_answer_that_is_still_on_its_way(page):
+    page.route("**/v1/chat", lambda route: (page.wait_for_timeout(500), route.continue_()))
+    page.fill("#message", "my husband beats me")
+    page.click("#send")
+    with page.expect_request(lambda request: request.method == "DELETE"):
+        page.click("#again")
+    assert page.locator("#said").inner_text() == "" and page.title() == "VeriSahay"
 
 
 # --- the numbers in every state
@@ -371,6 +449,26 @@ def visited(browser, address):
     context.close()
 
 
+@pytest.fixture(scope="module")
+def slow_worker():
+    """The files of the page from a server that waits before it sends sw.js, as on a slow phone."""
+    servers = {}
+
+    def start(delay):
+        if delay not in servers:
+            handler = type("Handler", (SimpleHTTPRequestHandler,), {
+                "do_GET": lambda self: (time.sleep(delay) if "sw.js" in self.path else None, SimpleHTTPRequestHandler.do_GET(self)),
+                "log_message": lambda *_: None,
+            })
+            servers[delay] = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=str(Path(__file__).parent.parent / "web")))
+            threading.Thread(target=servers[delay].serve_forever, daemon=True).start()
+        return f"http://127.0.0.1:{servers[delay].server_port}"
+
+    yield start
+    for server in servers.values():
+        server.shutdown()
+
+
 COPIES = """async () => {
   const files = [];
   for (const name of await caches.keys()) for (const request of await (await caches.open(name)).keys()) files.push(new URL(request.url).pathname);
@@ -399,7 +497,8 @@ def test_a_message_without_internet_names_112_and_shows_the_choices(visited, add
     visited.goto(address)
     visited.fill("#message", ROAD)
     visited.click("#send")
-    sync_api.expect(visited.locator("#status")).to_contain_text("112")
+    sync_api.expect(visited.locator("#status")).to_contain_text("no internet")
+    assert "112" in visited.locator("#status").inner_text()
     assert visited.locator(".topics button").count() == 6 and visited.locator(".topics button").first.is_visible()
     assert visited.input_value("#message") == ROAD
 
@@ -425,6 +524,21 @@ def test_the_quiet_mode_and_hide_delete_the_offline_copy(visited, address, way):
     visited.wait_for_timeout(500)
     assert visited.evaluate(COPIES) == []
     assert visited.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).length") == 0
+
+
+@pytest.mark.parametrize("delay", [0.1, 0.5, 1.2])
+def test_hide_leaves_no_copy_if_the_copy_was_still_loading(browser, slow_worker, delay):
+    context = browser.new_context()
+    context.route("https://www.google.com/**", lambda route: route.fulfill(body="another website"))
+    page = context.new_page()
+    page.goto(slow_worker(delay))
+    page.wait_for_timeout(50)
+    page.click("#hide")
+    page.wait_for_url("https://www.google.com/")
+    page.wait_for_timeout(int(delay * 1000) + 1500)
+    page.goto(slow_worker(delay) + "/style.css")
+    assert page.evaluate(COPIES) == []
+    context.close()
 
 
 # --- language, colours and size

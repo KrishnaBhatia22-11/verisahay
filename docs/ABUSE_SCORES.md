@@ -22,6 +22,12 @@ no quiet mode. The IDs are in `tests/data/abuse_indirect_40.first_score.json`. A
 7 of 7 children, with 0 false alarms in 8. **This number only shows that the rules do what was asked. It says nothing about new messages.**
 Another 41 wordings by the same author are in `tests/test_indirect_abuse.py`, with 20 harmless ones. They were used for tuning too.
 
+## What went wrong
+
+The first version of these rules took the place of other help. "A woman next door is screaming, there is a gas leak" got the text about abuse instead of the gas
+steps, and "usne OTP poocha aur paise le liye" lost the number 1930. A hostile review by a second AI found this on the same day, with 10 false alarms on everyday
+messages. Now an accident, a fire, gas and fraud by a stranger come first. The score on the 40 messages did not change. New false alarms are likely.
+
 ## Still missed
 
 - Any idea that is not in the list: control by religion, food, sleep, debt, a visa or an illness, abuse between flatmates, or at school.
