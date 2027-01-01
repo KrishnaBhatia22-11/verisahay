@@ -8,7 +8,9 @@ import pytest
 
 from app import core
 from app.contacts import CHILD
+from app.replies import CHAT_IS_SAFE, CHAT_WITH_AI
 from app.schemas import ChatRequest
+from app.sessions import Session
 
 CHILD_ABUSED = [
     "my tuition sir puts his hand under my shirt, i am in class 7",
@@ -57,3 +59,22 @@ def test_the_danger_is_found(message):
 @pytest.mark.parametrize("message", NO_DANGER)
 def test_similar_words_are_no_danger(message):
     assert chat(message).urgency != "critical"
+
+
+# --- three gaps that scripts/break_on_purpose.py found: these mistakes in the code were not noticed by any test
+
+
+@pytest.mark.parametrize("message", ["is this chat safe? i wrote letters to everyone and gave away my things", "kya yeh chat safe hai, ab bas aur nahi jeena, sab khatam karna hai"])
+def test_a_question_about_the_chat_never_hides_a_danger(message):
+    answer = chat(message)
+    assert answer.urgency == "critical"
+    assert answer.reply not in {*CHAT_IS_SAFE.values(), *CHAT_WITH_AI.values()}
+
+
+@pytest.mark.parametrize("message", ["they keep touching me in the bus", "all of them were touching her at the concert"])
+def test_touching_is_violence_whoever_does_it(message):
+    assert chat(message).incident_type == "violence"
+
+
+def test_a_chat_that_knows_only_the_language_still_counts_as_new():
+    assert core._who("i do not feel good", [], Session(language="english")) == core._who("i do not feel good", [], Session()) == "self"

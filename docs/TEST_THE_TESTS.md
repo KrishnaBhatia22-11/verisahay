@@ -1,7 +1,8 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **309 of 309 changes are caught now.** The whole run takes a few minutes.
+for every line below. **317 of 317 changes are caught now** (1 January 2027). In the full run on that day 314 were caught, and the
+other 3 after new tests. The whole run takes about 40 minutes on a laptop.
 
 ## What the tests missed at first
 
@@ -14,8 +15,15 @@ for every line below. **309 of 309 changes are caught now.** The whole run takes
 | Two first aid guides fit, and one is shown anyway | Added a test. Then the general reply must be shown |
 | Removed from `more_danger.py`: snakebite | Added a message that only this rule finds |
 | The database starts with `BEGIN` instead of `BEGIN IMMEDIATE` | Not a mistake: the next line locks the file at once. Checked with two connections. Replaced by another change |
+| 1 January 2027: a question about the chat hides a danger in the same message | Added a test, for example "is this chat safe? i gave away my things" |
+| 1 January 2027: the AI may choose the guides for low sugar and poisoning | The old test read the list from the code that it should check. The new one has the names written out |
+| 1 January 2027: the signs of the rules are lost when the AI adds one | Added a test |
+| 1 January 2027: pictures in the quiet mode, touching by several people, a chat that knows only the language, and "check your own breathing" | Added tests |
 
-**A mistake in the method:** at first, a test run that hung also counted as "caught". Many test runs at once had used up
+**A mistake in the method, found on 1 January 2027:** `app/rules.py` joins its patterns while it loads. The changes "sign: ... in rules" came after that
+and broke nothing. Now the script joins them again, and the tests catch each one.
+
+**An older mistake in the method:** at first, a test run that hung also counted as "caught". Many test runs at once had used up
 all local network ports of Windows, so tests hung, and three missing tests looked fine. Now such a run is shown as
 "TOO SLOW", and the tests keep one connection open.
 
@@ -35,7 +43,7 @@ These are changes that we chose. The tests can still miss others.
 | danger: forget the wish to harm others | caught by test_harm_and_child |
 | danger: victims get the self-harm reply | caught by test_by_meaning |
 | text: invisible characters split words | caught by test_attacks |
-| text: an emoji is no sign any more | caught by another test |
+| text: an emoji is no sign any more | caught by test_more_danger |
 | urgency: critical becomes urgent | caught by test_chat |
 | urgency: unclear becomes normal | caught by test_chat |
 | urgency: a session forgets its danger | caught by test_chat |
@@ -52,8 +60,8 @@ These are changes that we chose. The tests can still miss others.
 | reply: always speaks to the user | caught by test_conversations |
 | reply: press on a stuck object | caught by test_conversations |
 | reply: no refusal for hiding evidence | caught by test_chat |
-| reply: self-harm is not first | caught by test_chat |
-| reply: discreet mode is lost | caught by another test |
+| reply: self-harm is not first | caught by test_conversations |
+| reply: discreet mode is lost | caught by test_conversations |
 | question: ask again after an answer | caught by test_long_conversations |
 | question: ask again if the user feels safe | caught by test_conversations |
 | question: a late triage saves answers | caught by test_long_conversations |
@@ -81,7 +89,7 @@ These are changes that we chose. The tests can still miss others.
 | guides: a step without a source is fine | caught by test_sources |
 | guides: an old injury with a guide is normal | caught by test_guides |
 | guides: the patient reads about someone else | caught by test_guides |
-| guides: a later message is read alone | caught by test_conversations_60 |
+| guides: a later message is read alone | caught by test_later_messages |
 | guides: no sound means not a baby | caught by test_conversations_60 |
 | urgency: an old date makes a problem of today old | caught by test_old_dates |
 | store: a break gives a session more time | caught by test_store |
@@ -109,7 +117,7 @@ These are changes that we chose. The tests can still miss others.
 | reply: a child that gave the age first is an adult | caught by test_small_fixes |
 | reply: a lost child is unknown | caught by test_small_fixes |
 | reply: nobody answers and the app does not notice | caught by test_small_fixes |
-| reply: a question about the chat hides a danger | caught by test_small_fixes |
+| reply: a question about the chat hides a danger | caught by test_attack_round |
 | reply: shame after a fraud is not seen | caught by test_small_fixes |
 | reply: the rights are not shown | caught by test_small_fixes |
 | contacts: 181 is missing next to self-harm | caught by test_small_fixes |
@@ -142,18 +150,18 @@ These are changes that we chose. The tests can still miss others.
 | review: a child in simple words | caught by test_second_review |
 | review: blackmail is not violence | caught by test_second_review |
 | review: pushing is not violence | caught by test_second_review |
-| review: touching is not violence | caught by test_second_review |
+| review: touching is not violence | caught by test_attack_round |
 | review: down and no answer | caught by test_second_review |
 | review: a row with an unknown support | caught by test_store |
 | review: a row with a wrong yes or no | caught by test_store |
-| review: only the last piece of a body | caught by another test |
+| review: only the last piece of a body | caught by test_http |
 | review: abuse at home gets the normal call sentence | caught by test_chat |
 | errors: 500 without 112 | caught by test_failures |
 | errors: 429 without 112 | caught by test_limits |
 | language: a short reply is read alone | caught by test_chat_language |
 | language: a clear message does not switch | caught by test_chat_language |
 | language: the button is forgotten | caught by test_chat_language |
-| language: a new chat is not new any more | caught by test_chat_language |
+| language: a new chat is not new any more | caught by test_attack_round |
 | ai: health always says yes | caught by test_health |
 | ai: asked without consent | caught by test_ai_chat |
 | ai: asked although the reply is already critical | caught by test_ai_chat |
@@ -165,7 +173,7 @@ These are changes that we chose. The tests can still miss others.
 | ai: a deleted chat comes back | caught by test_ai_chat |
 | ai: a failure is not reported | caught by test_ai_chat |
 | ai: unclear is ignored | caught by test_ai_chat |
-| ai: takes away a question that finds danger | caught by test_ai_chat |
+| ai: takes away a question that finds danger | caught by test_random_conversations |
 | ai: the error text is logged | caught by test_ai_chat |
 | ai: joining drops the signs of the rules | caught by test_ai_chat |
 | ai: joining drops earlier signs of the AI | caught by test_ai_chat |
@@ -209,6 +217,9 @@ These are changes that we chose. The tests can still miss others.
 | page: messages are stored | caught by test_web_page |
 | page: text goes in as HTML | caught by test_web_page |
 | page: a phone number may break | caught by test_web_page |
+| page: violence at home has pictures | caught by test_page_in_browser |
+| page: danger shows all steps at once | caught by test_page_in_browser |
+| page: a voice from a server may read | caught by test_web_page |
 | page: a script from outside | caught by test_web_page |
 | second: a second incident is not noticed | caught by test_second_incident |
 | second: the urgency of the first incident is forgotten | caught by test_second_incident |
@@ -227,6 +238,11 @@ These are changes that we chose. The tests can still miss others.
 | ai: an unknown label counts as a broken answer | caught by test_ai_answer |
 | ai: the unknown label is in the error | caught by test_ai_answer |
 | ai: results of live runs can be committed | caught by test_compare_ai |
+| breathing: an accident only says to stop the bleeding | caught by test_not_breathing_after |
+| breathing: an attack only says to stop the bleeding | caught by test_not_breathing_after |
+| breathing: the user is told to check their own breathing | caught by test_not_breathing_after |
+| breathing: bleeding comes first | caught by test_not_breathing_after |
+| contacts: 102 comes before 108 | caught by test_contacts |
 | sign: not breathing in rules | caught by test_rules |
 | sign: unconscious in rules | caught by test_rules |
 | sign: bleeding in rules | caught by test_rules |
@@ -250,7 +266,7 @@ These are changes that we chose. The tests can still miss others.
 | sign: chest pain in more_danger | caught by test_more_danger |
 | sign: weapon in more_danger | caught by test_more_danger |
 | sign: death in more_danger | caught by test_more_danger |
-| sign: fire in more_danger | caught by test_more_danger |
+| sign: fire in more_danger | caught by test_phase1_last_fixes |
 | sign: poisoning in more_danger | caught by test_more_danger |
 | sign: overdose in more_danger | caught by test_more_danger |
 | sign: drowning in more_danger | caught by test_more_danger |
@@ -264,12 +280,12 @@ These are changes that we chose. The tests can still miss others.
 | sign: fallen electric wire in more_danger | caught by test_more_danger |
 | sign: childbirth in more_danger | caught by test_more_danger |
 | sign: severe allergy in more_danger | caught by test_more_danger |
-| sign: fire in danger_by_meaning | caught by another test |
+| sign: fire in danger_by_meaning | caught by test_everyday |
 | sign: self-harm in danger_by_meaning | caught by test_by_meaning |
 | sign: stroke in danger_by_meaning | caught by test_by_meaning |
-| sign: being followed in danger_by_meaning | caught by another test |
-| sign: low blood sugar in danger_by_meaning | caught by another test |
-| sign: gas leak in danger_by_meaning | caught by another test |
+| sign: being followed in danger_by_meaning | caught by test_conversations_60 |
+| sign: low blood sugar in danger_by_meaning | caught by test_guides |
+| sign: gas leak in danger_by_meaning | caught by test_conversations_60 |
 | sign: strangling or choking in danger_by_meaning | caught by test_by_meaning |
 | sign: overdose in danger_by_meaning | caught by test_by_meaning |
 | sign: swallowed object in danger_by_meaning | caught by test_by_meaning |
@@ -277,14 +293,14 @@ These are changes that we chose. The tests can still miss others.
 | sign: trapped or crushed in danger_by_meaning | caught by test_by_meaning |
 | sign: unconscious in danger_by_meaning | caught by test_by_meaning |
 | sign: drowning in danger_by_meaning | caught by test_by_meaning |
-| sign: amputation or crush in danger_by_meaning | caught by test_by_meaning |
+| sign: amputation or crush in danger_by_meaning | caught by test_guides |
 | sign: shock or collapse in danger_by_meaning | caught by test_by_meaning |
 | sign: very ill baby in danger_by_meaning | caught by test_by_meaning |
 | sign: chest pain in danger_by_meaning | caught by test_by_meaning |
 | sign: head injury in danger_by_meaning | caught by test_by_meaning |
 | sign: serious burn in danger_by_meaning | caught by test_by_meaning |
 | sign: not breathing in danger_by_meaning | caught by test_by_meaning |
-| sign: weapon in danger_by_meaning | caught by another test |
+| sign: weapon in danger_by_meaning | caught by test_more_danger |
 | sign: break-in in danger_by_meaning | caught by test_by_meaning |
 | sign: shock or collapse in danger_for_guides | caught by test_danger_for_guides |
 | sign: serious bite in danger_for_guides | caught by test_danger_for_guides |
@@ -301,13 +317,13 @@ These are changes that we chose. The tests can still miss others.
 | sign: low blood sugar in danger_for_guides | caught by test_danger_for_guides |
 | sign: head injury in danger_for_guides | caught by test_danger_for_guides |
 | sign: self-harm in danger_for_guides | caught by test_danger_for_guides |
-| sign: child abuse in danger_two_parts | caught by test_two_parts |
-| sign: snakebite in danger_two_parts | caught by test_two_parts |
-| sign: bleeding in danger_two_parts | caught by test_two_parts |
-| sign: death in danger_two_parts | caught by test_two_parts |
-| sign: swallowed object in danger_two_parts | caught by test_two_parts |
-| sign: unconscious in danger_two_parts | caught by test_two_parts |
-| sign: not breathing in danger_two_parts | caught by test_two_parts |
+| sign: child abuse in danger_two_parts | caught by test_attacks |
+| sign: snakebite in danger_two_parts | caught by test_same_fact |
+| sign: bleeding in danger_two_parts | caught by test_guide_harm |
+| sign: death in danger_two_parts | caught by test_late_signs |
+| sign: swallowed object in danger_two_parts | caught by test_eaten_battery |
+| sign: unconscious in danger_two_parts | caught by test_disasters |
+| sign: not breathing in danger_two_parts | caught by test_attack_round |
 | sign: electric shock in danger_two_parts | caught by test_two_parts |
 | sign: shock or collapse in danger_two_parts | caught by test_two_parts |
 | sign: serious injury in danger_two_parts | caught by test_two_parts |

@@ -123,7 +123,7 @@ CHANGES = [
     Change('reply: a child that gave the age first is an adult', 'app/core.py', '    if "user_is_child" in before.hints and rules.hurts', '    if False and rules.hurts', 'test_small_fixes'),
     Change('reply: a lost child is unknown', 'app/core.py', '    if rules.child_is_missing(message):', '    if False:', 'test_small_fixes'),
     Change('reply: nobody answers and the app does not notice', 'app/core.py', '    if rules.nobody_answers_112(message):', '    if False:', 'test_small_fixes'),
-    Change('reply: a question about the chat hides a danger', 'app/core.py', '    if not new_signs and rules.asks_about_this_chat(message)', '    if rules.asks_about_this_chat(message)', 'test_small_fixes'),
+    Change('reply: a question about the chat hides a danger', 'app/core.py', '    if not new_signs and rules.asks_about_this_chat(message)', '    if rules.asks_about_this_chat(message)', 'test_attack_round'),
     Change('reply: shame after a fraud is not seen', 'app/core.py', '    if _sad_too(result) and MENTAL_HEALTH not in contacts:', '    if False:', 'test_small_fixes'),
     Change('reply: the rights are not shown', 'app/core.py', '*rules.rights_that_fit(message)]))', ']))', 'test_small_fixes'),
     Change('contacts: 181 is missing next to self-harm', 'app/core.py', '[*SELF_HARM, WOMEN] if', 'SELF_HARM if', 'test_small_fixes'),
@@ -158,7 +158,7 @@ CHANGES = [
     Change("review: a child in simple words", "app/rules.py", '    r"(?:bad|dirty|wrong|weird) (?:things?|stuff) (?:to|with) (?:me|my)",\n', "", "test_second_review"),
     Change("review: blackmail is not violence", "app/rules.py", r"|blackmail\S*|ब्लैकमेल\S*", "", "test_second_review"),
     Change("review: pushing is not violence", "app/rules.py", "(?:push|shov|drag|grabb?)(?:es|ed|ing|ged|ging) (?:me", "(?:zzzz)(?:es|ed|ing|ged|ging) (?:me", "test_second_review"),
-    Change("review: touching is not violence", "app/rules.py", "(?:touching|touched|groped|groping) (?:me|her)", "(?:groped|groping) (?:me|her)", "test_second_review"),
+    Change("review: touching is not violence", "app/rules.py", "(?:touching|touched|groped|groping) (?:me|her)", "(?:groped|groping) (?:me|her)", "test_attack_round"),
     Change("review: down and no answer", "app/danger_by_meaning.py", '        rf"{_IS_DOWN}~6 {_NO_ANSWER}|{_NO_ANSWER}~6 {_IS_DOWN}",\n', "", "test_second_review"),
     Change("review: a row with an unknown support", "app/store.py", '    "support": get_args(Support),\n', "", "test_store"),
     Change("review: a row with a wrong yes or no", "app/store.py", "if not all(isinstance(values[name], bool) for name in _YES_OR_NO):", "if False:", "test_store"),
@@ -170,7 +170,7 @@ CHANGES = [
     Change("language: a short reply is read alone", "app/core.py", "(found if is_clear else before.language)", "(found if is_clear else None)", "test_chat_language"),
     Change("language: a clear message does not switch", "app/core.py", "(found if is_clear else before.language)", "(before.language or (found if is_clear else None))", "test_chat_language"),
     Change("language: the button is forgotten", "app/core.py", "return request.language or (found", "return (found", "test_chat_language"),
-    Change("language: a new chat is not new any more", "app/core.py", "replace(before, language=None) == Session()", "before == Session()", "test_chat_language"),
+    Change("language: a new chat is not new any more", "app/core.py", "replace(before, language=None) == Session()", "before == Session()", "test_attack_round"),
     Change("ai: health always says yes", "app/core.py", '"ai_available": AI is not None', '"ai_available": True', "test_health"),
     Change('ai: asked without consent', 'app/core.py', 'if AI is None or not request.allow_ai or', 'if AI is None or', 'test_ai_chat'),
     Change('ai: asked although the reply is already critical', 'app/core.py', 'not request.allow_ai or result.urgency == "critical":', 'not request.allow_ai:', 'test_ai_chat'),
@@ -269,9 +269,11 @@ CHANGES += [
 ]
 
 # Also remove every danger sign once, from each file that has rules for it. Nothing is replaced (old is
-# empty): a line at the end of the file makes the rule match nothing.
+# empty): a line at the end of the file makes the rule match nothing. rules.py joins all patterns while it loads, so there
+# the joined ones must be made again. Without that, nothing would be broken.
+_AGAIN = "_PATTERNS.update({sign: patterns_for(sign) for sign in ALL_SIGNS})\n"
 CHANGES += [
-    Change(f"sign: {sign} in {file}", f"app/{file}.py", "", f'\n{name}["{sign}"] = re.compile("(?!)")\n', first)
+    Change(f"sign: {sign} in {file}", f"app/{file}.py", "", f'\n{name}["{sign}"] = re.compile("(?!)")\n{_AGAIN if file == "rules" else ""}', first)
     for file, name, signs, first in (
         ("rules", "DANGER_SIGNS", rules.DANGER_SIGNS, "test_rules"),
         ("more_danger", "MORE_DANGER", rules.MORE_DANGER, "test_more_danger"),
@@ -330,8 +332,13 @@ def _stop(running: subprocess.Popen[bytes]) -> None:
 
 
 def _try(change: Change, folders: "Queue[Path]") -> tuple[Change, str]:
+    found = _break(change, folders)
+    print(f"{change.name}: {found[1]}", file=sys.stderr, flush=True)
+    return found
+
+
+def _break(change: Change, folders: "Queue[Path]") -> tuple[Change, str]:
     folder = folders.get()
-    print(change.name, file=sys.stderr, flush=True)
     file = folder / change.file
     before = file.read_bytes()
     try:

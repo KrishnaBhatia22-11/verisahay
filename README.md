@@ -95,7 +95,7 @@ The many rules that were added on 24 December did not change one number there.
 The sets differ, so a better score may partly mean easier messages. Every miss is listed in
 [docs/SAFETY_REPORT.md](docs/SAFETY_REPORT.md).
 
-**Tests:** 9187 automated tests, which GitHub runs on Windows and Linux after every push. They show that the code does what we expect, not that it is safe for real use. The tests are tested
+**Tests:** 9192 automated tests, which GitHub runs on Windows and Linux after every push. They show that the code does what we expect, not that it is safe for real use. The tests are tested
 too: a script puts 317 deliberate mistakes into a copy of the code ([result of the last full run](docs/TEST_THE_TESTS.md)).
 
 ## Honest limits
