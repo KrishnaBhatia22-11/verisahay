@@ -19,6 +19,7 @@ class Settings:
     max_state_length: int = 100
     requests_per_minute: int = 120  # for each client. One message is two requests: triage and chat
     serve_page: bool = False  # the app also delivers web/, so that page and API have one address
+    mcp_key: str = field(default="", repr=False)  # opens /mcp, see docs/CONNECT.md. Empty: /mcp does not exist
     # The AI, see docs/AI_GOVERNANCE.md
     use_ai: bool = False
     gemini_api_key: str = field(default="", repr=False)  # never print it
@@ -65,6 +66,7 @@ def load(env: Mapping[str, str]) -> tuple[Settings, list[str]]:
         max_state_length=number("MAX_STATE_LENGTH", normal.max_state_length, 10, 1_000),
         requests_per_minute=number("REQUESTS_PER_MINUTE", normal.requests_per_minute, 1, 100_000),
         serve_page=switch("SERVE_PAGE", if_unclear=False),
+        mcp_key=text("MCP_KEY", "", r"[A-Za-z0-9._-]{24,200}"),  # a short or broken key keeps /mcp closed
         use_ai=switch("USE_AI", if_unclear=False),
         # On Azure, a Key Vault reference that does not work arrives as "@Microsoft.KeyVault(...)". That is no key.
         gemini_api_key=text("GEMINI_API_KEY", "", r"[A-Za-z0-9._-]{16,300}"),

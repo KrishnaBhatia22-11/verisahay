@@ -98,3 +98,9 @@ def test_violence_at_home_keeps_its_own_first_steps():
     assert texts(answer)[:4] == [home[0], home[1], *breathing("english")] and answer.discreet_mode
     bleeding = texts(talk("My husband hit my sister, she is bleeding a lot and not breathing"))
     assert bleeding[2:5] == [*breathing("english"), core.BLEEDING_STEP["english"]]
+
+
+def test_a_user_who_cannot_breathe_is_not_told_to_check_somebody_else():
+    answer = talk("I had a bike accident and I can't breathe")
+    assert answer.urgency == "critical" and "not breathing" in core.triage(ChatRequest(message="I had a bike accident and I can't breathe")).danger_signs
+    assert not set(breathing("english")) & set(texts(answer))

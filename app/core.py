@@ -1016,6 +1016,7 @@ def error_for_status(status: int, trace_id: str) -> ErrorResponse:
         return _error("server_error", f"Something went wrong. {_IN_EMERGENCY}", trace_id)
     code, message = {
         400: ("bad_request", "The request could not be read."),
+        401: ("no_access", f"A valid key is missing. {_IN_EMERGENCY}"),
         404: ("not_found", "This address does not exist."),
         405: ("method_not_allowed", "This method is not allowed here."),
         413: ("too_large", f"The request is too large. {_IN_EMERGENCY}"),

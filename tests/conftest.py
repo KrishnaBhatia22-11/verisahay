@@ -6,7 +6,7 @@ from collections.abc import Iterator
 import pytest
 
 # Before the app is loaded: no test may ever use a real key or ask a real AI, whatever is set on this computer.
-for name in ("USE_AI", "GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "SERVE_PAGE"):
+for name in ("USE_AI", "GEMINI_API_KEY", "GOOGLE_API_KEY", "GEMINI_MODEL", "SERVE_PAGE", "MCP_KEY"):
     os.environ.pop(name, None)
 
 from app import main  # noqa: E402

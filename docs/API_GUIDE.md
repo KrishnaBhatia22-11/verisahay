@@ -46,6 +46,7 @@ of the setting.
 | `MAX_STATE_LENGTH` | `100` | Characters in `state` |
 | `REQUESTS_PER_MINUTE` | `120` | For each client address. One message is two requests, triage and chat |
 | `SERVE_PAGE` | `0` | `1`: the API also delivers the page in `web/`, so both have one address. Then `/docs` is still there |
+| `MCP_KEY` | empty | Opens `/mcp` for AI agents with this key, see [CONNECT.md](CONNECT.md). Empty or too short: `/mcp` does not exist |
 | `USE_AI` | `0` | `1` lets Gemini read messages of users who agree. Read [AI_GOVERNANCE.md](AI_GOVERNANCE.md) first |
 | `GEMINI_API_KEY` | empty | The key. Without it, only the rules answer. Never put it into a file of the project |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Another Gemini model |

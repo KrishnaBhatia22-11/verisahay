@@ -1,6 +1,7 @@
 """HTTP layer. Logic belongs in app/core.py."""
 
 import asyncio
+import contextlib
 import logging
 import os
 import re
@@ -91,7 +92,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     if core.SETTINGS.use_ai:
         logger.info("ai=%s", "on" if core.AI else "off, only the rules answer")
     task = asyncio.create_task(_delete_expired_sessions())
-    yield
+    async with CONNECTOR.running() if CONNECTOR else contextlib.nullcontext():
+        yield
     task.cancel()
 
 
@@ -114,6 +116,11 @@ app.add_middleware(TraceAndLog)
 core.AI = ai.connect(core.SETTINGS)
 if core.SETTINGS.serve_page:
     page.add_page(app)
+CONNECTOR = None
+if core.SETTINGS.mcp_key:
+    from app import mcp_server  # loads the mcp package, so only if it is needed
+
+    CONNECTOR = mcp_server.add_connector(app, core.SETTINGS.mcp_key)
 
 ERRORS = {422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}}
 LIMITED = {413: {"model": ErrorResponse}, 429: {"model": ErrorResponse}, **ERRORS}
