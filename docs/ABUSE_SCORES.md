@@ -28,4 +28,4 @@ Another 41 wordings by the same author are in `tests/test_indirect_abuse.py`, wi
 - Long stories where the sign is spread over several sentences, and messages in other languages.
 - Somebody who defends the other person ("he is only tired") without naming a sign.
 
-Repeat it: `python -m scripts.score_abuse`. A new fair score needs new messages by other people, see [MESSAGE_WRITER_GUIDE.md](MESSAGE_WRITER_GUIDE.md).
+Repeat it: `python -m scripts.score_abuse`. A new fair score needs new messages by other people, see [FAIR_TEST.md](FAIR_TEST.md).

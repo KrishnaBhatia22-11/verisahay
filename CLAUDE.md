@@ -17,7 +17,9 @@ Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
   server uses the same logic. `core.py` must not import FastAPI.
 - Every endpoint is under `/v1`. Don't change the API contract without asking Krishna.
 
-- After a change in `app/replies.py` or `app/sources.py`: `python -m scripts.build_page_data`. The page finds picture and source by the text of a step.
+- After a change in `app/replies.py`, `app/sources.py`, `app/contacts.py` or any file in `web/`: `python -m scripts.build_page_data`. It writes the sources of
+  the steps, the guides for no internet and the version of the offline copy.
+- 112, 108 and 1098 stand in `web/index.html` and `web/about.html`, so that they need no script. A test compares them with `app/contacts.py`.
 - Before a push: `python -m scripts.scan_secrets origin/main`.
 
 ## Safety
@@ -38,6 +40,7 @@ Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
 ## Privacy and secrets
 - Never log, store or return a user's message text, including in validation errors.
 - Keys go in environment variables only.
+- The page never stores or sends the location, and asks for it only after a tap. The offline copy holds files only, never a message or an answer.
 - Use made-up test messages only, never real cases.
 - Never put anyone's personal phone number, Aadhaar, bank detail or API key into code, tests or
   docs. Official public helplines are allowed, but in code they live only in `app/contacts.py`.

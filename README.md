@@ -1,12 +1,14 @@
 # VeriSahay
 
 VeriSahay shows fixed first steps and official Indian helplines when somebody writes what happened: a road accident, a medical emergency, violence,
-an unsafe home or online fraud. It reads English, Hindi and Hinglish, and it has a page for people, an API for programs and a connector for AI agents.
+an unsafe home, online fraud or thoughts of hurting oneself. It reads English, Hindi and Hinglish, and it has a page for people, an API for programs and a connector for AI agents.
 
 > **In a real emergency in India, call 112.** This is a test version, not for real emergencies. The steps are **written from published sources and not
 > reviewed by a doctor or lawyer**. The app never calls anyone. The AI is off until a person agrees.
 
-![Three phone screens: the start page, one step of a road accident with a picture, and the same guide in Hindi with dark colours](docs/images/page.png)
+![Three phone screens: the start page, step 3 of a road accident with a picture, and the start page in Hindi with dark colours](docs/images/page.png)
+
+More pictures: [on a computer](docs/images/computer.png), [the About page with the test results](docs/images/about.png). A talk for it: [demo in 2 minutes](docs/DEMO.md).
 
 My own project, still in development. An earlier, basic version: [verisahay-basic](https://github.com/KrishnaBhatia22-11/verisahay-basic).
 
@@ -36,7 +38,11 @@ flowchart LR
   [Rules for the AI](docs/AI_GOVERNANCE.md).
 - **Every step and every number has a source** and the date it was checked. The page shows it under "Why this step?".
 - **Message text is never logged, stored or returned.** Sessions keep labels only, for 60 minutes.
-- **Violence at home is quiet:** no pictures, no sound, and "Hide this page" is always there.
+- **112, 108 and 1098 are always on the screen,** also without internet, after an error and without JavaScript. Nothing is called by itself.
+- **After one visit the page works without internet:** six choices with steps, pictures and helplines. The word rules run on the server, so without internet
+  a message is not judged. The page then names 112 and shows the choices.
+- **"Where am I?"** shows the coordinates to read out to 112. Only after a tap, and they are never stored or sent to the server.
+- **Violence at home is quiet:** no pictures, no sound, no offline copy, and "Hide this page" is always there.
 
 ## Run it
 
@@ -89,14 +95,20 @@ Test set A, 80 made-up messages in three languages:
 | **First score**, before any change | 43 of 80 | 21 | 16 | 26 of 80 |
 | After tuning on the same messages, so not a fair score | 64 of 80 | 0 | 16 | 76 of 80 |
 
+**Abuse in indirect words,** such as "he keeps my salary card": 40 new messages, committed first and then scored once. The rules noticed **6 of 32**, and
+1 of 7 hurt children got the reply for children. There was no false alarm in 8 harmless messages. After tuning on the same messages it is 32 of 32, which is
+not a fair score ([details](docs/ABUSE_SCORES.md)).
+
 Public data labelled by human experts, English, self-harm only: **27 of 49 conversations found**, 7 false alarms in 141.
 The many rules that were added on 24 December did not change one number there.
+
+**No score by other people yet.** [The form and the script for it](docs/FAIR_TEST.md) are ready, and nobody has filled it in.
 
 The sets differ, so a better score may partly mean easier messages. Every miss is listed in
 [docs/SAFETY_REPORT.md](docs/SAFETY_REPORT.md).
 
 **Tests:** 9192 automated tests, which GitHub runs on Windows and Linux after every push. They show that the code does what we expect, not that it is safe for real use. The tests are tested
-too: a script puts 322 deliberate mistakes into a copy of the code ([result of the last full run](docs/TEST_THE_TESTS.md)).
+too: a script puts 330 deliberate mistakes into a copy of the code ([result of the last full run](docs/TEST_THE_TESTS.md)).
 
 ## Honest limits
 
@@ -107,6 +119,8 @@ too: a script puts 322 deliberate mistakes into a copy of the code ([result of t
 - The free service of Gemini did not always answer, and its terms forbid private messages, medical advice and users under 18. So `USE_AI` stays off on
   every public address.
 - Only national helplines. There is no login. Sessions are lost on restart, unless `SESSION_DB` is set.
+- The place can be wrong by a street or more, and the browser may ask the location service of its maker to find it.
+- The page cannot delete the history of the browser or an icon on the home screen. [What it keeps](docs/WEB_PAGE.md#what-it-keeps).
 - Never deployed. Not tested on a real phone, in Safari or Firefox, with a real screen reader or with real people.
 
 ## For developers
@@ -132,26 +146,28 @@ too: a script puts 322 deliberate mistakes into a copy of the code ([result of t
 | `app/mcp_server.py` | The same logic for AI agents over [MCP](docs/CONNECT.md). Off without a key. Never asks the AI |
 | `app/page.py` | Lets the API deliver the page in `web/`, for Azure. Off by default |
 | `infra/`, `.github/workflows/deploy-azure.yml` | Files for [Azure](docs/AZURE.md). Nothing has been deployed yet |
-| `web/` | The [page](docs/WEB_PAGE.md): an illustrated guide in plain HTML, CSS and JavaScript |
+| `web/` | The [page](docs/WEB_PAGE.md): an illustrated guide in plain HTML, CSS and JavaScript, with an About page and an offline copy |
 
 Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 
 | Script | What it does |
 | --- | --- |
 | `scripts.check_sources` | Lists old or incomplete source checks, and steps without a source |
-| `scripts.break_on_purpose` | Breaks a copy of the code in 322 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
+| `scripts.break_on_purpose` | Breaks a copy of the code in 330 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
 | `scripts.random_conversations` | Plays 20,000 random conversations. With `20000 0 ai`, a fake AI gives random answers |
+| `scripts.fair_test` | Scores the answers of the [form for other people](docs/FAIR_TEST.md), once |
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |
 | `scripts.score_test_set` | Scores a test set, for example `tests/data/bob_test_set_A.csv` |
 | `scripts.score_abuse` | Scores 40 messages about abuse in indirect words ([results](docs/ABUSE_SCORES.md)) |
 | `scripts.score_public_crisis_data` | Scores self-harm detection on public data (CC BY-NC 4.0). Keeps no text |
 | `scripts.measure` | Response time and memory with 1, 10 and 50 people at once |
+| `scripts.measure_page` | Loading time of the page on an imitated slow phone ([results](docs/SPEED.md)) |
 | `scripts.score_spelling` | Shows which dangers are missed when Hinglish is spelled in another way |
 | `scripts.score_languages` | Scores the same situations in three languages, and shows where the answers differ |
 | `scripts.compare_methods` | Compares the rules, the AI and both on the same messages. Asks no AI without the flag `--live` |
 | `scripts.scan_secrets` | Looks for keys and personal data in the files and in new commits, before a push and on GitHub |
 | `scripts.score_messages` | Scores an older set, for example `tests/new_messages.json` |
-| `scripts.build_page_data` | Writes `web/steps.js`: picture, source and reason of every step for the page |
+| `scripts.build_page_data` | Writes the parts of the page that come from the app: sources of the steps, guides for no internet, version of the offline copy |
 | `scripts.build_replies_review` | Writes [all fixed replies](docs/REPLIES_REVIEW.md) into one file for a reader |
 
 More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [Azure](docs/AZURE.md) and the [first deployment](docs/AZURE_FIRST_DEPLOY.md),

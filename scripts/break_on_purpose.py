@@ -228,7 +228,15 @@ CHANGES += [
 
 CHANGES += [
     Change("page: the 112 button is gone", "web/index.html", 'href="tel:112"', 'href="#"', "test_web_page"),
-    Change("page: the not-reviewed label is gone", "web/texts.js", "Not reviewed by a doctor or lawyer", "Checked", "test_web_page"),
+    Change("page: the not-reviewed line is gone", "web/texts.js", "Not reviewed by a doctor. In danger", "In danger", "test_web_page"),
+    Change("page: the child helpline is gone", "web/index.html", 'href="tel:1098"', 'href="#"', "test_web_page"),
+    Change("page: a measured result looks better", "web/about.html", "6 / 32", "16 / 32", "test_web_page"),
+    Change("page: the place is asked for without a tap", "web/place.js", 'byId("place-ask").addEventListener("click", askForPlace);', "askForPlace();", "test_web_page"),
+    Change("page: the place goes to the server", "web/place.js", "  const parent = byId(", "  post(map);\n  const parent = byId(", "test_web_page"),
+    Change("page: the AI is on without agreement", "web/app.js", "aiAgreed = agreed;", "aiAgreed = true;", "test_web_page"),
+    Change("page: the offline copy takes more than reading", "web/sw.js", 'if (event.request.method !== "GET") return;', "", "test_web_page"),
+    Change("page: the quiet mode keeps the offline copy", "web/app.js", "  clearPlace();\n  forgetOfflineCopy();\n", "  clearPlace();\n", "test_page_in_browser"),
+    Change("fair test: scored again and again", "scripts/fair_test.py", "if saved.exists():", "if False:", "test_fair_test"),
     Change("page: messages are stored", "web/app.js", '  box.value = "";\n', '  box.value = "";\n  localStorage.last = message;\n', "test_web_page"),
     Change("page: text goes in as HTML", "web/app.js", "if (text) element.textContent = text;", "if (text) element.innerHTML = text;", "test_web_page"),
     Change("page: a phone number may break", "web/style.css", "flex: none; white-space: nowrap;", "", "test_web_page"),

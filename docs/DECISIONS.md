@@ -85,3 +85,13 @@ Each line: what we chose, what we did not choose, and why.
 | A reason is shown only if the official page that we opened gives it | Write a plausible reason for every step | A reason from memory can be wrong. Without one, the page says so |
 | No voice button for Hinglish | An English or Hindi voice | Both read it wrongly |
 | The font Anek for both scripts | Two fonts, or a font from a server | One look in all languages. The large Hindi file is loaded only for Hindi |
+| 112, 108 and 1098 are fixed in the HTML of both pages, and always visible | Show them after the answer | They must not depend on a script, on the internet or on what the rules understood. Checked on [112.gov.in](https://112.gov.in/) and on the page of the [National Commission for Women](https://www.ncw.gov.in/other-useful-helplines/) on 1 January 2027 |
+| One calm line at the end of each page, and everything else on the About page | A warning next to every answer | People stop reading a warning that is everywhere. The measured results are on the About page unchanged, and a test compares them |
+| A choice shows its fixed guide at once, from `web/guides.js` | Ask the API first | It also works without internet. The file is made by the functions of the API, so the steps are the same |
+| Poisoning and low sugar are not in the list of closer choices | Offer all guides | They need a question first: sugar is wrong with high sugar, and poisoning may be on purpose |
+| Without internet the page does not judge a message | Copy the word rules to the page | Two sets of rules would drift apart. The page names 112 and shows the six choices |
+| "Thoughts of hurting myself" has only text, all steps at once and no pictures | Pictures and one step at a time | It should stay calm. The steps are from the [NHS](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/), the number from the Ministry of Health |
+| An agreement about the AI after an explanation | A box to tick | First what is sent and to whom, then the question |
+| The place is shown and never sent to the server | Send it with the message | Nobody can lose what was never stored. The person reads it out or copies it |
+| The quiet mode deletes the offline copy | Keep it for the next visit | A hidden visit counts more than a quick second one. The next visit makes a new copy |
+| The fair test compares with what the writer of a message said | An AI or the developer labels the messages | Nobody from the project can bend the result. It can be scored once |

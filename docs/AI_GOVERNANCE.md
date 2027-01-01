@@ -28,7 +28,7 @@ An answer that does not fit the lists exactly is thrown away. Then the rules ans
 - **Sent:** the message, after `app/privacy.py` has hidden phone numbers, IDs, card numbers, email addresses and similar
   details. Our prompt goes with it.
 - **Not sent:** the session ID, the address of the user, the language button, earlier messages.
-- **The mask misses** names, home addresses and places. So the page asks for made-up messages only.
+- **The mask misses** names, home addresses and places. So the page asks for made-up messages only before the AI is used.
 - **Written in our log:** prompt version, model name, time taken and a result code. Never the message and never a label.
 - **Kept by us:** labels in the session, for at most 60 minutes.
 - **Kept by Google:** we do not control that. We send `store: false`, so that our Google project keeps no log of its own.
@@ -37,15 +37,17 @@ An answer that does not fit the lists exactly is thrown away. Then the rules ans
 ## Consent
 
 - `USE_AI` stays `0` on every public address.
-- The AI is off on the server (`USE_AI=0`), and off on the page until the user ticks "Let AI help understand my message".
-- The tick counts for each message (`allow_ai: true`). "Start again" and a reload remove it.
-- The text next to it says that the message goes to Google, that Google may keep it and people may read it, that it
+- The AI is off on the server (`USE_AI=0`), and off on the page. "Use AI to understand my message" only opens an
+  explanation. The AI is on after "I agree, send it to Google".
+- The agreement counts for this chat and is sent with each message (`allow_ai: true`). "Turn AI off", "Start again" and a reload end it. While it is on, the
+  line under the text box says that messages go to Google.
+- The explanation stands before the two buttons. It says that the message goes to Google, that Google may keep it and people may read it, that it
   is only for made-up messages and for people of 18 or older, and that everything works without AI.
-- Without the tick, nothing is sent.
+- Without the agreement, nothing is sent to Google.
 
 ## Children
 
-- The page says 18 or older. **Nobody checks the age.** A child can tick the box.
+- The page says 18 or older. **Nobody checks the age.** A child can agree.
 - If the rules read that the user is a child, the AI is not asked, from this message on.
 - If the AI notices it first, that one message has already been sent. Later messages in this chat are not.
 - Google forbids apps that children are likely to use. An emergency app for everyone would be such an app. This is one
@@ -92,8 +94,8 @@ Read on 24 December 2026: <https://ai.google.dev/gemini-api/terms>. In our words
 - **In the free service, Google uses the input to improve its products, and people may read it.** Private, sensitive or
   confidential text must not be sent there.
 - Users must be 18 or older, and the app must not be meant for children or likely to be used by them.
-- For users in the EEA, the UK and Switzerland, only the paid service is allowed. The page says that the demo is for people
-  in India. We do not block other countries.
+- For users in the EEA, the UK and Switzerland, only the paid service is allowed. The page says "only in
+  India". We do not block other countries.
 - It is meant for professional or business use, not for consumers.
 - Google keeps prompts for a time to look for misuse.
 
