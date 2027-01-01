@@ -20,3 +20,19 @@ had other programs beside it, which does not change memory.)
   In the logic alone, without HTTP, the average fell from 2.7 to 1.75 ms. 4,682 texts got exactly the same answers before and after.
 - **Not done on purpose:** a cache for messages. It would keep message text in memory, and this project never stores it.
 - 50 people at once wait in line, because one process uses one processor core.
+
+## The page (1 January 2027)
+
+`python -m scripts.measure_page http://127.0.0.1:8000`, middle of 5 rounds, in the Chrome of the same computer. Chrome slowed itself down to 1.6 Mbit/s
+with 150 ms of delay and a processor that is 4 times slower. **This is an imitation, not a real phone.** The server was on the same computer.
+
+| | English | Hindi |
+| --- | --- | --- |
+| First visit: first text on the screen | 0.9 s | 1.0 s |
+| First visit: everything loaded | 1.3 s | 2.8 s |
+| Size of the first visit | 107 KB | 359 KB |
+| Second visit, from the offline copy: first text | 0.2 s | 0.2 s |
+| From a tap on a choice to its steps | 0.1 s | 0.2 s |
+
+- Hindi needs a second font of 258 KB. The text is readable before it arrives, in the font of the phone.
+- After the first visit, the offline copy is loaded in the background: all files and pictures. That traffic is not in the table.
