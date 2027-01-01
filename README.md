@@ -90,6 +90,7 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | `scripts.score_spelling` | Shows which dangers are missed when Hinglish is spelled in another way |
 | `scripts.score_languages` | Scores the same situations in three languages, and shows where the answers differ |
 | `scripts.compare_methods` | Compares the rules, the AI and both on the same messages. Asks no AI without the flag `--live` |
+| `scripts.scan_secrets` | Looks for keys and personal data in the files and in new commits, before a push and on GitHub |
 | `scripts.score_messages` | Scores an older set, for example `tests/new_messages.json` |
 | `scripts.build_page_data` | Writes `web/steps.js`: picture, source and reason of every step for the page |
 | `scripts.build_replies_review` | Writes [all fixed replies](docs/REPLIES_REVIEW.md) into one file for a reader |

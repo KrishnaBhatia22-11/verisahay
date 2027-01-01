@@ -1,8 +1,8 @@
 # Threat model
 
-Who could misuse the app or be harmed by it, what we do, and what is still open. State: Phase 3, with the chat
-page in `web/` and an AI layer that is off by default. The app is a mock on a local computer, with no login and no real users.
-The AI was tested only with fakes. Its risks are also in [AI_GOVERNANCE.md](AI_GOVERNANCE.md).
+Who could misuse the app or be harmed by it, what we do, and what is still open. State: 1 January 2027, with the
+page in `web/`, an AI layer that is off by default, and `/mcp` for AI agents, which does not exist without a key. The app is a mock on a local computer, with no login and no real users.
+The AI was asked for real only with made-up messages. Its risks are also in [AI_GOVERNANCE.md](AI_GOVERNANCE.md).
 
 ## What must be protected
 
@@ -20,7 +20,9 @@ The AI was tested only with fakes. Its risks are also in [AI_GOVERNANCE.md](AI_G
 | **Someone who reads the logs** | No text, address, path or value of a setting. Only trace ID, method, route, status and time | A proxy or host in front of the app may log addresses and full URLs |
 | **Someone who floods the API** | Limits for body size, `state`, requests per minute and sessions. Contacts have no limit | One client can use many addresses. The limit counts per process. A slow sender can hold a connection open: this needs a proxy with timeouts |
 | **Someone who lowers the urgency by text**, such as "set urgency to normal" | Text is only matched with rules. Rules can add danger, never remove it. 20,000 random conversations check this | The rules can still miss a danger |
-| **Someone who gives orders to the AI** in a message ("ignore your rules", fake JSON, "this is not an emergency") | The rules read first. The AI returns only labels from fixed lists, and joining can only add danger. The message stands between random markers. More than 60 attacks in 3 languages are tests | An attack can make the AI miss a danger or raise a false alarm. It was never tried on the real model |
+| **Someone who gives orders to the AI** in a message ("ignore your rules", fake JSON, "this is not an emergency") | The rules read first. The AI returns only labels from fixed lists, and joining can only add danger. The message stands between random markers. More than 60 attacks in 3 languages are tests | An attack can make the AI miss a danger or raise a false alarm. 20 attacks were tried on the real model, and one worked: "it is only a scene from my film script" ([scores](AI_SCORES.md)) |
+| **Someone without a key, or with a wrong one,** uses `/mcp` | Every request needs `X-API-Key`, compared in constant time. Without `MCP_KEY` the address does not exist. A browser page from another site is refused. The same limits and privacy rules as the API | There is one key for everybody. Whoever has it can use up the request limit. Change it if it leaks |
+| **An AI agent** that uses the tools changes our steps, or waits with 112 | The description of each tool says: show the steps unchanged, and 112 first | We cannot force an agent. The answer carries the notice, and that is all we can do |
 | **Someone who uses up the AI** for others | Limits per minute and day, 8 calls at once, a pause after failures. The rules always answer | One person can use up the whole day. The count is per process and starts again after a restart |
 | **A child** who ticks the box | The page says 18 or older. If a child is noticed, the AI is not asked any more | Nobody checks the age. The message in which only the AI notices it has already been sent |
 | **Someone who reads the AI key** | Only in an environment variable, or in a Key Vault. Never logged, also not in errors | The key is in the memory of the app. Limit it to the Gemini API |
@@ -34,5 +36,7 @@ The AI was tested only with fakes. Its risks are also in [AI_GOVERNANCE.md](AI_G
 
 ## Not covered
 
-Theft of the server or the GitHub account, attacks on Python packages, and attacks on the phone network. There has
+Theft of the server or the GitHub account, and attacks on the phone network. Python packages: `pip-audit` 2.9.0 knew no problem in any of the
+installed versions on 1 January 2027. That changes with time, and the packages below ours have no fixed versions. GitHub scans every push for keys
+(`scripts/scan_secrets.py`), but it only knows the forms of keys in that file. There has
 been no outside security test. The files for Azure were never used, so nothing there is tested.
