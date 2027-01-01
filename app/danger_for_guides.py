@@ -7,7 +7,7 @@ written after reading test set A, so only its first score is fair. See docs/SOUR
 from app.text import words
 
 DIABETES = (
-    r"(?:diabet\S*|(?:sugar|शुगर) (?:ke|ka|ki|के|का|की) (?:ma?r(?:ee|i)z|patient|pesh[ae]nt|bima\S*|मरीज|पेशेंट|बीमार\S*)"
+    r"(?:diabet\S*|(?:sugar|शुगर) (?:ke|ka|ki|के|का|की) (?:ma?r(?:ee|i)z|patient|pesh[ae]nt|bima\S*|dawa\S*|tablets?|मरीज|पेशेंट|बीमार\S*|दवा\S*)"
     r"|(?:sugar|शुगर) (?:patient|पेशेंट)|insulin|इंसुलिन|मधुमेह|डायबिटीज|डायबिटिक|शुगर की बीमारी"
     r"|(?:ko|mujhe|unhe|unko|usko|use|inhe|को|मुझे|उन्हें|उसे|इन्हें) (?:bhi )?(?:sugar|शुगर) (?:hai|hain|h|reh\S*|है|हैं|रह\S*))"
 )

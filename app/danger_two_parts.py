@@ -484,6 +484,39 @@ _FOR_THE_NEW_GUIDES = {
     "shock or collapse": words(HEAT_AND_CONFUSED),
     "very ill baby": words(_both(_WEEKS_OLD, FEVER, 6), rf"{_THREE_TO_SIX}~8 {FEVER}~4 (?:39|4[0-2]|10[2-7])|(?:39|4[0-2]|10[2-7])~3 {FEVER}~6 {_THREE_TO_SIX}"),
 }
-for _sign, _pattern in _FOR_THE_NEW_GUIDES.items():
+
+_RUNS_OVER = r"(?:truck|bus|car|van|lorry|tractor|train|jeep|gaa?di|bike|ट्रक|बस|कार|ट्रैक्टर|ट्रेन|जीप|गाड़ी|बाइक)"
+_LIMB = r"(?:legs?|foot|feet|hands?|arms?|head|body|pair\S*|haa?th\S*|sir|पैर\S*|हाथ\S*|सिर)"
+_IN_A_CAR = r"(?:car|van|auto|jeep|truck|vehicle|gaa?di|कार|वैन|ऑटो|जीप|ट्रक|गाड़ी)"
+_TAKEN_OUT = r"(?:pulled|took|taken|got|dragged) (?:him|her|them|the \S+|my \S+|a \S+)~1 (?:out of|from)~3 (?:water|river|canal|pool|lake|pond|well|sea)"
+# After an attack with 201 new messages on 1 January 2027, see tests/test_attack_round.py.
+_AFTER_THE_ATTACK = {
+    "childbirth": words(
+        r"cord~3 (?:around|round)~2 (?:neck|throat)|(?:naa?l|नाल) (?:gale|gardan|गले|गर्दन)",
+        rf"(?:baby|child)~2 (?:born|coming out|came out)~1 in~2 (?:{_IN_A_CAR}|bus|train|taxi|toilet)",
+        rf"(?:{_IN_A_CAR}|bus|train|taxi|बस|ट्रेन|टैक्सी) (?:mein|me|में)~2 (?:ba(?:c+h+)+a|बच्चा) (?:ho (?:<gone>|ga\S*)|hua|paida|हो (?:<gone>|ग\S*)|हुआ|पैदा)",
+    ),
+    "trapped or crushed": words(
+        rf"{_RUNS_OVER}~1 (?:ran|drove|went|rolled|run) over (?:(?:my|his|her|their|our|the|a)~2 {_LIMB}|(?:him|her|me|them|us)(?= ))",
+        rf"{_RUNS_OVER}~3 {_LIMB} (?:ke |के )?(?:pe|par|upar|ooper|पर|पे|ऊपर) (?:chad\S*|चढ़\S*)",
+        r"(?:lift|elevator)~1 (?:fell|fallen|crashed|dropped)|(?:lift|लिफ्ट)~2 (?:gir|गिर) (?:<gone>|ga\S*|ग\S*)",
+    ),
+    "violence now": words(
+        rf"(?:grabbed|forced|pushed|dragged|pulled|threw|shoved) (?:me|us|him|her|them|my \S+)~1 (?:in|into|inside)~2 {_IN_A_CAR}",
+        rf"(?:mujh\S*|us(?:e|ko)|ham\S*|मुझ\S*|उसे|उसको|हम\S*)~3 {_IN_A_CAR} (?:mein|me|में|ke andar|के अंदर)~1 (?:khee?n?ch\S*|ghasee?t\S*|dhakel\S*|खींच\S*|घसीट\S*|धकेल\S*)",
+    ),
+    "amputation or crush": words(r"(?:do|teen|cha+r|paanch|saari|[2-5]|दो|तीन|चार|पांच|सारी) (?:ungliy\S*|उंगलिय\S*) (?:kat|कट) (?:<gone>|ga\S*|ग\S*)"),
+    "drowning": words(
+        rf"{_TAKEN_OUT}~4 (?:limp|blue|cold|not|isnt|wont|no)",
+        r"(?:sar|sir|head|सिर|सर)~4 (?:paa?ni|पानी) (?:ke|के) (?:neeche|niche|andar|नीचे|अंदर)|head~3 under~1 water",
+    ),
+    "not breathing": words(
+        r"(?:cant|cannot|can not|unable to)~1 (?:speak|say|finish|complete)~1 (?:sentence|sentences)~4 (?:gasp\S*|wheez\S*|breath\S*|inhaler|asthma)",
+        r"(?:poor[aei]|pur[aei]|पूर[ाेी]) (?:vaa?kya|sentence|वाक्य)~1 <no>~1 (?:bol|बोल)",
+    ),
+    "low blood sugar": words(_both(DIABETES, r"(?:behk\S*|bahk\S*|बहक\S*) (?:baa?t\S*|बात\S*)", 9)),
+    "strangling or choking": words(rf"{_STUCK}~6 (?:cant|cannot|can not)~2 cry|{_STUCK}~3 (?:ro|रो)~1 <no>~1 (?:pa+|पा)"),
+}
+for _sign, _pattern in [*_FOR_THE_NEW_GUIDES.items(), *_AFTER_THE_ATTACK.items()]:
     _old = TWO_PARTS.get(_sign)
     TWO_PARTS[_sign] = re.compile(f"{_old.pattern}|{_pattern.pattern}") if _old else _pattern

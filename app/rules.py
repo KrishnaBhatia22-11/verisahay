@@ -889,7 +889,20 @@ _CHILD_HURT = _compile(
     rf"{_HITS}~2 {_CHILD} (?:ko|को)",
     rf"{_CHILD} (?:ka|की|का) (?:apaharan|अपहरण|pitai|पिटाई)",
 )
+_UNDER_18_WORD = (
+    r"(?:five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen"
+    r"|paa?nch|chh?ah?|chh?e|saa?t|aa?th|nau|das|gyarah|ba+rah|terah|chaudah|pandrah|solah|satrah"
+    r"|पांच|छह|छः|सात|आठ|नौ|दस|ग्यारह|बारह|तेरह|चौदह|पंद्रह|सोलह|सत्रह)"
+)
+_NO_AGE = (
+    r"(?! (?:min\S*|h(?:ou)?rs?|hour|days?|weeks?|months?|km\S*|kilo\S*|met\S+|miles?|streets?|houses?|blocks?|floors?|steps?|feet|foot|inch\S*"
+    r"|percent|times?|lakhs?|thousand|hundred|rupees|of|to|or|stops?|stations?) )"
+)
 _I_AM_A_CHILD = _compile(
+    rf"(?:i am|im|my age is) (?:only |just )?{_UNDER_18_WORD}{_NO_AGE}",
+    rf"(?:main|mai|mein|मैं) {_UNDER_18_WORD} (?:saal|sal|साल) (?:k[aei]|का|की|के) (?:hu|hun|hoon|hoo|ladk[aei]|हूं|लड़का|लड़की)",
+    r"(?:main|mai|mein|मैं)~1 (?:class|kaksha|क्लास|कक्षा) (?:1[0-2]|[1-9]) (?:mein|me|main|में)",
+    r"(?:main|mai|mein)~1 (?:paa?nchvi|chh?ath?i|saa?tvi|aa?thvi|nau?vi|dasvi)n?~1 (?:mein|me|main) (?:hu|hun|hoon|hoo|pad\S*)",
     rf"(?:i am|im) (?:a )?{_UNDER_18} (?:years?|yrs?|yo|and|my|girl|boy)",
     # Any word may follow the age, but not a unit: "I am 10 minutes away", "I am 5 months pregnant".
     rf"(?:i am|im|my age is) (?:only |just )?{_UNDER_18}(?! (?:min\S*|h(?:ou)?rs?|hour|days?|weeks?|months?|km\S*|kam|kilo\S*|met\S+|m|miles?|streets?"
@@ -902,7 +915,10 @@ _I_AM_A_CHILD = _compile(
     rf"(?:main|mai|mein|मैं) {_UNDER_18} (?:saal|sal|साल) (?:k[aei]|का|की|के)"
     r" (?:hu|hun|hoon|hoo|ladk[aei]|हूं|लड़का|लड़की)",
 )
+_CLOTHES = r"(?:shirt|skirt|clothes|kapd\S*|pants?|dress|underwear|top|uniform|frock|kurt\S*|trousers|shorts|jeans|bra|t shirt|blouse|salwar|pyjama\S*|pajama\S*|kame+[ez]z?|kamiz|lehenga|saree|sari|nikar|knickers|chaddi|कमीज|ब्लाउज|निक्कर|पजाम\S*|पायजाम\S*|लहंग\S*|साड़ी|चड्डी|टी शर्ट|जींस|ब्रा|शर्ट|स्कर्ट|कपड़\S*|पैंट|फ्रॉक|कुर्त\S*|सलवार)"
 _TOUCHES_ME = _compile(
+    rf"(?:hands?|fingers?)~2 (?:under|inside|in|into|up|down) my {_CLOTHES}",
+    rf"(?:mer[aei]|मेर[ाीे])~1 {_CLOTHES} (?:ke |के )?(?:mein|me|main|andar|neeche|niche|में|अंदर|नीचे)~1 (?:haa?th|हाथ)~1 (?:daa?l\S*|डाल\S*)",
     r"(?:bad|dirty|wrong|weird) (?:things?|stuff) (?:to|with) (?:me|my)",
     r"(?:galat|gand[aei]|bura) (?:kaam|harkat\S*|cheez\S*|baat\S*)|(?:गलत|गंद[ाेी]|बुर[ाेी]) (?:काम|हरकत\S*|चीज\S*|बात\S*)",
     r"touch\S* (?:me|my)|(?:mujhe|मुझे)~3 (?:chh?u|chh?oo|छू|छु)\S*",
