@@ -181,15 +181,15 @@ LONG = [
     "pills ", "burn face ", "roof fell ", "my own ", "last time ", "he is ", "usko ", "cut my ", "glass ", "nahi ", "no ",
     "मेरे हाथ ", "नहीं ", "अब ", "को ", "aaaaaaaa", "jaaaa ", "a\u0301", "😀", "!", "my husband ", "kill him ", "paise ", "hardly x y z ", "pas x y z ", "gala q roti ",
 ]
-SLOWEST_ALLOWED = 1.0  # seconds. It really takes about 0.1, but a busy computer is slower.
+SLOWEST_ALLOWED = 1.0  # seconds of computing in this process. Waiting for other programs of a busy computer does not count.
 
 
 @pytest.mark.parametrize("piece", LONG, ids=ascii)
 def test_long_messages_are_not_slow(piece):
     message = (piece * 2000)[:1999] + "."
-    start = time.perf_counter()
+    start = time.process_time()
     chat(message)
-    assert time.perf_counter() - start < SLOWEST_ALLOWED
+    assert time.process_time() - start < SLOWEST_ALLOWED
 
 
 def test_danger_at_the_end_of_a_long_message():

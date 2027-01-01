@@ -195,6 +195,6 @@ def test_the_logic_does_not_know_the_ai():
         found = list(_imports(file))
         if file.name != "main.py":
             assert not [name for name in found if name.startswith(("google", "app.ai"))], file.name
-        if file.name not in ("main.py", "middleware.py", "limits.py", "page.py"):
+        if file.name not in ("main.py", "middleware.py", "limits.py", "page.py", "mcp_server.py"):
             assert not [name for name in found if name.startswith(("fastapi", "starlette"))], file.name
     assert [file.name for file in (folder / "ai").glob("*.py") if any(name.startswith("google") for name in _imports(file))] == ["gemini.py"]

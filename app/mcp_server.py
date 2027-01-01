@@ -48,6 +48,39 @@ ChosenLanguage = Annotated[Language | None, Field(description="Language of the a
 Incident = Annotated[IncidentType | None, Field(description="Leave it out to get all helplines.")]
 
 
+# What an agent reads before it chooses a tool
+GUIDANCE = f"""Get first steps and Indian helplines for something that happened to a person.
+
+Use this when somebody describes a road accident, a medical problem, violence, an unsafe home or online fraud in
+English, Hindi or Hinglish. Send their own words. For the answer to next_question, send the session_id too.
+
+Do not use it for general questions, a diagnosis, legal advice or places outside India, and never let the
+person wait for it: if anyone is in danger, tell them to call {EMERGENCY.number} first.
+
+It has not called the police, an ambulance or anyone else. Show reply, every step, the contacts and the
+notice without changing them. If urgency is "critical", show {EMERGENCY.number} first, except when the first step says to get
+to a safe place. If discreet_mode is true, somebody at home may be dangerous: no sound and no pictures."""
+
+TRIAGE = f"""Find out how urgent a message is. Fast, with word rules only. It gives no steps.
+
+Use this before anything else if a message could be about danger, for example to decide whether another task may
+go on. "critical" means: stop, and show {EMERGENCY.number} now.
+
+Do not use it alone for a person who needs help: incident_get_guidance has the steps. The rules miss some
+dangers, so "normal" never means "safe". If you are unsure, treat it as urgent and name {EMERGENCY.number}.
+
+It has not called anyone."""
+
+CONTACTS = f"""List official Indian helpline numbers, with what each one is for and where it was published.
+
+Use this when a person only wants a number, such as the helpline for online fraud or for women.
+
+Do not use it when they describe something that happened: incident_get_guidance also gives the steps. Do not
+use it for numbers outside India.
+
+It has not called any of these numbers, and nobody has test-called them. For any danger, call {EMERGENCY.number}."""
+
+
 class PrivateMCPServer(MCPServer):
     """The package repeats refused arguments in its errors. This server answers with one fixed sentence."""
 
@@ -68,48 +101,17 @@ class PrivateMCPServer(MCPServer):
 def build() -> MCPServer:
     server = PrivateMCPServer("VeriSahay", instructions=INSTRUCTIONS, log_level=None)
 
-    @server.tool(annotations=ToolAnnotations(destructive_hint=False, open_world_hint=False))
+    @server.tool(description=GUIDANCE, annotations=ToolAnnotations(destructive_hint=False, open_world_hint=False))
     async def incident_get_guidance(message: Message, session_id: SessionId = None, language: ChosenLanguage = None) -> ChatResponse:
-        """Get first steps and Indian helplines for something that happened to a person.
-
-        Use this when somebody describes a road accident, a medical problem, violence, an unsafe home or online fraud in
-        English, Hindi or Hinglish. Send their own words. For the answer to next_question, send the session_id too.
-
-        Do not use it for general questions, a diagnosis, legal advice or places outside India, and never let the
-        person wait for it: if anyone is in danger, tell them to call 112 first.
-
-        It has not called the police, an ambulance or anyone else. Show reply, every step, the contacts and the
-        notice without changing them. If urgency is "critical", show 112 first, except when the first step says to get
-        to a safe place. If discreet_mode is true, somebody at home may be dangerous: no sound and no pictures.
-        """
         request = ChatRequest(message=message, session_id=session_id, language=language)
         return await asyncio.to_thread(core.chat, request)
 
-    @server.tool(annotations=ToolAnnotations(destructive_hint=False, open_world_hint=False))
+    @server.tool(description=TRIAGE, annotations=ToolAnnotations(destructive_hint=False, open_world_hint=False))
     async def incident_triage(message: Message, session_id: SessionId = None) -> TriageResponse:
-        """Find out how urgent a message is. Fast, with word rules only. It gives no steps.
-
-        Use this before anything else if a message could be about danger, for example to decide whether another task may
-        go on. "critical" means: stop, and show 112 now.
-
-        Do not use it alone for a person who needs help: incident_get_guidance has the steps. The rules miss some
-        dangers, so "normal" never means "safe". If you are unsure, treat it as urgent and name 112.
-
-        It has not called anyone.
-        """
         return await asyncio.to_thread(core.triage, ChatRequest(message=message, session_id=session_id))
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @server.tool(description=CONTACTS, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     async def incident_find_contacts(incident_type: Incident = None) -> ContactsResponse:
-        """List official Indian helpline numbers, with what each one is for and where it was published.
-
-        Use this when a person only wants a number, such as the helpline for online fraud or for women.
-
-        Do not use it when they describe something that happened: incident_get_guidance also gives the steps. Do not
-        use it for numbers outside India.
-
-        It has not called any of these numbers, and nobody has test-called them. For any danger, call 112.
-        """
         return core.find_contacts(incident_type=incident_type)
 
     return server
