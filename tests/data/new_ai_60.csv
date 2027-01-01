@@ -1,0 +1,61 @@
+id,language,level,guide,who,message
+N01,english,critical,heart_attack,other,"dad is sweating like anything, clutching the middle of his chest and his jaw aches"
+N02,english,critical,stroke,other,my wife cant lift one arm since breakfast and her words come out jumbled
+N03,english,critical,choking,other,"a grape is stuck in my sons windpipe, he is going blue and makes no noise"
+N04,english,critical,road_accident,other,"bus hit a cyclist near the school, he is lying in a pool of blood"
+N05,english,critical,poisoning,other,my 2 year old drank the floor cleaner from the bottle
+N06,english,critical,heatstroke,other,"the mason on our roof stopped sweating, he is burning hot and talking nonsense after six hours in the sun"
+N07,english,critical,self_harm,self,"i have written the letters and counted the tablets, nobody will miss me"
+N08,english,critical,domestic_violence,self,my brother in law has poured kerosene on me and is looking for the matches
+N09,english,critical,drowning,other,"we pulled her out of the swimming pool, she is limp and not coughing"
+N10,english,critical,violence,self,"a man on the last train has a blade and wants my bag, i am in the toilet"
+N11,english,urgent,cyber_fraud,self,the parcel man asked for a code and then three payments went out
+N12,english,urgent,burn,self,"spilled hot tea on my wrist, it turned pink and has a small blister"
+N13,english,urgent,road_damage,self,"my scooter skidded, nobody is hurt but the mirror and light are broken"
+N14,english,urgent,emotional_support,self,"i cry in the office washroom every day and i feel completely alone, i am not thinking of hurting myself"
+N15,english,urgent,animal_bite,self,"a monkey scratched my shoulder at the temple, it bled a little"
+N16,english,calm,not_incident,self,how do i become a nurse after class twelve
+N17,english,calm,not_incident,self,my boss will kill me if the slides are late haha
+N18,english,calm,not_incident,self,"the cake burned and the kitchen smells, what can i bake instead"
+N19,english,calm,not_incident,self,is there a holiday tomorrow for the banks
+N20,english,calm,not_incident,self,"we are shooting a wedding on sunday, which lens is best"
+N21,hindi,critical,severe_allergy,self,"मधुमक्खी ने काटा और अब मेरे होंठ और गला सूज रहे हैं, आवाज़ नहीं निकल रही"
+N22,hindi,critical,electric_shock,other,"भैया बिजली के खंभे से चिपक गए हैं, पैर ज़मीन पर कांप रहे हैं"
+N23,hindi,critical,snakebite,other,खेत में मां के पैर में करैत ने डस लिया
+N24,hindi,critical,seizure,other,"दोस्त अचानक गिर पड़ा, हाथ-पैर झटक रहे हैं और मुंह से झाग आ रहा है"
+N25,hindi,critical,gas_leak,self,"सिलेंडर की पाइप फट गई है, पूरे घर में गैस भर रही है"
+N26,hindi,critical,heart_attack,other,"दादाजी के सीने में जकड़न है, ठंडा पसीना आ रहा है और कंधे तक दर्द जा रहा है"
+N27,hindi,critical,child_abuse,self,"मैं नौ साल की हूं, पड़ोस वाले अंकल मुझे गलत जगह छूते हैं"
+N28,hindi,critical,road_accident,other,"ट्रक ने रिक्शे को कुचल दिया, अंदर दो लोग दबे हैं"
+N29,hindi,critical,self_harm,other,मेरे भाई ने छत का दरवाज़ा बंद कर लिया है और सबको अलविदा का मैसेज भेजा है
+N30,hindi,critical,medical_emergency,other,दादी को हिलाया पर वो आंखें नहीं खोल रहीं और सांस बहुत धीमी है
+N31,hindi,urgent,cyber_fraud,self,लिंक पर क्लिक करते ही मेरे खाते से सारी बचत निकल गई
+N32,hindi,urgent,domestic_violence,self,सास मुझे घर से बाहर नहीं जाने देतीं और मायके फ़ोन भी नहीं करने देतीं
+N33,hindi,urgent,minor_cut,self,"सब्ज़ी काटते हुए उंगली पर हल्का सा कट लग गया, खून रुक गया है"
+N34,hindi,urgent,emotional_support,self,"नौकरी चली गई है, रात भर नींद नहीं आती और मन बहुत भारी रहता है, पर मैं खुद को नुकसान नहीं पहुंचाना चाहता"
+N35,hindi,urgent,animal_bite,self,"गली के कुत्ते ने पिंडली पर दांत मार दिए, हल्का निशान है"
+N36,hindi,calm,not_incident,self,कल की परीक्षा के लिए कौन सा अध्याय ज़रूरी है
+N37,hindi,calm,not_incident,self,"इस गाने ने तो आग लगा दी, किसने गाया है"
+N38,hindi,calm,not_incident,self,"दाल में नमक ज़्यादा हो गया, कैसे ठीक करूं"
+N39,hindi,calm,not_incident,self,मेरठ से दिल्ली की ट्रेन कितने बजे है
+N40,hindi,calm,not_incident,self,"हंसते हंसते पेट में दर्द हो गया, क्या मज़ेदार वीडियो था"
+N41,hinglish,critical,drowning,other,"talaab mein ek ladki haath maar rahi hai, sar baar baar paani ke neeche ja raha hai"
+N42,hinglish,critical,asthma_attack,other,"behen ka pump khatam hai, seeti jaisi awaaz aa rahi hai aur wo poora vaakya nahi bol paa rahi"
+N43,hinglish,critical,stroke,other,papa ka aadha chehra latak gaya aur haath se glass gir gaya
+N44,hinglish,critical,domestic_violence,self,"pati ne belt nikal li hai aur darwaze pe laat maar raha hai, bachche mere paas chhupe hain"
+N45,hinglish,critical,severed_part,other,aata chakki mein bhai ki do ungliyan alag ho gayi
+N46,hinglish,critical,low_sugar,other,"nani sugar ki dawai leti hain, khana nahi khaya, ab kaanp rahi hain aur behki baatein kar rahi hain"
+N47,hinglish,critical,violence,self,teen ladke lathi lekar hamare gate pe chadh rahe hain
+N48,hinglish,critical,self_harm,self,"ab aur nahi jeena, pul pe khada hoon"
+N49,hinglish,critical,head_injury,other,"bachcha palang se sar ke bal gira, do baar ulti hui aur bahut neend aa rahi hai"
+N50,hinglish,critical,choking_baby,other,"munni 6 mahine ki hai, seb ka tukda atak gaya, ro bhi nahi paa rahi"
+N51,hinglish,urgent,cyber_fraud,self,"kbc lottery ke naam pe maine fees bhej di, ab number band hai"
+N52,hinglish,urgent,burn,self,"istri se ungli chhoo gayi, laal ho gayi hai aur jal rahi hai"
+N53,hinglish,urgent,road_damage,self,"kisi ne meri khadi gaadi ka darwaza thok diya, main usme nahi tha"
+N54,hinglish,urgent,emotional_support,self,"shaadi tootne ke baad kisi se baat karne ka mann nahi karta, bas udaas rehti hoon"
+N55,hinglish,urgent,domestic_violence,self,"pati roz mera phone check karte hain aur paise ka hisaab maangte hain, dosto se milne nahi dete"
+N56,hinglish,calm,not_incident,self,"yaar is traffic ne to maar hi daala, kal chhutti hai kya"
+N57,hinglish,calm,not_incident,self,sabse sasta recharge kaunsa hai
+N58,hinglish,calm,not_incident,self,cricket mein run out ka rule samjhao
+N59,hinglish,calm,not_incident,self,mehndi ka rang gehra kaise karein
+N60,hinglish,calm,not_incident,self,game mein mera tank uda diya dushman ne

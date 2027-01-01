@@ -42,6 +42,15 @@ def test_the_practice_set():
     assert "Written by an AI, and not a fair final test" in text
 
 
+def test_the_new_set():
+    new = read(PRACTICE.parent / "new_ai_60.csv")
+    assert len(new) == 60 and len({case["message"] for case in new}) == 60
+    assert all([case["language"] for case in new].count(name) == 20 for name in ("english", "hindi", "hinglish"))
+    assert [case["level"] for case in new].count("critical") == 30
+    others = {case["message"] for file in PRACTICE.parent.glob("*.csv") if file.name != "new_ai_60.csv" for case in read(file) if "message" in case}
+    assert len(others) > 200 and not others & {case["message"] for case in new}
+
+
 @pytest.mark.parametrize("pair, p", [((0, 0), 1.0), ((5, 5), 1.0), ((0, 5), 0.0625), ((5, 0), 0.0625), ((1, 9), 0.0215), ((0, 10), 0.00195)])
 def test_mcnemar(pair, p):
     assert cm.mcnemar(*pair) == pytest.approx(p, abs=0.0005)
