@@ -1,11 +1,11 @@
 # The app on Azure
 
 **Nothing has been deployed or tested on Azure yet.** The files were written from the documentation of Microsoft, read on
-24 December 2026. `infra/main.bicep` was checked with Bicep CLI 0.50.24: lint and build, no errors. That shows that the file is
+24 December 2026. `infra/main.bicep` was checked with Bicep CLI 0.50.24 (last time on 1 January 2027): lint and build, no errors. That shows that the file is
 well formed. It does not show that Azure accepts it, because it was never deployed.
 Expect that something has to be fixed at the first try.
 
-It would be a demo with made-up messages, not a service for emergencies.
+It would be a demo with made-up messages, not a service for emergencies. Every click for the first time: [AZURE_FIRST_DEPLOY.md](AZURE_FIRST_DEPLOY.md).
 
 ## What gets created
 
@@ -16,7 +16,7 @@ Everything is in one resource group, so it can be deleted together.
 | [App Service plan](https://learn.microsoft.com/en-us/azure/templates/microsoft.web/serverfarms), Linux, F1 | The computer that the app runs on | F1 is free. Enough for a demo |
 | [Web app](https://learn.microsoft.com/en-us/azure/app-service/configure-language-python), Python 3.12 | The app itself, with the page | No server to look after. HTTPS only |
 | [Managed identity](https://learn.microsoft.com/en-us/azure/app-service/overview-managed-identity) | The app's own account in Azure | It opens the vault without a password |
-| [Key Vault](https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references) | A safe place for the Gemini key | The key is in no file and not in GitHub |
+| [Key Vault](https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references) | A safe place for the key for AI agents (`mcp-key`) and the Gemini key | The keys are in no file and not in GitHub. Without `mcp-key`, `/mcp` does not exist |
 | [Role](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/security) "Key Vault Secrets User" | Lets the app read secrets in this vault | It can read, not change |
 | [Budget](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets) | An email at 50 % and 100 % | A warning. **It does not stop anything** |
 
@@ -59,7 +59,7 @@ az group create --name rg-verisahay-demo --location centralindia --tags project=
 az deployment group create --resource-group rg-verisahay-demo --template-file infra/main.bicep --parameters budgetEmail=<your email>
 ```
 
-The answer ends with `appName`, `address`, `vaultName` and `secretName`. If the region has no F1 left, use another one.
+The answer ends with `appName`, `address`, `vaultName`, `secretName` and `mcpSecretName`. If the region has no F1 left, use another one.
 
 **3. Give GitHub access without a password** ([OpenID Connect](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect))
 
@@ -80,7 +80,7 @@ app and asks `/v1/health`. If a value is missing, it stops and names it.
 
 ## The AI on Azure
 
-**Decided: `USE_AI` stays `0` on every public address.** An address on Azure is public, so leave it off, and store no key.
+**Decided: `USE_AI` stays `0` on every public address.** An address on Azure is public, so leave it off, and store no Gemini key.
 
 These steps are only for the case that Krishna changes this decision later. Read [AI_GOVERNANCE.md](AI_GOVERNANCE.md) first.
 

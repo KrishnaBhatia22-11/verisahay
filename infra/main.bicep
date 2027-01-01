@@ -1,7 +1,7 @@
 // VeriSahay on Azure: everything that goes into one resource group. Steps and costs: docs/AZURE.md
 //
 // Checked with Bicep CLI 0.50.24 (lint and build, no errors). It has never been deployed.
-// There is no secret in it. The Gemini key is written into the Key Vault by hand.
+// There is no secret in it. The Gemini key and the key for agents are written into the Key Vault by hand.
 //
 // Pages of Microsoft that it was written from (read on 24 December 2026):
 //   plan        https://learn.microsoft.com/en-us/azure/templates/microsoft.web/serverfarms
@@ -40,6 +40,7 @@ param budgetStart string = utcNow('yyyy-MM-01')
 
 var ending = uniqueString(resourceGroup().id) // always the same for one resource group
 var secretName = 'gemini-api-key'
+var mcpSecretName = 'mcp-key'
 var tags = {
   project: 'verisahay'
   environment: 'demo'
@@ -124,6 +125,11 @@ resource app 'Microsoft.Web/sites@2025-03-01' = {
           name: 'GEMINI_API_KEY'
           value: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=${secretName})'
         }
+        {
+          // The key for AI agents, see docs/CONNECT.md. Without the secret, the app sees that this is no key and /mcp does not exist.
+          name: 'MCP_KEY'
+          value: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=${mcpSecretName})'
+        }
       ]
     }
   }
@@ -195,3 +201,4 @@ output appName string = app.name
 output address string = 'https://${app.properties.defaultHostName}'
 output vaultName string = vault.name
 output secretName string = secretName
+output mcpSecretName string = mcpSecretName

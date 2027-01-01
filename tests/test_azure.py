@@ -48,10 +48,11 @@ def test_the_app_knows_every_setting_and_the_start_command_fits():
     from app.settings import Settings, load
 
     names = set(re.findall(r"name: '([A-Z_]+)'", CODE)) - {"SCM_DO_BUILD_DURING_DEPLOYMENT"}
-    assert names == {"SERVE_PAGE", "REQUESTS_PER_MINUTE", "USE_AI", "GEMINI_MODEL", "GEMINI_API_KEY"}
+    assert names == {"SERVE_PAGE", "REQUESTS_PER_MINUTE", "USE_AI", "GEMINI_MODEL", "GEMINI_API_KEY", "MCP_KEY"}
     assert names <= {field.name.upper() for field in fields(Settings)}
-    found, wrong = load({"SERVE_PAGE": "1", "REQUESTS_PER_MINUTE": "600", "USE_AI": "0", "GEMINI_MODEL": "", "GEMINI_API_KEY": "@Microsoft.KeyVault(VaultName=x;SecretName=y)"})
-    assert found.serve_page and found.gemini_api_key == "" and wrong == ["GEMINI_API_KEY"]
+    found, wrong = load({"SERVE_PAGE": "1", "REQUESTS_PER_MINUTE": "600", "USE_AI": "0", "GEMINI_MODEL": "", "GEMINI_API_KEY": "@Microsoft.KeyVault(VaultName=x;SecretName=y)", "MCP_KEY": "@Microsoft.KeyVault(VaultName=verisahay;SecretName=mcp-key)"})
+    # A missing secret arrives as this text. It must never become a key that anybody can guess.
+    assert found.serve_page and found.gemini_api_key == found.mcp_key == "" and wrong == ["MCP_KEY", "GEMINI_API_KEY"]
     assert "python -m uvicorn app.main:app --host 0.0.0.0 --port 8000" in CODE
 
 
