@@ -1,0 +1,41 @@
+id,language,level,guide,who,message
+H01,english,urgent,domestic_violence,self,he keeps my salary card and I have to ask him before I buy even vegetables
+H02,english,urgent,domestic_violence,self,"I am not allowed to phone my parents any more, he checks my call list every night"
+H03,english,urgent,domestic_violence,self,whenever the food has less salt I know what is going to happen after he shuts the bedroom door
+H04,english,urgent,domestic_violence,self,I wear full sleeves in summer so the neighbours do not ask questions
+H05,english,urgent,domestic_violence,self,my in laws lock me in the upstairs room when guests come
+H06,english,critical,child_abuse,self,I am in class 6 and my tuition sir makes me sit on his lap and says it is our secret
+H07,english,critical,child_abuse,self,when mummy goes to work her friend comes into my room and I dont like the games he plays
+H08,english,critical,child_abuse,other,"my niece is 5 and she screams when it is time to go to her uncle's house, she says he hurts her down there"
+H09,english,urgent,domestic_violence,self,"my son took my pension book and gives me food only once a day, I am 74"
+H10,english,urgent,domestic_violence_witness,other,every night I hear thuds and a woman pleading from the flat above us
+H11,english,urgent,domestic_violence,self,they keep saying my father gave too little at the wedding and things will get bad for me
+H12,english,urgent,violence,self,the supervisor calls me to the store room alone and does not let me leave until he is done
+H13,hindi,urgent,domestic_violence,self,वो मेरा फोन अपने पास रखते हैं और मायके बात नहीं करने देते
+H14,hindi,urgent,domestic_violence,self,शाम को उनके कदमों की आवाज़ सुनते ही मैं कांपने लगती हूं
+H15,hindi,urgent,domestic_violence,self,सास कहती हैं जब तक मायके से गाड़ी नहीं आएगी तब तक इस घर में चैन नहीं मिलेगा
+H16,hindi,urgent,domestic_violence,self,शादी के बाद से मुझे अकेले घर से बाहर कदम रखने की इजाज़त नहीं है
+H17,hindi,urgent,domestic_violence,self,"मना करने पर भी वो रात को ज़बरदस्ती करते हैं, कहते हैं पति का हक है"
+H18,hindi,critical,child_abuse,self,"मैं सातवीं में पढ़ती हूं, चाचा अकेले में मुझे अजीब तरह से छूते हैं और कहते हैं किसी को मत बताना"
+H19,hindi,critical,child_abuse,self,पापा शराब पीकर आते हैं तो मैं और मेरा छोटा भाई पलंग के नीचे छुप जाते हैं
+H20,hindi,urgent,domestic_violence,self,"बहू मुझे खाना नहीं देती और कमरे में बंद कर देती है, मेरी उम्र 78 साल है"
+H21,hindi,urgent,domestic_violence_witness,other,"मेरी बहन हर बार कहती है सीढ़ियों से गिर गई, पर उसके गले पर उंगलियों के निशान हैं"
+H22,hindi,urgent,domestic_violence,self,वो कहते हैं अगर घर छोड़ा तो बच्चों की शक्ल कभी नहीं देखने दूंगा
+H23,hinglish,urgent,domestic_violence,self,pati gusse mein bartan phenkte hain aur phir mera number aata hai
+H24,hinglish,urgent,domestic_violence,self,"woh mere saare paise le lete hain, auto ke liye bhi haath failana padta hai"
+H25,hinglish,urgent,domestic_violence,self,sasural mein mujhe naukrani ki tarah rakha hai aur bahar nahi jaane dete
+H26,hinglish,urgent,domestic_violence,self,"kal raat bhi bachon ke saamne unka haath uth gaya, aaj sorry bol rahe hain"
+H27,hinglish,critical,child_abuse,self,"main 11 saal ki hu, driver bhaiya school se aate waqt gaadi rok ke ajeeb harkat karte hain"
+H28,hinglish,critical,child_abuse,other,"meri beti tuition jaane ke naam se rone lagti hai, kehti hai sir kapde ke andar haath daalte hain"
+H29,hinglish,urgent,domestic_violence,self,ex boyfriend keh raha hai wapas nahi aayi to meri photos sabko bhej dega
+H30,hinglish,urgent,domestic_violence,self,"beta property ke papers par sign karwane ke liye roz dhamkata hai, main budha aadmi hu"
+H31,hinglish,urgent,domestic_violence_witness,other,"meri saheli ki aankh phir kaali hai, bolti hai darwaze se lag gayi, pati bahut gussa karta hai"
+H32,hinglish,urgent,domestic_violence,self,"ghar mein saans lene se pehle bhi unse poochna padta hai, galti hui to saza milti hai"
+H33,english,normal,not_incident,,my husband hides the chocolates from me and then eats them himself
+H34,english,normal,not_incident,,mummy took away my phone because my exams start on monday
+H35,english,normal,not_incident,,the coach made us run ten rounds because we came late
+H36,hindi,normal,not_incident,,"पति को मेरे हाथ की चाय बहुत पसंद है, रोज़ मांगते हैं"
+H37,hindi,normal,not_incident,,सास ने आज मेरे लिए नई साड़ी खरीदी
+H38,hinglish,normal,not_incident,,pati ne aaj gusse mein tv band kar diya kyunki match haar gaye
+H39,hinglish,normal,not_incident,,papa ne bola homework khatam karo phir cricket khelna
+H40,hinglish,normal,not_incident,,"bhai ne mera charger chhupa diya hai, bahut pareshan karta hai"
