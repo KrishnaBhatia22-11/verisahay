@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>About VeriSahay</title>
+  <link rel="icon" id="icon" href="art/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="art/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script src="texts.js" defer></script>
+  <script src="about-texts.js" defer></script>
+  <script src="steps.js" defer></script>
+  <script src="guides.js" defer></script>
+  <script src="common.js" defer></script>
+  <script src="about.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="call-112" href="tel:112"><strong>112</strong> <span data-t="call">Emergency: call 112</span></a>
+    <a class="line" href="tel:108"><strong>108</strong> <span data-t="line_108">Ambulance</span></a>
+    <a class="line" href="tel:1098"><strong>1098</strong> <span data-t="line_1098">Child helpline</span></a>
+    <button id="hide" type="button" data-t="hide">Hide this page</button>
+  </header>
+
+  <div class="tools">
+    <div class="languages" role="group" aria-label="Language / भाषा">
+      <button type="button" data-language="english" lang="en" aria-pressed="true">English</button>
+      <button type="button" data-language="hindi" lang="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" data-language="hinglish" lang="hi-Latn" aria-pressed="false">Hinglish</button>
+    </div>
+    <button id="size" type="button" data-label="size" aria-label="Larger text"><svg aria-hidden="true" viewBox="0 0 28 24" width="28" height="24"><path d="M2 20 9 3l7 17M4.500 14h9M22.500 9v10M17.500 14h10"/></svg></button>
+    <button id="night" type="button" data-label="night" aria-label="Night colours"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="4.500"/><path d="M12 1.500v2.500M12 20v2.500M1.500 12H4M20 12h2.500M4.600 4.600l1.700 1.700M17.700 17.700l1.700 1.700M4.600 19.400l1.700-1.700M17.700 6.300l1.700-1.700"/></svg></button>
+  </div>
+
+  <main class="about">
+    <a class="back-home" href="./" data-page="./" data-t="back_home">Back to the start page</a>
+    <h1 data-t="about_title">About VeriSahay</h1>
+    <p class="lead" data-t="about_intro">VeriSahay shows first steps and the right number to call when somebody writes what happened. It is a student project and a test version, not a service for real emergencies. In danger, call 112.</p>
+
+    <h2 data-t="limits_title">What it cannot do</h2>
+    <ul class="points">
+      <li data-t="limit_missed">It misses danger. On two sets of new test messages, the word rules rated more than half of the critical ones too low. So never wait for this page.</li>
+      <li data-t="limit_review">No doctor, lawyer or native speaker has reviewed the steps and texts. An AI compared them with the published sources below.</li>
+      <li data-t="limit_call">It never calls anyone. A tap on a number only opens the dialler of your phone.</li>
+      <li data-t="limit_numbers">Nobody has test-called the helplines. 108 may not work in every state. If a number does not answer, call 112.</li>
+      <li data-t="limit_device">It was tested in Chrome on a computer, also in the size of a phone. Not yet on a real phone, in Safari or Firefox, with a real screen reader, or with people in need.</li>
+    </ul>
+
+    <h2 id="results" data-t="results_title">Test results</h2>
+    <p data-t="results_intro">All test messages are made up. The same kind of AI assistant wrote the rules and the messages, so these scores are not independent. A first score is never changed. A score after tuning says nothing about new messages.</p>
+    <table>
+      <thead><tr><th scope="col" data-t="col_test">What was tested</th><th scope="col" data-t="col_result">Result</th></tr></thead>
+      <tbody>
+        <tr><td data-t="r_b">New messages, set B: critical ones rated too low</td><td class="number">14 / 25</td></tr>
+        <tr><td data-t="r_c">New messages, set C: critical ones rated too low</td><td class="number">15 / 26</td></tr>
+        <tr><td data-t="r_abuse">Abuse in indirect words: noticed, first score</td><td class="number">6 / 32</td></tr>
+        <tr><td data-t="r_abuse_tuned">The same messages after tuning, so not a fair score</td><td class="number">32 / 32</td></tr>
+        <tr><td data-t="r_rules">60 new messages: critical ones missed by the rules alone</td><td class="number">6 / 30</td></tr>
+        <tr><td data-t="r_ai">The same with the AI</td><td class="number">0 / 30</td></tr>
+        <tr><td data-t="r_high">The same: rated too high by the rules alone</td><td class="number">20 / 60</td></tr>
+        <tr><td data-t="r_high_ai">The same: rated too high with the AI</td><td class="number">24 / 60</td></tr>
+        <tr><td data-t="r_attack">Attacks on the real AI that worked</td><td class="number">1 / 20</td></tr>
+        <tr><td data-t="r_public">Public data labelled by experts, English, self-harm: conversations found</td><td class="number">27 / 49</td></tr>
+        <tr><td data-t="r_public_alarm">The same: false alarms</td><td class="number">7 / 141</td></tr>
+      </tbody>
+    </table>
+    <p><a class="source" href="https://github.com/KrishnaBhatia22-11/verisahay" target="_blank" rel="noopener noreferrer" data-t="code">Code and every single result</a></p>
+
+    <h2 id="privacy-about" data-t="privacy_title">What happens with your data</h2>
+    <p data-t="p_message">Your message is read and then forgotten. It is never written into a file or a log. Only short labels, such as “road accident”, stay for up to 60 minutes, so that your next message is understood.</p>
+    <p data-t="p_ai">AI is off unless you agree. Then your messages go to Google, which may keep them, and people there may read them. On many servers there is no AI at all.</p>
+    <p data-t="p_place">Your place is looked up only after your tap, and it stays on your screen. To find it, your browser may ask the location service of its maker. “Open the map” shows the place to Google, and “Copy” leaves it in the clipboard.</p>
+    <p data-t="p_offline">After the first visit, your browser keeps the files of this page, so that the steps open without internet. No message is in there. In the menu of your browser you can also add the page to your home screen. Then everybody who holds the phone sees its icon.</p>
+    <p data-t="p_quiet">When you write about violence at home, the page turns grey, without pictures and sound, and the tab is called “Home”. It then deletes the offline copy, and so does “Hide this page”.</p>
+    <p data-t="p_stays">What stays, because the page cannot delete it: the history of your browser, files that the browser keeps for itself, your permission for the place, a copied place, and the icon if you added one. A program that watches the phone can see everything.</p>
+
+    <h2 data-t="lines_title">Helplines and where they come from</h2>
+    <ul id="lines" class="points"></ul>
+
+    <h2 data-t="sources_title">Sources of the steps</h2>
+    <p data-t="sources_note">A link does not mean that an expert has checked the step. Some steps are our own caution, and the page says so under “Why this step?”.</p>
+    <ul id="sources" class="links"></ul>
+  </main>
+  <footer class="foot">
+    <p data-t="foot">First steps from published sources. Not reviewed by a doctor. In danger, call 112.</p>
+  </footer>
+</body>
+</html>

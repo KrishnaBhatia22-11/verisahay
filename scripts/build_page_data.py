@@ -1,18 +1,30 @@
-"""Write web/steps.js: which picture and which source belong to a step that the page shows.
+"""Write the parts of the page that come from the app:
+    web/steps.js    which picture and which source belong to a step
+    web/guides.js   fixed guides and helplines, so that they open without internet
+    web/sw.js       only its two lines with the version and the list of files
 
-Run from the project folder, after a change in app/replies.py or app/sources.py: python -m scripts.build_page_data
+Run from the project folder, after a change in app/replies.py, app/sources.py, app/contacts.py or web/: python -m scripts.build_page_data
 The API sends the text of a step and nothing about it. So the page looks a step up by a short code made from its text.
-A test fails if the file is out of date.
+A test fails if a file is out of date.
 """
 
+import hashlib
 import json
+import re
 from pathlib import Path
+from typing import get_args
 from urllib.parse import urlsplit
 
 from app import core, questions, sources
-from app.replies import BLEEDING_STEP, FOR_THE_USER, LOW_MOOD_STEP, ON_PHONE_QUESTION, REPLIES, ROAD_SELF_STEP, STUCK_QUESTION, STUCK_STEP, UNDER_ONE_QUESTION
+from app.contacts import ALL_CONTACTS, SELF_HARM
+from app.replies import BLEEDING_STEP, FOR_THE_USER, HURT_MYSELF, LOW_MOOD_STEP, ON_PHONE_QUESTION, REPLIES, ROAD_SELF_STEP, ReplyKey, STUCK_QUESTION, STUCK_STEP, UNDER_ONE_QUESTION
+from app.schemas import IncidentType, Language, Urgency
 
-FILE = Path(__file__).parent.parent / "web" / "steps.js"
+LANGUAGES: tuple[Language, ...] = get_args(Language)
+WEB = Path(__file__).parent.parent / "web"
+FILE = WEB / "steps.js"
+GUIDES_FILE = WEB / "guides.js"
+WORKER = WEB / "sw.js"
 
 # Guide -> number of the step, from 0 -> picture in web/art/. A picture shows nothing that the step does not say.
 # Violence at home, self-harm and a hurt child have no pictures on purpose.
@@ -48,6 +60,7 @@ REASONS: dict[str, dict[int, tuple[str, str]]] = {
 }
 
 PUBLISHERS = {
+    "112.gov.in": "112 India, Ministry of Home Affairs", "telemanas.mohfw.gov.in": "Tele-MANAS, Ministry of Health, India",
     "resus.org.uk": "Resuscitation Council UK", "sja.org.uk": "St John Ambulance (UK)", "nhs.uk": "NHS (UK)",
     "111.wales.nhs.uk": "NHS 111 Wales", "eastamb.nhs.uk": "East of England Ambulance Service", "who.int": "World Health Organization",
     "npcbvi.mohfw.gov.in": "Ministry of Health, India", "ncdc.mohfw.gov.in": "National Centre for Disease Control, India",
@@ -100,6 +113,15 @@ def steps() -> dict[str, tuple[str, list[str], str]]:
         add(text, sources.STEP_SOURCES["road_accident"][3], "", ("why_neck", "S22"))
     for text in LOW_MOOD_STEP.values():
         add(text, ("tele_manas",))
+    for reply in HURT_MYSELF.values():
+        for text, names in zip(reply.steps, sources.HURT_MYSELF_SOURCES, strict=True):
+            add(text, names)
+    # "Repeat step 2" becomes "step 3" if another step comes first. It is the same step, with the same source.
+    for language in LANGUAGES:
+        last = REPLIES["asthma_attack"][language].steps
+        for text, names in zip(_guide("asthma_attack")[language]["steps"][1:], sources.STEP_SOURCES["asthma_attack"], strict=True):
+            if text not in last:
+                add(text, names)
     return found
 
 
@@ -125,6 +147,72 @@ def content() -> str:
     return "\n".join(lines)
 
 
+# Guides that a person can choose without the API. The first five are the choices of the start page, with the sixth below.
+# Not here: guides that need a question first, because they can harm in the wrong case, such as sugar or poisoning.
+CHOICES: tuple[IncidentType, ...] = ("road_accident", "medical_emergency", "violence", "domestic_violence", "cyber_fraud")
+CLOSER: tuple[ReplyKey, ...] = (
+    "heart_attack", "stroke", "choking", "seizure", "burn", "minor_cut", "snakebite", "electric_shock", "drowning", "animal_bite",
+    "severe_allergy", "asthma_attack", "heatstroke", "head_injury",
+)
+# Their own steps say when to call. Everything else is treated as critical, so 112 comes first.
+NOT_ALWAYS_CRITICAL = {"domestic_violence", "cyber_fraud", "burn", "minor_cut", "animal_bite", "head_injury"}
+ASK_ABOUT_BREATHING = {"road_accident", "medical_emergency"}
+
+
+def _guide(key: ReplyKey) -> dict:
+    """Exactly what the API would answer for this guide, made by the same functions."""
+    urgency: Urgency = "urgent" if key in NOT_ALWAYS_CRITICAL else "critical"
+    found: dict = {"urgency": urgency}
+    for language in LANGUAGES:
+        incident = key if key in CHOICES else "medical_emergency"
+        session = core.Session(language=language, incident_type=incident, who="other")
+        result = core.Assessment(language, urgency, "right_now", key, session, session, rights=core._rights("", key, session))
+        found["contacts"] = [[contact.name, contact.number] for contact in core._contacts(result)]
+        found["sources"] = core._source_links(result)
+        question = REPLIES[key][language].question if key in ASK_ABOUT_BREATHING else None
+        found[language] = {"reply": core._reply_text(result), "steps": [step.text for step in core._steps(result)], "question": question}
+    return found
+
+
+def _hurt_myself() -> dict:
+    """"urgent" shows all steps at once, in a calm way. 112 is the first step."""
+    links = dict.fromkeys(sources.LINKS[name] for names in sources.HURT_MYSELF_SOURCES for name in names)
+    texts = {language: {"reply": reply.text, "steps": list(reply.steps), "question": None} for language, reply in HURT_MYSELF.items()}
+    return {"urgency": "urgent", "contacts": [[contact.name, contact.number] for contact in SELF_HARM], "sources": list(links), **texts}
+
+
+def guides() -> dict[str, dict]:
+    return {**{key: _guide(key) for key in CHOICES}, "hurt_myself": _hurt_myself(), **{key: _guide(key) for key in CLOSER}}
+
+
+def guides_content() -> str:
+    lines = ['"use strict";', "", "// Written by scripts/build_page_data.py. Do not change it by hand.", "// Fixed guides, the same as the API would show. They open without internet.", "const GUIDES = {"]
+    lines += [f"  {key}: {json.dumps(guide, ensure_ascii=False)}," for key, guide in guides().items()]
+    lines += ["};", "// Every helpline of the app: number, name, source, day of the check. For the About page."]
+    lines += [f"const ALL_HELPLINES = {json.dumps([[c.number, c.name, c.source, str(c.last_checked)] for c in ALL_CONTACTS])};", ""]
+    return "\n".join(lines)
+
+
+_NOT_COPIED = {"index.html", "sw.js", "fonts/AnekDevanagari.woff2", "fonts/OFL-Anek.txt"}  # "./" is index.html
+
+
+def worker_content() -> str:
+    """sw.js with the list of files, and a version made from all of them. Line ends do not count, because Git changes them."""
+    source = WORKER.read_text(encoding="utf-8")
+    source = re.sub(r"^const VERSION = .*;$", 'const VERSION = "";', source, flags=re.M)
+    files = sorted(file for file in WEB.rglob("*") if file.is_file())
+    names = [name for file in files if (name := file.relative_to(WEB).as_posix()) not in _NOT_COPIED]
+    source = re.sub(r"^const FILES = .*;$", lambda _: f"const FILES = {json.dumps(['./', *names])};", source, flags=re.M)
+    digest = hashlib.sha256(source.encode())
+    for file in files:
+        if file != WORKER:
+            content = file.read_bytes()
+            digest.update(content if file.suffix in (".png", ".woff2") else content.replace(b"\r\n", b"\n"))
+    return source.replace('const VERSION = "";', f'const VERSION = "{digest.hexdigest()[:12]}";')
+
+
 if __name__ == "__main__":
-    FILE.write_text(content(), encoding="utf-8", newline="\n")
-    print(f"{FILE.name}: {len(steps())} steps")
+    for file, text in ((FILE, content()), (GUIDES_FILE, guides_content())):
+        file.write_text(text, encoding="utf-8", newline="\n")
+    WORKER.write_text(worker_content(), encoding="utf-8", newline="\n")  # last, because it counts the other files
+    print(f"{FILE.name}: {len(steps())} steps, {GUIDES_FILE.name}: {len(guides())} guides, {WORKER.name}: new version")

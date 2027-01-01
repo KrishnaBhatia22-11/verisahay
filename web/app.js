@@ -1,74 +1,46 @@
 "use strict";
 
-// Nothing is saved: no cookie, no storage, no message in the address or the history of the browser.
-// Every text goes in with textContent, so nothing typed or received can run as code.
+// The page that answers. Nothing is saved: no cookie, no storage, no message in the address or the history of the browser.
+// Every text goes in with textContent, so nothing typed or received can run as code. Shared parts are in common.js.
 
 const API = document.querySelector('meta[name="api"]').content;
 const MOST_LETTERS = 2000; // the limit of the API
 const SLOW_MS = 4000;
 const TIMEOUT_MS = 20000;
-const HIDE_TO = "https://www.google.com/";
 
-const byId = (id) => document.getElementById(id);
-const root = document.documentElement;
 const card = byId("card"), box = byId("message"), statusLine = byId("status");
-let language = "english"; // of the page
+const hasMouse = matchMedia("(hover: hover) and (pointer: fine)").matches; // most computers cannot call
 let chosen = false; // the user pressed a language. Until then the API finds the language of every message
 let sessionId = null;
-let topic = null; // the choice that was tapped. Sent once, with the next message
+let topic = null; // the incident type of the choice that was tapped. Sent once, with the next message
+let lead = null; // a choice that the API has no incident type for. Its name is put in front of the next message
 let turn = 0; // answers to an older turn are ignored
 let waiting = null; // stops the running requests
+let aiAgreed = false; // only the button "I agree" sets it
 let statusKey = ""; // so that the line changes its language too
-let shown = null; // the answer on the screen: { answer, steps, urgency, at, all }
-
-const t = (key) => TEXTS[language][key];
+let shown = null; // the answer on the screen: { answer, steps, urgency, at, all, guide }
 
 // ---------- small helpers
-
-function add(parent, tag, text, className) {
-  const element = document.createElement(tag);
-  if (text) element.textContent = text;
-  if (className) element.className = className;
-  parent.append(element);
-  return element;
-}
-
-function addButton(parent, text, className, action) {
-  const button = add(parent, "button", text, className);
-  button.type = "button";
-  button.addEventListener("click", action);
-  return button;
-}
 
 function say(key) {
   statusKey = key;
   statusLine.textContent = key ? t(key) : "";
 }
 
-function setLanguage(name) {
-  language = name;
-  root.lang = LANG[name];
-  for (const element of document.querySelectorAll("[data-t]")) {
-    element.textContent = t(element.dataset.t);
-    if (card.contains(element)) element.lang = LANG[name];
-  }
-  for (const element of document.querySelectorAll("[data-label]")) element.setAttribute("aria-label", t(element.dataset.label));
-  for (const button of document.querySelectorAll("[data-language]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.language === name));
-  }
+afterLanguage.push(() => {
   if (statusKey) say(statusKey);
-  leaveRoomForBar();
-}
+  if (shown?.guide) showGuide(shown.guide, shown.at, shown.all); // a fixed guide can change its language. An answer stays as it came
+});
 
 // Violence at home: grey colours, no pictures, no sound, and another name in the tab.
-const isQuiet = () => document.body.classList.contains("quiet");
-
 function beQuiet() {
   document.title = "Home";
   byId("icon").href = "art/plain.svg";
   byId("hide-help").hidden = false;
   document.body.classList.add("quiet");
   stopReading();
+  clearPlace();
+  forgetOfflineCopy();
 }
 
 function showAnswerView() {
@@ -77,11 +49,13 @@ function showAnswerView() {
   document.body.classList.add("answering");
   byId("message-label").dataset.t = "more";
   byId("message-label").textContent = t("more");
-}
-
-// The bar with 112 has two lines in some languages. Nothing may end up behind it.
-function leaveRoomForBar() {
-  root.style.scrollPaddingTop = `${document.querySelector(".top").offsetHeight + 8}px`;
+  byId("topics-title").dataset.t = "topics_offline"; // if they come back, then because something failed
+  byId("topics-title").textContent = t("topics_offline");
+  box.placeholder = ""; // an example would only disturb now
+  delete box.dataset.example;
+  const about = byId("about-link");
+  about.target = "_blank"; // the steps must stay open
+  about.rel = "noopener";
 }
 
 function showTop(item) {
@@ -117,14 +91,6 @@ function addWhy(parent, known, words) {
   add(part, "summary", words.why);
   add(part, "p", names.length ? words[known[2] || "why_none"] : words.why_own);
   for (const name of names.slice(0, known[2] ? 1 : 2)) addSource(part, SOURCES[name][1], SOURCES[name][0]);
-}
-
-function addSource(parent, address, name) {
-  if (!address.startsWith("https://")) return;
-  const link = add(parent, "a", name || address.replace(/^https:\/\/(www\.)?/, ""), "source");
-  link.href = address;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
 }
 
 function addStep(list, step, number, answer) {
@@ -172,6 +138,7 @@ function addSteps(parent) {
     next.disabled = shown.at === steps.length - 1;
     for (const button of modes.querySelectorAll("button[data-all]")) button.hidden = (button.dataset.all === "yes") === shown.all;
   };
+  shown.draw = draw;
   const go = (by) => {
     shown.at = Math.min(Math.max(shown.at + by, 0), steps.length - 1);
     stopReading();
@@ -197,13 +164,18 @@ function addSteps(parent) {
 }
 
 function addQuestion(parent) {
-  const { answer } = shown;
+  const { answer, guide } = shown;
   const words = TEXTS[answer.language];
-  if (!answer.next_question) return;
+  const asksBreathing = guide && CHECK_BREATHING.has(guide);
+  const text = guide && !asksBreathing ? words[`ask_${guide}`] || words.ask_more : answer.next_question;
+  if (!text) return;
   const part = add(parent, "section", "", "question");
-  add(part, "h3", answer.next_question);
+  add(part, "h3", text);
   const row = add(part, "div", "", "choices-row");
-  if (YES_OR_NO.has(codeOf(answer.next_question))) {
+  if (asksBreathing) {
+    addButton(row, words.yes, "", () => (document.querySelector(".closer button") || box).focus());
+    addButton(row, words.no, "", notBreathing);
+  } else if (!guide && YES_OR_NO.has(codeOf(text))) {
     for (const key of ["yes", "no"]) addButton(row, words[key], "", () => !byId("send").disabled && sendMessage(words[key]));
   } else {
     addButton(row, words.write_answer, "", () => box.focus());
@@ -222,17 +194,16 @@ function addSources(parent, answer) {
   const words = TEXTS[answer.language];
   const part = add(parent, "details", "", "sources");
   add(part, "summary", `${words.sources} (${answer.sources.length})`);
-  add(part, "p", words.source_note);
   for (const address of answer.sources) addSource(part, address);
 }
 
-function showAnswer(answer, urgency) {
+function showAnswer(answer, urgency, guide = null) {
   const words = TEXTS[answer.language];
   const isRight = (step) => step.text.startsWith(words.rights);
   const steps = answer.steps.filter((step) => !isRight(step));
   const same = shown && shown.steps.length === steps.length && shown.steps.every((step, at) => step.text === steps[at].text);
   // The same steps again, for example after "yes": the user stays at the step where they were.
-  shown = { answer, steps, urgency, at: same ? shown.at : 0, all: same ? shown.all : urgency !== "critical" || isQuiet() };
+  shown = { answer, steps, urgency, guide, at: same ? shown.at : 0, all: same ? shown.all : urgency !== "critical" || isQuiet() };
   document.body.classList.toggle("critical", urgency === "critical");
   card.replaceChildren();
   card.lang = LANG[answer.language];
@@ -242,15 +213,72 @@ function showAnswer(answer, urgency) {
   addSteps(main);
   const side = add(card, "div", "", "side");
   addQuestion(side);
+  if (guide === "medical_emergency") addCloser(side, words);
   const numbers = add(side, "section", "", "numbers");
   add(numbers, "h3", words.helplines);
+  add(numbers, "p", hasMouse ? words.call_mouse : words.call_touch); // nothing is ever called by the page itself
   const list = add(numbers, "ul", "", "contacts");
   for (const contact of answer.contacts) addContact(add(list, "li"), contact, answer.language);
   addRights(side, answer.steps.filter(isRight));
   addSources(side, answer);
   if (answer.ai_used) add(side, "p", TEXTS[answer.language].ai_note, "ai-note");
-  add(side, "p", answer.notice, "notice");
   return reply;
+}
+
+// ---------- fixed guides, from guides.js. They need no internet and no answer of the API
+
+const CHECK_BREATHING = new Set(["road_accident", "medical_emergency"]);
+const CLOSER = Object.keys(GUIDES).filter((key) => !document.querySelector(`[data-topic="${key}"]`));
+
+function showGuide(key, at = 0, all = null) {
+  const { urgency, contacts, sources, [language]: text } = GUIDES[key];
+  shown = null;
+  const answer = {
+    language,
+    reply: text.reply,
+    steps: text.steps.map((step) => ({ text: step })),
+    contacts: contacts.map(([name, number]) => ({ name, number })),
+    next_question: text.question,
+    sources,
+  };
+  const reply = showAnswer(answer, urgency, key);
+  if (at || all !== null) {
+    shown.at = at;
+    shown.all = all;
+    shown.draw();
+  }
+  return reply;
+}
+
+function choose(key) {
+  const isTopic = Boolean(document.querySelector(`[data-topic="${key}"]`));
+  turn += 1; // an answer that is still on its way belongs to something else
+  waiting?.abort();
+  waiting = null;
+  setBusy(false);
+  stopReading();
+  say("");
+  topic = isTopic ? (key === "hurt_myself" ? null : key) : "medical_emergency";
+  lead = isTopic && key !== "hurt_myself" ? null : key;
+  showAnswerView();
+  if (key === "domestic_violence") beQuiet();
+  byId("said").textContent = t(key);
+  byId("said").dataset.t = key;
+  const reply = showGuide(key);
+  showTop(byId("answer"));
+  reply.focus({ preventScroll: true });
+}
+
+function addCloser(parent, words) {
+  const part = add(parent, "section", "", "closer");
+  add(part, "h3", words.closer);
+  const row = add(part, "div", "", "closer-row");
+  for (const key of CLOSER) addButton(row, words[key], "", () => choose(key));
+}
+
+// "No" alone could mean anything to the API, so a full sentence is sent. If that fails, the general steps for it are shown.
+function notBreathing() {
+  if (!byId("send").disabled) sendMessage(t("not_awake"), "medical_emergency");
 }
 
 // Triage is faster than chat. It shows 112 before the steps are there.
@@ -332,16 +360,41 @@ function setBusy(busy) {
 }
 
 function aiIsOn() {
-  return !byId("ai-choice").hidden && byId("ai").checked;
+  return aiAgreed && !byId("ai-choice").hidden;
 }
 
 // The line about privacy must be true while the AI is on too.
 function showChoice() {
-  byId("privacy").dataset.t = aiIsOn() ? "privacy_ai" : "privacy";
-  byId("privacy").textContent = t(byId("privacy").dataset.t);
+  const on = aiIsOn();
+  byId("ai-ask").hidden = true;
+  for (const [id, key] of [["privacy", on ? "privacy_ai" : "privacy"], ["ai", on ? "ai_off" : "ai"]]) {
+    byId(id).dataset.t = key;
+    byId(id).textContent = t(key);
+  }
+  byId("ai").setAttribute("aria-expanded", "false");
 }
 
-async function sendMessage(message) {
+// First what is sent and to whom, then the question. Nothing is switched on by this button alone.
+function pressAi() {
+  if (aiIsOn()) {
+    aiAgreed = false;
+    showChoice();
+    return;
+  }
+  const open = byId("ai-ask").hidden;
+  byId("ai-ask").hidden = !open;
+  byId("ai").setAttribute("aria-expanded", String(open));
+  if (open) byId("ai-title").focus();
+}
+
+function answerAi(agreed) {
+  aiAgreed = agreed;
+  showChoice();
+  byId("ai").focus();
+}
+
+async function sendMessage(typed, guideIfItFails = null) {
+  const message = lead ? `${t(lead)}. ${typed}` : typed;
   const mine = ++turn;
   const isNewest = () => mine === turn;
   const stop = new AbortController();
@@ -351,19 +404,24 @@ async function sendMessage(message) {
   const chatBody = aiIsOn() ? { ...body, allow_ai: true } : body;
   stopReading();
   showAnswerView();
+  delete byId("said").dataset.t;
   byId("said").textContent = `${t("you")}: ${message}`;
   setBusy(true);
   say("checking");
   statusLine.scrollIntoView({ block: "nearest" });
-  const slow = setTimeout(() => isNewest() && say("slow"), SLOW_MS);
+  const slow = setTimeout(() => {
+    if (!isNewest()) return;
+    say("slow");
+    if (!shown) byId("topics-title").parentElement.hidden = false;
+  }, SLOW_MS);
   const end = setTimeout(() => stop.abort(), TIMEOUT_MS);
 
   let first = null, answer = null, problem = null;
   const quick = post("/v1/triage", body, stop.signal).then((found) => {
     if (!isNewest() || answer) return;
     first = found;
-    // Steps that are already on the screen for a danger stay there until the new ones come.
-    if (found.urgency !== "critical" || shown?.urgency === "critical") return;
+    // Steps that are already on the screen for a danger stay there until the new ones come, and so does a fixed guide.
+    if (found.urgency !== "critical" || shown?.urgency === "critical" || shown?.guide) return;
     showCard(found);
     showTop(byId("answer"));
   }).catch(() => {}); // chat decides what the user sees
@@ -387,7 +445,7 @@ async function sendMessage(message) {
 
   if (answer) {
     sessionId = answer.session_id;
-    topic = null;
+    topic = lead = null;
     const urgency = first?.urgency === "critical" ? "critical" : answer.urgency; // the higher one counts
     if (answer.discreet_mode) beQuiet();
     if (!chosen) setLanguage(answer.language);
@@ -396,7 +454,9 @@ async function sendMessage(message) {
     showTop(byId("answer"));
     reply.focus({ preventScroll: true });
   } else {
-    box.value ||= message;
+    if (guideIfItFails) showGuide(guideIfItFails);
+    else box.value ||= typed;
+    byId("topics-title").parentElement.hidden = false; // the rules did not answer, so the person chooses
     say(!navigator.onLine ? "offline" : problem.status === 429 ? "too_many" : "failed");
     statusLine.scrollIntoView({ block: "center" });
   }
@@ -412,7 +472,6 @@ function askForAi() {
   fetch(`${API}/v1/health`, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) })
     .then((response) => (response.ok ? response.json() : null))
     .then((found) => {
-      byId("ai").checked = false; // an old tick that a browser brought back does not count
       byId("ai-choice").hidden = !(found?.ai_available === true);
       showChoice();
     })
@@ -428,11 +487,14 @@ function clearAll() {
   stopReading();
   forget(sessionId);
   sessionId = null;
-  topic = null;
+  topic = lead = null;
   shown = null;
+  aiAgreed = false;
+  clearPlace();
   card.replaceChildren();
+  delete byId("said").dataset.t;
   byId("said").textContent = "";
-  byId("form").reset(); // the AI is off again too
+  byId("form").reset();
   showChoice();
   say("");
   setBusy(false);
@@ -440,26 +502,22 @@ function clearAll() {
 
 function startAgain() {
   clearAll();
-  document.body.classList.remove("quiet", "critical", "answering");
+  document.body.classList.remove("quiet", "critical", "answering", "place-wanted");
   document.title = "VeriSahay";
-  byId("icon").href = "art/bob.svg";
+  byId("icon").href = "art/mark.svg";
   byId("hide-help").hidden = true;
   byId("answer").hidden = true;
-  byId("message-label").dataset.t = "write";
-  byId("message-label").textContent = t("write");
+  for (const [id, key] of [["message-label", "write"], ["topics-title", "topics"]]) {
+    byId(id).dataset.t = key;
+    byId(id).textContent = t(key);
+  }
   for (const part of document.querySelectorAll(".start")) part.hidden = false;
+  box.dataset.example = "example";
+  box.placeholder = t("example");
+  byId("about-link").removeAttribute("target");
   window.scrollTo(0, 0);
 }
-
-// First everything disappears, then another website opens in place of this page. So Back does not come here.
-function hidePage() {
-  clearAll();
-  document.title = "Home";
-  byId("icon").href = "art/plain.svg";
-  document.body.replaceChildren();
-  document.body.className = "gone";
-  location.replace(HIDE_TO);
-}
+beforeHiding.push(clearAll);
 
 // ---------- buttons
 
@@ -472,7 +530,7 @@ byId("form").addEventListener("submit", (event) => {
     box.focus();
     return;
   }
-  if ([...message].length > MOST_LETTERS) {
+  if ([...message].length + (lead ? [...t(lead)].length + 2 : 0) > MOST_LETTERS) {
     say("too_long"); // the text stays in the box. Cutting it could hide a danger at the end
     box.focus();
     return;
@@ -494,38 +552,18 @@ for (const button of document.querySelectorAll("[data-language]")) {
   });
 }
 for (const button of document.querySelectorAll("[data-topic]")) {
-  button.addEventListener("click", () => {
-    topic = button.dataset.topic;
-    showAnswerView();
-    if (topic === "domestic_violence") beQuiet();
-    const ask = add(card, "h3", t(`ask_${topic}`), "reply");
-    ask.dataset.t = `ask_${topic}`;
-    window.scrollTo(0, 0);
-    box.focus({ preventScroll: true });
-  });
+  button.addEventListener("click", () => choose(button.dataset.topic));
 }
-byId("ai").addEventListener("change", showChoice);
+byId("ai").addEventListener("click", pressAi);
+byId("ai-yes").addEventListener("click", () => answerAi(true));
+byId("ai-no").addEventListener("click", () => answerAi(false));
 byId("again").addEventListener("click", () => {
   startAgain();
   document.querySelector("[data-topic]").focus({ preventScroll: true });
 });
-byId("hide").addEventListener("click", hidePage);
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && isQuiet()) hidePage();
 });
-
-// Three text sizes. Every length in the styles follows the size of the root.
-const SIZES = ["", "large", "largest"];
-byId("size").addEventListener("click", () => {
-  root.dataset.size = SIZES[(SIZES.indexOf(root.dataset.size || "") + 1) % SIZES.length];
-  leaveRoomForBar();
-});
-function setNight(on) {
-  root.dataset.colours = on ? "night" : "day";
-  byId("night").setAttribute("aria-pressed", String(on));
-}
-byId("night").addEventListener("click", () => setNight(root.dataset.colours !== "night"));
-setNight(matchMedia("(prefers-color-scheme: dark)").matches);
 
 // The browser can keep a page for its Back button. Then it must be empty.
 window.addEventListener("pagehide", () => {
@@ -534,8 +572,9 @@ window.addEventListener("pagehide", () => {
 window.addEventListener("offline", () => say("offline"));
 window.addEventListener("online", () => statusKey === "offline" && say(""));
 
-window.addEventListener("resize", () => document.querySelector(".top") && leaveRoomForBar());
-leaveRoomForBar();
-showChoice(); // some browsers bring back an old tick after a reload
-if (/^hi\b/i.test(navigator.language)) setLanguage("hindi");
+mayReload = () => !chosen && !shown && !waiting && !box.value && byId("answer").hidden;
+showChoice();
+chosen = startPage(); // a language that came from the other page counts as chosen
+if (!navigator.onLine) say("offline");
 askForAi();
+keepOfflineCopy();

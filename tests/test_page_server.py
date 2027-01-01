@@ -29,7 +29,7 @@ def test_page_and_api_have_one_address(web):
     assert "127.0.0.1" not in html and "localhost" not in html
 
 
-@pytest.mark.parametrize("path, kind", [("/", "text/html"), ("/app.js", "text/javascript"), ("/texts.js", "text/javascript"), ("/steps.js", "text/javascript"), ("/style.css", "text/css"), ("/art/bob.svg", "image/svg+xml")])
+@pytest.mark.parametrize("path, kind", [("/", "text/html"), ("/app.js", "text/javascript"), ("/texts.js", "text/javascript"), ("/steps.js", "text/javascript"), ("/style.css", "text/css"), ("/art/mark.svg", "image/svg+xml"), ("/about.html", "text/html"), ("/sw.js", "text/javascript"), ("/guides.js", "text/javascript"), ("/art/icon-192.png", "image/png"), ("/manifest.webmanifest", "application/manifest+json")])
 def test_the_security_headers_are_on_every_file(web, path, kind):
     found = web.get(path)
     assert found.status_code == 200 and found.headers["content-type"].startswith(kind)
@@ -50,6 +50,14 @@ def test_every_file_that_the_page_needs_is_there(web):
 @pytest.mark.parametrize("path", ["/../README.md", "/..%2fREADME.md", "/%2e%2e/app/core.py", "/art/../../.gitignore", "/.env", "/fonts", "/art/", "/fonts/OFL-Anek.txt", "//etc/passwd", "/C:/Windows/win.ini"])
 def test_nothing_else_can_be_read(web, path):
     assert web.get(path).status_code == 404
+
+
+def test_text_is_sent_packed_and_says_the_same(web):
+    small = web.get("/guides.js", headers={"Accept-Encoding": "gzip"})
+    plain = web.get("/guides.js", headers={"Accept-Encoding": "identity"})
+    assert small.headers["content-encoding"] == "gzip" and "content-encoding" not in plain.headers
+    assert small.text == plain.text and int(small.headers["content-length"]) * 3 < int(plain.headers["content-length"])
+    assert small.headers["vary"] == "Accept-Encoding" and "content-encoding" not in web.get("/art/icon-192.png").headers
 
 
 def test_only_reading(web):

@@ -13,7 +13,7 @@ import pytest
 sync_api = pytest.importorskip("playwright.sync_api")
 
 ROAD = "There was a bike accident and he is bleeding a lot"
-SIZES = [(320, 568), (360, 740), (768, 1024), (1440, 900), (844, 390)]
+SIZES = [(320, 568), (360, 740), (390, 844), (768, 1024), (1440, 900), (844, 390)]
 
 
 @pytest.fixture(scope="module")
@@ -55,9 +55,11 @@ def browser():
 
 @pytest.fixture
 def page(browser, address):
-    context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    # Without the offline copy: route() does not see what a service worker answers. The copy has its own tests below.
+    context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block")
     found = context.new_page()
     problems = []
+    found.add_init_script("delete Navigator.prototype.serviceWorker")
     found.on("pageerror", lambda error: problems.append(str(error)))
     found.on("request", lambda request: problems.append(request.url) if not request.url.startswith((address, "https://www.google.com/")) else None)
     context.route("https://www.google.com/**", lambda route: route.fulfill(body="another website"))
@@ -147,8 +149,11 @@ def test_a_broken_answer_names_112_and_keeps_the_message(page, answer):
     page.route("**/v1/*", lambda route: route.abort() if answer == "offline" else route.fulfill(**replies[answer]))
     page.fill("#message", ROAD)
     page.click("#send")
-    sync_api.expect(page.locator("#status")).to_contain_text("could not answer")
+    sync_api.expect(page.locator("#status")).to_contain_text("could not be loaded")
     assert "112" in page.locator("#status").inner_text() and page.input_value("#message") == ROAD
+    assert page.locator(".topics button").first.is_visible()  # the rules did not answer, so the choices are back
+    page.click('[data-topic="road_accident"]')
+    assert "112" in page.locator(".step .text").inner_text()
 
 
 def test_typed_html_stays_text_and_a_long_text_is_not_cut(page):
@@ -175,6 +180,272 @@ def test_everything_works_with_the_keyboard(page):
             break
     page.keyboard.press("Enter")
     assert page.locator(".sign strong").inner_text() == "2"
+
+
+# --- the choices, with fixed guides from the page itself
+
+
+@pytest.mark.parametrize("language", ["english", "hindi", "hinglish"])
+def test_a_choice_opens_at_once_and_sends_nothing(page, language):
+    page.click(f"[data-language={language}]")
+    sent = []
+    page.on("request", lambda request: sent.append(request.url) if "/v1/" in request.url else None)
+    page.click('[data-topic="medical_emergency"]')
+    assert page.locator(".sign strong").inner_text() == "1" and "112" in page.locator(".step .text").inner_text()
+    assert page.locator(".closer button").count() == 14 and not sent
+    page.locator(".closer button").nth(3).click()  # a fit
+    assert page.locator(".closer").count() == 0 and page.locator('.contacts a[href="tel:112"]').count() == 1 and not sent
+
+
+def test_no_after_a_choice_brings_the_breathing_steps(page):
+    page.click('[data-topic="road_accident"]')
+    page.locator(".question").get_by_role("button", name="No", exact=True).click()
+    sync_api.expect(page.locator(".sign .count")).to_have_text(re.compile("/ 6"))
+
+
+def test_no_keeps_the_steps_if_the_api_fails(page):
+    page.route("**/v1/*", lambda route: route.abort())
+    page.click('[data-topic="medical_emergency"]')
+    page.locator(".question").get_by_role("button", name="No", exact=True).click()
+    sync_api.expect(page.locator("#status")).to_contain_text("call 112 now")
+    page.get_by_role("button", name="See all steps").click()
+    assert "breathing" in page.locator(".steps").inner_text() and page.locator('.contacts a[href="tel:112"]').is_visible()
+
+
+def test_a_message_after_a_choice_keeps_its_meaning(page):
+    page.click('[data-topic="hurt_myself"]')
+    assert page.locator(".step").count() == 4 and page.locator(".scene").count() == 0 and page.locator('.contacts a[href="tel:14416"]').count() == 1
+    with page.expect_request("**/v1/chat") as sent:
+        ask(page, "I feel so tired")
+    assert sent.value.post_data_json["message"] == "Thoughts of hurting myself. I feel so tired"
+    sync_api.expect(page.locator("#said")).to_have_text("You: Thoughts of hurting myself. I feel so tired")
+    assert page.locator('.contacts a[href="tel:14416"]').count() == 1
+
+
+# --- the numbers in every state
+
+TOP = ('.top a[href="tel:112"]', '.top a[href="tel:108"]', '.top a[href="tel:1098"]')
+
+
+def numbers_are_there(page):
+    for number in TOP:
+        box = page.locator(number).bounding_box()
+        assert box and box["y"] >= 0 and box["y"] + box["height"] <= page.viewport_size["height"] and box["height"] >= 44, number
+
+
+def test_the_numbers_stay_in_every_state(page):
+    numbers_are_there(page)
+    page.route("**/v1/chat", lambda route: (page.wait_for_timeout(600), route.abort()))
+    page.fill("#message", "hello")
+    page.click("#send")
+    numbers_are_there(page)  # waiting
+    sync_api.expect(page.locator("#status")).to_contain_text("call 112 now")
+    numbers_are_there(page)  # an error
+    page.unroute("**/v1/chat")
+    page.click('[data-topic="domestic_violence"]')
+    page.evaluate("scrollTo(0, document.body.scrollHeight)")
+    numbers_are_there(page)  # the quiet mode
+    page.goto(page.url.split("#")[0] + "about.html")
+    page.evaluate("scrollTo(0, document.body.scrollHeight)")
+    numbers_are_there(page)
+
+
+@pytest.mark.parametrize("name", ["", "about.html"])
+def test_the_numbers_are_there_without_any_script(browser, address, name):
+    context = browser.new_context(java_script_enabled=False, viewport={"width": 360, "height": 640})
+    page = context.new_page()
+    page.goto(f"{address}/{name}")
+    numbers_are_there(page)
+    context.close()
+
+
+# --- the AI: first what is sent, then the question
+
+
+def with_ai(page):
+    page.route("**/v1/health", lambda route: route.fulfill(json={"status": "ok", "ai_available": True}))
+    page.reload()
+    page.wait_for_selector("#ai")
+
+
+def sends_ai(page, message):
+    with page.expect_request("**/v1/chat") as sent:
+        ask(page, message)
+    return sent.value.post_data_json.get("allow_ai")
+
+
+def test_the_ai_needs_an_agreement_after_the_explanation(page):
+    with_ai(page)
+    page.click("#ai")
+    assert "sent to Google" in page.locator("#ai-ask").inner_text()
+    assert sends_ai(page, "hello") is None  # opening the explanation is no agreement
+    page.click("#ai-no")
+    assert page.locator("#ai-ask").is_hidden() and "not saved" in page.locator("#privacy").inner_text()
+    page.click("#ai")
+    page.click("#ai-yes")
+    assert "goes to Google" in page.locator("#privacy").inner_text()
+    assert sends_ai(page, "hello") is True
+    page.click("#ai")  # now it says "Turn AI off"
+    assert sends_ai(page, "hello") is None
+    page.click("#ai")
+    page.click("#ai-yes")
+    page.click("#again")
+    assert sends_ai(page, "hello") is None
+
+
+# --- where am I
+
+
+@pytest.fixture
+def place(browser, address):
+    """A page that may ask for the place, and everything that it sent."""
+    context = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
+    found = context.new_page()
+    found.add_init_script("delete Navigator.prototype.serviceWorker")
+    found.sent = []
+    found.on("request", lambda request: found.sent.append(f"{request.url} {request.post_data}"))
+    found.goto(address)
+    yield found
+    context.close()
+
+
+def test_the_place_is_shown_and_never_sent(place):
+    place.context.grant_permissions(["geolocation"])
+    place.context.set_geolocation({"latitude": 12.345678, "longitude": 76.543219, "accuracy": 18})
+    assert place.locator("#place-found").inner_text() == ""
+    place.click("#place-ask")
+    sync_api.expect(place.locator(".coordinates")).to_have_text("12.34568, 76.54322")
+    assert "18 m" in place.locator("#place-found").inner_text()
+    link = place.get_by_role("link", name="Open the map")
+    assert link.get_attribute("href") == "https://www.google.com/maps?q=12.34568,76.54322" and link.get_attribute("rel") == "noopener noreferrer"
+    ask(place, ROAD)
+    assert not [line for line in place.sent if "12.34" in line or "76.54" in line]
+    place.click("#again")
+    assert place.locator("#place-found").inner_text() == ""
+
+
+def test_a_rough_place_says_so(place):
+    place.context.grant_permissions(["geolocation"])
+    place.context.set_geolocation({"latitude": 12.3, "longitude": 76.5, "accuracy": 2400})
+    place.click("#place-ask")
+    sync_api.expect(place.locator("#place-status")).to_contain_text("only a rough place")
+    assert "2.4 km" in place.locator("#place-found").inner_text()
+
+
+@pytest.mark.parametrize("code, words", [(1, "did not allow it"), (2, "could not be found"), (3, "could not be found")])
+def test_without_a_place_it_says_what_else_to_say(place, code, words):
+    place.evaluate("(code) => { navigator.geolocation.getCurrentPosition = (_, no) => no({ code }); }", code)
+    place.click("#place-ask")
+    status = place.locator("#place-status").inner_text()
+    assert words in status and "landmark" in status and place.locator("#place-ask").is_enabled()
+
+
+def test_a_late_place_does_not_come_back_after_start_again(place):
+    place.evaluate("() => { navigator.geolocation.getCurrentPosition = (yes) => { window.late = yes; }; }")
+    place.click('[data-topic="road_accident"]')
+    place.click("#place-ask")
+    place.click("#again")
+    place.evaluate("late({ coords: { latitude: 1, longitude: 2, accuracy: 3 } })")
+    assert place.locator("#place-found").inner_text() == ""
+
+
+def test_the_quiet_mode_shows_the_place_only_if_the_person_asks(place):
+    place.click('[data-topic="domestic_violence"]')
+    assert place.locator("#place").is_hidden()
+    place.click("#place-quiet")
+    assert place.locator("#place-ask").is_visible() and place.locator("#place-found").inner_text() == ""
+
+
+# --- without internet
+
+
+@pytest.fixture
+def visited(browser, address):
+    """A page that was opened once, with its offline copy ready."""
+    context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    context.route("https://www.google.com/**", lambda route: route.fulfill(body="another website"))
+    found = context.new_page()
+    found.goto(address)
+    found.evaluate("async () => { while (!navigator.serviceWorker.controller) await new Promise((next) => setTimeout(next, 50)); }")
+    yield found
+    context.close()
+
+
+COPIES = """async () => {
+  const files = [];
+  for (const name of await caches.keys()) for (const request of await (await caches.open(name)).keys()) files.push(new URL(request.url).pathname);
+  return files;
+}"""
+
+
+def test_everything_opens_without_internet_after_one_visit(visited, address):
+    visited.context.set_offline(True)
+    visited.goto(address)
+    assert "no internet" in visited.locator("#status").inner_text()
+    numbers_are_there(visited)
+    for topic in ("road_accident", "medical_emergency", "violence", "domestic_violence", "cyber_fraud", "hurt_myself"):
+        visited.click(f'[data-topic="{topic}"]')
+        assert visited.locator(".step").count() and visited.locator('.contacts a[href="tel:112"]').count() == 1
+        for picture in visited.locator(".scene").all():
+            picture.evaluate("(image) => image.decode()")  # fails if the picture is missing
+        visited.click("#again")
+    visited.goto(f"{address}/about.html")
+    assert visited.locator("#lines li").count() == 11
+
+
+def test_a_message_without_internet_names_112_and_shows_the_choices(visited, address):
+    visited.context.set_offline(True)
+    visited.goto(address)
+    visited.fill("#message", ROAD)
+    visited.click("#send")
+    sync_api.expect(visited.locator("#status")).to_contain_text("112")
+    assert visited.locator(".topics button").count() == 6 and visited.locator(".topics button").first.is_visible()
+    assert visited.input_value("#message") == ROAD
+
+
+def test_no_message_and_no_answer_is_in_the_offline_copy(visited):
+    ask(visited, ROAD)
+    files = visited.evaluate(COPIES)
+    assert "/guides.js" in files and not [name for name in files if "v1" in name]
+
+
+@pytest.mark.parametrize("way", ["choice", "message", "hide"])
+def test_the_quiet_mode_and_hide_delete_the_offline_copy(visited, address, way):
+    assert visited.evaluate(COPIES)
+    if way == "choice":
+        visited.click('[data-topic="domestic_violence"]')
+    elif way == "message":
+        ask(visited, "My husband beats me")
+    else:
+        visited.click("#hide")
+        visited.wait_for_url("https://www.google.com/")
+        visited.route(f"{address}/look", lambda route: route.fulfill(body="empty", content_type="text/html"))
+        visited.goto(f"{address}/look")
+    visited.wait_for_timeout(500)
+    assert visited.evaluate(COPIES) == []
+    assert visited.evaluate("async () => (await navigator.serviceWorker.getRegistrations()).length") == 0
+
+
+# --- language, colours and size
+
+
+def test_the_choices_of_the_person_go_to_the_other_page(page):
+    page.click("[data-language=hindi]")
+    page.click("#night")
+    page.click("#size")
+    page.click("#about-link")
+    page.wait_for_url("**/about.html*")
+    assert page.locator("h1").inner_text() == "VeriSahay के बारे में"
+    assert page.evaluate("({ ...document.documentElement.dataset })") == {"colours": "night", "size": "large"}
+    page.click(".back-home")
+    page.wait_for_selector("#message")
+    assert page.locator("h1").inner_text() == "क्या हुआ?" and page.get_attribute("html", "lang") == "hi"
+
+
+def test_the_button_for_colours_shows_a_sun_at_night(page):
+    assert page.locator(".moon").is_visible() and page.locator(".sun").is_hidden()
+    page.click("#night")
+    assert page.locator(".sun").is_visible() and page.locator(".moon").is_hidden() and page.get_attribute("#night", "aria-label") == "Day colours"
 
 
 # Text that runs out of its box, small buttons, weak contrast, sideways scrolling and the place of 112.
@@ -205,14 +476,28 @@ LOOK = """() => {
 @pytest.mark.parametrize("language", ["english", "hindi", "hinglish"])
 @pytest.mark.parametrize("colours", ["light", "dark"])
 def test_it_looks_right_on_every_screen(browser, address, language, colours):
-    context = browser.new_context(color_scheme=colours, reduced_motion="reduce")
+    context = browser.new_context(color_scheme=colours, reduced_motion="reduce", service_workers="block")
     page = context.new_page()
     bad = []
-    messages = [None, ROAD, "My husband beats me", "I shared my OTP and 20000 rupees are gone", "My father is choking on food and cannot speak"]
+    messages = [None, "about", "[medical_emergency]", "[hurt_myself]", "place", "ai", "failed", ROAD, "My husband beats me", "I shared my OTP and 20000 rupees are gone", "My father is choking on food and cannot speak"]
     for message in messages:
-        page.goto(address)
+        page.unroute_all()
+        if message == "ai":
+            page.route("**/v1/health", lambda route: route.fulfill(json={"status": "ok", "ai_available": True}))
+        page.goto(f"{address}/about.html" if message == "about" else address)
         page.click(f"[data-language={language}]")
-        if message:
+        if message == "failed":
+            page.route("**/v1/*", lambda route: route.abort())
+            page.fill("#message", ROAD)
+            page.click("#send")
+            page.wait_for_selector(".answering .topics", state="visible")
+        elif message == "place":
+            page.evaluate("showPlace({ coords: { latitude: -12.345678, longitude: 176.543219, accuracy: 2400 } })")
+        elif message == "ai":
+            page.click("#ai")
+        elif message and message.startswith("["):
+            page.click(f'[data-topic="{message[1:-1]}"]')
+        elif message and message != "about":
             ask(page, message)
         for larger in range(3):
             for width, height in SIZES:

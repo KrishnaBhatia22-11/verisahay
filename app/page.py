@@ -4,6 +4,7 @@ Every file is read once at the start, and only these files can be asked for. So 
 reaches the disk.
 """
 
+import gzip
 import re
 from pathlib import Path
 
@@ -18,10 +19,13 @@ TYPES = {
     ".js": "text/javascript; charset=utf-8",
     ".css": "text/css; charset=utf-8",
     ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".webmanifest": "application/manifest+json",
     ".woff2": "font/woff2",
 }
 POLICY = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; "
+    "manifest-src 'self'; worker-src 'self'; "
     "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )
 HEADERS = {
@@ -29,7 +33,7 @@ HEADERS = {
     "X-Frame-Options": "DENY",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
-    "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
+    "Permissions-Policy": "camera=(), geolocation=(self), microphone=()",
     "Cross-Origin-Opener-Policy": "same-origin",
     "Strict-Transport-Security": "max-age=31536000",  # browsers ignore it without HTTPS, so localhost still works
     "Cache-Control": "no-cache",  # after an update nobody keeps an old page with an old number
@@ -54,10 +58,21 @@ def files() -> dict[str, tuple[bytes, str]]:
     return found
 
 
+def _smaller(content: bytes, kind: str) -> bytes | None:
+    """Text gets about four times smaller, which counts on a slow phone. Pictures and fonts are packed already."""
+    if kind in (TYPES[".png"], TYPES[".woff2"]):
+        return None
+    packed = gzip.compress(content, mtime=0)
+    return packed if len(packed) < len(content) else None
+
+
 def add_page(app: FastAPI) -> None:
     for path, (content, kind) in files().items():
 
-        async def send(_: Request, content: bytes = content, kind: str = kind) -> Response:
-            return Response(content, headers={**HEADERS, "Content-Type": kind})
+        async def send(request: Request, content: bytes = content, packed: bytes | None = _smaller(content, kind), kind: str = kind) -> Response:
+            headers = {**HEADERS, "Content-Type": kind, "Vary": "Accept-Encoding"}
+            if packed and "gzip" in request.headers.get("accept-encoding", ""):
+                return Response(packed, headers={**headers, "Content-Encoding": "gzip"})
+            return Response(content, headers=headers)
 
         app.add_route(path, send, methods=["GET"], include_in_schema=False)

@@ -3,22 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src http://127.0.0.1:8000; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src http://127.0.0.1:8000; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
   <!-- The address of the API. The policy above must name the same address. -->
   <meta name="api" content="http://127.0.0.1:8000">
   <title>VeriSahay</title>
-  <link rel="icon" id="icon" href="art/bob.svg" type="image/svg+xml">
+  <link rel="icon" id="icon" href="art/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="art/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
   <script src="texts.js" defer></script>
   <script src="steps.js" defer></script>
+  <script src="guides.js" defer></script>
+  <script src="common.js" defer></script>
+  <script src="place.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <!-- The numbers are part of this file. They need no script, no internet and no answer. -->
   <header class="top">
     <a class="call-112" href="tel:112"><strong>112</strong> <span data-t="call">Emergency: call 112</span></a>
+    <a class="line" href="tel:108"><strong>108</strong> <span data-t="line_108">Ambulance</span></a>
+    <a class="line" href="tel:1098"><strong>1098</strong> <span data-t="line_1098">Child helpline</span></a>
     <button id="hide" type="button" data-t="hide">Hide this page</button>
   </header>
 
@@ -29,14 +37,14 @@
       <button type="button" data-language="hinglish" lang="hi-Latn" aria-pressed="false">Hinglish</button>
     </div>
     <button id="size" type="button" data-label="size" aria-label="Larger text"><svg aria-hidden="true" viewBox="0 0 28 24" width="28" height="24"><path d="M2 20 9 3l7 17M4.500 14h9M22.500 9v10M17.500 14h10"/></svg></button>
-    <button id="night" type="button" data-label="night" aria-label="Night colours" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z"/></svg></button>
+    <button id="night" type="button" data-label="night" aria-label="Night colours"><svg class="moon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z"/></svg><svg class="sun" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="4.500"/><path d="M12 1.500v2.500M12 20v2.500M1.500 12H4M20 12h2.500M4.600 4.600l1.700 1.700M17.700 17.700l1.700 1.700M4.600 19.400l1.700-1.700M17.700 6.300l1.700-1.700"/></svg></button>
   </div>
 
   <main>
     <div class="start intro">
-      <p class="brand"><img src="art/bob.svg" alt="" width="36" height="36"> VeriSahay</p>
-      <h1 data-t="title">Tell me what happened.</h1>
-      <p class="hello" data-t="hello">I am Bob, a program. I show you first steps and the right numbers.</p>
+      <p class="brand"><img src="art/mark.svg" alt="" width="36" height="36"> VeriSahay</p>
+      <h1 data-t="title">What happened?</h1>
+      <p class="hello" data-t="hello">Get the first steps and the right number to call.</p>
     </div>
 
     <section id="answer" aria-labelledby="answer-title" hidden>
@@ -52,18 +60,24 @@
     <div class="write">
       <p id="status" role="status"></p>
       <form id="form" autocomplete="off">
-        <label for="message" id="message-label" data-t="write">Write what happened</label>
+        <label for="message" id="message-label" data-t="write">Write it in your own words</label>
         <div class="row">
-          <textarea id="message" rows="2" autocomplete="off" aria-describedby="privacy"></textarea>
-          <button id="send" type="submit" data-t="send">Send</button>
+          <textarea id="message" rows="2" autocomplete="off" aria-describedby="privacy" data-example="example" placeholder="For example: My father has chest pain and is sweating"></textarea>
+          <button id="send" type="submit" data-t="send">Show me what to do</button>
         </div>
-        <p id="privacy" data-t="privacy">Please use made-up messages only. Do not write names, addresses or numbers. Your messages are not saved.</p>
+        <p id="privacy" data-t="privacy">Don't write names or numbers. Your messages are not saved.</p>
         <div class="ai" id="ai-choice" hidden>
-          <label for="ai"><input id="ai" type="checkbox" autocomplete="off" aria-describedby="ai-about"><span data-t="ai">Let AI help understand my message</span></label>
-          <p id="ai-about" data-t="ai_about">This demo is for people in India. Off unless you tick it. Then your message is sent to Google, which may keep it, and people there may read it. We hide phone numbers and similar details where we can find them, but not names or places. Use made-up messages only, and only if you are 18 or older. Everything also works without AI.</p>
+          <button id="ai" type="button" aria-expanded="false" aria-controls="ai-ask" data-t="ai">Use AI to understand my message</button>
+          <div id="ai-ask" hidden>
+            <h2 id="ai-title" tabindex="-1" data-t="ai_title">Your message would go to Google</h2>
+            <p data-t="ai_about">The text that you write would be sent to Google. Google may keep it, and people there may read it. We hide phone numbers and similar details where we can find them, but not names or places. So use it only with made-up messages, only in India, and only if you are 18 or older. Everything also works without AI.</p>
+            <div class="choices-row">
+              <button id="ai-yes" type="button" data-t="ai_yes">I agree, send it to Google</button>
+              <button id="ai-no" type="button" data-t="ai_no">No, stay without AI</button>
+            </div>
+          </div>
         </div>
       </form>
-      <p class="label" data-t="label">Test version. Written from published sources. Not reviewed by a doctor or lawyer. This page cannot call anyone for you.</p>
     </div>
 
     <div class="start choices">
@@ -71,12 +85,26 @@
       <div class="topics" role="group" aria-labelledby="topics-title">
         <button type="button" data-topic="road_accident"><img src="art/road.svg" alt="" width="360" height="240"><span data-t="road_accident">Road accident</span></button>
         <button type="button" data-topic="medical_emergency"><img src="art/medical.svg" alt="" width="360" height="240"><span data-t="medical_emergency">Medical emergency</span></button>
-        <button type="button" data-topic="violence"><img src="art/violence.svg" alt="" width="360" height="240"><span data-t="violence">Violence</span></button>
+        <button type="button" data-topic="violence"><img src="art/violence.svg" alt="" width="360" height="240"><span data-t="violence">Attack or threat</span></button>
         <button type="button" data-topic="domestic_violence"><img src="art/home.svg" alt="" width="360" height="240"><span data-t="domestic_violence">Not safe at home</span></button>
         <button type="button" data-topic="cyber_fraud"><img src="art/cyber.svg" alt="" width="360" height="240"><span data-t="cyber_fraud">Online fraud</span></button>
+        <button type="button" data-topic="hurt_myself"><span data-t="hurt_myself">Thoughts of hurting myself</span></button>
       </div>
     </div>
+
+    <button id="place-quiet" type="button" data-t="place_quiet">I want to tell someone where I am</button>
+    <section id="place" aria-labelledby="place-title">
+      <h2 id="place-title" data-t="place_title">Where am I?</h2>
+      <p data-t="place_about">Read it out to 112, or copy it. Your browser will ask you first. The place is not saved and not sent to us.</p>
+      <button id="place-ask" type="button" data-t="place_ask">Show where I am</button>
+      <p id="place-status" role="status"></p>
+      <div id="place-found"></div>
+    </section>
   </main>
-  <noscript><p class="label">The chat needs JavaScript. In an emergency, call 112. चैट के लिए JavaScript चाहिए। आपात स्थिति में 112 पर कॉल करें।</p></noscript>
+  <footer class="foot">
+    <p data-t="foot">First steps from published sources. Not reviewed by a doctor. In danger, call 112.</p>
+    <a id="about-link" href="about.html" data-page="about.html" data-t="about">About, limits and test results</a>
+  </footer>
+  <noscript><p class="foot">This page needs JavaScript to show steps. In danger, call 112. For a child, call 1098. कदम देखने के लिए JavaScript चाहिए। खतरे में 112 पर कॉल करें। बच्चे के लिए 1098 पर कॉल करें।</p></noscript>
 </body>
 </html>
