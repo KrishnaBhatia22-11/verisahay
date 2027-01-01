@@ -10,7 +10,6 @@ const TIMEOUT_MS = 20000;
 
 const card = byId("card"), box = byId("message"), statusLine = byId("status");
 const hasMouse = matchMedia("(hover: hover) and (pointer: fine)").matches; // most computers cannot call
-let chosen = false; // the user pressed a language. Until then the API finds the language of every message
 let sessionId = null;
 let topic = null; // the incident type of the choice that was tapped. Sent once, with the next message
 let lead = null; // a choice that the API has no incident type for. Its name is put in front of the next message
@@ -103,6 +102,7 @@ function addStep(list, step, number, answer) {
     picture.alt = ""; // the text next to it says the same
     picture.width = 360;
     picture.height = 240;
+    picture.addEventListener("error", () => picture.remove()); // no internet and no offline copy any more
   }
   const content = add(item, "div", "", "words");
   const sign = add(content, "p", "", "sign");
@@ -545,12 +545,6 @@ box.addEventListener("keydown", (event) => {
   event.preventDefault();
   byId("form").requestSubmit();
 });
-for (const button of document.querySelectorAll("[data-language]")) {
-  button.addEventListener("click", () => {
-    chosen = true;
-    setLanguage(button.dataset.language);
-  });
-}
 for (const button of document.querySelectorAll("[data-topic]")) {
   button.addEventListener("click", () => choose(button.dataset.topic));
 }
@@ -574,7 +568,7 @@ window.addEventListener("online", () => statusKey === "offline" && say(""));
 
 mayReload = () => !chosen && !shown && !waiting && !box.value && byId("answer").hidden;
 showChoice();
-chosen = startPage(); // a language that came from the other page counts as chosen
+startPage();
 if (!navigator.onLine) say("offline");
 askForAi();
 keepOfflineCopy();

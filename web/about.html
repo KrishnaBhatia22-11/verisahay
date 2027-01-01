@@ -52,14 +52,17 @@
     </ul>
 
     <h2 id="results" data-t="results_title">Test results</h2>
-    <p data-t="results_intro">All test messages are made up. The same kind of AI assistant wrote the rules and the messages, so these scores are not independent. A first score is never changed. A score after tuning says nothing about new messages.</p>
+    <p data-t="results_intro">Apart from the public data, all test messages are made up. The same kind of AI assistant wrote the rules and the messages, so these scores are not independent. A first score is never changed. A score after tuning says nothing about new messages.</p>
     <table>
       <thead><tr><th scope="col" data-t="col_test">What was tested</th><th scope="col" data-t="col_result">Result</th></tr></thead>
       <tbody>
+        <tr><td data-t="r_a">80 messages, set A: urgency right, first score</td><td class="number">43 / 80</td></tr>
+        <tr><td data-t="r_a_tuned">The same messages after tuning, so not a fair score</td><td class="number">64 / 80</td></tr>
         <tr><td data-t="r_b">New messages, set B: critical ones rated too low</td><td class="number">14 / 25</td></tr>
         <tr><td data-t="r_c">New messages, set C: critical ones rated too low</td><td class="number">15 / 26</td></tr>
         <tr><td data-t="r_abuse">Abuse in indirect words: noticed, first score</td><td class="number">6 / 32</td></tr>
-        <tr><td data-t="r_abuse_tuned">The same messages after tuning, so not a fair score</td><td class="number">32 / 32</td></tr>
+        <tr><td data-t="r_children">The same: hurt children who got the reply for children, first score</td><td class="number">1 / 7</td></tr>
+        <tr><td data-t="r_abuse_tuned">The same messages about abuse after tuning, so not a fair score</td><td class="number">32 / 32</td></tr>
         <tr><td data-t="r_rules">60 new messages: critical ones missed by the rules alone</td><td class="number">6 / 30</td></tr>
         <tr><td data-t="r_ai">The same with the AI</td><td class="number">0 / 30</td></tr>
         <tr><td data-t="r_high">The same: rated too high by the rules alone</td><td class="number">20 / 60</td></tr>
@@ -69,14 +72,14 @@
         <tr><td data-t="r_public_alarm">The same: false alarms</td><td class="number">7 / 141</td></tr>
       </tbody>
     </table>
-    <p><a class="source" href="https://github.com/KrishnaBhatia22-11/verisahay" target="_blank" rel="noopener noreferrer" data-t="code">Code and every single result</a></p>
+    <p><a class="source" href="https://github.com/KrishnaBhatia22-11/verisahay" target="_blank" rel="noopener noreferrer" data-t="code">Code and all results</a></p>
 
     <h2 id="privacy-about" data-t="privacy_title">What happens with your data</h2>
     <p data-t="p_message">Your message is read and then forgotten. It is never written into a file or a log. Only short labels, such as “road accident”, stay for up to 60 minutes, so that your next message is understood.</p>
     <p data-t="p_ai">AI is off unless you agree. Then your messages go to Google, which may keep them, and people there may read them. On many servers there is no AI at all.</p>
     <p data-t="p_place">Your place is looked up only after your tap, and it stays on your screen. To find it, your browser may ask the location service of its maker. “Open the map” shows the place to Google, and “Copy” leaves it in the clipboard.</p>
     <p data-t="p_offline">After the first visit, your browser keeps the files of this page, so that the steps open without internet. No message is in there. In the menu of your browser you can also add the page to your home screen. Then everybody who holds the phone sees its icon.</p>
-    <p data-t="p_quiet">When you write about violence at home, the page turns grey, without pictures and sound, and the tab is called “Home”. It then deletes the offline copy, and so does “Hide this page”.</p>
+    <p data-t="p_quiet">When you write about violence at home, the page turns grey, without pictures and sound, and the tab is called “Home”. It then deletes the offline copy, and so does “Hide this page”. Your next visit makes a new one.</p>
     <p data-t="p_stays">What stays, because the page cannot delete it: the history of your browser, files that the browser keeps for itself, your permission for the place, a copied place, and the icon if you added one. A program that watches the phone can see everything.</p>
 
     <h2 data-t="lines_title">Helplines and where they come from</h2>
@@ -84,7 +87,10 @@
 
     <h2 data-t="sources_title">Sources of the steps</h2>
     <p data-t="sources_note">A link does not mean that an expert has checked the step. Some steps are our own caution, and the page says so under “Why this step?”.</p>
-    <ul id="sources" class="links"></ul>
+    <details class="sources">
+      <summary data-t="show_sources">Show all sources</summary>
+      <ul id="sources" class="links"></ul>
+    </details>
   </main>
   <footer class="foot">
     <p data-t="foot">First steps from published sources. Not reviewed by a doctor. In danger, call 112.</p>

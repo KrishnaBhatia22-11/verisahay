@@ -133,7 +133,10 @@ def test_the_about_page_shows_the_measured_results_unchanged():
         assert text in readme and re.sub(" (?:of|false alarms in) ", " / ", text).count(shown[key]) == 1, key
     assert "One of 20 attacks on the real model worked" in readme and shown["r_attack"] == "1 / 20"
     assert shown["r_abuse_tuned"] == "32 / 32" and "not a fair score" in ABOUT_WORDS["english"]["r_abuse_tuned"]
-    assert len(shown) == 11
+    assert shown["r_children"] == abuse["hurt_children"][:6].replace(" of ", " / ")
+    assert "| **First score**, before any change | 43 of 80 |" in readme and shown["r_a"] == "43 / 80"
+    assert "so not a fair score | 64 of 80 |" in readme and shown["r_a_tuned"] == "64 / 80"
+    assert len(shown) == 14
 
 
 def test_it_finds_the_lines_about_rights():

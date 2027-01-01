@@ -383,14 +383,15 @@ def test_everything_opens_without_internet_after_one_visit(visited, address):
     visited.goto(address)
     assert "no internet" in visited.locator("#status").inner_text()
     numbers_are_there(visited)
-    for topic in ("road_accident", "medical_emergency", "violence", "domestic_violence", "cyber_fraud", "hurt_myself"):
+    visited.goto(f"{address}/about.html")
+    assert visited.locator("#lines li").count() == 11
+    visited.goto(address)
+    for topic in ("road_accident", "medical_emergency", "violence", "cyber_fraud", "hurt_myself", "domestic_violence"):  # the last one deletes the copy
         visited.click(f'[data-topic="{topic}"]')
         assert visited.locator(".step").count() and visited.locator('.contacts a[href="tel:112"]').count() == 1
         for picture in visited.locator(".scene").all():
             picture.evaluate("(image) => image.decode()")  # fails if the picture is missing
         visited.click("#again")
-    visited.goto(f"{address}/about.html")
-    assert visited.locator("#lines li").count() == 11
 
 
 def test_a_message_without_internet_names_112_and_shows_the_choices(visited, address):
@@ -440,6 +441,14 @@ def test_the_choices_of_the_person_go_to_the_other_page(page):
     page.click(".back-home")
     page.wait_for_selector("#message")
     assert page.locator("h1").inner_text() == "क्या हुआ?" and page.get_attribute("html", "lang") == "hi"
+
+
+def test_the_about_page_changes_its_language(page, address):
+    page.goto(f"{address}/about.html")
+    for language, words in (("hindi", "यह क्या नहीं कर सकता"), ("hinglish", "Yeh kya nahin kar sakta"), ("english", "What it cannot do")):
+        page.click(f"[data-language={language}]")
+        assert page.locator("h2").first.inner_text() == words
+        assert page.get_attribute(f"[data-language={language}]", "aria-pressed") == "true"
 
 
 def test_the_button_for_colours_shows_a_sun_at_night(page):

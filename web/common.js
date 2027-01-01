@@ -7,6 +7,7 @@ const HIDE_TO = "https://www.google.com/";
 const byId = (id) => document.getElementById(id);
 const root = document.documentElement;
 let language = "english"; // of the page
+let chosen = false; // the person pressed a language, here or on the other page. Until then the API finds it in every message
 const t = (key) => TEXTS[language][key];
 const beforeHiding = []; // what the page clears before it disappears
 const afterLanguage = []; // what the page draws again in the new language
@@ -76,8 +77,8 @@ function startPage() {
   setColours(given.includes("night") || (!given.includes("day") && matchMedia("(prefers-color-scheme: dark)").matches) ? "night" : "day");
   root.dataset.size = given.find((part) => part && SIZES.includes(part)) || "";
   const known = Object.keys(TEXTS).find((name) => given.includes(name));
+  chosen = Boolean(known);
   setLanguage(known || (/^hi\b/i.test(navigator.language) ? "hindi" : "english"));
-  return Boolean(known);
 }
 
 byId("night").addEventListener("click", () => setColours(root.dataset.colours === "night" ? "day" : "night"));
@@ -86,6 +87,12 @@ byId("size").addEventListener("click", () => {
   carry();
   leaveRoomForBar();
 });
+for (const button of document.querySelectorAll("[data-language]")) {
+  button.addEventListener("click", () => {
+    chosen = true;
+    setLanguage(button.dataset.language);
+  });
+}
 window.addEventListener("resize", leaveRoomForBar);
 
 // ---------- hiding
