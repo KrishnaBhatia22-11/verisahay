@@ -3,8 +3,8 @@
 Read `docs/DECISIONS.md`, `docs/AI_GOVERNANCE.md` and `docs/PHASE3_REPORT.md` before planning. Private plans are kept outside this repository.
 Never add them here.
 
-**Current state: Phases 1 to 3 are built.** A mock API with fixed replies (contract 1.1) and an AI layer that was tested
-only with fakes.
+**Current state (1 January 2027):** an API with fixed replies (contract 1.1), a page for people in `web/`, a connector for agents at `/mcp`, and an AI
+layer. The real Gemini was asked only with made-up messages, see `docs/AI_SCORES.md`.
 There is no doctor or lawyer reviewer. Every step has a source or the mark "own caution" in `app/sources.py`, and the
 check may be at most 180 days old. Never write that an expert has reviewed the steps.
 No real AI call, no paid use, no Azure sign-in and no deployment until Krishna approves that step. SQLite is allowed for
@@ -13,9 +13,12 @@ session labels.
 Environment: Windows, PowerShell 5.1, Python 3.12 in `.venv`.
 
 ## Code structure
-- Python and FastAPI. Keep logic in `app/core.py` and HTTP code in `app/main.py`, because an MCP
-  server will reuse the logic later. `core.py` must not import FastAPI.
+- Python and FastAPI. Keep logic in `app/core.py` and HTTP code in `app/main.py`, because the MCP
+  server uses the same logic. `core.py` must not import FastAPI.
 - Every endpoint is under `/v1`. Don't change the API contract without asking Krishna.
+
+- After a change in `app/replies.py` or `app/sources.py`: `python -m scripts.build_page_data`. The page finds picture and source by the text of a step.
+- Before a push: `python -m scripts.scan_secrets origin/main`.
 
 ## Safety
 - Phone numbers live only in `app/contacts.py`. Never invent a number, a source or a medical step.
