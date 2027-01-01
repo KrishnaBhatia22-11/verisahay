@@ -16,7 +16,7 @@ NCW = "https://www.ncw.gov.in/other-useful-helplines/"
 
 # The approved contacts. 101 is missing, because there is no official source yet.
 SOURCES = {
-    "112": INDIA_GOV,
+    "112": "https://112.gov.in/",
     "108": NHM,
     "102": INDIA_GOV,
     "181": NCW,
@@ -24,7 +24,7 @@ SOURCES = {
     "1098": NCW,
     "1930": NCW,
     "1033": "https://pib.gov.in/PressReleasePage.aspx?PRID=2310140",
-    "14416": "https://pib.gov.in/PressReleasePage.aspx?PRID=2022057",
+    "14416": "https://telemanas.mohfw.gov.in/home",
     "15100": "https://nalsa.gov.in/promoting-inclusive-legal-system/",
     "1906": "https://pib.gov.in/PressReleasePage.aspx?PRID=2197009",
 }
@@ -62,7 +62,7 @@ def test_every_contact_has_name_use_source_and_date():
     for contact in get()["contacts"]:
         assert contact["name"] and contact["use_for"]
         assert contact["source"].startswith("https://")
-        assert contact["last_checked"] == ("2027-01-01" if contact["number"] == "108" else "2026-12-23")
+        assert contact["last_checked"] == ("2027-01-01" if contact["number"] in ("112", "108", "1098", "14416") else "2026-12-23")
         date.fromisoformat(contact["last_checked"])
 
 

@@ -84,6 +84,7 @@ LINKS: dict[str, str] = {
     "S51": "https://www.womensaid.org.uk/information-support/the-survivors-handbook/im-worried-about-someone-else/",
     # The official page of a helpline, for steps that say to call it.
     "emergency": EMERGENCY.source,
+    "S52": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/",
     "tele_manas": MENTAL_HEALTH.source,
     "women": WOMEN.source,
     "child": CHILD.source,
@@ -176,6 +177,9 @@ class Source:
     def is_usable(self, today: date) -> bool:
         return bool(self.checked_by.strip() and self.links) and not self.incomplete and not self.is_old(today)
 
+
+# The choice "Thoughts of hurting myself" on the page. Each step is said by the page named here, opened on 1 January 2027.
+HURT_MYSELF_SOURCES: tuple[tuple[str, ...], ...] = (("emergency", "S52"), ("tele_manas",), ("S52",), ("S52",))
 
 # These only say no, so there is no step to check.
 NOT_A_GUIDE: frozenset[ReplyKey] = frozenset({"refusal", "refusal_harm"})

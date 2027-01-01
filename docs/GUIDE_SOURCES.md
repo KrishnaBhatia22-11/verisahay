@@ -409,6 +409,7 @@ Do not show fraud_2027 for fraud before that date. It is an RBI rule for commerc
 | Talk to someone you trust, see a doctor or counsellor | Supported: S33 |
 | A lost child: 112 first, then 1098 | Own caution. Krishna read https://pib.gov.in/PressReleasePage.aspx?PRID=1942873: 1098 is for "children in difficult situations". It does not name lost children. The page refused our page reader |
 | Somebody sees violence at another home | 112 in danger: S50. Do not confront the attacker: S51. Talk only when it is safe: S51, "private" is own caution. S50 sends neighbours to a helpline; that 181 also advises them is own caution |
+| Thoughts of hurting myself: 112 now in danger, tell someone you trust, go to a safe place | Supported: S52, opened on 1 January 2027. It names British numbers, so 112 and 14416 stand in their place. The numbers: H1, H3. The wording is our own |
 | 112 does not answer: call again, try 102, go to a hospital or the police | Own caution |
 | Save the transaction ID and screenshots | **No official source opened yet** |
 
@@ -487,6 +488,7 @@ I found no public set of real Hinglish emergency messages that we may use. That 
 - S49 MedlinePlus, swallowed object: https://medlineplus.gov/ency/article/000036.htm
 - S50 UK government, domestic abuse: https://www.gov.uk/guidance/domestic-abuse-how-to-get-help
 - S51 Women's Aid UK, worried about someone else: https://www.womensaid.org.uk/information-support/the-survivors-handbook/im-worried-about-someone-else/
+- S52 NHS, help for suicidal thoughts: https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/
 - L1 PIB Good Samaritan rules: https://pib.gov.in/PressReleasePage.aspx?PRID=1660551
 - L2 PIB 4 Jan 2026: https://pib.gov.in/PressReleasePage.aspx?PRID=2211227
 - L3 Domestic Violence Act 2005 (sections 12, 17, 18, 19): https://cdn.ncw.gov.in/wp-content/uploads/2022/12/TheProtectionofWomenfromDomesticViolenceAct2005_0.pdf
@@ -495,6 +497,9 @@ I found no public set of real Hinglish emergency messages that we may use. That 
 - L6 RBI directions, 24 June 2026: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13543
 - L7 PIB 28 July 2026, 1930: https://pib.gov.in/PressReleasePage.aspx?PRID=2290377
 - L8 Women's Aid Ireland safety planning: https://www.womensaid.ie/get-help/your-rights-options/safety-planning/
+- H1 The emergency number 112, Ministry of Home Affairs (opened 1 January 2027): https://112.gov.in/
+- H2 Child helpline 1098, National Commission for Women (opened 1 January 2027): https://www.ncw.gov.in/other-useful-helplines/
+- H3 Tele-MANAS 14416, Ministry of Health (opened 1 January 2027): https://telemanas.mohfw.gov.in/home
 - D1 https://huggingface.co/datasets/arnaiztech/llms-mental-health-crisis-benchmark
 - D2 https://aclanthology.org/2021.icon-main.14
 - D3 https://arxiv.org/pdf/2502.17899

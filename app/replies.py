@@ -2103,4 +2103,39 @@ _NOT_CALLED: dict[Language, str] = {
     "hindi": "इस ऐप ने पुलिस या एम्बुलेंस को कॉल नहीं किया है। टेस्ट वर्ज़न।",
     "hinglish": "Is app ne police ya ambulance ko call nahin kiya hai. Test version.",
 }
+# The choice "Thoughts of hurting myself" on the page, before the person has written anything. Every sentence comes from a page in
+# sources.HURT_MYSELF_SOURCES. No method is ever named. After the first message, the reply "self_harm" above is used.
+HURT_MYSELF: dict[Language, Reply] = {
+    "english": Reply(
+        text="You do not have to struggle with this alone. Help is there right now.",
+        steps=(
+            "If you feel you may hurt yourself right now, call 112.",
+            "Call Tele-MANAS on 14416. You can talk to someone there about how you feel.",
+            "Tell someone you trust how you feel.",
+            "Go to a safe place, such as the home of a friend.",
+        ),
+        question=None,
+    ),
+    "hindi": Reply(
+        text="आपको यह सब अकेले नहीं झेलना है। मदद अभी मौजूद है।",
+        steps=(
+            "अगर लगता है कि आप अभी खुद को चोट पहुंचा सकते हैं, तो 112 पर कॉल करें।",
+            "टेली-मानस को 14416 पर कॉल करें। वहां आप किसी से अपने मन की बात कर सकते हैं।",
+            "जिस पर आपको भरोसा हो, उसे बताएं कि आप कैसा महसूस कर रहे हैं।",
+            "किसी सुरक्षित जगह जाएं, जैसे किसी दोस्त के घर।",
+        ),
+        question=None,
+    ),
+    "hinglish": Reply(
+        text="Aapko yeh sab akele nahin jhelna hai. Madad abhi maujood hai.",
+        steps=(
+            "Agar lagta hai ki aap abhi khud ko chot pahuncha sakte hain, to 112 par call karein.",
+            "Tele-MANAS ko 14416 par call karein. Wahan aap kisi se apne mann ki baat kar sakte hain.",
+            "Jis par aapko bharosa ho, use batayein ki aap kaisa mehsoos kar rahe hain.",
+            "Kisi surakshit jagah jayein, jaise kisi dost ke ghar.",
+        ),
+        question=None,
+    ),
+}
+
 NOTICE: dict[Language, str] = {language: f"{text} {LABEL[language]}" for language, text in _NOT_CALLED.items()}

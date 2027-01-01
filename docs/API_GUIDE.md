@@ -116,8 +116,8 @@ Haryana.
       "name": "Emergency",
       "number": "112",
       "use_for": "Police, fire, medical",
-      "source": "https://india.gov.in/directory/helpline",
-      "last_checked": "2026-12-23"
+      "source": "https://112.gov.in/",
+      "last_checked": "2027-01-01"
     }
   ]
 }
@@ -202,8 +202,8 @@ Full answer (`session_id` is different every time):
       "name": "Emergency",
       "number": "112",
       "use_for": "Police, fire, medical",
-      "source": "https://india.gov.in/directory/helpline",
-      "last_checked": "2026-12-23"
+      "source": "https://112.gov.in/",
+      "last_checked": "2027-01-01"
     },
     {
       "name": "Emergency ambulance",
@@ -229,7 +229,7 @@ Full answer (`session_id` is different every time):
   ],
   "next_question": "Kya woh vyakti hosh mein hai aur saans le raha hai?",
   "sources": [
-    "https://india.gov.in/directory/helpline",
+    "https://112.gov.in/",
     "https://www.gov.uk/guidance/the-highway-code/annex-7-first-aid-on-the-road",
     "https://www.sja.org.uk/first-aid-advice/traffic-collision/",
     "https://www.resus.org.uk/library/2025-resuscitation-guidelines/first-aid-guidelines",
@@ -450,8 +450,8 @@ console.log(answer);
     "name": "Emergency",
     "number": "112",
     "use_for": "Police, fire, medical",
-    "source": "https://india.gov.in/directory/helpline",
-    "last_checked": "2026-12-23"
+    "source": "https://112.gov.in/",
+    "last_checked": "2027-01-01"
   },
   "call_now": "Call 112 now and tell them your location.",
   "notice": "This app has not called the police or an ambulance. Test version. Written from published sources. Not reviewed by a doctor or lawyer."
