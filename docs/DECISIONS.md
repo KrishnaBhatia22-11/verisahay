@@ -73,3 +73,15 @@ Each line: what we chose, what we did not choose, and why.
 | `USE_AI` stays `0` on every public address | Switch it on for a public demo | Krishna decided. The free service forbids private messages, and nobody can check who writes |
 | `/v1/health` says only whether an AI is connected | Say why not, or name the model | The page needs yes or no. More would only help an attacker |
 | A very short reply without a clear language keeps the language of the chat | Read every message alone | "aaj" in a Hinglish chat was answered in English. A clear message still switches, and the language button wins. Only the name of the language is stored |
+| If somebody does not breathe or wake up after an accident or an attack, the two breathing steps come right after the first two steps | Keep only "stop the bleeding" and "do not move them" | The steps are the ones of the medical guide, with the same sources. Nobody else gets them, and never the patient |
+| 108 is shown next to 112 and 102, with "may not work in every state" | Only 112 and 102 | The page of the National Health Mission names it for emergencies. 112 stays first |
+| MCP is part of the same app, and does not exist without `MCP_KEY` | A second program, or open for everybody | One set of limits and privacy rules. A key that is missing or too short closes the door |
+| MCP never asks the AI | A field `allow_ai` as in the API | An agent cannot agree for a person |
+| `mcp` 2.4.0 | Our own JSON-RPC code, or 2.4.1 | The official package of the protocol. 2.4.1 was only 9 days old |
+| `playwright` 1.66.0, only for tests, with the Chrome of the computer | Looking by hand only | Cut text and weak contrast were found by measuring, not by eye |
+| The page is an illustrated guide, one step at a time in danger | A chat with bubbles | One thing to do, one picture, one button |
+| All steps at once for violence at home, without pictures and sound | One at a time as in other dangers | A short look must be enough, and the screen must not draw attention |
+| The page looks up picture, source and reason by the text of a step (`web/steps.js`) | New fields in the API | The contract stays the same for everybody who already uses it |
+| A reason is shown only if the official page that we opened gives it | Write a plausible reason for every step | A reason from memory can be wrong. Without one, the page says so |
+| No voice button for Hinglish | An English or Hindi voice | Both read it wrongly |
+| The font Anek for both scripts | Two fonts, or a font from a server | One look in all languages. The large Hindi file is loaded only for Hindi |

@@ -43,7 +43,7 @@ flowchart LR
 | File | Job |
 | --- | --- |
 | `app/main.py`, `app/middleware.py` | HTTP, errors, trace IDs, the one log line |
-| `app/core.py` | The logic. Does not know HTTP, so that an MCP server can use it later |
+| `app/core.py` | The logic. Does not know HTTP, so the MCP server uses it too |
 | `app/rules.py`, `more_danger.py`, `danger_by_meaning.py`, `danger_for_guides.py`, `danger_two_parts.py` | Danger and incident rules |
 | `app/guide_rules.py` | Chooses a first aid guide. If two fit or it is unclear, the general 112 reply is shown. Only "do not touch" (electricity) and "no switches" (gas) win over other guides |
 | `app/second_incident.py` | Notices another emergency in the same chat, so that its steps are shown. The dangers of the first one still count |
@@ -57,9 +57,10 @@ flowchart LR
 | `app/privacy.py` | Hides personal numbers before a message goes to the AI |
 | `app/ai/` | The AI layer: `app/ai/reader.py` (the interface and a fake), `app/ai/gemini.py`, `app/ai/prompt.py` and the prompt files, `app/ai/answer.py` (strict check of the JSON), `app/ai/guard.py` (time limit, request limits, pause) |
 | `app/labels.py`, `app/joining.py` | The labels that an AI may use, and how they are joined with the rules |
+| `app/mcp_server.py` | The same logic for AI agents over [MCP](docs/CONNECT.md). Off without a key. Never asks the AI |
 | `app/page.py` | Lets the API deliver the page in `web/`, for Azure. Off by default |
 | `infra/`, `.github/workflows/deploy-azure.yml` | Files for [Azure](docs/AZURE.md). Nothing has been deployed yet |
-| `web/` | The [chat page](docs/WEB_PAGE.md): plain HTML, CSS and JavaScript |
+| `web/` | The [page](docs/WEB_PAGE.md): an illustrated guide in plain HTML, CSS and JavaScript |
 
 ## Run it
 
@@ -73,14 +74,14 @@ py -3.12 -m venv .venv
 ```
 
 Then open `http://127.0.0.1:8000/docs`. For the frontend and all settings, read [docs/API_GUIDE.md](docs/API_GUIDE.md).
-There is also a [small chat page](docs/WEB_PAGE.md) in `web/`, in English, Hindi and Hinglish.
+There is also a [page for people](docs/WEB_PAGE.md) in `web/`, in English, Hindi and Hinglish.
 
 Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 
 | Script | What it does |
 | --- | --- |
 | `scripts.check_sources` | Lists old or incomplete source checks, and steps without a source |
-| `scripts.break_on_purpose` | Breaks a copy of the code in 309 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
+| `scripts.break_on_purpose` | Breaks a copy of the code in 317 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
 | `scripts.random_conversations` | Plays 20,000 random conversations. With `20000 0 ai`, a fake AI gives random answers |
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |
 | `scripts.score_test_set` | Scores a test set, for example `tests/data/bob_test_set_A.csv` |
@@ -90,6 +91,7 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | `scripts.score_languages` | Scores the same situations in three languages, and shows where the answers differ |
 | `scripts.compare_methods` | Compares the rules, the AI and both on the same messages. Asks no AI without the flag `--live` |
 | `scripts.score_messages` | Scores an older set, for example `tests/new_messages.json` |
+| `scripts.build_page_data` | Writes `web/steps.js`: picture, source and reason of every step for the page |
 | `scripts.build_replies_review` | Writes [all fixed replies](docs/REPLIES_REVIEW.md) into one file for a reader |
 
 More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [rules for the AI](docs/AI_GOVERNANCE.md), [Azure](docs/AZURE.md),
@@ -100,7 +102,7 @@ More: [decisions](docs/DECISIONS.md), [threat model](docs/THREAT_MODEL.md), [rul
 
 - Automated tests: **9015 passed, 0 failed**. They show that the code does what we expect. They do not show
   that it is safe for real use.
-- The tests were tested too: 309 deliberate mistakes in the code were all noticed, after missing tests were added.
+- The tests were tested too: 317 deliberate mistakes in the code were all noticed, after missing tests were added.
 - First scores on made-up messages that the rules had never seen, 40 in each set:
 
 | Set | Self-harm found with the right reply | Other dangers found | False alarms on harmless messages |

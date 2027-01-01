@@ -232,6 +232,9 @@ CHANGES += [
     Change("page: messages are stored", "web/app.js", '  box.value = "";\n', '  box.value = "";\n  localStorage.last = message;\n', "test_web_page"),
     Change("page: text goes in as HTML", "web/app.js", "if (text) element.textContent = text;", "if (text) element.innerHTML = text;", "test_web_page"),
     Change("page: a phone number may break", "web/style.css", "flex: none; white-space: nowrap;", "", "test_web_page"),
+    Change("page: violence at home has pictures", "web/app.js", "if (known?.[0] && !isQuiet())", "if (known?.[0])", "test_page_in_browser"),
+    Change("page: danger shows all steps at once", "web/app.js", 'urgency !== "critical" || isQuiet()', "true", "test_page_in_browser"),
+    Change("page: a voice from a server may read", "web/app.js", ".filter((voice) => voice.localService)", "", "test_web_page"),
     Change("page: a script from outside", "web/index.html", 'src="app.js"', 'src="https://example.com/app.js"', "test_web_page"),
 ]
 

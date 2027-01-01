@@ -29,7 +29,7 @@ def test_page_and_api_have_one_address(web):
     assert "127.0.0.1" not in html and "localhost" not in html
 
 
-@pytest.mark.parametrize("path, kind", [("/", "text/html"), ("/app.js", "text/javascript"), ("/texts.js", "text/javascript"), ("/style.css", "text/css"), ("/art/bob-happy.svg", "image/svg+xml")])
+@pytest.mark.parametrize("path, kind", [("/", "text/html"), ("/app.js", "text/javascript"), ("/texts.js", "text/javascript"), ("/steps.js", "text/javascript"), ("/style.css", "text/css"), ("/art/bob.svg", "image/svg+xml")])
 def test_the_security_headers_are_on_every_file(web, path, kind):
     found = web.get(path)
     assert found.status_code == 200 and found.headers["content-type"].startswith(kind)
@@ -47,7 +47,7 @@ def test_every_file_that_the_page_needs_is_there(web):
     assert len(names) > 10 and all(web.get(f"/{name}").status_code == 200 for name in names)
 
 
-@pytest.mark.parametrize("path", ["/../README.md", "/..%2fREADME.md", "/%2e%2e/app/core.py", "/art/../../.gitignore", "/.env", "/fonts", "/art/", "/fonts/OFL-Bangers.txt", "//etc/passwd", "/C:/Windows/win.ini"])
+@pytest.mark.parametrize("path", ["/../README.md", "/..%2fREADME.md", "/%2e%2e/app/core.py", "/art/../../.gitignore", "/.env", "/fonts", "/art/", "/fonts/OFL-Anek.txt", "//etc/passwd", "/C:/Windows/win.ini"])
 def test_nothing_else_can_be_read(web, path):
     assert web.get(path).status_code == 404
 

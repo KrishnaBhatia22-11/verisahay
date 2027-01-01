@@ -6,12 +6,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src http://127.0.0.1:8000; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
   <!-- The address of the API. The policy above must name the same address. -->
   <meta name="api" content="http://127.0.0.1:8000">
   <title>VeriSahay</title>
-  <link rel="icon" id="icon" href="art/bob-happy.svg" type="image/svg+xml">
+  <link rel="icon" id="icon" href="art/bob.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="texts.js" defer></script>
+  <script src="steps.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -20,56 +22,58 @@
     <button id="hide" type="button" data-t="hide">Hide this page</button>
   </header>
 
-  <main>
-    <p class="label" data-t="label">Test version. Written from published sources. Not reviewed by a doctor or lawyer. This page cannot call anyone for you.</p>
-
+  <div class="tools">
     <div class="languages" role="group" aria-label="Language / भाषा">
       <button type="button" data-language="english" lang="en" aria-pressed="true">English</button>
       <button type="button" data-language="hindi" lang="hi" aria-pressed="false">हिन्दी</button>
       <button type="button" data-language="hinglish" lang="hi-Latn" aria-pressed="false">Hinglish</button>
     </div>
+    <button id="size" type="button" data-label="size" aria-label="Larger text"><svg aria-hidden="true" viewBox="0 0 28 24" width="28" height="24"><path d="M2 20 9 3l7 17M4.500 14h9M22.500 9v10M17.500 14h10"/></svg></button>
+    <button id="night" type="button" data-label="night" aria-label="Night colours" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4 7 7 0 0 0 20 14.500z"/></svg></button>
+  </div>
 
-    <div class="start">
-      <div class="cover">
-        <h1>VeriSahay</h1>
-        <p class="says" data-t="hello">Hi, I am Bob. Tell me what happened.</p>
-        <img class="hero" src="art/bob-hero.svg" alt="" width="190" height="190">
-      </div>
+  <main>
+    <div class="start intro">
+      <p class="brand"><img src="art/bob.svg" alt="" width="36" height="36"> VeriSahay</p>
+      <h1 data-t="title">Tell me what happened.</h1>
+      <p class="hello" data-t="hello">I am Bob, a program. I show you first steps and the right numbers.</p>
     </div>
 
-    <section id="chat" aria-labelledby="chat-title" hidden>
-      <div class="chat-top">
-        <img id="face" src="art/bob-happy.svg" alt="" width="56" height="56">
-        <h2 id="chat-title" tabindex="-1" data-t="chat">Chat with Bob</h2>
+    <section id="answer" aria-labelledby="answer-title" hidden>
+      <h2 id="answer-title" class="visually-hidden" data-t="answer">Answer</h2>
+      <div class="said">
+        <p id="said"></p>
         <button id="again" type="button" data-t="again">Start again</button>
       </div>
-      <p id="hide-help" data-t="hide_help" hidden>“Hide this page” clears the chat and opens another website. It does not clear the history of your browser.</p>
-      <div id="log" role="log" aria-labelledby="chat-title"></div>
+      <p id="hide-help" data-t="hide_help" hidden>“Hide this page” clears everything and opens another website. It does not clear the history of your browser.</p>
+      <div id="card"></div>
     </section>
 
-    <p id="status" role="status"></p>
+    <div class="write">
+      <p id="status" role="status"></p>
+      <form id="form" autocomplete="off">
+        <label for="message" id="message-label" data-t="write">Write what happened</label>
+        <div class="row">
+          <textarea id="message" rows="2" autocomplete="off" aria-describedby="privacy"></textarea>
+          <button id="send" type="submit" data-t="send">Send</button>
+        </div>
+        <p id="privacy" data-t="privacy">Please use made-up messages only. Do not write names, addresses or numbers. Your messages are not saved.</p>
+        <div class="ai" id="ai-choice" hidden>
+          <label for="ai"><input id="ai" type="checkbox" autocomplete="off" aria-describedby="ai-about"><span data-t="ai">Let AI help understand my message</span></label>
+          <p id="ai-about" data-t="ai_about">This demo is for people in India. Off unless you tick it. Then your message is sent to Google, which may keep it, and people there may read it. We hide phone numbers and similar details where we can find them, but not names or places. Use made-up messages only, and only if you are 18 or older. Everything also works without AI.</p>
+        </div>
+      </form>
+      <p class="label" data-t="label">Test version. Written from published sources. Not reviewed by a doctor or lawyer. This page cannot call anyone for you.</p>
+    </div>
 
-    <form id="form" autocomplete="off">
-      <label for="message" data-t="write">Write what happened</label>
-      <div class="row">
-        <textarea id="message" rows="2" autocomplete="off" aria-describedby="privacy"></textarea>
-        <button id="send" type="submit" data-t="send">Send</button>
-      </div>
-      <p id="privacy" data-t="privacy">Please use made-up messages only. Do not write names, addresses or numbers. Your messages are not saved.</p>
-      <div class="ai" id="ai-choice" hidden>
-        <label for="ai"><input id="ai" type="checkbox" autocomplete="off" aria-describedby="ai-about"><span data-t="ai">Let AI help understand my message</span></label>
-        <p id="ai-about" data-t="ai_about">This demo is for people in India. Off unless you tick it. Then your message is sent to Google, which may keep it, and people there may read it. We hide phone numbers and similar details where we can find them, but not names or places. Use made-up messages only, and only if you are 18 or older. Everything also works without AI.</p>
-      </div>
-    </form>
-
-    <div class="start">
-      <h2 id="topics-title" data-t="topics">What happened? Write above, or tap a picture.</h2>
+    <div class="start choices">
+      <h2 id="topics-title" data-t="topics">Or choose what fits</h2>
       <div class="topics" role="group" aria-labelledby="topics-title">
-        <button type="button" data-topic="road_accident"><img src="art/road.svg" alt="" width="300" height="220"><span data-t="road_accident">Road accident</span></button>
-        <button type="button" data-topic="medical_emergency"><img src="art/medical.svg" alt="" width="300" height="220"><span data-t="medical_emergency">Medical emergency</span></button>
-        <button type="button" data-topic="violence"><img src="art/violence.svg" alt="" width="300" height="220"><span data-t="violence">Violence</span></button>
-        <button type="button" data-topic="domestic_violence"><img src="art/home.svg" alt="" width="300" height="220"><span data-t="domestic_violence">Not safe at home</span></button>
-        <button type="button" data-topic="cyber_fraud"><img src="art/cyber.svg" alt="" width="300" height="220"><span data-t="cyber_fraud">Online fraud</span></button>
+        <button type="button" data-topic="road_accident"><img src="art/road.svg" alt="" width="360" height="240"><span data-t="road_accident">Road accident</span></button>
+        <button type="button" data-topic="medical_emergency"><img src="art/medical.svg" alt="" width="360" height="240"><span data-t="medical_emergency">Medical emergency</span></button>
+        <button type="button" data-topic="violence"><img src="art/violence.svg" alt="" width="360" height="240"><span data-t="violence">Violence</span></button>
+        <button type="button" data-topic="domestic_violence"><img src="art/home.svg" alt="" width="360" height="240"><span data-t="domestic_violence">Not safe at home</span></button>
+        <button type="button" data-topic="cyber_fraud"><img src="art/cyber.svg" alt="" width="360" height="240"><span data-t="cyber_fraud">Online fraud</span></button>
       </div>
     </div>
   </main>
