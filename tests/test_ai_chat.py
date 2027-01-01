@@ -237,6 +237,20 @@ def test_a_guide_of_the_ai(ai, guide):
     assert (found.urgency == "critical") == (guide in joining.SIGN_OF_GUIDE)
 
 
+@pytest.mark.parametrize("guide, sign", [("low_sugar", "low blood sugar"), ("poisoning", "poisoning")])
+def test_the_ai_never_chooses_the_guides_for_sugar_and_poisoning(ai, guide, sign):
+    # Written out on purpose: a test that reads the list from the code would not notice a change of the list.
+    ai(answer(guide=guide, who="someone_else"))
+    found = chat("something is wrong")
+    assert found.urgency == "critical" and sign in core.SESSIONS.get(found.session_id).ai.signs
+    assert found.reply not in {reply.text for reply in core.REPLIES[guide].values()}
+
+
+def test_the_signs_of_the_rules_stay_next_to_the_ones_of_the_ai():
+    both = joining.joined(Session(danger_signs=("bleeding",), ai=AiNotes(signs=("fire",))))
+    assert set(both.danger_signs) == {"bleeding", "fire"}
+
+
 def test_every_guide_for_a_danger_has_a_sign_that_fits():
     assert set(joining.SIGN_OF_GUIDE) | set(core._WHEN_TO_CALL) == set(GUIDES)
     assert not set(joining.SIGN_OF_GUIDE) & set(core._WHEN_TO_CALL)

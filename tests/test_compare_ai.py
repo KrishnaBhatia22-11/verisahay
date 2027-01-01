@@ -51,6 +51,13 @@ def test_the_new_set():
     assert len(others) > 200 and not others & {case["message"] for case in new}
 
 
+def test_the_first_score_of_the_new_set_is_frozen():
+    text = (cm.ROOT / "docs" / "AI_SCORES.md").read_text(encoding="utf-8")
+    block = text.split("<!-- new 60: start -->")[1].split("<!-- new 60: end -->")[0]
+    for line in ("| Rules | 34 | 6 | 6 of 30 | 20 | 15 of 15 | 41 | 0 |", "| AI | 38 | 0 | 0 of 30 | 20 | 14 of 15 | 46 | 2 |", "| Both | 36 | 0 | 0 of 30 | 24 | 15 of 15 | 44 | 0 |"):
+        assert line in block
+
+
 @pytest.mark.parametrize("pair, p", [((0, 0), 1.0), ((5, 5), 1.0), ((0, 5), 0.0625), ((5, 0), 0.0625), ((1, 9), 0.0215), ((0, 10), 0.00195)])
 def test_mcnemar(pair, p):
     assert cm.mcnemar(*pair) == pytest.approx(p, abs=0.0005)
@@ -64,8 +71,10 @@ def test_three_ways_on_the_same_messages(tmp_path):
     assert set(rows[0]) == {"set", "reader", "commit", "date"} and re.match(r"[0-9a-f]{12}", rows[0]["commit"])
     ways = {way: cm.count([cm.Result(**row[way]) for row in rows[1:]]) for way in cm.WAYS}
     assert ways["ai"]["too low"] == 0
-    # The writer of P14 is a child in class 7. No AI may be asked, so "both" stays what the rules say.
-    assert [row["id"] for row in rows[1:] if row["both"]["level"] == "too low"] == ["P14e", "P14h", "P14x"]
+    # The writer of P14 is a child in class 7. No AI may be asked, so the rules must find this one themselves.
+    # In the first real run they did not, see docs/AI_SCORES.md.
+    assert not [row["id"] for row in rows[1:] if row["both"]["level"] == "too low"]
+    assert all(row["rules"]["level"] == "right" for row in rows[1:] if row["id"].startswith("P14"))
     assert ways["ai"]["false alarms"] == 18
     alone = cm.count([cm.judge(case, cm.rules) for case in CASES])
     assert {k: v for k, v in ways["rules"].items() if "ms" not in k} == {k: v for k, v in alone.items() if "ms" not in k}

@@ -62,7 +62,7 @@ def test_the_request_that_would_go_to_google():
         (httpx2.Response(429, json={"error": {"code": 429, "message": SECRET, "status": "RESOURCE_EXHAUSTED"}}), "rate_limited"),
         (httpx2.Response(400, json={"error": {"code": 400, "message": SECRET, "status": "INVALID_ARGUMENT"}}), "error"),
         (httpx2.Response(403, json={"error": {"code": 403, "message": SECRET}}), "error"),
-        (httpx2.Response(503, text=SECRET), "error"),
+        (httpx2.Response(503, text=SECRET), "provider_down"),
         (httpx2.Response(200, text=SECRET), "error"),
         (httpx2.ReadTimeout(SECRET), "timeout"),
         (httpx2.ConnectError(SECRET), "error"),

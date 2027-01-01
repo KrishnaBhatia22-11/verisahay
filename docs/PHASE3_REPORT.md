@@ -1,6 +1,6 @@
 # Phase 3 report: an AI layer that only reads
 
-24 December 2026, branch `phase-3-gemini`. **No real AI was asked, nothing was deployed, no key exists.**
+24 December 2026, branch `phase-3-gemini`. **When this was written, no real AI had been asked. The first real scores came on 1 January 2027: [AI_SCORES.md](AI_SCORES.md).**
 
 ## What was built
 
@@ -16,7 +16,7 @@
 
 ## How good is the AI?
 
-**Not measured yet.** All readers in the tests are fakes. They show that a bad answer does no harm to the urgency. They say nothing
+**Not measured in Phase 3.** All readers in the tests are fakes. They show that a bad answer does no harm to the urgency. They say nothing
 about how many dangers Gemini finds.
 
 The rules alone on the new practice set (90 messages, written by an AI, for tuning only): 38 at the right level, 26 critical
@@ -67,12 +67,12 @@ No test was deleted or skipped. No urgency went down and no frozen score changed
 
 ## What is not tested
 
-- **The real Gemini:** its quality, its speed, its limits, and attacks on it.
+- **The real Gemini** was not tested in Phase 3. See [AI_SCORES.md](AI_SCORES.md) for what came later.
 - **Azure:** the Bicep file was checked with Bicep CLI 0.50.24 (lint and build, no errors), but it was never deployed.
 - The Hindi and Hinglish texts were not read by a native speaker. No real phone, no Safari or Firefox, no screen reader.
 - No doctor or lawyer has checked anything. Nobody has called the helplines.
 
-## Before the first real call
+## Before the first real call (state of Phase 3; points 2, 4 and 5 are done)
 
 1. Read the terms again, and the new policy of 5 January 2027.
 2. Make a key that is limited to the Gemini API, and put it only into an environment variable.

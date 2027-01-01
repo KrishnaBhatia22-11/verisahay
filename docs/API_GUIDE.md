@@ -12,7 +12,7 @@ Three additions. A client written for 1.0 works without a change.
 - Chat reply: `ai_used`, true or false.
 - Health: `ai_available`, true or false.
 
-The AI is Gemini, and it is off on the server by default. It was only tested with a fake so far. How good it is: not measured yet.
+The AI is Gemini, and it is off on the server by default. How much it helps, on made-up messages: [AI_SCORES.md](AI_SCORES.md).
 
 ## Run it
 

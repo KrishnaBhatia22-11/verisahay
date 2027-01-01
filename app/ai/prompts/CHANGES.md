@@ -5,4 +5,4 @@ A prompt file is never edited after it was used for a real measurement. A change
 
 | Version | Date | What changed | Why | Measured with a real AI |
 | --- | --- | --- | --- | --- |
-| `read_v1` | 2026-12-24 | First version | Start of Phase 3 | Not measured yet |
+| `read_v1` | 2026-12-24 | First version | Start of Phase 3 | 1 January 2027, see `docs/AI_SCORES.md` |

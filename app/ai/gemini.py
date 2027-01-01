@@ -3,7 +3,7 @@
 It uses generate_content and not the newer Interactions API, because that one stores every request by default:
 https://ai.google.dev/gemini-api/docs/interactions
 
-This file has never been used with a real key. docs/AI_GOVERNANCE.md lists what must be checked at the first real call.
+First used with a real key on 1 January 2027. The scores are in docs/AI_SCORES.md.
 """
 
 import logging
@@ -72,7 +72,7 @@ class GeminiReader:
             code = _problem(response)
             text = "" if code else response.text
         except errors.APIError as error:
-            code = "rate_limited" if error.code == 429 else "error"
+            code = "rate_limited" if error.code == 429 else "provider_down" if (error.code or 0) >= 500 else "error"
         except Exception as error:
             code = "timeout" if "timeout" in type(error).__name__.lower() else "error"
         if code or not text:

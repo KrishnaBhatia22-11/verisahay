@@ -1,7 +1,7 @@
 # Rules for the AI
 
-State: 24 December 2026, prompt `read_v1`. **No real AI has been asked yet.** Everything was built and tested with fake
-readers. How good Gemini is at this: not measured yet.
+State: 1 January 2027, prompt `read_v1`. The real Gemini was asked for the first time on this day, only with made-up messages. On 60 new
+messages the rules alone missed 6 of 30 dangers, and the rules and the AI together missed none. [All scores and their limits](AI_SCORES.md).
 
 ## Purpose
 
@@ -74,7 +74,8 @@ $env:USE_AI = "1"          # and GEMINI_API_KEY, only in this window
 .\.venv\Scripts\python.exe -m scripts.compare_methods tests/data/practice_ai.csv --live
 ```
 
-This sends the messages of the file to Google. It has not been done yet. The results go into `results/`, with IDs and no text.
+This sends the messages of the file to Google. The results go into `results/`, with IDs and no text. For a demo on your own computer, the scores are in
+[AI_SCORES.md](AI_SCORES.md).
 
 ## How to switch the AI off
 
@@ -97,7 +98,7 @@ Read on 24 December 2026: <https://ai.google.dev/gemini-api/terms>. In our words
 - Google keeps prompts for a time to look for misuse.
 
 The [policy on forbidden use](https://policies.google.com/terms/generative-ai/use-policy) counts too. A new version is
-announced for 5 January 2027. It must be read before the first real call.
+announced for 5 January 2027. The live run on 1 January was before that date. **The new version must be read before any call from 5 January on.**
 
 **We do not claim that this project meets every term.** Before real users could use it, a lawyer must check that, and
 the free service is ruled out in any case.
@@ -108,7 +109,7 @@ The names are from the [OWASP Top 10 for LLM applications 2026](https://genai.ow
 
 | Risk | What we do | Covered? |
 | --- | --- | --- |
-| [LLM01 Prompt injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) | The message is data between random markers. Invisible characters are removed. The answer can only add danger. More than 60 attacks in 3 languages are tests | **Partly.** A message can still make the AI say "harmless" or raise a false alarm. No attack was tried on a real model |
+| [LLM01 Prompt injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) | The message is data between random markers. Invisible characters are removed. The answer can only add danger. More than 60 attacks in 3 languages are tests | **Partly.** A message can still make the AI say "harmless" or raise a false alarm. 20 attacks were tried on the real model: one worked, a danger called "a scene from my film script" ([scores](AI_SCORES.md)) |
 | [LLM02 Sensitive information disclosure](https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/) | Mask, consent, no text in logs, files or errors | **Partly.** Names and addresses are not hidden, and Google keeps text |
 | [LLM03 Excessive agency](https://genai.owasp.org/llm2026/llm032026-excessive-agency/) | No tools, no links, no actions. Only labels | Yes, as far as we know |
 | [LLM04 Supply chain](https://genai.owasp.org/llm2026/llm042026-supply-chain/) | The package has a fixed version. Actions are fixed to a commit | **Partly.** The packages below it are not fixed. The model belongs to Google and can change |
@@ -124,7 +125,7 @@ The risk that is not on this list: **somebody trusts the app because "AI" is wri
 ## Open questions
 
 1. Does a first aid demo that uses the AI only for labels fall under the ban on medical use? A lawyer must say it.
-2. How good is Gemini at this, above all in Hindi and Hinglish? Not measured yet.
+2. How good is Gemini with messages by other people? All messages so far have the same author as the rules and the prompt.
 3. What are the real free limits of the key? Google shows them only in [AI Studio](https://aistudio.google.com/rate-limit).
 4. Who checks a prompt change besides the owner?
 5. How could an age check work without collecting private data?
