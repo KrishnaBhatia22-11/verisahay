@@ -96,7 +96,7 @@ The sets differ, so a better score may partly mean easier messages. Every miss i
 [docs/SAFETY_REPORT.md](docs/SAFETY_REPORT.md).
 
 **Tests:** 9192 automated tests, which GitHub runs on Windows and Linux after every push. They show that the code does what we expect, not that it is safe for real use. The tests are tested
-too: a script puts 317 deliberate mistakes into a copy of the code ([result of the last full run](docs/TEST_THE_TESTS.md)).
+too: a script puts 322 deliberate mistakes into a copy of the code ([result of the last full run](docs/TEST_THE_TESTS.md)).
 
 ## Honest limits
 
@@ -118,6 +118,7 @@ too: a script puts 317 deliberate mistakes into a copy of the code ([result of t
 | `app/rules.py`, `more_danger.py`, `danger_by_meaning.py`, `danger_for_guides.py`, `danger_two_parts.py` | Danger and incident rules |
 | `app/guide_rules.py` | Chooses a first aid guide. If two fit or it is unclear, the general 112 reply is shown. Only "do not touch" (electricity) and "no switches" (gas) win over other guides |
 | `app/second_incident.py` | Notices another emergency in the same chat, so that its steps are shown. The dangers of the first one still count |
+| `app/indirect_abuse.py` | Abuse that nobody calls abuse: money, phone, fear, shame, older people, and the secret of a child |
 | `app/people.py`, `feelings.py`, `vehicles.py`, `questions.py` | Who needs help, feelings, car damage, answers |
 | `app/text.py`, `app/spelling.py` | Clean a message, build the word patterns, read unusual Hinglish spellings and typing mistakes in English danger words |
 | `app/schemas.py` | The shape of every request and answer |
@@ -138,10 +139,11 @@ Other checks, each started with `.\.venv\Scripts\python.exe -m`:
 | Script | What it does |
 | --- | --- |
 | `scripts.check_sources` | Lists old or incomplete source checks, and steps without a source |
-| `scripts.break_on_purpose` | Breaks a copy of the code in 317 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
+| `scripts.break_on_purpose` | Breaks a copy of the code in 322 ways. The tests must notice each one ([results](docs/TEST_THE_TESTS.md)) |
 | `scripts.random_conversations` | Plays 20,000 random conversations. With `20000 0 ai`, a fake AI gives random answers |
 | `scripts.human_messages` | Checks, locks and scores messages written by other people |
 | `scripts.score_test_set` | Scores a test set, for example `tests/data/bob_test_set_A.csv` |
+| `scripts.score_abuse` | Scores 40 messages about abuse in indirect words ([results](docs/ABUSE_SCORES.md)) |
 | `scripts.score_public_crisis_data` | Scores self-harm detection on public data (CC BY-NC 4.0). Keeps no text |
 | `scripts.measure` | Response time and memory with 1, 10 and 50 people at once |
 | `scripts.score_spelling` | Shows which dangers are missed when Hinglish is spelled in another way |

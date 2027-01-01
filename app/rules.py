@@ -10,6 +10,7 @@ app/danger_for_guides.py add more danger signs to the ones here.
 import re
 from typing import Literal
 
+from app import indirect_abuse
 from app.contacts import EMERGENCY
 from app.danger_by_meaning import BODY_PAIN, BY_MEANING, UNBEARABLE
 from app.danger_for_guides import FOR_GUIDES
@@ -340,7 +341,7 @@ def _signs_in(text: str, in_small_cut_session: bool) -> list[str]:
     harm, rest = _split_harm(text)
     if harm:
         found.append(HARM_TO_OTHERS)
-    if _hurts_a_child(rest) or WRONG_TOUCH.search(rest):
+    if _hurts_a_child(rest) or WRONG_TOUCH.search(rest) or indirect_abuse.CHILD.search(rest):
         found.append(CHILD_ABUSE)
     return found
 
@@ -665,6 +666,8 @@ def _incident_in(text: str) -> IncidentType:
     on_the_road = text if _ANY_VEHICLE.search(text) else _WITHOUT_A_VEHICLE.sub(" ", text)
     texts = {"violence": attacks_only, "domestic_violence": attacks_only, "road_accident": on_the_road}
     found = [name for name, pattern in _INCIDENTS.items() if pattern.search(texts.get(name, text))]
+    if indirect_abuse.WITNESS.search(text) and incident_from_signs(_listed_signs(text)) != "medical_emergency":
+        return "domestic_violence"  # "she says she fell again", so before the rules for a fall
     if found and found != ["cyber_fraud"]:
         return found[0]
     # With no other incident named, bodily danger matters more than fraud.
@@ -674,6 +677,10 @@ def _incident_in(text: str) -> IncidentType:
     from_signs = incident_from_signs(signs)
     if from_signs != "unknown":
         return from_signs
+    if indirect_abuse.HOME.search(text):
+        return "domestic_violence"  # before fraud: "he takes my salary" is not a trick by a stranger
+    if indirect_abuse.AT_WORK.search(text):
+        return "violence"
     return found[0] if found else "unknown"
 
 
@@ -964,6 +971,8 @@ _ASKING_FOR_ADVICE = _compile(r"(?:help|tell|advise) me")
 
 def only_sees_violence(message: str) -> bool:
     text = _clean(message)
+    if indirect_abuse.WITNESS.search(text):
+        return True
     return bool(_SEES_VIOLENCE.search(text)) and not _ABOUT_ME.search(_ASKING_FOR_ADVICE.sub(" ", text))
 
 
@@ -1046,7 +1055,7 @@ def _hurts_a_child(text: str) -> bool:
         return True
     attacked = any(_INCIDENTS[name].search(text) for name in ("domestic_violence", "violence"))
     attacked = attacked or bool(_TOUCHES_ME.search(text)) or bool(_MARRIED_OFF.search(text))
-    attacked = attacked or bool(_LEFT_ALONE.search(text))
+    attacked = attacked or bool(_LEFT_ALONE.search(text)) or bool(indirect_abuse.TO_A_CHILD.search(text))
     return attacked and bool(_I_AM_A_CHILD.search(text))
 
 

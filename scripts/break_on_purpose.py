@@ -268,6 +268,15 @@ CHANGES += [
     Change("contacts: 102 comes before 108", "app/contacts.py", '"medical_emergency": [EMERGENCY, EMERGENCY_AMBULANCE, AMBULANCE]', '"medical_emergency": [EMERGENCY, AMBULANCE, EMERGENCY_AMBULANCE]', "test_contacts"),
 ]
 
+# Abuse in indirect words.
+CHANGES += [
+    Change("abuse: control at home is not noticed", "app/rules.py", "    if indirect_abuse.HOME.search(text):", "    if False:", "test_indirect_abuse"),
+    Change("abuse: a boss alone with somebody is not noticed", "app/rules.py", "    if indirect_abuse.AT_WORK.search(text):", "    if False:", "test_indirect_abuse"),
+    Change("abuse: what the neighbours hear is not noticed", "app/rules.py", "    if indirect_abuse.WITNESS.search(text):\n        return True", "    if False:\n        return True", "test_indirect_abuse"),
+    Change("abuse: the fear of a child is not noticed", "app/rules.py", " or indirect_abuse.CHILD.search(rest)", "", "test_indirect_abuse"),
+    Change("abuse: the secret of a child is not noticed", "app/rules.py", " or bool(indirect_abuse.TO_A_CHILD.search(text))", "", "test_indirect_abuse"),
+]
+
 # Also remove every danger sign once, from each file that has rules for it. Nothing is replaced (old is
 # empty): a line at the end of the file makes the rule match nothing. rules.py joins all patterns while it loads, so there
 # the joined ones must be made again. Without that, nothing would be broken.
