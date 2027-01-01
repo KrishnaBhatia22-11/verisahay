@@ -30,7 +30,7 @@ def test_112_does_not_answer(message):
 
 def test_112_does_not_answer_is_the_approved_text():
     assert NOBODY_ANSWERS["english"] == (
-        "Keep calling 112, and ask other people to call too. If someone is ill or hurt, also try 102. "
+        "Keep calling 112, and ask other people to call too. If someone is ill or hurt, also try 108 or 102. "
         "If nobody answers and it is safe, go to the nearest hospital or police station."
     )
 

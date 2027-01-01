@@ -14,16 +14,20 @@ NCW = "https://www.ncw.gov.in/other-useful-helplines/"
 PIB_HIGHWAY = "https://pib.gov.in/PressReleasePage.aspx?PRID=2310140"
 PIB_TELE_MANAS = "https://pib.gov.in/PressReleasePage.aspx?PRID=2022057"
 NALSA = "https://nalsa.gov.in/promoting-inclusive-legal-system/"
+NHM = "https://nhm.gov.in/index1.php?lang=1&level=2&sublinkid=1217&lid=189"
 PIB_LPG = "https://pib.gov.in/PressReleasePage.aspx?PRID=2197009"
 
 
-def _contact(number: str, name: str, use_for: str, source: str) -> Contact:
-    return Contact(
-        name=name, number=number, use_for=use_for, source=source, last_checked=LAST_CHECKED
-    )
+def _contact(number: str, name: str, use_for: str, source: str, checked: date = LAST_CHECKED) -> Contact:
+    return Contact(name=name, number=number, use_for=use_for, source=source, last_checked=checked)
 
 
 EMERGENCY = _contact("112", "Emergency", "Police, fire, medical", INDIA_GOV)
+# The National Health Mission: 108 is for critical care and accidents, 102 mainly for patient transport, and "35 States/UTs
+# have the facility where people can Dial 108 or 102". It does not say that every state has both.
+EMERGENCY_AMBULANCE = _contact(
+    "108", "Emergency ambulance", "Accidents and serious illness. It may not work in every state", NHM, date(2027, 1, 1)
+)
 AMBULANCE = _contact("102", "National Ambulance Service", "Ambulance", INDIA_GOV)
 WOMEN = _contact("181", "Women's helpline", "Help for women", NCW)
 NCW_WOMEN = _contact("14490", "NCW women's helpline", "Help for women, 24x7", NCW)
@@ -38,6 +42,7 @@ GAS_LEAK = _contact("1906", "LPG leak helpline", "LPG gas leaks", PIB_LPG)
 
 ALL_CONTACTS: list[Contact] = [
     EMERGENCY,
+    EMERGENCY_AMBULANCE,
     AMBULANCE,
     WOMEN,
     NCW_WOMEN,
@@ -51,8 +56,8 @@ ALL_CONTACTS: list[Contact] = [
 
 # The order is the order shown to the user. Critical cases always start with EMERGENCY.
 BY_INCIDENT: dict[IncidentType, list[Contact]] = {
-    "road_accident": [EMERGENCY, AMBULANCE, HIGHWAY],
-    "medical_emergency": [EMERGENCY, AMBULANCE],
+    "road_accident": [EMERGENCY, EMERGENCY_AMBULANCE, AMBULANCE, HIGHWAY],
+    "medical_emergency": [EMERGENCY, EMERGENCY_AMBULANCE, AMBULANCE],
     "violence": [EMERGENCY, WOMEN, CHILD, LEGAL_AID],
     "domestic_violence": [EMERGENCY, WOMEN, NCW_WOMEN, CHILD, LEGAL_AID],
     "cyber_fraud": [CYBER_FRAUD, EMERGENCY],

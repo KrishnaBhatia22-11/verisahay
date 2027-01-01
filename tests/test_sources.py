@@ -13,6 +13,7 @@ from scripts.check_sources import own_cautions, report
 from tests.test_chat import chat, client, clock, numbers  # noqa: F401
 
 CHECKED = date(2026, 12, 23)
+NEWEST = max(contact.last_checked for contact in ALL_CONTACTS)  # a date in the future counts as old
 
 
 def source(kind="guide", checked_by="AI source check", checked=CHECKED, links=("https://example.org",), **more):
@@ -168,6 +169,6 @@ def test_an_unclear_setting_is_the_strict_one(value, expected):
 
 
 def test_the_report_lists_what_is_old():
-    assert report(CHECKED) == []
+    assert report(NEWEST) == []
     text = "\n".join(report(CHECKED + timedelta(days=181)))
     assert "guide: heart_attack" in text and "law: zero_fir" in text and "contact: 112" in text

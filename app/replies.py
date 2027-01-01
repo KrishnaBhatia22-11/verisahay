@@ -635,9 +635,9 @@ REPLIES.update(_MORE)
 
 # Shown in place of the first sentence. The steps and the helplines of the talk stay.
 NOBODY_ANSWERS: dict[Language, str] = {
-    "english": "Keep calling 112, and ask other people to call too. If someone is ill or hurt, also try 102. If nobody answers and it is safe, go to the nearest hospital or police station.",
-    "hindi": "112 पर कॉल करते रहें, और दूसरों से भी कॉल करने को कहें। अगर कोई बीमार या घायल है, तो 102 पर भी कॉल करके देखें। अगर कोई फ़ोन न उठाए और जाना सुरक्षित हो, तो सबसे पास के अस्पताल या पुलिस थाने जाएं।",
-    "hinglish": "112 par call karte rahein, aur doosron se bhi call karne ko kahein. Agar koi beemar ya ghayal hai, to 102 par bhi call karke dekhein. Agar koi phone na uthaye aur jaana surakshit ho, to sabse paas ke aspatal ya police thane jayein.",
+    "english": "Keep calling 112, and ask other people to call too. If someone is ill or hurt, also try 108 or 102. If nobody answers and it is safe, go to the nearest hospital or police station.",
+    "hindi": "112 पर कॉल करते रहें, और दूसरों से भी कॉल करने को कहें। अगर कोई बीमार या घायल है, तो 108 या 102 पर भी कॉल करके देखें। अगर कोई फ़ोन न उठाए और जाना सुरक्षित हो, तो सबसे पास के अस्पताल या पुलिस थाने जाएं।",
+    "hinglish": "112 par call karte rahein, aur doosron se bhi call karne ko kahein. Agar koi beemar ya ghayal hai, to 108 ya 102 par bhi call karke dekhein. Agar koi phone na uthaye aur jaana surakshit ho, to sabse paas ke aspatal ya police thane jayein.",
 }
 # It must say what the code does: see LIFETIME in app/sessions.py. The two buttons are on the page in web/.
 CHAT_IS_SAFE: dict[Language, str] = {

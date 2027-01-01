@@ -205,6 +205,13 @@ Full answer (`session_id` is different every time):
       "last_checked": "2026-12-23"
     },
     {
+      "name": "Emergency ambulance",
+      "number": "108",
+      "use_for": "Accidents and serious illness. It may not work in every state",
+      "source": "https://nhm.gov.in/index1.php?lang=1&level=2&sublinkid=1217&lid=189",
+      "last_checked": "2027-01-01"
+    },
+    {
       "name": "National Ambulance Service",
       "number": "102",
       "use_for": "Ambulance",
@@ -270,6 +277,9 @@ Main parts of the answer:
   "contacts": [
     {
       "number": "112"
+    },
+    {
+      "number": "108"
     },
     {
       "number": "102"

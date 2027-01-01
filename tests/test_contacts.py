@@ -11,11 +11,13 @@ client = TestClient(app)
 APP_DIR = Path(__file__).parent.parent / "app"
 
 INDIA_GOV = "https://india.gov.in/directory/helpline"
+NHM = "https://nhm.gov.in/index1.php?lang=1&level=2&sublinkid=1217&lid=189"
 NCW = "https://www.ncw.gov.in/other-useful-helplines/"
 
 # The approved contacts. 101 is missing, because there is no official source yet.
 SOURCES = {
     "112": INDIA_GOV,
+    "108": NHM,
     "102": INDIA_GOV,
     "181": NCW,
     "14490": NCW,
@@ -28,8 +30,8 @@ SOURCES = {
 }
 
 ORDER = {
-    "road_accident": ["112", "102", "1033"],
-    "medical_emergency": ["112", "102"],
+    "road_accident": ["112", "108", "102", "1033"],
+    "medical_emergency": ["112", "108", "102"],
     "violence": ["112", "181", "1098", "15100"],
     "domestic_violence": ["112", "181", "14490", "1098", "15100"],
     "cyber_fraud": ["1930", "112"],
@@ -60,7 +62,7 @@ def test_every_contact_has_name_use_source_and_date():
     for contact in get()["contacts"]:
         assert contact["name"] and contact["use_for"]
         assert contact["source"].startswith("https://")
-        assert contact["last_checked"] == "2026-12-23"
+        assert contact["last_checked"] == ("2027-01-01" if contact["number"] == "108" else "2026-12-23")
         date.fromisoformat(contact["last_checked"])
 
 

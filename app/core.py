@@ -15,6 +15,7 @@ from app.contacts import (
     BY_INCIDENT,
     CHILD_ABUSE,
     EMERGENCY,
+    EMERGENCY_AMBULANCE,
     EMOTIONAL_SUPPORT,
     GAS,
     MENTAL_HEALTH,
@@ -598,8 +599,8 @@ def _contacts(result: Assessment) -> list[Contact]:
         contacts = [*contacts, MENTAL_HEALTH]
     if _sad_too(result) and MENTAL_HEALTH not in contacts:
         contacts = [*contacts, MENTAL_HEALTH]
-    if result.instead == "nobody_answers" and AMBULANCE not in contacts:
-        contacts = [*contacts, AMBULANCE]  # the text names it
+    if result.instead == "nobody_answers":  # the text names both
+        contacts = [*contacts, *(contact for contact in (EMERGENCY_AMBULANCE, AMBULANCE) if contact not in contacts)]
     return sources.usable(contacts)
 
 
@@ -647,6 +648,12 @@ def _emergency_steps(result: Assessment) -> list[str]:
     return texts
 
 
+def _needs_breathing_steps(result: Assessment) -> bool:
+    """Somebody else does not breathe or is not awake, and the guide itself says nothing about it."""
+    about_others = result.session.who != "self" and bool(_NOT_AWAKE & set(result.session.danger_signs))
+    return about_others and result.reply_key in ("road_accident", "violence", "domestic_violence")
+
+
 def _steps(result: Assessment) -> list[Step]:
     if result.only_emergency_reply:
         return _numbered(_emergency_steps(result))
@@ -663,7 +670,10 @@ def _steps(result: Assessment) -> list[Step]:
     if bleeding and result.reply_key not in REPLIES_WITH_BLEEDING_STEP:
         call_step = next(i for i, text in enumerate(texts) if EMERGENCY.number in text)
         step = STUCK_STEP if result.session.stuck else BLEEDING_STEP
-        texts.insert(call_step + 1, step[result.language])
+        texts.insert(2 if _needs_breathing_steps(result) else call_step + 1, step[result.language])
+    if _needs_breathing_steps(result):
+        # The first two steps are the call and the own safety. Breathing comes before bleeding.
+        texts[2:2] = REPLIES["medical_emergency"][result.language].steps[1:3]
     label = RIGHTS_LABEL[result.language]
     return _numbered([*texts, *(label + RIGHTS[line][result.language] for line in result.rights)])
 
@@ -737,6 +747,8 @@ def _reply_text(result: Assessment) -> str:
     call_first = result.whole_chat and not result.session.danger_signs  # critical because of the first incident
     if (result.reply_key == "asthma_attack" or call_first) and result.urgency == "critical":
         return f"{CALL_NOW['default'][result.language]} {_guide_reply(result).text}"
+    if result.reply_key == "road_accident" and _needs_breathing_steps(result):
+        return REPLIES["medical_emergency"][result.language].text  # not "then stop the bleeding"
     road_and_stuck = result.reply_key == "road_accident" and result.session.stuck
     # The road text says "firm pressure". The unknown text says "I am not sure what happened", which
     # is wrong when we know of a danger such as a fire or a gas leak.
@@ -819,6 +831,8 @@ _ASK_ONCE: frozenset[Question] = frozenset({"feeling_safe"}) | questions.OPEN
 
 def _source_links(result: Assessment) -> list[str]:
     links = sources.of_guide("unknown" if result.only_emergency_reply else result.reply_key).links
+    if _needs_breathing_steps(result) and not result.only_emergency_reply:
+        links = (*links, *sources.of_breathing_steps())
     lines = () if result.only_emergency_reply else result.rights
     return list(dict.fromkeys([*links, *(link for line in lines for link in sources.of_rights(line).links)]))
 

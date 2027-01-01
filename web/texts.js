@@ -130,10 +130,12 @@ const TEXTS = {
 // The API has the names of the helplines only in English. A name that is not here is shown as it comes.
 const HELPLINES = {
   english: {
+    "Emergency ambulance": "Ambulance for emergencies (may not work in every state)",
     "Tele-MANAS": "Tele-MANAS, for mental health",
   },
   hindi: {
     "Emergency": "आपातकालीन सेवा",
+    "Emergency ambulance": "इमरजेंसी एम्बुलेंस (हो सकता है हर राज्य में न चले)",
     "National Ambulance Service": "राष्ट्रीय एम्बुलेंस सेवा",
     "Women's helpline": "महिला हेल्पलाइन",
     "NCW women's helpline": "राष्ट्रीय महिला आयोग की हेल्पलाइन",
@@ -145,6 +147,7 @@ const HELPLINES = {
     "LPG leak helpline": "एलपीजी गैस लीक हेल्पलाइन",
   },
   hinglish: {
+    "Emergency ambulance": "Emergency ambulance (ho sakta hai har rajya mein na chale)",
     "Tele-MANAS": "Tele-MANAS, mental health ke liye",
   },
 };

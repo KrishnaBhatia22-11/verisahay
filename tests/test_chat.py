@@ -292,7 +292,7 @@ def test_accident_then_not_breathing():
     assert second["session_id"] == first["session_id"]
     assert second["incident_type"] == "road_accident"
     assert second["urgency"] == "critical"
-    assert uses_reply(second, "road_accident")
+    assert second["reply"] == REPLIES["medical_emergency"]["english"].text  # not "then stop the bleeding"
 
 
 def test_critical_session_stays_critical():

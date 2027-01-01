@@ -256,6 +256,15 @@ CHANGES += [
     Change("ai: results of live runs can be committed", ".gitignore", "results/\n", "\n", "test_compare_ai"),
 ]
 
+# Somebody who does not breathe after an accident, and the two ambulance numbers.
+CHANGES += [
+    Change("breathing: an accident only says to stop the bleeding", "app/core.py", 'about_others and result.reply_key in ("road_accident", ', 'about_others and result.reply_key in (', "test_not_breathing_after"),
+    Change("breathing: an attack only says to stop the bleeding", "app/core.py", '("road_accident", "violence", "domestic_violence")\n\n\ndef _steps', '("road_accident",)\n\n\ndef _steps', "test_not_breathing_after"),
+    Change("breathing: the user is told to check their own breathing", "app/core.py", 'about_others = result.session.who != "self" and', "about_others =", "test_not_breathing_after"),
+    Change("breathing: bleeding comes first", "app/core.py", "texts.insert(2 if _needs_breathing_steps(result) else call_step + 1,", "texts.insert(call_step + 1,", "test_not_breathing_after"),
+    Change("contacts: 102 comes before 108", "app/contacts.py", '"medical_emergency": [EMERGENCY, EMERGENCY_AMBULANCE, AMBULANCE]', '"medical_emergency": [EMERGENCY, AMBULANCE, EMERGENCY_AMBULANCE]', "test_contacts"),
+]
+
 # Also remove every danger sign once, from each file that has rules for it. Nothing is replaced (old is
 # empty): a line at the end of the file makes the rule match nothing.
 CHANGES += [

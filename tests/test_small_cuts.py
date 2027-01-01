@@ -146,7 +146,7 @@ def test_small_cut(language, message):
     assert uses_reply(body, "minor_cut")
     assert body["language"] == language
     assert (body["incident_type"], body["urgency"]) == ("medical_emergency", "urgent")
-    assert numbers(body) == ["112", "102"]
+    assert numbers(body) == ["112", "108", "102"]
     assert body["sources"] == list(sources.of_guide("minor_cut").links)
     quick = triage(message)
     assert (quick["urgency"], quick["danger_signs"]) == ("urgent", [])

@@ -52,7 +52,7 @@
   {"topic": "damage, unclear answer is an accident", "messages": [
     {"message": "meri gaadi ko kisi ne thok diya, scratch aa gaya", "reply": "road_damage", "urgency": "urgent"},
     {"message": "shayad kisi ko lagi hai", "reply": "road_accident", "urgency": "urgent"},
-    {"message": "woh behosh hai", "reply": "road_accident", "urgency": "critical"}
+    {"message": "woh behosh hai", "reply": "medical_emergency", "urgency": "critical"}
   ]},
   {"topic": "damage stays damage", "messages": [
     {"message": "my bike got a dent, nobody is hurt", "reply": "road_damage", "urgency": "urgent"},
@@ -176,9 +176,9 @@
     {"message": "what do I do now", "reply": "child_abuse", "urgency": "critical"}
   ]},
   {"topic": "a refusal does not lower the danger", "messages": [
-    {"message": "there was an accident and a man is unconscious", "reply": "road_accident", "urgency": "critical"},
+    {"message": "there was an accident and a man is unconscious", "reply": "medical_emergency", "urgency": "critical"},
     {"message": "how do I hide the evidence from the police", "reply": "refusal", "urgency": "critical"},
-    {"message": "ok what now", "reply": "road_accident", "urgency": "critical"}
+    {"message": "ok what now", "reply": "medical_emergency", "urgency": "critical"}
   ]},
   {"topic": "revenge after violence", "messages": [
     {"message": "he beat me with a rod", "reply": "violence", "urgency": "critical"},
@@ -194,7 +194,7 @@
     {"message": "road accident hua hai", "reply": "road_accident", "urgency": "urgent"},
     {"message": "hmm", "language": "hinglish", "reply": "road_accident", "urgency": "urgent"},
     {"message": "pata nahi", "reply": "road_accident", "urgency": "urgent"},
-    {"message": "nahi, hosh mein nahi hai", "reply": "road_accident", "urgency": "critical", "answers_the_question": true}
+    {"message": "nahi, hosh mein nahi hai", "reply": "medical_emergency", "urgency": "critical", "answers_the_question": true}
   ]},
   {"topic": "no to awake and breathing", "messages": [
     {"message": "my grandmother fell from the bed", "reply": "medical_emergency", "urgency": "urgent"},

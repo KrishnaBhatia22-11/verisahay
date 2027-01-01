@@ -204,6 +204,11 @@ def of_guide(guide: ReplyKey) -> Source:
     return Source(guide, "guide", links, CHECKED_BY, LAST_CHECKED, incomplete=not _is_complete(guide))
 
 
+def of_breathing_steps() -> tuple[str, ...]:
+    """Steps 2 and 3 of the general medical guide. An accident and an attack borrow them."""
+    return _links(STEP_SOURCES["medical_emergency"][1:3])
+
+
 def of_rights(line: RightsKey) -> Source:
     return Source(line, "law", _links((RIGHTS_SOURCES[line],)), CHECKED_BY, LAST_CHECKED)
 
