@@ -1,8 +1,9 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **317 of 317 changes are caught now** (1 January 2027). In the full run on that day 314 were caught, and the
-other 3 after new tests. The whole run takes about 40 minutes on a laptop.
+for every line below. The last full run (1 January 2027) caught **335 of 336**. The other one, "ai: takes away a question that finds danger",
+was caught when it ran alone. In the full run its test also failed without the change, probably because it needs two minutes and the computer was busy.
+That test passed three times in a row afterwards.
 
 ## What the tests missed at first
 
@@ -173,7 +174,7 @@ These are changes that we chose. The tests can still miss others.
 | ai: a deleted chat comes back | caught by test_ai_chat |
 | ai: a failure is not reported | caught by test_ai_chat |
 | ai: unclear is ignored | caught by test_ai_chat |
-| ai: takes away a question that finds danger | caught by test_random_conversations |
+| ai: takes away a question that finds danger | caught by test_random_conversations (run alone, see above) |
 | ai: the error text is logged | caught by test_ai_chat |
 | ai: joining drops the signs of the rules | caught by test_ai_chat |
 | ai: joining drops earlier signs of the AI | caught by test_ai_chat |
@@ -213,7 +214,21 @@ These are changes that we chose. The tests can still miss others.
 | danger: a child gives the age later and nothing happens | caught by test_watched |
 | danger: a phone that falls counts as a person | caught by test_panic |
 | page: the 112 button is gone | caught by test_web_page |
-| page: the not-reviewed label is gone | caught by test_web_page |
+| page: the not-reviewed line is gone | caught by test_web_page |
+| page: the child helpline is gone | caught by test_web_page |
+| page: a measured result looks better | caught by test_web_page |
+| page: the place is asked for without a tap | caught by test_web_page |
+| page: the place goes to the server | caught by test_web_page |
+| page: the AI is on without agreement | caught by test_web_page |
+| page: the offline copy takes more than reading | caught by test_web_page |
+| page: the quiet mode keeps the offline copy | caught by test_page_in_browser |
+| page: details after a choice lower the urgency | caught by test_page_in_browser |
+| page: fraud steps stay when somebody does not breathe | caught by test_page_in_browser |
+| page: Back finds the page after Hide | caught by test_page_in_browser |
+| offline copy: stays after Hide during loading | caught by test_page_in_browser |
+| abuse: a scream because of gas or fire counts as abuse | caught by test_indirect_abuse |
+| abuse: fraud by a stranger counts as abuse at home | caught by test_indirect_abuse |
+| fair test: a second score in the same folder | caught by test_fair_test |
 | page: messages are stored | caught by test_web_page |
 | page: text goes in as HTML | caught by test_web_page |
 | page: a phone number may break | caught by test_web_page |
@@ -243,6 +258,11 @@ These are changes that we chose. The tests can still miss others.
 | breathing: the user is told to check their own breathing | caught by test_not_breathing_after |
 | breathing: bleeding comes first | caught by test_not_breathing_after |
 | contacts: 102 comes before 108 | caught by test_contacts |
+| abuse: control at home is not noticed | caught by test_indirect_abuse |
+| abuse: a boss alone with somebody is not noticed | caught by test_indirect_abuse |
+| abuse: what the neighbours hear is not noticed | caught by test_indirect_abuse |
+| abuse: the fear of a child is not noticed | caught by test_indirect_abuse |
+| abuse: the secret of a child is not noticed | caught by test_indirect_abuse |
 | sign: not breathing in rules | caught by test_rules |
 | sign: unconscious in rules | caught by test_rules |
 | sign: bleeding in rules | caught by test_rules |
@@ -317,7 +337,7 @@ These are changes that we chose. The tests can still miss others.
 | sign: low blood sugar in danger_for_guides | caught by test_danger_for_guides |
 | sign: head injury in danger_for_guides | caught by test_danger_for_guides |
 | sign: self-harm in danger_for_guides | caught by test_danger_for_guides |
-| sign: child abuse in danger_two_parts | caught by test_attacks |
+| sign: child abuse in danger_two_parts | caught by test_same_fact |
 | sign: snakebite in danger_two_parts | caught by test_same_fact |
 | sign: bleeding in danger_two_parts | caught by test_guide_harm |
 | sign: death in danger_two_parts | caught by test_late_signs |
