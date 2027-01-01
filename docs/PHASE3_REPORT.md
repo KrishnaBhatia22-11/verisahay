@@ -59,6 +59,12 @@ fair test, because the messages were written to be hard for word rules.
 
 No test was deleted or skipped. No urgency went down and no frozen score changed.
 
+## After Phase 3: two changes before the first live run
+
+- An answer of the AI with an unknown label has its own code, `unknown_label`. The report of a live run shows this count and
+  the count of `bad_answer`. `results/` is ignored by Git.
+- A second emergency in the same chat gets its own steps (`app/second_incident.py`). The reasons are in `DECISIONS.md`.
+
 ## What is not tested
 
 - **The real Gemini:** its quality, its speed, its limits, and attacks on it.

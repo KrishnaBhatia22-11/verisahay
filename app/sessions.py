@@ -55,6 +55,9 @@ class Session:
     answered: frozenset[Question] = frozenset()
     language: Language | None = None  # of the last message that showed it clearly. Short replies keep it
     ai: AiNotes = AiNotes()
+    # The newest incident, if it is another one than the first. It decides which steps are shown. The labels above are
+    # always about the whole chat, with every danger. See app/second_incident.py.
+    now: "Session | None" = None
 
 
 class SessionStore:

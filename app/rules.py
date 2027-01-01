@@ -206,7 +206,7 @@ _NOT_THIS_SIGN: dict[str, re.Pattern[str]] = {
     ),
     "seizure": _compile(r"(?:dil|heart) ka daura~1 \S+|दिल का (?:दौरा|दौरे)~1 \S+"),
     "being followed": _compile(
-        r"follow\S* (?:me|us|her|him|them|my)~2 (?:on|insta\S*|facebook|twitter|youtube|online)"
+        r"follow\S* (?:me|us|her|him|them|my)~2 (?:on(?! (?:\S+ ){0,2}(?:roads?|streets?|way|foot|bike|bicycle|scooter|scooty|motorcycle|bus|train|metro|highway|footpath|bridge) )|insta\S*|facebook|twitter|youtube|online)"
     ),
     "self-harm": _compile(
         r"(?:dont|do not|not|didnt|never) (?:want to|wanna) die",

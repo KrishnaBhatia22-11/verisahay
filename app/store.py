@@ -74,6 +74,11 @@ def _from_text(text: str) -> Session | None:
             return None
         values["ai"] = notes
         values.setdefault("language", None)  # also newer than some rows
+        newest = values.setdefault("now", None)
+        if newest is not None:
+            values["now"] = _from_text(json.dumps(newest))
+            if values["now"] is None or values["now"].now:
+                return None
         if set(values) != {field.name for field in fields(Session)}:
             return None
         if any(values[name] not in allowed for name, allowed in _ALLOWED.items()):
@@ -91,7 +96,7 @@ def _from_text(text: str) -> Session | None:
             return None
         values["hints"] = frozenset(values["hints"])
         return Session(**{**values, "danger_signs": tuple(signs)})
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, AttributeError, RecursionError):
         return None
 
 

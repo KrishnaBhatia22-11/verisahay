@@ -490,6 +490,7 @@ not asked and the reply comes at once. Triage never waits for the AI.
 - The server keeps labels only, such as "road accident" and "bleeding". It never keeps the message. Some labels are private
   too, such as "self-harm", "child abuse", "diabetes" or "the user is a child", so treat the session ID and the database file as secret.
 - Once a session is critical, it stays critical.
+- If a new message is clearly about another emergency, the reply has the steps for that one. The urgency never goes down.
 - Triage never creates a session. For the first message, send `session_id: null` to both.
 - Call `DELETE` when the user presses "clear" or quick exit.
 

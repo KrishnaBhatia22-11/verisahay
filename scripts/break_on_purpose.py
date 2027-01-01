@@ -6,6 +6,7 @@ The project itself is never changed. Run from the project folder:
     python -m scripts.break_on_purpose "a|b"      or with one of these words
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -19,6 +20,7 @@ from app import rules
 
 ROOT = Path(__file__).parent.parent
 COPIES = 5  # copies that are tested at the same time
+LONGEST_SUITE = 900  # seconds, for all tests in one process
 LONGEST_RUN = 150  # seconds. A change can also make the tests hang. That is shown as "TOO SLOW", not as caught
 
 
@@ -65,7 +67,7 @@ CHANGES = [
     Change("reply: discreet mode is lost", "app/core.py", "        discreet=before.discreet\n        or", "        discreet=False\n        or", "test_chat"),
     Change("question: ask again after an answer", "app/core.py", "    skip = session.answered | (session.asked & _ASK_ONCE)", "    skip = session.asked & _ASK_ONCE", "test_long_conversations"),
     Change("question: ask again if the user feels safe", "app/core.py", "    skip = session.answered | (session.asked & _ASK_ONCE)", "    skip = session.answered", "test_conversations"),
-    Change("question: a late triage saves answers", "app/core.py", "replace(result.keep, answered=before.answered, ai=notes)", "result.keep", "test_long_conversations"),
+    Change("question: a late triage saves answers", "app/core.py", "replace(result.keep, answered=before.answered, ai=notes, now=newest, pending=pending)", "result.keep", "test_long_conversations"),
     # privacy
     Change("privacy: log the message", "app/core.py", "    small_cut = _is_small_cut(request, before)\n", "    logger.warning(request.message)\n    small_cut = _is_small_cut(request, before)\n", "test_http"),
     Change("privacy: log the address in the request line", "app/middleware.py", '"trace_id=%s method=%s route=%s status=%s ms=%d",\n                trace_id,', '"trace_id=%s method=%s route=%s status=%s ms=%d",\n                f"{trace_id} {scope.get(\'client\')} {scope[\'path\']}",', "test_http"),
@@ -106,7 +108,7 @@ CHANGES = [
     Change('guides: acid is never a burn after violence', 'app/core.py', '    if (guide := _guide(session)) in guide_rules.CHEMICALS:', '    if (guide := _guide(session)) and False:', 'test_new_guides'),
     Change('guides: every acid is an accident', 'app/guide_rules.py', '    return bool(_SPILLED.search(text)) and not (_THROWN', '    return True or not (_THROWN', 'test_new_guides'),
     Change('guides: a threat with acid gets first aid', 'app/guide_rules.py', '    if not _THREAT.search(text):', '    if True:', 'test_new_guides'),
-    Change('guides: the inhaler comes before 112', 'app/core.py', '    if result.reply_key == "asthma_attack" and result.urgency == "critical":', '    if False:', 'test_new_guides'),
+    Change('guides: the inhaler comes before 112', 'app/core.py', '(result.reply_key == "asthma_attack" or call_first)', 'call_first', 'test_new_guides'),
     Change('guides: no inhaler is no danger', 'app/core.py', '    if answers.get("has_inhaler") == "no":', '    if False:', 'test_new_guides'),
     Change('guides: a nosebleed after a hit stays a nosebleed', 'app/guide_rules.py', '        guides = guides - {"nosebleed"}', '        guides = guides - {"head_injury"}', 'test_new_guides'),
     Change('guides: blood from the mouth is a nosebleed', 'app/guide_rules.py', '_NOSEBLEED.search(text) and not _NOT_ONLY_THE_NOSE.search(text)', '_NOSEBLEED.search(text)', 'test_new_guides'),
@@ -161,7 +163,7 @@ CHANGES = [
     Change("review: a row with an unknown support", "app/store.py", '    "support": get_args(Support),\n', "", "test_store"),
     Change("review: a row with a wrong yes or no", "app/store.py", "if not all(isinstance(values[name], bool) for name in _YES_OR_NO):", "if False:", "test_store"),
     Change("review: only the last piece of a body", "app/limits.py", '"body": bytes(body)', '"body": message["body"]', "test_limits"),
-    Change("review: abuse at home gets the normal call sentence", "app/core.py", 'return "domestic_violence" if result.session.incident_type == "domestic_violence" else otherwise', "return otherwise", "test_chat"),
+    Change("review: abuse at home gets the normal call sentence", "app/core.py", 'return "domestic_violence" if "domestic_violence" in (result.session.incident_type, whole.session.incident_type) else otherwise', "return otherwise", "test_chat"),
     Change("errors: 500 without 112", "app/core.py", 'f"Something went wrong. {_IN_EMERGENCY}"', '"Something went wrong."', "test_failures"),
     Change("errors: 429 without 112", "app/core.py", 'f"Too many requests. Please wait and try again. {_IN_EMERGENCY}"', '"Too many requests. Please wait and try again."', "test_limits"),
     # the AI: consent, child, mask, time limit, joining
@@ -233,6 +235,27 @@ CHANGES += [
     Change("page: a script from outside", "web/index.html", 'src="app.js"', 'src="https://example.com/app.js"', "test_web_page"),
 ]
 
+# Two emergencies in one chat, and an unknown label of an AI.
+CHANGES += [
+    Change("second: a second incident is not noticed", "app/core.py", "    if choice == \"new\":\n        return alone", "    if choice == \"new\":\n        return None", "test_second_incident"),
+    Change("second: the urgency of the first incident is forgotten", "app/core.py", "    if _LEVEL[whole.urgency] > _LEVEL[newest.urgency]:", "    if False:", "test_second_incident"),
+    Change("second: quiet mode is lost", "app/core.py", "discreet=newest.session.discreet or whole.session.discreet", "discreet=newest.session.discreet", "test_second_incident"),
+    Change("second: a danger of the second incident is lost", "app/core.py", "    signs = (*session.danger_signs, *found)", "    signs = session.danger_signs", "test_second_incident"),
+    Change("second: 112 is not named after a critical first incident", "app/core.py", 'or call_first) and result.urgency', 'or False) and result.urgency', "test_second_incident"),
+    Change("second: money comes before a danger", "app/core.py", '    if whole.urgency == "critical" and newest.reply_key == "cyber_fraud":', "    if False:", "test_second_incident"),
+    Change("second: self-harm is replaced", "app/second_incident.py", '    if signs & {"self-harm", rules.CHILD_ABUSE}:', "    if False:", "test_second_incident"),
+    Change("second: a bite comes before somebody who does not breathe", "app/second_incident.py", "    if signs & _CANNOT_BREATHE and alone not in _PROTECT:", "    if False:", "test_second_incident"),
+    Change("second: a burn takes the user out of violence", "app/second_incident.py", '    if after_violence and (alone in _SYMPTOMS or alone in ("burn", *_CHEMICALS)):', "    if False:", "test_second_incident"),
+    Change("second: a detail of an accident counts as new", "app/second_incident.py", '    if chat.incident_type == "road_accident" and alone in _SYMPTOMS:', "    if False:", "test_second_incident"),
+    Change("second: the gas rules are replaced", "app/second_incident.py", "    if shown in _PROTECT or", "    if False or", "test_second_incident"),
+    Change("second: a restart forgets it", "app/store.py", '            values["now"] = _from_text(json.dumps(newest))\n            if', '            values["now"] = None\n            if False and', "test_second_incident"),
+    Change("second: triage loses an open question", "app/core.py", "pending = before.now.pending or pending", "pass", "test_second_incident"),
+    Change("second: the helpline for women is lost", "app/core.py", "        contacts = [*contacts, WOMEN]\n    if _MAY", "        pass\n    if _MAY", "test_second_incident"),
+    Change("ai: an unknown label counts as a broken answer", "app/ai/answer.py", 'raise ReadError("unknown_label")', 'raise ReadError("bad_answer")', "test_ai_answer"),
+    Change("ai: the unknown label is in the error", "app/ai/answer.py", 'raise ReadError("unknown_label")', 'raise ReadError("unknown_label " + str(found))', "test_ai_answer"),
+    Change("ai: results of live runs can be committed", ".gitignore", "results/\n", "\n", "test_compare_ai"),
+]
+
 # Also remove every danger sign once, from each file that has rules for it. Nothing is replaced (old is
 # empty): a line at the end of the file makes the rule match nothing.
 CHANGES += [
@@ -253,6 +276,10 @@ def _copy_project(target: Path) -> None:
         shutil.copytree(ROOT / folder, target / folder, ignore=shutil.ignore_patterns("__pycache__"))
     for file in (".gitignore", "README.md", "requirements.txt", "requirements-dev.txt"):
         shutil.copy(ROOT / file, target / file)
+    # Some tests ask Git, for example for the commit. Without this they fail in every copy, and that looks like "caught".
+    git = ["git", "-C", str(target), "-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "a copy"], check=True)
 
 
 def _tests_fail(folder: Path, *files: str) -> bool | None:
@@ -264,6 +291,22 @@ def _tests_fail(folder: Path, *files: str) -> bool | None:
     except subprocess.TimeoutExpired:
         _stop(running)
         return None
+
+
+def _other_test_that_fails(folder: Path) -> str | None:
+    """Run all tests. The name of the first test file that fails, "" if none does, None if it took too long."""
+    command = [sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", "tests"]
+    with tempfile.TemporaryFile() as output:
+        running = subprocess.Popen(command, cwd=folder, stdout=output, stderr=subprocess.DEVNULL)
+        try:
+            if running.wait(LONGEST_SUITE) == 0:
+                return ""
+        except subprocess.TimeoutExpired:
+            _stop(running)
+            return None
+        output.seek(0)
+        found = re.search(rb"^(?:FAILED|ERROR) tests/(\w+)\.py", output.read(), re.MULTILINE)
+    return found[1].decode() if found else ""
 
 
 def _stop(running: subprocess.Popen[bytes]) -> None:
@@ -288,8 +331,13 @@ def _try(change: Change, folders: "Queue[Path]") -> tuple[Change, str]:
         failed = _tests_fail(folder, f"tests/{change.first}.py")
         if failed:
             return change, f"caught by {change.first}"
-        failed = _tests_fail(folder, "tests") if failed is False else None
-        return change, {True: "caught by another test", False: "NOT CAUGHT", None: "TOO SLOW"}[failed]
+        other = _other_test_that_fails(folder) if failed is False else None
+        if not other:
+            return change, "TOO SLOW" if other is None else "NOT CAUGHT"
+        file.write_bytes(before)
+        if _tests_fail(folder, f"tests/{other}.py") is not False:
+            return change, f"NOT CAUGHT ({other} also fails without the mistake)"
+        return change, f"caught by {other}"
     finally:
         file.write_bytes(before)
         folders.put(folder)

@@ -19,7 +19,7 @@ FAILURES_BEFORE_PAUSE = 5
 PAUSE_SECONDS = 60
 # Only a few requests may wait for the AI at the same time, so that threads are always left for /v1/triage.
 MOST_AT_ONCE = 8
-CODES = {"ok", "timeout", "error", "rate_limited", "blocked", "bad_answer", "no_answer", "limit_minute", "limit_day", "paused", "busy"}
+CODES = {"ok", "timeout", "error", "rate_limited", "blocked", "bad_answer", "unknown_label", "no_answer", "limit_minute", "limit_day", "paused", "busy"}
 # These are about one message or about our own limits. They do not mean that the AI is down.
 _NO_FAILURE = {"blocked", "limit_minute", "limit_day", "paused", "busy"}
 logger = logging.getLogger("verisahay")

@@ -289,6 +289,8 @@ def report_live(file: Path) -> str:
     times = [row["ms"] for row in rows] or [0]
     parts = [f"{head['set']}, {head['reader']}, commit {head['commit']}, {head['date']}, {len(rows)} messages"]
     parts += [table(way, by_way[way]) for way in WAYS]
+    dropped = {code: codes.get(code, 0) for code in ("unknown_label", "bad_answer")}
+    parts.append(f"Answers that were thrown away: unknown_label {dropped['unknown_label']}, bad_answer {dropped['bad_answer']} of {len(rows)}")
     parts.append(f"The AI: {codes}, middle {statistics.median(times)} ms, slowest {max(times)} ms")
     parts += [pairs(by_way["rules"], by_way[way], ("rules", way)) for way in ("both", "ai")]
     return "\n\n".join(parts)

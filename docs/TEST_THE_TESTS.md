@@ -1,7 +1,7 @@
 # Part 6: do the tests notice mistakes?
 
 `python -m scripts.break_on_purpose` breaks a temporary copy of the code in one place, runs the tests, and repeats this
-for every line below. **292 of 292 changes are caught now.** The whole run takes a few minutes.
+for every line below. **309 of 309 changes are caught now.** The whole run takes a few minutes.
 
 ## What the tests missed at first
 
@@ -210,6 +210,23 @@ These are changes that we chose. The tests can still miss others.
 | page: text goes in as HTML | caught by test_web_page |
 | page: a phone number may break | caught by test_web_page |
 | page: a script from outside | caught by test_web_page |
+| second: a second incident is not noticed | caught by test_second_incident |
+| second: the urgency of the first incident is forgotten | caught by test_second_incident |
+| second: quiet mode is lost | caught by test_second_incident |
+| second: a danger of the second incident is lost | caught by test_second_incident |
+| second: 112 is not named after a critical first incident | caught by test_second_incident |
+| second: money comes before a danger | caught by test_second_incident |
+| second: self-harm is replaced | caught by test_second_incident |
+| second: a bite comes before somebody who does not breathe | caught by test_second_incident |
+| second: a burn takes the user out of violence | caught by test_second_incident |
+| second: a detail of an accident counts as new | caught by test_second_incident |
+| second: the gas rules are replaced | caught by test_second_incident |
+| second: a restart forgets it | caught by test_second_incident |
+| second: triage loses an open question | caught by test_second_incident |
+| second: the helpline for women is lost | caught by test_second_incident |
+| ai: an unknown label counts as a broken answer | caught by test_ai_answer |
+| ai: the unknown label is in the error | caught by test_ai_answer |
+| ai: results of live runs can be committed | caught by test_compare_ai |
 | sign: not breathing in rules | caught by test_rules |
 | sign: unconscious in rules | caught by test_rules |
 | sign: bleeding in rules | caught by test_rules |

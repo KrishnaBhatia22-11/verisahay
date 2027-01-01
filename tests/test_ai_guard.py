@@ -67,7 +67,7 @@ def test_no_retry():
     assert len(reader.seen) == 1
 
 
-@pytest.mark.parametrize("code", ["error", "timeout", "rate_limited", "bad_answer", "no_answer"])
+@pytest.mark.parametrize("code", ["error", "timeout", "rate_limited", "bad_answer", "unknown_label", "no_answer"])
 def test_a_pause_after_five_failures_in_a_row(clock, code):
     reader = failing(code)
     limits = guard(reader, clock=clock)

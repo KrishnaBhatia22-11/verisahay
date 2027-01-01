@@ -44,7 +44,7 @@ def test_every_field_is_needed_and_has_one_type(name):
 def test_everything_else_is_thrown_away(text):
     with pytest.raises(ReadError) as caught:
         parse(text)
-    assert str(caught.value) == "bad_answer" and caught.value.__context__ is None
+    assert str(caught.value) in ("bad_answer", "unknown_label") and caught.value.__context__ is None  # which one: see below
 
 
 def test_the_schema_has_only_our_own_names():
@@ -59,3 +59,29 @@ def test_the_schema_has_only_our_own_names():
     # No urgency, and no place for a sentence.
     for name in ("incident_type", "who", "is_child", "guide"):
         assert fields[name]["type"] == "string" and fields[name]["enum"]
+
+
+@pytest.mark.parametrize(
+    "labels",
+    [
+        {"danger_signs": ["zebraword"]}, {"danger_signs": ["fire", "zebraword"]}, {"incident_type": "zebraword"}, {"who": "zebraword"},
+        {"is_child": "maybe zebraword"}, {"guide": "zebraword"}, {"guide": ""},
+    ],
+    ids=str,
+)
+def test_an_unknown_label_has_its_own_code(labels):
+    with pytest.raises(ReadError) as caught:
+        parse(answer(**labels))
+    assert str(caught.value) == "unknown_label" and caught.value.__context__ is None and "zebra" not in repr(caught.value)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["{", "[]", "null", "", answer(urgency="normal"), answer(guide=None), answer(danger_signs="fire"), answer(danger_signs=[1]), answer(unclear="no"),
+     answer(danger_signs=["zebraword"], extra=1), answer(danger_signs=["zebraword"] * 11)],
+    ids=range(11),
+)
+def test_a_wrong_shape_is_a_bad_answer_and_not_an_unknown_label(text):
+    with pytest.raises(ReadError) as caught:
+        parse(text)
+    assert str(caught.value) == "bad_answer"

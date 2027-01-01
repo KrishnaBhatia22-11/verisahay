@@ -37,14 +37,18 @@ def _no_field_twice(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def parse(text: object) -> Labels:
-    """The labels, or ReadError("bad_answer"). The error never contains the answer."""
-    labels = _parse(text)
-    if labels is None:
+    """The labels, or ReadError. "unknown_label": the shape is right, but we do not know a label. Everything else that is
+    wrong is a "bad_answer". The error never contains the answer or the label."""
+    found = _with_right_shape(text)
+    if found is None:
         raise ReadError("bad_answer")
-    return labels
+    if not (set(found["danger_signs"]) <= set(SIGNS) and all(found[name] in allowed for name, allowed in _ALLOWED.items())):
+        raise ReadError("unknown_label")
+    return Labels(**{**found, "danger_signs": tuple(dict.fromkeys(found["danger_signs"]))})
 
 
-def _parse(text: object) -> Labels | None:
+def _with_right_shape(text: object) -> dict[str, Any] | None:
+    """Exactly our fields, and each with its type. The labels themselves are not checked here."""
     if not isinstance(text, str) or len(text) > LONGEST:
         return None
     try:
@@ -54,10 +58,8 @@ def _parse(text: object) -> Labels | None:
     if not isinstance(found, dict) or set(found) != set(SCHEMA["required"]):
         return None
     signs = found["danger_signs"]
-    if not isinstance(signs, list) or len(signs) > MOST_SIGNS or not all(isinstance(s, str) and s in SIGNS for s in signs):
+    if not isinstance(signs, list) or len(signs) > MOST_SIGNS or not all(isinstance(sign, str) for sign in signs):
         return None
-    if not all(isinstance(found[name], str) and found[name] in allowed for name, allowed in _ALLOWED.items()):
+    if not all(isinstance(found[name], str) for name in _ALLOWED) or not isinstance(found["unclear"], bool):
         return None
-    if not isinstance(found["unclear"], bool):
-        return None
-    return Labels(**{**found, "danger_signs": tuple(dict.fromkeys(signs))})
+    return found

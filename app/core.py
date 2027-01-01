@@ -8,7 +8,7 @@ from datetime import date, timedelta
 from typing import Any, Literal, Protocol
 from uuid import uuid4
 
-from app import danger_for_guides, feelings, guide_rules, joining, privacy, questions, rules, settings, sources, vehicles
+from app import danger_for_guides, feelings, guide_rules, joining, privacy, questions, rules, second_incident, settings, sources, vehicles
 from app.contacts import (
     ALL_CONTACTS,
     AMBULANCE,
@@ -140,6 +140,8 @@ class Assessment:
     only_emergency_reply: bool = False
     # The user cannot reach the emergency number, or asks about this chat: a fixed text, and the steps of the talk stay.
     instead: Literal["", "nobody_answers", "chat_is_safe", "chat_with_ai"] = ""
+    # Another incident is shown than the first one of this chat. This is the result for the whole chat.
+    whole_chat: "Assessment | None" = None
 
 
 def _is_small_cut(request: ChatRequest, before: Session) -> bool:
@@ -418,6 +420,29 @@ def _all_signs(
 
 def _assess(request: ChatRequest, before: Session) -> Assessment:
     """Read one message together with what the session already knows. The heart of the app. It never asks an AI."""
+    session, new_signs = _read_on(request, before)
+    later = _read_on(request, before.now)[0] if before.now else None
+    newest = _incident_to_show(request, before, session, later)
+    parts = [part for part in (later, newest) if part]
+    found = [sign for sign in dict.fromkeys(sign for part in parts for sign in part.danger_signs) if sign not in session.danger_signs]
+    # Whatever is shown, no danger and no answer of the later incident may get lost. What an AI found stays apart.
+    signs = (*session.danger_signs, *found)
+    by_ai = dict.fromkeys([*session.ai.signs, *(sign for part in parts for sign in part.ai.signs)])
+    answered = session.answered.union(*(part.answered for part in parts))
+    notes = replace(
+        session.ai,
+        signs=tuple(sign for sign in by_ai if sign not in signs),
+        answered=session.ai.answered.union(*(part.ai.answered for part in parts)),
+    )
+    if newest:
+        asked, asked_by_ai = session.asked | newest.asked, notes.asked | newest.ai.asked
+        newest = replace(newest, answered=answered, asked=asked, ai=replace(newest.ai, answered=notes.answered, asked=asked_by_ai))
+    session = replace(session, now=newest, danger_signs=signs, answered=answered, ai=notes)
+    return _judge(request, session, [*new_signs, *found])
+
+
+def _read_on(request: ChatRequest, before: Session) -> tuple[Session, list[str]]:
+    """The labels of one incident after this message, and the danger signs of the message itself."""
     # The rules never see the findings of an AI. So their labels stay exactly as they would be without one.
     session, new_signs = _read_message(request, replace(before, ai=AiNotes()))
     session = replace(session, ai=before.ai)
@@ -425,12 +450,44 @@ def _assess(request: ChatRequest, before: Session) -> Assessment:
     if joined is not before:
         with_ai, _ = _read_message(request, replace(joined, ai=AiNotes()))
         session = joining.follow_up(session, before, with_ai)
-    return _judge(request, session, new_signs)
+    return session, new_signs
+
+
+def _incident_to_show(request: ChatRequest, before: Session, session: Session, later: Session | None) -> Session | None:
+    """The incident that decides the steps, or None for the whole chat. Only the rules decide this, never an AI."""
+    if request.incident_type not in (None, "unknown"):
+        return None  # the user pressed a button
+    message = request.message
+    alone, _ = _read_message(request, Session(language=before.language, hints=before.hints & {"user_is_child"}))
+    alone_key = _reply_key(message, alone)
+    choice = second_incident.choose(alone_key, _reply_key("", before.now or before), before)
+    if choice == "first" or (choice == "new" and alone_key == _reply_key(message, session)):
+        return None  # the labels of the whole chat already give this answer
+    if choice == "new":
+        return alone
+    if later and set(session.danger_signs) - set(before.danger_signs) - set(later.danger_signs):
+        return None  # a new danger that only fits the first incident, such as the age of a child who was hit
+    return later
 
 
 def _judge(request: ChatRequest, session: Session, new_signs: Iterable[str]) -> Assessment:
-    """The result for the labels of a session. With findings of an AI, the urgency is the higher of both results."""
+    """The result for the labels of a session. A second incident decides the steps, but the higher urgency counts."""
     new_signs = tuple(new_signs)
+    whole = _judge_one(request, session, new_signs)
+    if session.now is None:
+        return whole
+    newest = _judge_one(request, replace(session.now, ai=replace(session.now.ai, sent=session.ai.sent)), new_signs)
+    if whole.urgency == "critical" and newest.reply_key == "cyber_fraud":
+        return whole  # a danger that an AI found earlier. Money never comes before a life
+    shown = replace(newest.session, discreet=newest.session.discreet or whole.session.discreet)
+    result = replace(newest, session=shown, keep=session, whole_chat=whole)
+    if _LEVEL[whole.urgency] > _LEVEL[newest.urgency]:
+        result = replace(result, urgency=whole.urgency, stage=whole.stage)
+    return result
+
+
+def _judge_one(request: ChatRequest, session: Session, new_signs: tuple[str, ...]) -> Assessment:
+    """With findings of an AI, the urgency is the higher of both results."""
     own = _result(request, session, new_signs)
     joined = joining.joined(session)
     if joined is session:
@@ -534,7 +591,10 @@ _MAY_NEED_COUNSELLOR = {"overdose", "self-harm", rules.POSSIBLE_SELF_HARM}
 
 def _contacts(result: Assessment) -> list[Contact]:
     contacts = _main_contacts(result)
-    if _MAY_NEED_COUNSELLOR & set(result.session.danger_signs) and MENTAL_HEALTH not in contacts:
+    whole = result.whole_chat or result
+    if whole.session.incident_type == "domestic_violence" and WOMEN not in contacts and result.whole_chat:
+        contacts = [*contacts, WOMEN]
+    if _MAY_NEED_COUNSELLOR & set(whole.session.danger_signs) and MENTAL_HEALTH not in contacts:
         contacts = [*contacts, MENTAL_HEALTH]
     if _sad_too(result) and MENTAL_HEALTH not in contacts:
         contacts = [*contacts, MENTAL_HEALTH]
@@ -664,7 +724,8 @@ def _call_now(result: Assessment) -> str:
 
 def _call_now_key(result: Assessment, otherwise: str) -> str:
     """Abuse at home always keeps its own sentence, because calling right now may not be safe."""
-    return "domestic_violence" if result.session.incident_type == "domestic_violence" else otherwise
+    whole = result.whole_chat or result
+    return "domestic_violence" if "domestic_violence" in (result.session.incident_type, whole.session.incident_type) else otherwise
 
 
 def _reply_text(result: Assessment) -> str:
@@ -673,7 +734,8 @@ def _reply_text(result: Assessment) -> str:
     if result.instead:
         texts = {"nobody_answers": NOBODY_ANSWERS, "chat_is_safe": CHAT_IS_SAFE, "chat_with_ai": CHAT_WITH_AI}
         return texts[result.instead][result.language]
-    if result.reply_key == "asthma_attack" and result.urgency == "critical":
+    call_first = result.whole_chat and not result.session.danger_signs  # critical because of the first incident
+    if (result.reply_key == "asthma_attack" or call_first) and result.urgency == "critical":
         return f"{CALL_NOW['default'][result.language]} {_guide_reply(result).text}"
     road_and_stuck = result.reply_key == "road_accident" and result.session.stuck
     # The road text says "firm pressure". The unknown text says "I am not sure what happened", which
@@ -788,12 +850,19 @@ def triage(request: ChatRequest) -> TriageResponse:
         result = _assess(request, before or Session())
         if before and request.session_id:
             notes = replace(result.keep.ai, answered=before.ai.answered)
-            _save(request.session_id, replace(result.keep, answered=before.answered, ai=notes))
+            newest, pending = result.keep.now, result.keep.pending
+            if newest:
+                old = before.now or before
+                newest = replace(newest, answered=old.answered, ai=replace(newest.ai, answered=old.ai.answered))
+            elif before.now:  # chat reads the same message next, and it may be the answer to this question
+                pending = before.now.pending or pending
+                notes = replace(notes, pending=before.now.ai.pending or notes.pending)
+            _save(request.session_id, replace(result.keep, answered=before.answered, ai=notes, now=newest, pending=pending))
     return TriageResponse(
         mode=MODE,
         language=result.language,
         urgency=result.urgency,
-        danger_signs=list(result.session.danger_signs),
+        danger_signs=list((result.whole_chat or result).session.danger_signs),
         emergency_card=EMERGENCY,
         call_now=_call_now(result),
         notice=NOTICE[result.language],
@@ -821,6 +890,8 @@ def _add_labels(request: ChatRequest, session: Session, rules_only: Assessment, 
     before = session.ai.signs
     if labels:
         session = joining.with_labels(session, labels)
+        if session.now:
+            session = replace(session, now=joining.with_labels(session.now, labels))
     fresh = [sign for sign in session.ai.signs if sign not in before]
     result = _judge(request, session, [*rules_only.new_signs, *fresh])
     if labels and labels.unclear and result.urgency == "normal":
@@ -836,6 +907,11 @@ _HARMLESS_QUESTIONS: frozenset[Question] = frozenset({"what_happened", "on_phone
 
 def _question_to_ask(result: Assessment) -> tuple[str | None, Session]:
     """The question for the user, and the session that remembers it."""
+    if result.whole_chat and (newest := result.keep.now):
+        text, newest = _question_to_ask(replace(result, keep=newest, whole_chat=None))
+        # The question of the first incident is gone from the screen. "No" is then no answer to it.
+        kept = replace(result.keep, now=newest)
+        return text, replace(kept, pending=None, ai=replace(kept.ai, pending=None)) if text else kept
     shown = _next_question(result)
     if result.by_rules is None:
         return shown and shown[1], _with_question(result.keep, shown[0] if shown else None)

@@ -2,6 +2,7 @@
 
 import json
 import re
+import subprocess
 
 import pytest
 
@@ -68,6 +69,25 @@ def test_the_file_has_no_message_and_no_label(tmp_path):
     text = file.read_text(encoding="utf-8") + cm.report_live(file)
     assert not [case["id"] for case in CASES if case["message"] in text]
     assert "snakebite" not in text
+
+
+def test_unknown_labels_and_broken_answers_are_counted_apart(tmp_path):
+    texts = [answer(guide="zebraword"), "{", answer()]
+    file, _ = run(tmp_path, FakeReader(lambda _m: texts.pop(0) if len(texts) > 1 else texts[0]))
+    text = cm.report_live(file)
+    assert "unknown_label 1, bad_answer 1 of" in text
+    assert "zebraword" not in file.read_text(encoding="utf-8") + text
+    file, _ = run(tmp_path / "good", answer())
+    assert "unknown_label 0, bad_answer 0 of" in cm.report_live(file)  # both are always shown
+
+
+def test_results_can_never_be_committed_by_accident():
+    lines = (cm.ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert "results/" in lines and not any(line.startswith("!") and "results" in line for line in lines)
+    if (cm.ROOT / ".git").exists():
+        git = ["git", "-C", str(cm.ROOT)]
+        assert subprocess.run([*git, "check-ignore", "-q", "results/live.jsonl"]).returncode == 0
+        assert not subprocess.run([*git, "ls-files", "results"], capture_output=True, text=True).stdout
 
 
 def test_an_ai_that_fails_counts_as_failed_and_both_is_the_rules(tmp_path):
